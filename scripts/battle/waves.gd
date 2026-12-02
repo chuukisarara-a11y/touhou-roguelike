@@ -9,7 +9,15 @@ static func build(chapter: int, floor_i: int, kind: String) -> Array:
 	if kind == "boss":
 		return [[{"t": 0.0, "boss": ch.boss}]]
 	if kind == "elite":
-		return [[{"t": 0.0, "boss": ch.elites[G.rng.randi_range(0, ch.elites.size() - 1)]}]]
+		# 同一章里不重复：先打没打过的精英，都打过了再随机
+		var seen: Array = G.run.get("elites_seen", [])
+		var left: Array = ch.elites.filter(func(x): return not seen.has(x))
+		if left.is_empty():
+			left = ch.elites.duplicate()
+		var pick: String = left[G.rng.randi_range(0, left.size() - 1)]
+		seen.append(pick)
+		G.run["elites_seen"] = seen
+		return [[{"t": 0.0, "boss": pick}]]
 	var f := floor_i
 	_mobs = ch.mobs
 	var sp: Array = ch.get("specials", [])

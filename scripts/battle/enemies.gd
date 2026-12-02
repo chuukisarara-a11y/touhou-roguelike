@@ -46,6 +46,9 @@ class Enemy:
 	var split_lv := 0
 	var vel := Vector2.ZERO
 	var stun_t := 0.0     # 被封印札定住
+	var frost := 0        # 冰冻层数（满 5 层冻住）
+	var frozen_t := 0.0
+	var fire_chain := false   # 被爆炸点燃的（没有「不死鸟」时不再连锁）
 	var sealed := false
 
 	func hurt(d: float, battle) -> void:
@@ -181,7 +184,8 @@ func tick(dt: float, battle) -> void:
 			if e.dead:
 				continue
 		var edt := dt
-		if e.stun_t > 0.0:   # 定身：不动也不攻击
+		e.frozen_t -= dt
+		if e.stun_t > 0.0:   # 定身 / 冻住：不动也不攻击
 			e.stun_t -= dt
 			continue
 		if e.slow_t > 0.0:
@@ -380,6 +384,8 @@ func _draw() -> void:
 			c = Color(4, 4, 4)
 		elif e.burn_t > 0.0:
 			c = Color(1.6, 1.0, 0.7)
+		elif e.frozen_t > 0.0:
+			c = Color(0.55, 1.1, 2.2)
 		elif e.slow_t > 0.0:
 			c = Color(0.7, 1.0, 1.7)
 		if e.is_boss and e.pause > 0.0 and int(e.pause * 12.0) % 2 == 0:

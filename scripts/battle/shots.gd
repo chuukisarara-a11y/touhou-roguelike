@@ -26,6 +26,12 @@ class Shot:
 	var clear_r := 0.0    # 命中时消除敌人周围的敌弹
 	var rift := false     # 境界裂隙系：命中计数
 	var pen := false      # 贯魔针·破甲
+	var vamp := false     # 吸血蝙蝠：伤害计入回心
+	var frost := 0        # 冰系：每次命中叠的冰冻层数
+	var wave := 0.0       # 波长弹：左右摇摆幅度
+	var crit := false     # 月系暴击弹
+	var trail := false    # 火鸟：飞过的路线燃烧
+	var trail_t := 0.0
 	var child := false
 	var big := false
 	var dead := false
@@ -89,6 +95,13 @@ func tick(dt: float, battle) -> void:
 				var diff := wrapf((target.pos - s.pos).angle() - s.vel.angle(), -PI, PI)
 				var turn: float = (s.homing + s.age * 8.0) * dt
 				s.vel = s.vel.rotated(clampf(diff, -turn, turn))
+		if s.wave > 0.0:
+			s.curve = s.wave * cos(s.age * 7.0)
+		if s.trail:
+			s.trail_t -= dt
+			if s.trail_t <= 0.0:
+				s.trail_t = 0.06
+				battle.fams.add_patch(s.pos)
 		if s.curve != 0.0:
 			s.vel = s.vel.rotated(s.curve * dt)
 		s.pos += s.vel * dt
@@ -171,6 +184,14 @@ func _on_hit(s: Shot, e, battle) -> void:
 		d *= clampf(1.8 - dist / 90.0, 0.6, 1.8) * (2.0 if (G.br("amulet_fan") == 0 and dist < 50.0) else 1.0)
 	if e.stun_t > 0.0 and e.sealed:
 		d *= 1.3
+	if e.frozen_t > 0.0 and G.has("ic_perfect"):
+		d *= 1.4
+	if s.frost > 0:
+		battle.fams.add_frost(e, s.frost)
+	if s.kind == "bat":
+		battle.fams.on_bat_hit(d, s.vamp)
+	if s.crit and G.has("mn_eye"):
+		battle.fams.moon_eye(e.pos)
 	if s.stun > 0.0:
 		e.stun_t = maxf(e.stun_t, s.stun * (0.35 if e.is_boss else 1.0))
 		e.sealed = s.seal
@@ -213,7 +234,7 @@ func _draw() -> void:
 	var p: Player = battle.player
 	if battle.state != "lost":   # 镭射类射线
 		for bm in p.beams:
-			var o: Vector2 = bm[0]
+			var o: Vector2 = (p.position + bm[0]) if bm.size() > 5 and bm[5] else bm[0]
 			var e: Vector2 = o + Vector2.from_angle(bm[1]) * 420.0
 			var bw: float = bm[2]
 			var c: Color = bm[4]

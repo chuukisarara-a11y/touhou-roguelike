@@ -33,18 +33,29 @@ const WEAPONS := {
 	# —— 境界裂隙系：裂隙命中累计，满了打开「黑洞」吸走敌弹再射回去
 	"rift": {"name": "境界裂隙", "fam": "rift", "tag": "特殊", "desc": ["在敌人身旁打开隙间，贴脸射出3发光弹，必定命中", "同时打开2道隙间"], "br": [["深隙", "隙间伤害+50%"], ["连隙", "每道隙间射出5发"]]},
 	"rift_gate": {"name": "隙间门", "fam": "rift", "tag": "特殊", "desc": ["在敌人正上方打开隙间，向下射出一串穿透光弹", "伤害+50%"], "br": [["双门", "同时打开2道"], ["长廊", "光弹数量×2"]]},
-	# —— 其他系列（之后补变体）
-	"knife": {"name": "银制飞刀", "fam": "knife", "tag": "反弹", "desc": ["斜向飞刀，碰到边缘反弹2次", "同时发射4把", "反弹次数+2，伤害+30%"]},
-	"bat": {"name": "绯红蝙蝠", "fam": "bat", "tag": "追踪", "desc": ["追踪蝙蝠，命中时为符卡槽充能", "增加到2只", "充能效果翻倍"]},
-	"fire": {"name": "凤凰火羽", "fam": "fire", "tag": "火", "desc": ["火羽命中后点燃敌人，持续伤害", "同时发射2片", "点燃伤害翻倍"]},
-	"ice": {"name": "冰晶", "fam": "ice", "tag": "冰", "desc": ["冰晶命中后使敌人减速", "同时发射2枚", "击破被冰冻的敌人时消除附近敌弹"]},
-	"moon": {"name": "月之弹", "fam": "moon", "tag": "随机", "desc": ["弹道弯曲，伤害在0.5~2.5倍间浮动", "同时发射2颗", "15%概率造成5倍伤害"]},
+	# —— 飞刀系（时停流）：幻象飞刀先停在空中，停得越多齐射越痛
+	"knife": {"name": "银制飞刀", "fam": "knife", "tag": "反弹", "desc": ["斜向飞刀，碰到边缘反弹2次", "同时发射4把"], "br": [["回旋", "反弹次数+2，伤害+30%"], ["银刃", "飞刀可穿透2个敌人"]]},
+	"knife_phantom": {"name": "幻象飞刀", "fam": "knife", "tag": "时停", "desc": ["飞刀射出后停在空中，攒够一轮后一起射向敌人；停住的刀越多伤害越高", "每轮刀数+3"], "br": [["千刀", "每轮刀数再+50%"], ["时滞", "伤害+40%"]]},
+	# —— 蝙蝠系（增殖流）：蝙蝠造成的伤害累计 → 短时间内数量翻倍
+	"bat": {"name": "绯红蝙蝠", "fam": "bat", "tag": "追踪", "desc": ["追踪蝙蝠，命中时为符卡槽充能", "增加到2只"], "br": [["血契", "充能效果翻倍"], ["巨蝠", "蝙蝠变大，伤害+50%"]]},
+	"bat_vamp": {"name": "吸血蝙蝠", "fam": "bat", "tag": "追踪", "desc": ["慢速追踪的大蝙蝠；造成的伤害累计到一定量回复1心（每场1次）", "伤害+50%"], "br": [["渴血", "回心所需伤害-40%"], ["血雾", "命中时点燃敌人"]]},
+	"bat_swarm": {"name": "蝙蝠群", "fam": "bat", "tag": "追踪", "desc": ["一次放出一群小蝙蝠，数量多、伤害低", "数量+50%"], "br": [["群舞", "数量再+50%"], ["追猎", "转向更快、伤害+30%"]]},
+	# —— 冰系（冻结流）：冰冻叠层 → 冻住 → 击破时碎裂消弹
+	"ice": {"name": "冰晶", "fam": "ice", "tag": "冰", "desc": ["冰晶命中后减速并叠加冰冻；叠满5层冻住敌人", "同时发射2枚"], "br": [["冰棱", "伤害+50%"], ["三晶", "增加到3枚"]]},
+	"ice_lance": {"name": "冰锥", "fam": "ice", "tag": "冰", "desc": ["正前方射出穿透的冰锥，每次命中叠2层冰冻", "伤害+50%"], "br": [["长锥", "穿透所有敌人"], ["寒气", "每次命中叠4层冰冻"]]},
+	"ice_mist": {"name": "冰雾", "fam": "ice", "tag": "冰", "desc": ["身边一圈寒雾，持续伤害并给靠近的敌人叠冰冻", "范围+30%"], "br": [["扩散", "范围再+50%"], ["冰封", "叠冰冻的速度×2"]]},
+	# —— 火系（燃烧流）：燃烧中的敌人被击破时爆炸，把火传给附近的敌人
+	"fire": {"name": "凤凰火羽", "fam": "fire", "tag": "火", "desc": ["火羽命中后点燃敌人，持续伤害", "同时发射2片"], "br": [["猛火", "点燃伤害翻倍"], ["火羽", "同时发射3片"]]},
+	"fire_bird": {"name": "火鸟", "fam": "fire", "tag": "火", "desc": ["直线飞出的火鸟，飞过的路线燃烧1.5秒，点燃碰到的敌人", "伤害+50%"], "br": [["火海", "燃烧路线持续时间×2"], ["双鸟", "同时放出2只"]]},
+	# —— 月系（赌运流）：打出暴击后「月运」+1，下一发更容易暴击；没暴击就清零
+	"moon": {"name": "月之弹", "fam": "moon", "tag": "随机", "desc": ["弹道弯曲，伤害在0.5~2.5倍间浮动（2倍以上算暴击）", "同时发射2颗"], "br": [["满月", "15%概率造成5倍伤害"], ["双月", "增加到3颗"]]},
+	"moon_wave": {"name": "波长弹", "fam": "moon", "tag": "随机", "desc": ["左右摇摆前进的波长弹，覆盖面大；有概率暴击（3倍）", "伤害+40%"], "br": [["大波", "摆动幅度更大、伤害再+40%"], ["共振", "暴击时分裂出2颗"]]},
 }
 
 ## 系列的显示名
 const FAMS := {"amulet": "符札", "yinyang": "阴阳玉", "needle": "封魔针", "laser": "镭射", "star": "星屑", "familiar": "使魔", "pillar": "御柱", "rift": "境界裂隙", "knife": "飞刀", "bat": "蝙蝠", "fire": "火", "ice": "冰", "moon": "月"}
 
-const WEAPON_ICON := {"laser": "ic_laser", "pillar": "ic_pillar", "starmap": "ic_starmap", "rift": "gap", "amulet_fan": "amulet", "amulet_seal": "amulet", "yinyang_big": "yinyang", "yinyang_meteor": "yinyang", "needle_wide": "needle", "needle_side": "needle", "laser_diag": "ic_laser", "laser_sweep": "ic_laser", "star_tail": "star", "familiar": "doll", "pillar_side": "ic_pillar", "shimenawa": "ic_pillar", "rift_gate": "gap"}
+const WEAPON_ICON := {"laser": "ic_laser", "pillar": "ic_pillar", "starmap": "ic_starmap", "rift": "gap", "amulet_fan": "amulet", "amulet_seal": "amulet", "yinyang_big": "yinyang", "yinyang_meteor": "yinyang", "needle_wide": "needle", "needle_side": "needle", "laser_diag": "ic_laser", "laser_sweep": "ic_laser", "star_tail": "star", "familiar": "doll", "pillar_side": "ic_pillar", "shimenawa": "ic_pillar", "rift_gate": "gap", "knife_phantom": "knife", "bat_vamp": "bat", "bat_swarm": "bat", "ice_lance": "ice", "ice_mist": "ice", "fire_bird": "fire", "moon_wave": "moon"}
 
 ## 符札改造：装在某一张符札上，每张最多 2 个。shot=true 表示只能装在发射子弹的符札上
 const MODS := {
@@ -59,9 +70,9 @@ const MODS := {
 	"leech": {"name": "吸灵", "desc": "命中时为符卡槽充能", "shot": true},
 	"homing": {"name": "追尾", "desc": "子弹会缓缓转向敌人", "shot": true},
 }
-const SHOT_WEAPONS := ["amulet", "amulet_fan", "amulet_seal", "needle", "needle_wide", "needle_side", "star", "knife", "bat", "fire", "ice", "doll", "moon", "rift", "rift_gate"]
+const SHOT_WEAPONS := ["amulet", "amulet_fan", "amulet_seal", "needle", "needle_wide", "needle_side", "star", "knife", "bat", "fire", "ice", "doll", "moon", "rift", "rift_gate", "bat_vamp", "bat_swarm", "ice_lance", "fire_bird", "moon_wave"]
 ## 「使魔·复制」可以复制的攻符（会射出子弹的那些）
-const COPYABLE := ["amulet", "amulet_fan", "amulet_seal", "needle", "needle_wide", "needle_side", "star", "knife", "bat", "fire", "ice", "moon"]
+const COPYABLE := ["amulet", "amulet_fan", "amulet_seal", "needle", "needle_wide", "needle_side", "star", "knife", "bat", "bat_swarm", "fire", "ice", "ice_lance", "moon", "moon_wave"]
 
 const SYNERGIES := [
 	{"name": "追踪×2", "desc": "追踪类伤害+30%"},
@@ -172,6 +183,18 @@ const SKILLS := {
 	"rf_range": {"fam": "rift", "arch": "境界裂隙", "g": "境", "name": "境界操作", "rar": 0, "desc": "黑洞的吸取范围 +50%"},
 	"rf_quad": {"fam": "rift", "arch": "境界裂隙", "g": "四", "name": "四重结界", "rar": 1, "desc": "黑洞射出的弹数翻倍"},
 	"rf_epic": {"fam": "rift", "arch": "境界裂隙", "g": "生", "name": "生与死的境界", "rar": 2, "desc": "黑洞门槛 -25%；黑洞存在期间自机无敌"},
+	"kn_doll": {"fam": "knife", "arch": "飞刀", "g": "偶", "name": "杀人玩偶", "rar": 1, "desc": "飞刀系：每第 10 把刀必定暴击（伤害×3）"},
+	"kn_watch": {"fam": "knife", "arch": "飞刀", "g": "表", "name": "银之怀表", "rar": 0, "desc": "幻象飞刀攒满一轮所需时间 -30%"},
+	"kn_epic": {"fam": "knife", "arch": "飞刀", "g": "私", "name": "私人空间", "rar": 2, "desc": "幻象飞刀齐射的一瞬间，自机附近的敌弹停止 0.8 秒"},
+	"bt_feast": {"fam": "bat", "arch": "蝙蝠", "g": "宴", "name": "血之盛宴", "rar": 1, "desc": "增殖期间，蝙蝠命中时为符卡槽充能"},
+	"bt_night": {"fam": "bat", "arch": "蝙蝠", "g": "夜", "name": "夜之王", "rar": 0, "desc": "增殖持续时间 +3 秒"},
+	"bt_epic": {"fam": "bat", "arch": "蝙蝠", "g": "城", "name": "不夜城", "rar": 2, "desc": "增殖期间，自机被蝙蝠环绕，可挡下一次被弹"},
+	"ic_perfect": {"fam": "ice", "arch": "冰", "g": "冻", "name": "完美冻结", "rar": 1, "desc": "被冻住的敌人受到的伤害 +40%"},
+	"ic_fairy": {"fam": "ice", "arch": "冰", "g": "精", "name": "冰之妖精", "rar": 0, "desc": "冻住的敌人被击破时，碎裂消弹的范围 ×1.5"},
+	"fr_phoenix": {"fam": "fire", "arch": "火", "g": "凤", "name": "不死鸟", "rar": 1, "desc": "燃烧爆炸的范围和伤害 +50%，爆炸可以继续连锁"},
+	"fr_fujiwara": {"fam": "fire", "arch": "火", "g": "藤", "name": "藤原之火", "rar": 0, "desc": "被弹（或决死）时，身边爆发火焰：点燃附近敌人并消除身边的敌弹"},
+	"mn_eye": {"fam": "moon", "arch": "月", "g": "狂", "name": "狂气之瞳", "rar": 1, "desc": "暴击时，附近的敌弹被波长扰乱、向两侧偏开"},
+	"mn_epic": {"fam": "moon", "arch": "月", "g": "都", "name": "月都的科学", "rar": 2, "desc": "月系的 5 倍暴击变为 8 倍；月运上限 +3"},
 	"slow_shield": {"g": "明", "name": "不动明王", "rar": 1, "arch": "低速", "desc": "保持专注 2 秒后获得一层护盾，可挡一次被弹（12 秒冷却）"},
 	"sniper": {"g": "狙", "name": "一击必杀", "rar": 2, "arch": "低速", "desc": "所有符札射速减半，伤害 ×2.4"},
 	"thorn": {"g": "棘", "name": "荆棘护符", "rar": 0, "desc": "被弹时对全屏敌人造成 100 伤害"},
@@ -310,7 +333,8 @@ const ACH := {
 const TUTORIAL := [
 	["操作", "按住屏幕任意位置拖动，角色跟着手指移动，自动射击。\n\n松开手指会进入慢动作（最多 2 秒），用来喘口气、重新落指。\n\n角色身上的小红点才是被弹判定，比看上去小得多。\n\n右下角是符卡按钮，右上角可以暂停。电脑上：方向键移动、Shift 低速、X 符卡、Esc 暂停。"],
 	["擦弹与符卡", "让敌弹贴着身体擦过去叫「擦弹」，会给符卡槽充能。连续擦弹有连击，连得越多充得越快。\n\n符卡槽可以存好几格。按下符卡会一次用掉所有存满的格——存得越多，放出来越强。\n\n符卡消掉的敌弹会变成青色的「灵点」，吸收后本场战斗的擦弹范围和伤害都会提高。\n\n小怪偶尔会掉红色的「P」，吃一个等于擦弹 3 次的充能。\n\n屏幕上方有一条淡淡的虚线「收取线」：飞到线上面，场上的道具会全部被吸过来。"],
-	["构筑", "攻符：会攻击的符札，最多 4 张，可以强化到 Lv3，还能装「改造」。\n\n秘符：不攻击、但改变打法的符札，最多带 6 张。按流派分为擦弹、符卡、爆发、使魔、低速等。\n\n宝具：以数值加成为主，从精英、Boss、商店和事件获得。\n\n攻符分「系列」（符札、阴阳玉、封魔针、镭射、星屑、使魔、御柱、境界裂隙……），每个系列有自己的玩法，屏幕左下角会显示系列的计量。攻符升到 Lv3 时二选一。有使魔时，符卡按钮旁会出现「跟随 / 原地」切换按钮。\n\n战斗后的奖励是几选一。地图底部的「行囊」能随时查看手上的东西。"],
+	["构筑", "攻符：会攻击的符札，最多 4 张，Lv2 加数值，Lv3 二选一换一种打法，还能装「改造」。\n\n秘符：不攻击、但改变打法的符札，最多带 6 张。\n\n宝具：以数值加成为主，从精英、Boss、商店和事件获得。\n\n战斗后的奖励是几选一。地图底部的「行囊」能随时查看手上的东西。"],
+	["系列", "攻符分成不同「系列」：符札、阴阳玉、封魔针、镭射、星屑、使魔、御柱、境界裂隙……\n\n每个系列有自己的玩法，屏幕左下角会显示它的计量。同系列的攻符和秘符叠得越多越强。\n\n有使魔时，符卡按钮旁会出现「跟随 / 原地」切换按钮。"],
 	["地图", "每章 7 层加一个 Boss，路线自己选。\n\n战斗：打完选奖励。　精英：更难，掉宝具。\n事件：对话和选择，有赚有赔。\n商店：四个分页；每次进店有一张可以替换旧秘符的「交换」秘符。\n神社：回心或强化攻符（二选一），还能遗忘秘符。\n\n中途退出会自动存档，下次从「继续游戏」接着打。"],
 	["进阶", "Boss 的每张符卡都有限时，时间到会自动进入下一张。\n\n一张符卡期间不被弹、不放符卡就是「收取」，有额外奖励。\n\n被弹的一瞬间画面会闪白、时间变慢：这时立刻按符卡，就能抵消这次被弹，叫「决死」。\n\n前三章各藏着一片「境界碎片」，拿法都不一样，地图底部有提示。一局集齐 3 片才能见到幕后的人。\n\n通关后会解锁「异变等级」，每级多一条难度词条。"],
 ]

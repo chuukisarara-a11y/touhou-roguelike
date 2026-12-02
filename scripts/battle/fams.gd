@@ -8,6 +8,8 @@ extends Node2D
 ##  使魔：跟随 / 原地切换、汇合特效、跟着放符卡
 ##  御柱：留在场上的墙，挡下敌弹给符卡充能
 ##  境界裂隙：命中计数 → 黑洞吸弹再射回去
+##  飞刀：幻象飞刀攒一轮齐射；蝙蝠：伤害累计 → 增殖；冰：叠层冻住、碎裂消弹
+##  火：燃烧中击破 → 爆炸传火；月：暴击叠「月运」
 
 var b   # 所在的战斗
 var t := 0.0
@@ -45,6 +47,21 @@ var rope_cd := 2.0
 # 境界裂隙
 var rf_hits := 0
 var hole := {}        # {pos, t, absorbed}
+# 飞刀
+var phantom := []     # 停在空中的幻象飞刀
+var knife_n := 0
+# 蝙蝠
+var bat_acc := 0.0
+var bat_frenzy := 0.0
+var vamp_acc := 0.0
+var vamp_used := false
+# 冰
+var mist_cd := 0.0
+# 火
+var patches := []     # 燃烧路线：[pos, life]
+var patch_cd := 0.0
+# 月
+var luck := 0
 
 func setup(battle) -> void:
 	b = battle
@@ -124,6 +141,10 @@ func tick(dt: float) -> void:
 	# 境界裂隙：黑洞
 	if not hole.is_empty():
 		_tick_hole(dt)
+	_tick_knives(dt, play)
+	_tick_bats(dt)
+	_tick_ice(dt, play)
+	_tick_fire(dt)
 	queue_redraw()
 
 # ---------------------------------------------------------------- 阴阳玉
@@ -264,7 +285,7 @@ func _tick_yy_skill(dt: float) -> void:
 
 # ---------------------------------------------------------------- 镭射：射线
 ## 从 from 沿 ang 发出的射线，宽 width，打到的敌人受到伤害；返回是否打中
-func beam(from: Vector2, ang: float, width: float, dmg: float, col := Color(0.9, 1.0, 1.0), fam_laser := true) -> bool:
+func beam(from: Vector2, ang: float, width: float, dmg: float, col := Color(0.9, 1.0, 1.0), fam_laser := true, attach := true) -> bool:
 	var dir := Vector2.from_angle(ang)
 	var hit := false
 	for e in b.enemies.list:
@@ -279,7 +300,8 @@ func beam(from: Vector2, ang: float, width: float, dmg: float, col := Color(0.9,
 			hit = true
 			if randf() < 0.25:
 				b.fx.spark(from + dir * along, Color(0.7, 0.95, 1))
-	b.player.beams.append([from, ang, width, 0.12, col])
+	# 自机发出的射线记录相对自机的偏移，每帧跟着自机画（否则移动时会拖在后面、一跳一跳）
+	b.player.beams.append([from - b.player.position if attach else from, ang, width, 0.12, col, attach])
 	if hit and fam_laser:
 		heat_hit = true
 	return hit
@@ -361,7 +383,7 @@ func _tick_familiars(dt: float, play: bool) -> void:
 		var fp: Vector2 = p.fams[i][0]
 		if fam_bomb_t > 0.0:   # 跟着自机放削弱版符卡
 			if G.run.char == "marisa":
-				beam(fp, -PI / 2.0, 9.0, m * 0.9, Color(1, 0.95, 0.7), false)
+				beam(fp, -PI / 2.0, 9.0, m * 0.9, Color(1, 0.95, 0.7), false, false)
 		fam_cds[i] -= dt
 		if fam_cds[i] > 0.0:
 			continue
@@ -369,7 +391,7 @@ func _tick_familiars(dt: float, play: bool) -> void:
 			var cw: Dictionary = G.weapon(copy_id).duplicate()
 			fam_cds[i] = Weapons.fire_at(cw, p, b, fp, 0.4 * m / 5.0) * 1.2
 		elif G.run.char == "marisa":   # 初始攻击的削弱版：细镭射
-			beam(fp, -PI / 2.0, 2.0, m * 0.45, Color(1, 0.95, 0.8), false)
+			beam(fp, -PI / 2.0, 2.0, m * 0.45, Color(1, 0.95, 0.8), false, false)
 			fam_cds[i] = 0.1
 		else:   # 灵梦：小追踪符札
 			var tg = b.shots.nearest(fp, b.enemies.list)
@@ -492,6 +514,164 @@ func _tick_hole(dt: float) -> void:
 		Au.sfx("bomb", -6.0)
 		hole = {}
 
+# ---------------------------------------------------------------- 飞刀
+func knife_volley() -> int:
+	var w = G.weapon("knife_phantom")
+	if w == null:
+		return 99
+	return int((6 + (3 if w.lv >= 2 else 0)) * (1.5 if G.br("knife_phantom") == 0 else 1.0))
+
+## 杀人玩偶：每第 10 把刀必定暴击
+func knife_crit(s) -> void:
+	knife_n += 1
+	if G.has("kn_doll") and knife_n % 10 == 0:
+		s.dmg *= 3.0
+		s.big = true
+
+func _tick_knives(_dt: float, play: bool) -> void:
+	phantom = phantom.filter(func(s): return not s.dead)
+	if phantom.size() < knife_volley() or not play:
+		return
+	var n := phantom.size()
+	var bonus := 1.0 + 0.05 * n   # 停住的刀越多，齐射越痛
+	for s in phantom:
+		var tg = b.shots.nearest(s.pos, b.enemies.list)
+		var dir: Vector2 = Vector2.UP if tg == null else (tg.pos - s.pos).normalized()
+		s.vel = dir * 330.0
+		s.dmg *= bonus
+		s.life = s.age + 2.0
+	phantom.clear()
+	Au.sfx("shoot", -2.0, 0.0, 1.6)
+	b.fx.burst(b.player.position + Vector2(0, -20), Color(0.85, 0.9, 1.0), 10, 26.0)
+	if G.has("kn_epic"):   # 私人空间：附近敌弹停止
+		for bl in b.bullets.list:
+			if not bl.dead and bl.delay <= 0.0 and bl.pos.distance_to(b.player.position) < 80.0:
+				bl.hold = bl.vel
+				bl.vel = Vector2.ZERO
+				bl.delay = bl.age + 0.8
+
+# ---------------------------------------------------------------- 蝙蝠
+func bat_need() -> float:
+	return 220.0 * pow(1.55, G.run.chapter - 1)
+
+func on_bat_hit(d: float, vamp: bool) -> void:
+	if bat_frenzy > 0.0:
+		if G.has("bt_feast"):
+			b.add_bomb(0.003)
+	else:
+		bat_acc += d
+		if bat_acc >= bat_need():
+			bat_acc = 0.0
+			bat_frenzy = 5.0 + (3.0 if G.has("bt_night") else 0.0)
+			b.fx.text(b.player.position + Vector2(0, -22), "增殖！", Color(1, 0.4, 0.5))
+			Au.sfx("phase", -6.0)
+			if G.has("bt_epic"):
+				b.player.guard = true
+	if vamp and not vamp_used:
+		vamp_acc += d
+		var need := 350.0 * pow(1.55, G.run.chapter - 1) * (0.6 if G.br("bat_vamp") == 0 else 1.0)
+		if vamp_acc >= need:
+			vamp_used = true
+			G.heal(1)
+			b.fx.text(b.player.position + Vector2(0, -22), "吸血 +1", Color(1, 0.45, 0.55))
+			Au.sfx("heal")
+
+func _tick_bats(dt: float) -> void:
+	if bat_frenzy > 0.0:
+		bat_frenzy -= dt
+		if bat_frenzy <= 0.0 and G.has("bt_epic"):
+			b.player.guard = false
+
+# ---------------------------------------------------------------- 冰
+func add_frost(e, n: int) -> void:
+	if e.dead or e.frozen_t > 0.0:
+		return
+	e.frost += n
+	if e.frost >= 5:
+		e.frost = 0
+		e.frozen_t = 1.6
+		e.stun_t = maxf(e.stun_t, 1.6 * (0.3 if e.is_boss else 1.0))
+		b.fx.burst(e.pos, Color(0.7, 0.95, 1.0), 10, 18.0)
+		Au.sfx("graze", -6.0, 0.0, 0.7)
+
+func mist_radius() -> float:
+	var w = G.weapon("ice_mist")
+	if w == null:
+		return 0.0
+	return 30.0 * (1.3 if w.lv >= 2 else 1.0) * (1.5 if G.br("ice_mist") == 0 else 1.0)
+
+func _tick_ice(dt: float, play: bool) -> void:
+	var r := mist_radius()
+	if r <= 0.0 or not play:
+		return
+	mist_cd -= dt
+	if mist_cd > 0.0:
+		return
+	mist_cd = 0.5
+	var pp: Vector2 = b.player.position
+	for en in b.enemies.list:
+		if not en.dead and en.pos.distance_to(pp) < r + en.radius:
+			en.hurt(6.0 * G.dmg_mult(), b)
+			add_frost(en, 2 if G.br("ice_mist") == 1 else 1)
+
+# ---------------------------------------------------------------- 火
+## 燃烧中的敌人被击破：爆炸，把火传给附近的敌人
+func fire_burst(pos: Vector2) -> void:
+	var k := 1.5 if G.has("fr_phoenix") else 1.0
+	var m: float = G.dmg_mult()
+	for en in b.enemies.list:
+		if not en.dead and en.pos.distance_to(pos) < 36.0 * k + en.radius:
+			en.burn_t = 3.0
+			en.burn_dps = maxf(en.burn_dps, 8.0 * m)
+			en.fire_chain = true
+			en.hurt(15.0 * m * k, b)
+	b.fx.burst(pos, Color(1, 0.55, 0.2), 18, 36.0 * k)
+	Au.sfx("hit", -2.0, 0.0, 0.7)
+
+func add_patch(pos: Vector2) -> void:
+	patches.append([pos, 1.5 * (2.0 if G.br("fire_bird") == 0 else 1.0)])
+
+## 藤原之火：被弹时身边爆发火焰
+func fujiwara() -> void:
+	var pp: Vector2 = b.player.position
+	for en in b.enemies.list:
+		if not en.dead and en.pos.distance_to(pp) < 64.0:
+			en.burn_t = 3.0
+			en.burn_dps = maxf(en.burn_dps, 10.0 * G.dmg_mult())
+	b.bullets.clear_near(pp, 50.0, b.fx)
+	b.fx.burst(pp, Color(1, 0.5, 0.2), 24, 50.0)
+
+func _tick_fire(dt: float) -> void:
+	if patches.is_empty():
+		return
+	patch_cd -= dt
+	var hit := patch_cd <= 0.0
+	if hit:
+		patch_cd = 0.2
+	var m: float = G.dmg_mult()
+	for pt in patches:
+		pt[1] -= dt
+		if hit:
+			for en in b.enemies.list:
+				if not en.dead and en.pos.distance_to(pt[0]) < 9.0 + en.radius:
+					en.burn_t = 3.0
+					en.burn_dps = maxf(en.burn_dps, 8.0 * m)
+	patches = patches.filter(func(pt): return pt[1] > 0.0)
+
+# ---------------------------------------------------------------- 月
+func on_moon(crit: bool) -> void:
+	if crit:
+		luck = mini(luck + 1, 5 + (3 if G.has("mn_epic") else 0))
+	else:
+		luck = 0
+
+## 狂气之瞳：暴击时附近敌弹被扰乱、偏向两侧
+func moon_eye(pos: Vector2) -> void:
+	for bl in b.bullets.list:
+		if not bl.dead and bl.pos.distance_to(pos) < 40.0:
+			bl.vel = bl.vel.rotated(0.9 if bl.pos.x > pos.x else -0.9)
+	b.fx.burst(pos, Color(1, 0.4, 0.5), 8, 30.0)
+
 # ---------------------------------------------------------------- 绘制
 func _draw() -> void:
 	var yt := G.tex("yinyang")
@@ -523,6 +703,19 @@ func _draw() -> void:
 				for k in 4:
 					var x: float = r.position.x + r.size.x * (k + 1) / 5.0
 					draw_rect(Rect2(x - 1, r.position.y + 3, 3, 6), Color(1, 1, 1, 0.9 * a2))
+	for pt in patches:   # 火鸟的燃烧路线
+		var a3: float = clampf(pt[1] / 0.5, 0.0, 1.0)
+		draw_circle(pt[0], 5.0 + sin(t * 20.0 + pt[0].x) * 1.2, Color(1, 0.45, 0.15, 0.45 * a3))
+		draw_circle(pt[0], 2.5, Color(1, 0.85, 0.4, 0.7 * a3))
+	var mr := mist_radius()
+	if mr > 0.0:   # 冰雾
+		draw_circle(b.player.position, mr, Color(0.7, 0.9, 1.0, 0.08))
+		draw_arc(b.player.position, mr, t, t + TAU, 40, Color(0.8, 0.95, 1.0, 0.35), 1.0)
+	if bat_frenzy > 0.0 and G.has("bt_epic"):   # 不夜城：蝙蝠环绕
+		var bt := G.tex("bat")
+		for k in 6:
+			var bp: Vector2 = b.player.position + Vector2.from_angle(t * 4.0 + TAU * k / 6.0) * 16.0
+			draw_texture(bt, bp - bt.get_size() / 2.0, Color(1, 1, 1, 0.85))
 	if not hole.is_empty():
 		var c2: Vector2 = hole.pos
 		var rad := 62.0 * (1.5 if G.has("rf_range") else 1.0)
@@ -543,6 +736,12 @@ func _draw() -> void:
 		lines.append(["流星 %d%%" % int(st_dist / st_need() * 100.0), Color(1, 1, 0.6)])
 	if G.has_fam("rift"):
 		lines.append(["隙间 %d/%d" % [rf_hits, rf_need()], Color(0.85, 0.6, 1.0)])
+	if G.weapon("knife_phantom") != null:
+		lines.append(["幻刀 %d/%d" % [phantom.size(), knife_volley()], Color(0.85, 0.9, 1.0)])
+	if G.has_fam("bat"):
+		lines.append(["增殖 %ds" % ceili(bat_frenzy) if bat_frenzy > 0.0 else "增殖 %d%%" % int(bat_acc / bat_need() * 100.0), Color(1, 0.5, 0.6)])
+	if G.has_fam("moon") and luck > 0:
+		lines.append(["月运 %d" % luck, Color(1, 0.6, 0.65)])
 	for ln in lines:
 		draw_string(f, Vector2(4, y), ln[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(ln[1], 0.85))
 		y -= 11.0

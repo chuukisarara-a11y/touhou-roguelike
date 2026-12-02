@@ -255,6 +255,7 @@ func next_chapter() -> void:
 	run.chapter_first = true
 	run.grazes_ch = 0
 	run["elites_ch"] = 0
+	run["elites_seen"] = []
 	run.map = MapGen.generate(run.chapter)
 
 ## 拿到第 ch 章的境界碎片（每章一片）

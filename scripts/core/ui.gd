@@ -257,11 +257,20 @@ class Overlay extends CanvasLayer:
 ## 游戏说明：一页一页翻。done 在看完（或关掉）后调用
 static func tutorial(parent: Node, page := 0, done := Callable()) -> void:
 	var t: Array = Db.TUTORIAL[page]
-	var hh := text_h(t[1], G.FIELD_W - 24.0, 12) + 96.0
-	var ov := Overlay.new("%s（%d / %d）" % [t[0], page + 1, Db.TUTORIAL.size()], hh)
+	var th := text_h(t[1], G.FIELD_W - 24.0, 12)
+	var max_th := G.field_h() - 40.0 - 96.0   # 弹窗不超过屏幕；放不下就让正文可以上下拖
+	var ov := Overlay.new("%s（%d / %d）" % [t[0], page + 1, Db.TUTORIAL.size()], minf(th, max_th) + 96.0)
 	parent.add_child(ov)
-	var l := ov.add_label(t[1])
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	if th <= max_th:
+		var l := ov.add_label(t[1])
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	else:
+		var sc := Scroll.new(Vector2(0, ov.y), Vector2(G.FIELD_W, max_th))
+		ov.panel.add_child(sc)
+		var l2 := UI.label(sc.content, t[1], 0, 12, Color(0.9, 0.9, 1.0), 12)
+		l2.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		sc.content_h = th + 6.0
+		ov.y += max_th + 6.0
 	var last := page == Db.TUTORIAL.size() - 1
 	ov.add_button("知道了" if last else "下一页", func():
 		ov.close()

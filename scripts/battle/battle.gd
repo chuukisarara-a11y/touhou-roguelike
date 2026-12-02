@@ -164,7 +164,7 @@ func _process(real_dt: float) -> void:
 		dt = real_dt * 0.3
 		_dbf.color.a = maxf(_dbf.color.a, 0.18 + 0.12 * absf(sin(db_t * 40.0)))
 		if db_t <= 0.0:
-			_apply_hit()
+			_apply_hit(true)
 	_dim.color.a = move_toward(_dim.color.a, 0.12 if slowmo_active else 0.0, real_dt * 0.8)
 	if G.bot:
 		_bt += dt
@@ -423,8 +423,11 @@ func on_enemy_killed(e) -> void:
 	Weapons.on_kill(self)
 	if G.has("m_borrow") and randf() < 0.25:
 		items.drop_coins(e.pos, 1)
-	if e.ice_mark:
-		bullets.clear_near(e.pos, 45.0, fx)
+	if e.ice_mark or e.frozen_t > 0.0:   # 冻住的敌人碎裂，消除附近敌弹
+		bullets.clear_near(e.pos, 45.0 * (1.5 if G.has("ic_fairy") else 1.0), fx)
+		fx.burst(e.pos, Color(0.7, 0.95, 1.0), 14, 30.0)
+	if e.burn_t > 0.0 and G.has_fam("fire") and (not e.fire_chain or G.has("fr_phoenix")):
+		fams.fire_burst(e.pos)
 	if e.is_boss:
 		_spell_result(e.phases[e.phase_i])
 		var aid: String = "boss_" + e.kind.trim_suffix("_b")
@@ -491,8 +494,10 @@ func player_hit() -> void:
 		player.guard_cd = 12.0
 		player.invuln = 1.0
 		bullets.clear_near(player.position, 45.0, fx)
-		fx.text(player.position + Vector2(0, -16), "不动明王！", Color(0.6, 0.95, 1.0))
+		fx.text(player.position + Vector2(0, -16), "不夜城！" if fams.bat_frenzy > 0.0 else "不动明王！", Color(0.6, 0.95, 1.0))
 		return
+	if G.has("fr_fujiwara"):
+		fams.fujiwara()
 	if _can_deathbomb():
 		db_t = deathbomb_window()
 		player.invuln = db_t + 0.1
@@ -512,12 +517,13 @@ func _can_deathbomb() -> bool:
 	return not (G.has("m_final") and G.run.bomb < G.bomb_max())
 
 ## 真正结算一次被弹
-func _apply_hit() -> void:
+func _apply_hit(after_window := false) -> void:
 	db_t = 0.0
 	hits += 1
 	phase_clean = false
 	graze_combo = 0
-	Au.sfx("phit")
+	if not after_window:   # 决死窗口结束时不再响第二次（被弹瞬间已经响过）
+		Au.sfx("phit")
 	bullets.clear_near(player.position, 64.0, fx)   # 只消掉身边的子弹
 	fx.burst(player.position, Color(1, 0.3, 0.4), 24, 36.0)
 	shake = 0.3
