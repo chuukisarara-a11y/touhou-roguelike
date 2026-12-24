@@ -897,6 +897,52 @@ scene("ev_gap", sc_gap); scene("ev_clue", sc_clue); scene("ev_road", sc_road); s
 def b_fam(d):
     d.ell(5, 5, 4.6, 4.6, (120, 70, 190)); d.ell(5, 5, 3.2, 3.2, (190, 140, 255)); d.ell(5, 5, 1.4, 2.4, (40, 16, 60)); d.ell(3.8, 3.6, 0.8, 0.8, WHITE)
 small("familiar", 10, 10, b_fam)
+# 角色专属事件的插图
+def sc_village(d):
+    grad(d, (18, 20, 52), (86, 62, 96)); stars(d, 50, 30, 41); moon(d, 24, 13, 7); hills(d, 44, 3, (34, 38, 62), 42)
+    for x, w, c in ((4, 40, (62, 72, 104)), (48, 34, (96, 66, 70)), (86, 38, (58, 84, 88))):
+        d.rect(x + 3, 38, x + w - 3, 56, (120, 98, 84)); d.poly([(x - 2, 39), (x + w + 2, 39), (x + w - 6, 28), (x + 6, 28)], c); d.rect(x + 4, 28, x + w - 4, 29, light(c, 0.2))
+        d.rect(x + 8, 43, x + 17, 50, (255, 214, 130)); d.rect(x + 12.2, 43, x + 12.8, 50, (110, 76, 60)); d.rect(x + w - 14, 43, x + w - 7, 56, (74, 56, 54))
+    d.rect(0, 56, SW, SH, (70, 60, 62)); put_char(d, "keine", 128, -8, 1.7)
+def sc_moriya(d):
+    grad(d, (26, 34, 72), (150, 100, 110)); hills(d, 38, 8, (54, 58, 92), 51); hills(d, 47, 4, (120, 66, 60), 52)
+    d.rect(0, 54, SW, SH, (74, 80, 94))
+    for x in (12, 34, 112):
+        d.rect(x, 6, x + 7, 56, (140, 104, 78)); d.rect(x + 5, 6, x + 7, 56, (104, 76, 62)); d.ell(x + 3.5, 6, 3.5, 1.4, (190, 150, 110)); d.rect(x - 1, 22, x + 8, 25, (222, 210, 170)); d.poly([(x + 1, 25), (x + 3, 25), (x + 2, 31), (x, 30)], WHITE); d.poly([(x + 5, 25), (x + 7, 25), (x + 6, 31), (x + 4, 30)], WHITE)
+    d.rect(56, 40, 96, 55, (120, 86, 66)); d.poly([(50, 41), (102, 41), (92, 29), (60, 29)], (70, 84, 96)); d.rect(70, 45, 82, 55, (60, 44, 44)); put_char(d, "sanae", 128, -8, 1.7)
+def sc_haku(d):
+    grad(d, (22, 18, 50), (86, 58, 108)); stars(d, 40, 30, 61)
+    r = random.Random(62)
+    d.rect(0, 54, SW, SH, (176, 168, 186))
+    for i in range(4): d.rect(0, 56 + i * 2.2, SW, 56.6 + i * 2.2, (150, 142, 166))
+    d.poly([(34, 56), (44, 56), (42, 36), (50, 22), (46, 22), (39, 32), (30, 20), (27, 22), (35, 38)], (84, 62, 72))
+    for i in range(60):
+        a = r.uniform(0, math.tau); q = r.uniform(0, 1) ** 0.5; d.ell(38 + math.cos(a) * 34 * q, 18 + math.sin(a) * 15 * q, 3.4, 2.6, r.choice([(244, 176, 204), (232, 150, 186), (255, 206, 224)]))
+    for i in range(30): d.ell(r.uniform(0, SW), r.uniform(10, 62), 0.9, 0.6, (255, 206, 224))
+    put_char(d, "yuyuko", 118, -8, 1.7)
+def sc_grave(d):
+    grad(d, (14, 16, 40), (52, 48, 88)); stars(d, 80, 40, 71); moon(d, 96, 13, 7); trees(d, 50, 18, (24, 34, 48), 72); d.rect(0, 52, SW, SH, (38, 46, 54))
+    for x in (12, 32, 54):
+        d.rect(x, 34, x + 11, 54, (112, 118, 138)); d.rect(x + 8, 34, x + 11, 54, (84, 88, 108)); d.rect(x - 2, 53, x + 13, 57, (78, 82, 100)); d.rect(x + 3, 38, x + 5, 48, (70, 74, 92))
+    put_char(d, "renko", 82, -6, 1.6); put_char(d, "merry", 126, -6, 1.6)
+def sc_cellar(d):
+    grad(d, (40, 24, 36), (66, 36, 50))
+    for row in range(8):
+        for i in range(-1, 10): d.rect(i * 20 + (10 if row % 2 else 0) + 0.4, row * 7 + 0.4, i * 20 + (10 if row % 2 else 0) + 19.6, row * 7 + 6.6, (70, 42, 54) if (row + i) % 3 else (62, 36, 48))
+    d.rect(0, 54, SW, SH, (52, 30, 40))
+    for x, c in ((20, (206, 160, 110)), (44, (150, 130, 190)), (68, (220, 120, 130))):   # 玩偶
+        d.ell(x, 50, 6, 6.4, c); d.ell(x, 41, 5, 4.6, c); d.ell(x - 4, 37.6, 1.8, 1.8, c); d.ell(x + 4, 37.6, 1.8, 1.8, c); d.ell(x - 1.8, 41, 0.7, 0.7, K); d.ell(x + 1.8, 41, 0.7, 0.7, K)
+    put_char(d, "flandre", 118, -8, 1.7)
+def sc_garden(d):
+    grad(d, (30, 14, 44), (110, 40, 70)); moon(d, 22, 14, 9)
+    d.rect(48, 16, 108, 54, (120, 44, 54)); d.poly([(44, 17), (112, 17), (104, 8), (52, 8)], (70, 36, 56)); d.rect(72, 2, 84, 16, (130, 50, 58)); d.ell(78, 9, 4, 4, (240, 226, 190)); d.line([(78, 9), (78, 6.4)], K, 0.6)
+    for x in (54, 68, 82, 96): d.rect(x, 24, x + 6, 34, (255, 210, 120)); d.rect(x, 39, x + 6, 48, (90, 34, 48))
+    d.rect(0, 54, SW, SH, (36, 54, 46))
+    r = random.Random(82)
+    for i in range(40): x = r.uniform(0, 124); y = r.uniform(52, 63); d.ell(x, y, 2, 1.7, (210, 50, 70)); d.ell(x, y, 0.8, 0.7, (130, 24, 46))
+    put_char(d, "sakuya", 128, -8, 1.7)
+for n, f in (("village", sc_village), ("moriya", sc_moriya), ("haku", sc_haku), ("grave", sc_grave), ("cellar", sc_cellar), ("garden", sc_garden)):
+    scene("ev_" + n, f)
 scene("ev_shrine", sc_shrine); scene("ev_kappa", sc_kappa); scene("ev_fairies", sc_fairies)
 scene("ev_tea", sc_tea); scene("ev_kedama", sc_kedama); scene("ev_kourin", sc_kourin); scene("ev_rest", sc_rest)
 

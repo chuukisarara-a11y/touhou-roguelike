@@ -21,14 +21,21 @@ func _pick() -> Dictionary:
 	if _id == "gap":
 		return Db.GAP_EVENT
 	var run: Dictionary = G.run
+	for e in Db.EVENTS:   # 指定标题（开发测试用）
+		if _id != "" and e.title == _id:
+			return e
 	# 第三章：还没拿到碎片时，第一个事件必定是纸人的出题
 	if _id == "clue" or (run.chapter == 3 and not run.sh[2] and not run.seen_ev.has("竹林里的纸人")):
 		run.seen_ev.append("竹林里的纸人")
 		return Db.CLUE_EVENT
 	var skip: Array = Db.EVENT_SKIP.get(run.char, [])
 	var pool := Db.EVENTS.filter(func(e): return (not e.has("ch") or e.ch.has(run.chapter)) and not run.seen_ev.has(e.title) and not skip.has(e.title))
+	pool = pool.filter(func(e): return e.get("who", run.char) == run.char)
+	var own: Array = pool.filter(func(e): return e.has("who"))
+	if not own.is_empty() and G.rng.randf() < 0.5:   # 有专属事件时，一半概率遇到
+		pool = own
 	if pool.is_empty():
-		pool = Db.EVENTS.filter(func(e): return not e.has("ch") or e.ch.has(run.chapter))
+		pool = Db.EVENTS.filter(func(e): return (not e.has("ch") or e.ch.has(run.chapter)) and not e.has("who"))
 	var e: Dictionary = pool[G.rng.randi_range(0, pool.size() - 1)]
 	run.seen_ev.append(e.title)
 	return e
@@ -161,6 +168,18 @@ func _choose(ch: Dictionary) -> void:
 			"shield":
 				G.run.shield += op[1]
 				lines.append("获得 %d 层护身结界" % op[1])
+			"rebirth":
+				G.run["rebirth"] = G.run.get("rebirth", 0) + 1
+				lines.append("多了 1 次浴火重生")
+			"skill":   # 随机一张角色专属秘符（不出史诗）
+				var sp: Array = Db.SKILLS.keys().filter(func(k): return Db.SKILLS[k].get("chars", []).has(G.run.char) and Db.SKILLS[k].rar < 2 and not G.has(k))
+				if sp.is_empty() or G.run.skills.size() >= G.run.max_skills:
+					G.run.money += 40
+					lines.append("秘符栏已满，换成了 40 钱")
+				else:
+					var sk: String = sp[G.rng.randi_range(0, sp.size() - 1)]
+					G.add_skill(sk)
+					lines.append("获得秘符：%s（%s）" % [Db.SKILLS[sk].name, Db.SKILLS[sk].desc])
 			"doll":
 				G.run.dolls += 1
 				lines.append("获得 1 个替身人偶")
