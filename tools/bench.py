@@ -25,7 +25,7 @@ with ThreadPoolExecutor(4) as ex:
             errs[m] += 1
         a = re.search(r"AUTOTEST (.*)", out)
         if not a or "win=true" not in a[1]:
-            bad.append((ch, seed, a[1][:200] if a else out[-300:]))
+            bad.append((ch, seed, a[1] if a else out[-300:]))
         if not a:
             continue
         chap = 1; h = 0
@@ -50,4 +50,10 @@ for k in sorted(dur, key=lambda x: (x[0], not x[1].startswith("道中"), x[1])):
     print("%-7s %-12s 场数%3d  时长 中位%4.0f  最短%3d 最长%3d  被弹均%.1f  %s" % (k[0], k[1], len(v), st.median(v), min(v), max(v), st.mean(hit[k]), " ".join(ph[k][:3])))
 print("每局总被弹:", {k: "%.1f" % st.mean(v) for k, v in tot_hits.items()}, " 剩钱中位:", st.median(money) if money else "-")
 print("伤害占比（出现局数, 平均占比）:", "  ".join("%s(%d,%.0f%%)" % (k, len(v), st.mean(v)) for k, v in sorted(share.items(), key=lambda x: -st.mean(x[1]))))
-print("脚本错误:", dict(errs) or "无"); print("没打通:", bad or "无")
+if "--mortal" in extra:
+    died = collections.Counter()
+    for b in bad:
+        fights = re.findall(r"(battle|elite|boss)(?::(\w+))? hits=", b[2])
+        died[(fights[-1][1] or "道中") + " 之后" if fights else "?"] += 1
+    print("通关率: %d/%d  死在:" % (len(jobs) - len(bad), len(jobs)), dict(died)); bad = []
+print("脚本错误:", dict(errs) or "无"); print("没打通:", [(b[0], b[1], b[2][:200]) for b in bad] or "无")

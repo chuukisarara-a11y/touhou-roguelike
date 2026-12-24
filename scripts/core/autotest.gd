@@ -24,6 +24,7 @@ func _ready() -> void:
 		if a.begins_with("--seed="):
 			G.rng.seed = int(a.substr(7))
 	fast = OS.get_cmdline_user_args().has("--fast")
+	G.bot_mortal = OS.get_cmdline_user_args().has("--mortal")
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	Engine.time_scale = 1.0 if fast else (6.0 if DisplayServer.get_name() == "headless" else 3.0)
 

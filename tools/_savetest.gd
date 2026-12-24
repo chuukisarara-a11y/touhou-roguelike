@@ -1,0 +1,33 @@
+extends Node
+## 开发用：每个角色在每个界面存档、清空、读档，再继续；另外导出 / 导入存档码（--savetest）
+func _ready() -> void:
+	run.call_deferred()
+func run() -> void:
+	var bad := 0
+	var n := 0
+	for ch in Db.CHARS:
+		for sc in [["map", {}], ["battle", {"kind": "battle"}], ["battle", {"kind": "boss", "boss": Db.CHARS[ch].route.get(1, Db.CHAPTERS[1]).boss}], ["talk", {"boss": Db.CHARS[ch].route.get(1, Db.CHAPTERS[1]).boss, "kind": "boss"}], ["rest", {}], ["shop", {}], ["event", {}]]:
+			G.new_run(ch, 3)
+			G.run.pos = 0
+			G.run.money = 123
+			for k in Db.SKILLS:   # 带上全部专属秘符
+				if Db.SKILLS[k].get("chars", []).has(ch):
+					G.run.max_skills = 20
+					G.add_skill(k)
+			G.main.goto(sc[0], sc[1])
+			await get_tree().create_timer(0.25).timeout
+			var code := G.export_code()
+			var hearts: int = G.run.hearts
+			var skills: Array = G.run.skills.duplicate()
+			G.run = {}
+			var err := G.import_code(code)
+			var ok: bool = err == "" and G.load_run() and G.run.char == ch and G.run.hearts == hearts and G.run.skills == skills and G.resume.screen == sc[0]
+			n += 1
+			if not ok:
+				bad += 1
+				print("SAVE 失败 ", ch, " ", sc[0], " ", err, " 心 ", G.run.get("hearts"), "/", hearts, " 秘符 ", G.run.get("skills", []).size(), "/", skills.size(), " 界面 ", G.resume)
+			else:
+				G.main.goto(G.resume.screen, G.resume.arg)
+				await get_tree().create_timer(0.6).timeout
+	print("SAVETEST 共 %d 次，失败 %d 次" % [n, bad])
+	get_tree().quit()

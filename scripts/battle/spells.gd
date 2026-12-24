@@ -322,7 +322,7 @@ static func run(e, id: String, dt: float, b) -> void:
 				fan(b, P, aim(b, P), 3, 0.25, 95.0, 3, 0)
 		# ---------------------------------------------------------------- 蕾米莉亚线
 		"saku4":  # 奇术「误导」：两侧甩出的弧形飞刀绕向身后，正面的刀先虚晃一下再改向
-			if every(e, "a", 0.09, dt):
+			if every(e, "a", 0.11, dt):
 				var ph4 := fmod(t * 0.9, 1.0)
 				for s4 in [-1.0, 1.0]:
 					var kb = shot(b, P, PI / 2.0 + s4 * (1.7 - ph4 * 0.7), 66.0 + ph4 * 18.0, 3, 1 if s4 > 0 else 5)
@@ -442,8 +442,8 @@ static func run(e, id: String, dt: float, b) -> void:
 					fan(b, P, PI / 2.0 + sin(t * 3.0) * 0.4, 9, 2.4, 62.0, 3, 6)
 			elif ck < 5.0:
 				if every(e, "m", 0.6, dt):
-					ring(b, P, 24, 52.0, t * 0.9, 1, 2)
-					ring(b, P, 24, 36.0, -t * 0.9, 0, 6)
+					ring(b, P, 18, 52.0, t * 0.9, 1, 2)
+					ring(b, P, 20, 36.0, -t * 0.9, 0, 6)
 			else:
 				if every(e, "j", 0.09, dt):
 					for s5 in [-1.0, 1.0]:
@@ -461,21 +461,21 @@ static func run(e, id: String, dt: float, b) -> void:
 						continue
 					var tx = b.bullets.add(Vector2(cx, 24.0 + i * (b.field_h - 40.0) / 13.0), Vector2((-1.0 if c3 % 2 else 1.0) * 22.0, 34.0), 6, [2, 6, 5, 1][c3 % 4])
 					hold(tx, wait + i * 0.03)
-			if every(e, "a", 1.2, dt):
-				ring(b, P, 16, 46.0, randf() * TAU, 0, 0)
+			if every(e, "a", 1.7, dt):
+				ring(b, P, 14, 46.0, randf() * TAU, 0, 0)
 		"kei3":  # 虚史「幻想乡传说」：两颗光球绕着慧音转，交错的红蓝弹幕里不断炸开大玉
 			if every(e, "a", 0.13, dt):
 				for s6 in [-1.0, 1.0]:
 					var q: Vector2 = P + Vector2.from_angle(t * 1.3 * s6 + (0.0 if s6 > 0 else PI)) * 34.0
-					for k in 3:
-						shot(b, q, s6 * t * 1.25 + k * TAU / 3.0, 54.0, 2, 0 if s6 > 0 else 1)
-			if every(e, "b", 1.7, dt):
-				for bl in ring(b, P, 7, 50.0, randf() * TAU, 1, 2):
+					for k in 2:
+						shot(b, q, s6 * t * 1.25 + k * TAU / 2.0, 54.0, 2, 0 if s6 > 0 else 1)
+			if every(e, "b", 2.2, dt):
+				for bl in ring(b, P, 6, 50.0, randf() * TAU, 1, 2):
 					bl.split = 1.1
-					bl.split_n = 9
-					bl.split_spread = TAU * 8.0 / 9.0
-			if every(e, "_l", 6.0, dt):
-				sweep_lasers(b, e, 1.0 if randf() < 0.5 else -1.0, 2, 0.6, 0.55, 2, 1.2, 6.0)
+					bl.split_n = 8
+					bl.split_spread = TAU * 7.0 / 8.0
+			if every(e, "_l", 7.5, dt):
+				sweep_lasers(b, e, 1.0 if randf() < 0.5 else -1.0, 2, 0.75, 0.32, 2, 1.5, 5.0)
 		"chen0":
 			if every(e, "tp", 2.2, dt):   # 四处乱窜，落点甩出一圈
 				b.fx.burst(P, Color(1, 0.6, 0.3), 16, 26.0)

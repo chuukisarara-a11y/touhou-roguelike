@@ -884,6 +884,9 @@ func player_hit() -> void:
 		return
 	if G.has("fr_fujiwara"):
 		fams.fujiwara()
+	if G.bot and G.bot_mortal and G.run.bomb >= 1.0 and randf() < 0.5:   # 模拟玩家一半的时候能决死
+		use_bomb()
+		return
 	if _can_deathbomb():
 		db_t = deathbomb_window()
 		player.invuln = db_t + 0.1
@@ -923,7 +926,7 @@ func _apply_hit(after_window := false) -> void:
 		for en in enemies.list:
 			if not en.dead:
 				en.hurt(100.0, self)
-	if G.bot or G.dev_god:
+	if G.dev_god or (G.bot and not G.bot_mortal):
 		return
 	if G.run.shield > 0:
 		G.run.shield -= 1

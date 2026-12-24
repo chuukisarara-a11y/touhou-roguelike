@@ -16,6 +16,7 @@ var touch_mode := false  # 手机/平板为 true（决定是否启用松手慢�
 var place_on := false     # 「看月知位」生效中
 var moon_on := false      # 「满月之夜」生效中（战斗里每帧更新）
 var bot := false         # 自动测试模式
+var bot_mortal := false  # --mortal：自动测试时机器人会真的扣血、会死
 var main
 var run := {}
 var rng := RandomNumberGenerator.new()
