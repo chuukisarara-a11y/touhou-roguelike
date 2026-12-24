@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+"""批量机器人测试：并行跑很多局，汇总每场时长、被弹、攻符伤害占比。
+用法: python3 tools/bench.py [局数=8] [角色,角色=reimu,marisa] [其他参数，如 --asc=5 --fam=ice]
+一局约 10 秒（--fixed-fps 全速模拟），4 个并行。"""
+import collections, os, re, statistics as st, subprocess, sys
+from concurrent.futures import ThreadPoolExecutor
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+GODOT = os.environ.get("GODOT", "/home/claude/tools/godot")
+n = int(sys.argv[1]) if len(sys.argv) > 1 else 8
+chars = sys.argv[2].split(",") if len(sys.argv) > 2 else ["reimu", "marisa"]
+extra = sys.argv[3:]
+
+def run(job):
+    ch, seed = job
+    p = subprocess.run([GODOT, "--headless", "--fixed-fps", "30", "--path", ROOT, "--", "--autotest", "--fast", "--runs=1", "--seed=%d" % seed, "--char=" + ch] + extra,
+                       capture_output=True, text=True, timeout=400)
+    return ch, seed, p.stdout + p.stderr
+
+jobs = [(c, s) for c in chars for s in range(1, n + 1)]
+dur = collections.defaultdict(list); hit = collections.defaultdict(list); ph = collections.defaultdict(list)
+share = collections.defaultdict(list); lv3 = collections.Counter(); money = []; tot_hits = collections.defaultdict(list); errs = collections.Counter(); bad = []
+with ThreadPoolExecutor(4) as ex:
+    for ch, seed, out in ex.map(run, jobs):
+        for m in re.findall(r"SCRIPT ERROR: (.*)\n\s*at: (.*)", out):
+            errs[m] += 1
+        a = re.search(r"AUTOTEST (.*)", out)
+        if not a or "win=true" not in a[1]:
+            bad.append((ch, seed, a[1][:200] if a else out[-300:]))
+        if not a:
+            continue
+        chap = 1; h = 0
+        for part in a[1].split(";"):
+            m = re.search(r"(battle|elite|boss)(?::(\w+))? hits=(\d+) kills=\d+ t=(\d+)s ?([\d/]*)", part)
+            if m:
+                k = (m[2] or "道中%d" % chap)
+                dur[ch, k].append(int(m[4])); hit[ch, k].append(int(m[3])); h += int(m[3])
+                if m[5]:
+                    ph[ch, k].append(m[5])
+                if m[1] == "boss":
+                    chap += 1
+        tot_hits[ch].append(h)
+        money.append(int(re.search(r"money=(\d+)", a[1])[1]))
+        d = re.search(r"DMG (.*)", out)
+        if d:
+            for kv in d[1].split():
+                k, v = kv.split("=")
+                share[k].append(int(v[:-1]))
+for k in sorted(dur, key=lambda x: (x[0], not x[1].startswith("道中"), x[1])):
+    v = dur[k]
+    print("%-7s %-12s 场数%3d  时长 中位%4.0f  最短%3d 最长%3d  被弹均%.1f  %s" % (k[0], k[1], len(v), st.median(v), min(v), max(v), st.mean(hit[k]), " ".join(ph[k][:3])))
+print("每局总被弹:", {k: "%.1f" % st.mean(v) for k, v in tot_hits.items()}, " 剩钱中位:", st.median(money) if money else "-")
+print("伤害占比（出现局数, 平均占比）:", "  ".join("%s(%d,%.0f%%)" % (k, len(v), st.mean(v)) for k, v in sorted(share.items(), key=lambda x: -st.mean(x[1]))))
+print("脚本错误:", dict(errs) or "无"); print("没打通:", bad or "无")

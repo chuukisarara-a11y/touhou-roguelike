@@ -216,6 +216,7 @@ func _tick_orbs(dt: float, play: bool) -> void:
 		# 撞击敌人
 		o.hit_cd -= dt
 		if o.hit_cd <= 0.0 and play:
+			b.dmg_src = "yinyang_" + sp.kind
 			for en in b.enemies.list:
 				if not en.dead and en.pos.distance_squared_to(o.pos) < (en.radius + o.r) * (en.radius + o.r):
 					en.hurt((o.dmg if sp.kind != "met" else 10.0) * m, b)
@@ -252,6 +253,7 @@ func _on_orb_clear(pos: Vector2) -> void:
 func _tick_yy_skill(dt: float) -> void:
 	var pp: Vector2 = b.player.position
 	var m: float = G.dmg_mult()
+	b.dmg_src = "yy_skill"
 	yy_seq += dt
 	if yy_stage == 0:
 		yy_stage = 1
@@ -288,6 +290,7 @@ func _tick_yy_skill(dt: float) -> void:
 func beam(from: Vector2, ang: float, width: float, dmg: float, col := Color(0.9, 1.0, 1.0), fam_laser := true, attach := true) -> bool:
 	var dir := Vector2.from_angle(ang)
 	var hit := false
+	b.dmg_src = b.shots.src if b.shots.src != "" else "familiar"
 	for e in b.enemies.list:
 		if e.dead:
 			continue
@@ -429,6 +432,7 @@ func pillar_land(x: float, y: float, hw: float) -> void:
 
 func _tick_walls(dt: float, play: bool) -> void:
 	var m: float = G.dmg_mult() * (1.4 if G.has("pl_yasaka") else 1.0)
+	b.dmg_src = "pillar_side"
 	# 横扫御柱
 	var ws = G.weapon("pillar_side")
 	if ws != null and play:
@@ -472,6 +476,7 @@ func _tick_walls(dt: float, play: bool) -> void:
 				if G.has("pl_epic"):
 					b.shots.spawn("orb", bl.pos, Vector2(0, -150.0), 4.0 * G.dmg_mult(), {"homing": 9.0, "radius": 3.0, "life": 2.0})
 		if w.dps > 0.0:
+			b.dmg_src = "shimenawa"
 			for en in b.enemies.list:
 				if not en.dead and r.grow(10.0).has_point(en.pos):
 					en.hurt(w.dps * m * dt, b)
@@ -510,6 +515,7 @@ func _tick_hole(dt: float) -> void:
 		var n := clampi(hole.absorbed / 2, 6, 30) * (2 if G.has("rf_quad") else 1)
 		for i in n:
 			b.shots.spawn("gapshot", c, Vector2.from_angle(TAU * i / n) * 180.0, 6.0 * G.dmg_mult(), {"homing": 9.0, "rot": true, "life": 2.5})
+		b.bullets.clear_near(c, rad, b.fx)   # 还没吸进去的弹已经被拖得几乎停住，不清掉会一直留在场上
 		b.fx.burst(c, Color(0.8, 0.5, 1.0), 30, 50.0)
 		Au.sfx("bomb", -6.0)
 		hole = {}
@@ -545,7 +551,7 @@ func _tick_knives(_dt: float, play: bool) -> void:
 	b.fx.burst(b.player.position + Vector2(0, -20), Color(0.85, 0.9, 1.0), 10, 26.0)
 	if G.has("kn_epic"):   # 私人空间：附近敌弹停止
 		for bl in b.bullets.list:
-			if not bl.dead and bl.delay <= 0.0 and bl.pos.distance_to(b.player.position) < 80.0:
+			if not bl.dead and bl.delay <= 0.0 and bl.tag == "" and bl.pos.distance_to(b.player.position) < 80.0:
 				bl.hold = bl.vel
 				bl.vel = Vector2.ZERO
 				bl.delay = bl.age + 0.8
@@ -609,6 +615,7 @@ func _tick_ice(dt: float, play: bool) -> void:
 		return
 	mist_cd = 0.5
 	var pp: Vector2 = b.player.position
+	b.dmg_src = "ice_mist"
 	for en in b.enemies.list:
 		if not en.dead and en.pos.distance_to(pp) < r + en.radius:
 			en.hurt(6.0 * G.dmg_mult(), b)
@@ -619,6 +626,7 @@ func _tick_ice(dt: float, play: bool) -> void:
 func fire_burst(pos: Vector2) -> void:
 	var k := 1.5 if G.has("fr_phoenix") else 1.0
 	var m: float = G.dmg_mult()
+	b.dmg_src = "burn"
 	for en in b.enemies.list:
 		if not en.dead and en.pos.distance_to(pos) < 36.0 * k + en.radius:
 			en.burn_t = 3.0

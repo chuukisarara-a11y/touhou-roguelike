@@ -9,8 +9,10 @@ static func fire(w: Dictionary, p: Player, b) -> float:
 static func fire_at(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float:
 	var mods: Array = w.get("mods", [])
 	b.shots.ctx = mods
+	b.shots.src = w.id
 	var cd := _fire(w, p, b, pos, mk)
 	b.shots.ctx = []
+	b.shots.src = ""
 	if mods.has("rapid"):
 		cd /= 1.35
 	if mods.has("heavy"):

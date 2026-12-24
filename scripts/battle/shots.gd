@@ -38,6 +38,7 @@ class Shot:
 	var age := 0.0
 	var life := 3.0
 	var hit_ids := {}
+	var src := ""         # 来自哪张攻符（只用于自动测试统计伤害占比）
 
 var list := []
 var zones := []   # 御柱：[x, half_w, delay, dmg, show_t, 落点y（<0 表示不留墙）]
@@ -46,11 +47,13 @@ var gaps := []    # 隙间：[pos, life]
 func _ready() -> void:
 	modulate = Color(1, 1, 1, 0.82)   # 自机弹略透明，不遮挡敌弹
 var _new := []
+var src := ""     # 正在开火的攻符 id（统计用）
 var ctx := []     # 正在开火的符札的改造（Weapons.fire 设置）
 
 func spawn(kind: String, pos: Vector2, vel: Vector2, dmg: float, opts := {}) -> Shot:
 	var s := Shot.new()
 	s.kind = kind; s.pos = pos; s.vel = vel; s.dmg = dmg
+	s.src = src if src != "" else kind
 	for k in opts:
 		s.set(k, opts[k])
 	if not ctx.is_empty():
@@ -147,6 +150,7 @@ func tick(dt: float, battle) -> void:
 		z[2] -= dt
 		if z[2] <= 0.0:
 			if z[4] == 0.25:
+				battle.dmg_src = "pillar"
 				for e in enemies:
 					if not e.dead and absf(e.pos.x - z[0]) < z[1] + e.radius:
 						e.hurt(z[3], battle)
@@ -162,9 +166,10 @@ func tick(dt: float, battle) -> void:
 
 func _on_hit(s: Shot, e, battle) -> void:
 	battle.fx.spark(s.pos)
+	battle.dmg_src = s.src
 	if s.split_mod and not s.child:
 		for sg in [-1.0, 1.0]:
-			var c := spawn(s.kind, s.pos, s.vel.rotated(sg * 0.7), s.dmg * 0.4, {"child": true, "rot": s.rot, "life": 1.2, "radius": s.radius, "homing": s.homing})
+			var c := spawn(s.kind, s.pos, s.vel.rotated(sg * 0.7), s.dmg * 0.4, {"child": true, "src": s.src, "rot": s.rot, "life": 1.2, "radius": s.radius, "homing": s.homing})
 			c.hit_ids[e.id] = true
 	var steam := false
 	if s.burn > 0.0:

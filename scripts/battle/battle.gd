@@ -56,6 +56,11 @@ var _dbf: ColorRect      # 决死窗口的白闪
 var db_t := 0.0          # 决死窗口剩余时间（真实秒）
 var db_power := 1.0      # 这次符卡是决死放出的：威力倍率
 var _bt := 0.0
+var dmg_src := ""        # 当前这次伤害来自哪里（自动测试统计用）
+var _dmg := {}
+var _bot_v := Vector2.ZERO
+var _bot_cd := 0.0
+var _phase_log := []
 
 func setup(arg: Dictionary) -> void:
 	kind = arg.get("kind", "battle")
@@ -168,7 +173,7 @@ func _process(real_dt: float) -> void:
 	_dim.color.a = move_toward(_dim.color.a, 0.12 if slowmo_active else 0.0, real_dt * 0.8)
 	if G.bot:
 		_bt += dt
-		player.touch_delta += Vector2(cos(_bt * 1.3) * 1.2, sin(_bt * 2.1) * 0.5)
+		_bot_move(dt)
 		if G.run.bomb >= 2.0 and bullets.list.size() > 120:
 			use_bomb()
 
@@ -215,7 +220,8 @@ func _process(real_dt: float) -> void:
 				G.save_meta()
 			if G.bot:
 				var at = G.main.get_children().filter(func(c): return c.has_method("note"))
-				at[0].note("%s hits=%d kills=%d t=%.0fs" % [kind, hits, kills, _bt])
+				at[0].note("%s%s hits=%d kills=%d t=%.0fs%s" % [kind, "" if boss == null else ":" + boss.kind, hits, kills, _bt, "" if _phase_log.is_empty() else " " + "/".join(_phase_log)])
+				at[0].add_dmg(_dmg)
 			if state == "won":
 				G.main.battle_done({"kind": kind, "no_hit": hits == 0, "earned": earned})
 			else:
@@ -289,6 +295,7 @@ func _tick_waves(dt: float) -> void:
 
 func _win() -> void:
 	state = "won"
+	db_t = 0.0   # 决死窗口里打赢了：这次被弹不算
 	end_t = 1.6 if defeat_line == "" else 3.2
 	_clear_to_points()
 	items.magnet_all = true
@@ -302,6 +309,7 @@ func _tick_spark(dt: float) -> void:
 	spark_t -= dt
 	var px: float = player.position.x
 	var py: float = player.position.y
+	dmg_src = "bomb"
 	for en in enemies.list:
 		if en.dead:
 			continue
@@ -345,6 +353,8 @@ func graze_charge() -> float:
 
 ## 敌人受到的伤害（星图按伤害计数）
 func on_dealt(d: float) -> void:
+	if G.bot:
+		_dmg[dmg_src] = _dmg.get(dmg_src, 0.0) + d
 	fams.on_dealt(d)
 
 ## 吃到 P 点：等于 3 次擦弹的充能
@@ -448,6 +458,8 @@ func on_enemy_killed(e) -> void:
 			fx.text(player.position + Vector2(0, -14), "+1 心", Color(1, 0.5, 0.6))
 
 func on_boss_phase(e) -> void:
+	if G.bot:
+		_phase_log.append("%.0f" % (_bt - (_phase_log.reduce(func(a, x): return a + float(x), 0.0) if not _phase_log.is_empty() else 0.0)))
 	_spell_result(e.phases[e.phase_i - 1])
 	hud.cutin("p_" + e.def.tex.trim_prefix("c_"))
 	Au.sfx("phase")
@@ -624,3 +636,49 @@ func use_bomb() -> void:
 
 func bot_step() -> void:
 	pass
+
+## 机器人走位：每 0.1 秒从 9 个方向里挑一个最不容易撞弹的，同时尽量待在敌人正下方（模拟普通玩家，会失误）
+func _bot_move(dt: float) -> void:
+	if OS.get_cmdline_user_args().has("--dumb"):   # 旧的来回晃动
+		player.touch_delta += Vector2(cos(_bt * 1.3) * 1.2, sin(_bt * 2.1) * 0.5)
+		return
+	_bot_cd -= dt
+	if _bot_cd <= 0.0:
+		_bot_cd = 0.1
+		var pp := player.position
+		var near := []
+		for bl in bullets.list:
+			if not bl.dead and bl.pos.distance_squared_to(pp) < 4200.0:
+				near.append(bl)
+		var tx := pp.x
+		var tg = shots.nearest(pp, enemies.list)
+		if boss != null and not boss.dead:
+			tg = boss
+		if tg != null:
+			tx = clampf(tg.pos.x, 24.0, G.FIELD_W - 24.0)
+		var best := 1e12
+		for i in 9:
+			var v := Vector2.ZERO if i == 8 else Vector2.from_angle(TAU * i / 8.0) * 100.0
+			var c := 0.0
+			for k in [0.08, 0.2, 0.34]:
+				var q: Vector2 = pp + v * k
+				q.x = clampf(q.x, 7.0, G.FIELD_W - 7.0)
+				q.y = clampf(q.y, 12.0, field_h - 12.0)
+				for bl in near:
+					var d: float = (bl.pos + bl.vel * k).distance_to(q) - bl.r - 1.8
+					if d < 14.0:
+						c += 400.0 if d < 1.5 else (14.0 - d) * (1.0 if d > 6.0 else 3.0)
+				for l in bullets.lasers:
+					var dir := Vector2.from_angle(l.a + l.rot * k)
+					var rel: Vector2 = q - l.o
+					if rel.dot(dir) > 0.0 and absf(rel.cross(dir)) < l.width * 0.5 + 8.0:
+						c += 60.0 if l.active() else 20.0
+				for en in enemies.list:
+					if en.pos.distance_to(q) < en.radius + 14.0:
+						c += 60.0
+			var fin := pp + v * 0.3
+			c += absf(fin.x - tx) * 0.12 + absf(fin.y - (field_h - 85.0)) * 0.1 + randf() * 2.0
+			if c < best:
+				best = c
+				_bot_v = v
+	player.touch_delta += _bot_v * dt / maxf(G.speed_mult(), 0.1)

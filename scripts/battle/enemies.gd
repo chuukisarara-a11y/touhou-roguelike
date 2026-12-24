@@ -179,6 +179,7 @@ func tick(dt: float, battle) -> void:
 		e.steam_cd -= dt
 		if e.burn_t > 0.0:
 			e.burn_t -= dt
+			battle.dmg_src = "burn"
 			e.hurt(e.burn_dps * dt, battle)
 			e.flash = -1.0
 			if e.dead:
