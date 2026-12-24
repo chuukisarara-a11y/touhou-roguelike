@@ -186,7 +186,7 @@ func _on_hit(s: Shot, e, battle) -> void:
 	var d: float = s.dmg
 	if s.near_bonus:
 		var dist: float = battle.player.position.distance_to(e.pos)
-		d *= clampf(1.8 - dist / 90.0, 0.6, 1.8) * (2.0 if (G.br("amulet_fan") == 0 and dist < 50.0) else 1.0)
+		d *= clampf(2.0 - dist / 110.0, 0.9, 1.9) * (2.0 if (G.br("amulet_fan") == 0 and dist < 50.0) else 1.0)
 	if e.stun_t > 0.0 and e.sealed:
 		d *= 1.3
 	if e.frozen_t > 0.0 and G.has("ic_perfect"):
@@ -240,7 +240,7 @@ func _draw() -> void:
 	if battle.state != "lost":   # 镭射类射线
 		for bm in p.beams:
 			var o: Vector2 = (p.position + bm[0]) if bm.size() > 5 and bm[5] else bm[0]
-			var e: Vector2 = o + Vector2.from_angle(bm[1]) * 420.0
+			var e: Vector2 = o + Vector2.from_angle(bm[1]) * (bm[6] if bm.size() > 6 else 420.0)
 			var bw: float = bm[2]
 			var c: Color = bm[4]
 			draw_line(o, e, Color(c.r * 0.5, c.g * 0.85, 1.0, 0.45), bw + 2.0)

@@ -41,7 +41,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 	match w.id:
 		"amulet":
 			var n := ((2 if lv < 2 else 4) + am_extra) * (2 if G.has("oozora") else 1)
-			var d := 4.0 * m * track * (1.6 if br == 0 else 1.0)
+			var d := (3.5 if lv < 2 else 2.9) * m * track * (1.35 if br == 0 else 1.0)
 			for i in n:
 				var side := (i % 2) * 2 - 1
 				var k := i / 2
@@ -49,14 +49,14 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			return 0.22
 		"amulet_fan":
 			var n1 := (5 if lv < 2 else 7) + am_extra
-			var spread := 0.9 + 0.08 * am_extra
+			var spread := 0.6 + 0.08 * am_extra
 			for i in n1:
 				var a := -PI / 2.0 - spread / 2.0 + spread * i / (n1 - 1)
-				s.spawn("amulet", pos + Vector2(0, -4), Vector2.from_angle(a) * 240.0, 3.4 * m, {"rot": true, "near_bonus": true, "pierce": 1 if br == 1 else 0, "life": 1.4})
+				s.spawn("amulet", pos + Vector2(0, -4), Vector2.from_angle(a) * 240.0, 6.0 * m, {"rot": true, "near_bonus": true, "pierce": 1 if br == 1 else 0, "life": 1.4})
 			return 0.34
 		"amulet_seal":
-			var d0 := 14.0 * m * (1.4 if lv >= 2 else 1.0)
-			s.spawn("amulet", pos + Vector2(0, -6), Vector2(0, -130.0), d0, {"rot": true, "big": true, "radius": 7.0, "stun": 1.0 + (0.6 if lv >= 2 else 0.0), "seal": br == 0, "clear_r": 32.0 if br == 1 else 0.0})
+			var d0 := 20.0 * m * (1.4 if lv >= 2 else 1.0)
+			s.spawn("amulet", pos + Vector2(0, -6), Vector2(0, -130.0), d0, {"rot": true, "big": true, "homing": 1.2, "radius": 7.0, "stun": 1.0 + (0.6 if lv >= 2 else 0.0), "seal": br == 0, "clear_r": 32.0 if br == 1 else 0.0})
 			return 0.9
 		"needle":
 			var n2 := 1 if lv < 2 else 2
@@ -70,20 +70,20 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			var n2b := 2 if br == 0 else 1
 			for i in n2b:
 				var off2 := 0.0 if n2b == 1 else (i * 2 - 1) * 5.0
-				s.spawn("needle", pos + Vector2(off2, -10), Vector2(0, -300.0), 9.0 * m * line * (1.5 if lv >= 2 else 1.0), {"pierce": 99, "radius": 5.0, "big": true, "pen": br == 1})
+				s.spawn("needle", pos + Vector2(off2, -10), Vector2(0, -300.0), 14.0 * m * line * (1.5 if lv >= 2 else 1.0), {"pierce": 99, "radius": 5.0, "big": true, "pen": br == 1})
 			return 0.45
 		"needle_side":
 			var angs := [0.5] if lv < 2 else [0.4, 0.7]
 			for a0 in angs:
 				for side in [-1.0, 1.0]:
-					s.spawn("needle", pos + Vector2(side * 4, -6), Vector2.from_angle(-PI / 2.0 + side * a0) * 330.0, 4.0 * m, {"rot": true, "homing": 2.5 if br == 0 else 0.0})
-			return 0.16 / (1.5 if br == 1 else 1.0)
+					s.spawn("needle", pos + Vector2(side * 4, -6), Vector2.from_angle(-PI / 2.0 + side * a0) * 330.0, 2.1 * m * (1.2 if br == 0 else 1.0), {"rot": true, "homing": 0.7, "pierce": 2 if br == 0 else 0})
+			return 0.16 / (1.35 if br == 1 else 1.0)
 		"star":
 			var n3 := 3 if lv < 2 else 5
 			var spread3 := 0.5 if lv < 2 else 0.8
 			for i in n3:
 				var a3 := -PI / 2.0 - spread3 / 2.0 + spread3 * i / (n3 - 1)
-				s.spawn("star", pos + Vector2(0, -6), Vector2.from_angle(a3) * 230.0, 5.0 * m * (1.4 if br == 1 else 1.0), {"big": br == 1})
+				s.spawn("star", pos + Vector2(0, -6), Vector2.from_angle(a3) * 230.0, 8.5 * m * (1.4 if br == 1 else 1.0), {"big": br == 1})
 			return 0.21 if br == 0 else 0.3
 		"starmap", "star_tail", "yinyang", "yinyang_big", "yinyang_meteor", "pillar_side", "shimenawa":
 			return 0.5   # 由 FamSys 处理
@@ -91,6 +91,8 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			var lw := 4.0 if lv < 2 else 8.0
 			var d2 := 3.4 * m * line * (1.4 if lv >= 2 else 1.0) * (1.6 if br == 0 else 1.0)
 			var offs := [-7.0, 7.0] if G.run.char == "marisa" else [0.0]   # 魔理沙是两道
+			if offs.size() == 2 and lv >= 2:
+				d2 *= 0.8
 			for o in offs:
 				b.fams.beam(pos + Vector2(o, -10), -PI / 2.0, lw, d2)
 			if br == 1:   # 棱镜：两侧细激光
@@ -101,25 +103,29 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			var dd := 2.4 * m * (1.4 if lv >= 2 else 1.0) * (1.5 if br == 1 else 1.0)
 			var wd := 5.0 if br == 1 else 3.0
 			for side2 in [-1.0, 1.0]:
-				b.fams.beam(pos + Vector2(side2 * 5, -8), -PI / 2.0 + side2 * deg_to_rad(30.0), wd, dd)
+				b.fams.beam_bounce(pos + Vector2(side2 * 5, -8), -PI / 2.0 + side2 * deg_to_rad(38.0), wd, dd * 2.4)
 			if br == 0:
 				b.fams.beam(pos + Vector2(0, -10), -PI / 2.0, wd, dd)
 			return 0.1
 		"laser_sweep":
 			var spd := 3.2 if lv >= 2 else 2.2
-			var sw := sin(b.fams.t * spd) * deg_to_rad(40.0)
-			var ds := 3.0 * m * (1.4 if lv >= 2 else 1.0) * (1.5 if br == 1 else 1.0)
+			var aim := 0.0   # 扫动的中心会偏向最近的敌人（最多偏 35°）
+			var tg0 = s.nearest(pos, b.enemies.list)
+			if tg0 != null:
+				aim = clampf(wrapf((tg0.pos - pos).angle() + PI / 2.0, -PI, PI), -deg_to_rad(35.0), deg_to_rad(35.0))
+			var sw := sin(b.fams.t * spd) * deg_to_rad(18.0)
+			var ds := 11.0 * m * (1.4 if lv >= 2 else 1.0) * (1.5 if br == 1 else 1.0)
 			var ws := 7.0 if br == 1 else 4.0
-			b.fams.beam(pos + Vector2(0, -10), -PI / 2.0 + sw, ws, ds)
+			b.fams.beam(pos + Vector2(0, -10), -PI / 2.0 + aim + sw, ws, ds)
 			if br == 0:
-				b.fams.beam(pos + Vector2(0, -10), -PI / 2.0 - sw, ws, ds)
+				b.fams.beam(pos + Vector2(0, -10), -PI / 2.0 + aim - sw, ws, ds)
 			return 0.1
 		"knife":
 			var n4 := 2 if lv < 2 else 4
 			for i in n4:
 				var side3 := (i % 2) * 2 - 1
 				var a4 := -PI / 2.0 + side3 * (0.42 + 0.4 * (i / 2))
-				var ks := s.spawn("knife", pos + Vector2(side3 * 4, -4), Vector2.from_angle(a4) * 250.0, 6.0 * m * (1.3 if br == 0 else 1.0), {"bounce": 4 if br == 0 else 2, "rot": true, "life": 4.0, "pierce": 2 if br == 1 else 0})
+				var ks := s.spawn("knife", pos + Vector2(side3 * 4, -4), Vector2.from_angle(a4) * 250.0, 10.0 * m * (1.3 if br == 0 else 1.0), {"bounce": 4 if br == 0 else 2, "rot": true, "life": 4.0, "pierce": 2 if br == 1 else 0})
 				b.fams.knife_crit(ks)
 			return 0.32
 		"knife_phantom":   # 停在自机前方的半圆上，攒够一轮由 FamSys 一起射出
@@ -129,16 +135,16 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			ps.vel = Vector2.from_angle(ang) * 0.001
 			b.fams.knife_crit(ps)
 			b.fams.phantom.append(ps)
-			return 0.15 * (0.7 if G.has("kn_watch") else 1.0)
+			return (0.15 if lv < 2 else 0.12) * (0.7 if G.has("kn_watch") else 1.0)
 		"bat":
 			var n5 := (1 if lv < 2 else 2) * (2 if G.has("oozora") else 1) * (2 if b.fams.bat_frenzy > 0.0 else 1)
 			for i in n5:
 				var a5 := -PI / 2.0 + randf_range(-0.9, 0.9)
-				s.spawn("bat", pos + Vector2(0, -4), Vector2.from_angle(a5) * 150.0, 6.0 * m * track * (1.5 if br == 1 else 1.0), {"homing": 7.0, "charge": 0.008 if br == 0 else 0.004, "big": br == 1})
+				s.spawn("bat", pos + Vector2(0, -4), Vector2.from_angle(a5) * 150.0, (6.0 if lv < 2 else 4.6) * m * track * (1.5 if br == 1 else 1.0), {"homing": 7.0, "charge": 0.008 if br == 0 else 0.004, "big": br == 1})
 			return 0.3
 		"bat_vamp":
 			for i in (2 if b.fams.bat_frenzy > 0.0 else 1):
-				s.spawn("bat", pos + Vector2(i * 8 - 4, -4), Vector2.from_angle(-PI / 2.0 + randf_range(-0.6, 0.6)) * 110.0, 12.0 * m * (1.5 if lv >= 2 else 1.0), {"homing": 4.0, "big": true, "radius": 6.0, "vamp": true, "burn": 6.0 * m if br == 1 else 0.0})
+				s.spawn("bat", pos + Vector2(i * 8 - 4, -4), Vector2.from_angle(-PI / 2.0 + randf_range(-0.6, 0.6)) * 110.0, 15.0 * m * (1.5 if lv >= 2 else 1.0), {"homing": 4.0, "big": true, "radius": 6.0, "vamp": true, "burn": 6.0 * m if br == 1 else 0.0})
 			return 0.8
 		"bat_swarm":
 			var n9 := int(5 * (1.5 if lv >= 2 else 1.0) * (1.5 if br == 0 else 1.0)) * (2 if b.fams.bat_frenzy > 0.0 else 1)
@@ -148,22 +154,22 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 		"fire":
 			var n6: int = [0, 1, 2, 2][lv] + (1 if br == 1 else 0)
 			for i in n6:
-				var a6: float = -PI / 2.0 + randf_range(-0.12, 0.12) + (0.0 if n6 == 1 else (i - (n6 - 1) / 2.0) * 0.24)
-				s.spawn("fire", pos + Vector2(0, -6), Vector2.from_angle(a6) * 210.0, 3.0 * m, {"burn": (16.0 if br == 0 else 8.0) * m})
+				var a6: float = -PI / 2.0 + randf_range(-0.12, 0.12) + (0.0 if n6 == 1 else (i - (n6 - 1) / 2.0) * 0.13)
+				s.spawn("fire", pos + Vector2(0, -6), Vector2.from_angle(a6) * 210.0, 6.0 * m, {"burn": (24.0 if br == 0 else 12.0) * m})
 			return 0.35
 		"fire_bird":
 			for i in (2 if br == 1 else 1):
 				var off5 := 0.0 if br != 1 else (i * 2 - 1) * 14.0
-				s.spawn("fire", pos + Vector2(off5, -8), Vector2(0, -170.0), 10.0 * m * (1.5 if lv >= 2 else 1.0), {"burn": 10.0 * m, "pierce": 99, "big": true, "radius": 6.0, "trail": true, "life": 3.0})
+				s.spawn("fire", pos + Vector2(off5, -8), Vector2(0, -170.0), 16.0 * m * (1.5 if lv >= 2 else 1.0), {"burn": 14.0 * m, "pierce": 99, "big": true, "radius": 6.0, "trail": true, "life": 3.0})
 			return 1.1
 		"ice":
 			var n7: int = [0, 1, 2, 2][lv] + (1 if br == 1 else 0)
 			for i in n7:
 				var off3: float = 0.0 if n7 == 1 else (i - (n7 - 1) / 2.0) * 10.0
-				s.spawn("ice", pos + Vector2(off3, -6), Vector2(off3 * 1.5, -220.0), 5.0 * m * (1.5 if br == 0 else 1.0), {"slow": 2.0, "frost": 1})
+				s.spawn("ice", pos + Vector2(off3, -6), Vector2(0, -220.0), 7.0 * m * (1.5 if br == 0 else 1.0), {"slow": 2.0, "frost": 1})
 			return 0.3
 		"ice_lance":
-			s.spawn("ice", pos + Vector2(0, -8), Vector2(0, -300.0), 6.0 * m * (1.5 if lv >= 2 else 1.0), {"slow": 1.5, "frost": 4 if br == 1 else 2, "pierce": 99 if br == 0 else 3, "rot": true, "big": true})
+			s.spawn("ice", pos + Vector2(0, -8), Vector2(0, -300.0), 11.0 * m * (1.5 if lv >= 2 else 1.0), {"slow": 1.5, "frost": 4 if br == 1 else 2, "pierce": 99 if br == 0 else 3, "rot": true, "big": true})
 			return 0.4
 		"ice_mist":
 			return 0.5   # 由 FamSys 处理
@@ -175,7 +181,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 				var dir := Vector2.UP
 				if target != null:
 					dir = (target.pos - dp).normalized()
-				s.spawn("needle", dp, dir * 280.0, 4.0 * m, {"pierce": 2 if br == 1 else 0, "rot": true})
+				s.spawn("needle", dp, dir * 280.0, 6.0 * m, {"pierce": 2 if br == 1 else 0, "rot": true})
 			if br == 0:   # 冲锋：每 4 秒一次大伤害
 				w["dash"] = w.get("dash", 0) + 1
 				if w.dash >= int(4.0 / (0.45 if lv < 2 else 0.3)):
@@ -194,7 +200,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 				return 0.5
 			var e2 = alive[randi() % alive.size()]
 			var hw := 11.0 if br == 0 else 7.0
-			var d4 := 45.0 * m * (1.8 if br == 0 else 1.0)
+			var d4 := 60.0 * m * (1.8 if br == 0 else 1.0)
 			s.add_zone(e2.pos.x, hw, 0.5, d4, e2.pos.y)
 			if br == 1:   # 分柱
 				for sx in [-24.0, 24.0]:
@@ -209,12 +215,12 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 				var crit: bool = mult >= 2.0
 				b.fams.on_moon(crit)
 				var a7 := -PI / 2.0 + randf_range(-0.3, 0.3)
-				s.spawn("moon", pos + Vector2(0, -6), Vector2.from_angle(a7) * 200.0, 6.0 * m * mult, {"curve": randf_range(-1.6, 1.6), "radius": 8.0 if mult >= 5.0 else 5.0, "crit": crit})
+				s.spawn("moon", pos + Vector2(0, -6), Vector2.from_angle(a7) * 200.0, 3.8 * m * mult, {"curve": randf_range(-0.7, 0.7), "homing": 0.8, "radius": 8.0 if mult >= 5.0 else 5.0, "crit": crit})
 			return 0.28
 		"moon_wave":
 			var crit2: bool = randf() < 0.1 + 0.08 * b.fams.luck
 			b.fams.on_moon(crit2)
-			var ws2 := s.spawn("moon", pos + Vector2(0, -6), Vector2(0, -200.0), 5.0 * m * (1.4 if lv >= 2 else 1.0) * (1.4 if br == 0 else 1.0) * (3.0 if crit2 else 1.0), {"wave": 2.6 if br == 0 else 1.8, "crit": crit2, "radius": 6.0 if crit2 else 4.0})
+			var ws2 := s.spawn("moon", pos + Vector2(0, -6), Vector2(0, -200.0), 7.5 * m * (1.4 if lv >= 2 else 1.0) * (1.7 if br == 0 else 1.0) * (3.0 if crit2 else 1.0), {"wave": 2.6 if br == 0 else 1.8, "crit": crit2, "radius": 6.0 if crit2 else 4.0})
 			if crit2 and br == 1:
 				ws2.split_mod = true
 			return 0.24
@@ -222,7 +228,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			var alive2: Array = b.enemies.list.filter(func(e): return not e.dead and e.pos.y > 4)
 			if alive2.is_empty():
 				return 0.3
-			var d3 := 6.0 * m * (1.5 if br == 0 else 1.0)
+			var d3 := 4.5 * m * (1.5 if br == 0 else 1.0)
 			for i in (1 if lv < 2 else 2):
 				var e3 = alive2[randi() % alive2.size()]
 				var side4 := -1.0 if randf() < 0.5 else 1.0
@@ -237,7 +243,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			var alive3: Array = b.enemies.list.filter(func(e): return not e.dead and e.pos.y > 4)
 			if alive3.is_empty():
 				return 0.3
-			var d5 := 4.5 * m * (1.5 if lv >= 2 else 1.0)
+			var d5 := 3.8 * m * (1.5 if lv >= 2 else 1.0)
 			for i in (2 if br == 0 else 1):
 				var e4 = alive3[randi() % alive3.size()]
 				var gp2: Vector2 = Vector2(e4.pos.x, maxf(6.0, e4.pos.y - 42.0))

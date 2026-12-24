@@ -29,6 +29,7 @@ class Enemy:
 	var phases := []
 	var phase_i := 0
 	var pt := 0.0
+	var spell_t := 0.0    # 符卡已用时间：限时用，不受减速、定身影响（pt 只管弹幕节奏）
 	var tm := {}
 	var pause := 0.0
 	var target: Vector2
@@ -77,6 +78,7 @@ class Enemy:
 		max_hp = phases[phase_i].hp * hp_mult
 		hp = max_hp
 		pt = 0.0
+		spell_t = 0.0
 		tm.clear()
 		pause = 1.2
 		burn_t = 0.0
@@ -84,7 +86,7 @@ class Enemy:
 	## 有名字的符卡限时（秒）；没名字的普通攻击不限时
 	func time_limit() -> float:
 		if phases[phase_i].name == "":
-			return 0.0
+			return 60.0   # 没名字的阶段也有时限，免得打不动时拖上几分钟
 		return phases[phase_i].get("time", 45.0)
 
 	func phase_name() -> String:
@@ -185,6 +187,15 @@ func tick(dt: float, battle) -> void:
 			if e.dead:
 				continue
 		var edt := dt
+		if e.is_boss and e.pause > 0.0:   # 出场、换符卡的无敌时间不受减速和定身影响，否则会被拉长
+			e.stun_t = 0.0
+			e.slow_t = 0.0
+		elif e.is_boss:
+			e.spell_t += battle.ts_real if battle.timestop > 0.0 else dt
+			var lim: float = e.time_limit()
+			if lim > 0.0 and e.spell_t >= lim and battle.state == "play":   # 放在定身判断之前，定住也照样到时
+				battle.on_spell_timeout(e)
+				continue
 		e.frozen_t -= dt
 		if e.stun_t > 0.0:   # 定身 / 冻住：不动也不攻击
 			e.stun_t -= dt
@@ -330,10 +341,6 @@ func _tick_boss(e: Enemy, dt: float, battle) -> void:
 	if Pat.every(e, "_mv", 3.6, dt):
 		e.target = Vector2(randf_range(45, G.FIELD_W - 45), randf_range(48, 82))
 	e.pt += dt
-	var lim: float = e.time_limit()
-	if lim > 0.0 and e.pt >= lim and battle.state == "play":
-		battle.on_spell_timeout(e)
-		return
 	Pat.boss(e, e.phases[e.phase_i].pat, dt, battle)
 
 ## 下方的隙间预警：闪烁的裂缝 + 红色感叹号 + 冲出路线

@@ -132,8 +132,8 @@ func tick(dt: float) -> void:
 		if p.speed_s > 50.0 and tail_cd <= 0.0:
 			tail_cd = 0.07
 			var big: bool = tw.lv >= 2
-			b.shots.spawn("star", p.position + Vector2(0, 6), Vector2(0, -60.0) if G.br("star_tail") == 1 else Vector2(0, 0.01),
-				(6.0 if big else 4.0) * G.dmg_mult(), {"pierce": 99, "life": 2.0 if G.br("star_tail") == 0 else 1.0, "radius": 5.0 if big else 4.0})
+			b.shots.spawn("star", p.position + Vector2(0, 6), Vector2(0, -95.0), (7.5 if big else 5.0) * G.dmg_mult(),
+				{"pierce": 99 if G.br("star_tail") == 0 else 2, "life": 5.0 if G.br("star_tail") == 0 else 2.6, "homing": 0.9 if G.br("star_tail") == 1 else 0.0, "radius": 5.0 if big else 4.0, "src": "star_tail"})
 	# 使魔
 	_tick_familiars(dt, play)
 	# 御柱：墙
@@ -162,7 +162,7 @@ func _orb_specs() -> Array:
 	var wm = G.weapon("yinyang_meteor")
 	if wm != null:
 		for i in (2 if G.br("yinyang_meteor") == 0 else 1):
-			out.append({"kind": "met", "r": 6.0, "dmg": 30.0, "orbit": 22.0, "spd": 3.5, "every": 3.0 if wm.lv < 2 else 2.0})
+			out.append({"kind": "met", "r": 6.0, "dmg": 50.0, "orbit": 22.0, "spd": 3.5, "every": 3.0 if wm.lv < 2 else 2.0})
 	return out
 
 func _tick_orbs(dt: float, play: bool) -> void:
@@ -230,7 +230,7 @@ func _tick_orbs(dt: float, play: bool) -> void:
 				if not bl.dead and bl.pos.distance_squared_to(o.pos) < (bl.r + reach) * (bl.r + reach):
 					bl.dead = true
 					b.bullets._van(bl)
-					o.cd = 0.0 if (G.has("yy_spin") and yy_after > 0.0) else (0.15 if sp.kind == "big" else 0.3)
+					o.cd = 0.0 if (G.has("yy_spin") and yy_after > 0.0) else (0.12 if sp.kind == "big" else 0.2)
 					_on_orb_clear(bl.pos)
 					break
 
@@ -238,6 +238,8 @@ func _on_orb_clear(pos: Vector2) -> void:
 	b.fx.spark(pos, Color(1, 0.75, 0.7))
 	b.fx.burst(pos, Color(1, 1, 1), 4, 10.0)
 	Au.sfx("graze", -8.0, 0.0, 1.0 + minf(1.0, yy_cnt / float(yy_need())) * 0.8)   # 越接近门槛音越高
+	if b.state == "play":   # 消掉的弹化成小阴阳弹飞向敌人
+		b.shots.spawn("orb", pos, Vector2.from_angle(-PI / 2.0 + randf_range(-0.8, 0.8)) * 170.0, 14.0 * G.dmg_mult(), {"homing": 9.0, "radius": 3.0, "life": 2.0, "src": "yy_return"})
 	if G.has("yy_p") and randf() < 0.06:
 		b.items.drop_power(pos, 1)
 	if G.has("yy_epic") and yy_after > 0.0:
@@ -287,7 +289,7 @@ func _tick_yy_skill(dt: float) -> void:
 
 # ---------------------------------------------------------------- 镭射：射线
 ## 从 from 沿 ang 发出的射线，宽 width，打到的敌人受到伤害；返回是否打中
-func beam(from: Vector2, ang: float, width: float, dmg: float, col := Color(0.9, 1.0, 1.0), fam_laser := true, attach := true) -> bool:
+func beam(from: Vector2, ang: float, width: float, dmg: float, col := Color(0.9, 1.0, 1.0), fam_laser := true, attach := true, length := 420.0) -> bool:
 	var dir := Vector2.from_angle(ang)
 	var hit := false
 	b.dmg_src = b.shots.src if b.shots.src != "" else "familiar"
@@ -296,7 +298,7 @@ func beam(from: Vector2, ang: float, width: float, dmg: float, col := Color(0.9,
 			continue
 		var rel: Vector2 = e.pos - from
 		var along := rel.dot(dir)
-		if along <= 0.0:
+		if along <= 0.0 or along > length:
 			continue
 		if absf(rel.cross(dir)) < width / 2.0 + e.radius:
 			e.hurt(dmg, b)
@@ -304,18 +306,30 @@ func beam(from: Vector2, ang: float, width: float, dmg: float, col := Color(0.9,
 			if randf() < 0.25:
 				b.fx.spark(from + dir * along, Color(0.7, 0.95, 1))
 	# 自机发出的射线记录相对自机的偏移，每帧跟着自机画（否则移动时会拖在后面、一跳一跳）
-	b.player.beams.append([from - b.player.position if attach else from, ang, width, 0.12, col, attach])
+	b.player.beams.append([from - b.player.position if attach else from, ang, width, 0.12, col, attach, length])
 	if hit and fam_laser:
 		heat_hit = true
 	return hit
+
+## 会在屏幕左右边缘折回一次的射线（斜射镭射）
+func beam_bounce(from: Vector2, ang: float, width: float, dmg: float) -> void:
+	var dir := Vector2.from_angle(ang)
+	var wall := G.FIELD_W if dir.x > 0.0 else 0.0
+	var along := (wall - from.x) / dir.x
+	beam(from, ang, width, dmg, Color(0.9, 1.0, 1.0), true, true, along)
+	beam(from + dir * along, PI - ang, width, dmg, Color(1.0, 0.92, 1.0), true, false)
 
 func heat_mult() -> float:
 	return 1.0 + heat * 0.25
 
 # ---------------------------------------------------------------- 星屑
 func meteor(n: int, pierce_all := false) -> void:
+	var alive: Array = b.enemies.list.filter(func(e): return not e.dead)
 	for i in n:
-		var s = b.shots.spawn("star", Vector2(randf_range(10, G.FIELD_W - 10), -10 - i * 8.0), Vector2(randf_range(-25, 25), 240.0), 14.0 * G.dmg_mult(), {"pierce": 99 if pierce_all else 3, "radius": 6.0})
+		var mx := randf_range(10, G.FIELD_W - 10)
+		if not alive.is_empty() and i % 3 != 2:   # 三分之二砸向敌人头顶，其余随机
+			mx = clampf(alive[randi() % alive.size()].pos.x + randf_range(-16, 16), 6.0, G.FIELD_W - 6.0)
+		var s = b.shots.spawn("star", Vector2(mx, -10 - i * 8.0), Vector2(randf_range(-8, 8), 240.0), 14.0 * G.dmg_mult(), {"src": "meteor", "pierce": 99 if pierce_all else 3, "radius": 6.0})
 		if G.br("starmap") == 1:
 			s.split_mod = true
 
@@ -379,7 +393,8 @@ func _tick_familiars(dt: float, play: bool) -> void:
 	fam_bomb_t -= dt
 	if not play:
 		return
-	var m: float = G.familiar_dmg() * (1.0 + 0.1 * G.run.power + 0.05 * G.spirit_lv) * (1.5 if (fam_stay and G.has("fm_array")) else 1.0)
+	var base: float = G.familiar_dmg() * (1.5 if (fam_stay and G.has("fm_array")) else 1.0)
+	var m: float = base * G.dmg_mult()
 	var fw = G.weapon("familiar")
 	var copy_id: String = fw.get("copy", "") if (fw != null and G.br("familiar") == 1) else ""
 	for i in mini(n, p.fams.size()):
@@ -392,7 +407,7 @@ func _tick_familiars(dt: float, play: bool) -> void:
 			continue
 		if copy_id != "" and G.weapon(copy_id) != null:
 			var cw: Dictionary = G.weapon(copy_id).duplicate()
-			fam_cds[i] = Weapons.fire_at(cw, p, b, fp, 0.4 * m / 5.0) * 1.2
+			fam_cds[i] = Weapons.fire_at(cw, p, b, fp, 0.4 * base / 5.0) * 1.2
 		elif G.run.char == "marisa":   # 初始攻击的削弱版：细镭射
 			beam(fp, -PI / 2.0, 2.0, m * 0.45, Color(1, 0.95, 0.8), false, false)
 			fam_cds[i] = 0.1
@@ -432,7 +447,7 @@ func pillar_land(x: float, y: float, hw: float) -> void:
 
 func _tick_walls(dt: float, play: bool) -> void:
 	var m: float = G.dmg_mult() * (1.4 if G.has("pl_yasaka") else 1.0)
-	b.dmg_src = "pillar_side"
+	b.dmg_src = "pillar_side" if G.weapon("pillar_side") != null else "wall"
 	# 横扫御柱
 	var ws = G.weapon("pillar_side")
 	if ws != null and play:
@@ -447,8 +462,8 @@ func _tick_walls(dt: float, play: bool) -> void:
 				var hl := 40.0 * (1.5 if G.br("pillar_side") == 1 else 1.0)
 				var r := Rect2(clampf(e.pos.x - hl, 0, G.FIELD_W - hl * 2), e.pos.y + 18.0, hl * 2.0, 10.0)
 				for en in b.enemies.list:
-					if not en.dead and r.grow(12.0).has_point(en.pos):
-						en.hurt(36.0 * m * (1.6 if ws.lv >= 2 else 1.0), b)
+					if not en.dead and r.grow(26.0).has_point(en.pos):   # 柱子横在目标下方 18 处，判定要够到目标本身
+						en.hurt(48.0 * m * (1.6 if ws.lv >= 2 else 1.0), b)
 				add_wall(r, "beam")
 				b.shake = maxf(b.shake, 0.1)
 				Au.sfx("hit", -2.0)
@@ -461,7 +476,7 @@ func _tick_walls(dt: float, play: bool) -> void:
 			var tg = b.shots.nearest(b.player.position, b.enemies.list)
 			if tg != null:
 				var y: float = tg.pos.y + 10.0
-				var dps: float = 14.0 * (1.6 if wr.lv >= 2 else 1.0) * (2.0 if G.br("shimenawa") == 0 else 1.0)
+				var dps: float = 20.0 * (1.6 if wr.lv >= 2 else 1.0) * (2.0 if G.br("shimenawa") == 0 else 1.0)
 				add_wall(Rect2(clampf(tg.pos.x - 36.0, 0, G.FIELD_W - 72.0), y - 2.0, 72.0, 5.0), "rope", 3.0, 3.0 if G.br("shimenawa") == 1 else 1.0, dps)
 	# 挡弹 + 注连绳的持续伤害
 	var charge := 0.004 * (2.0 if G.has("pl_yasaka") else 1.0)
@@ -572,7 +587,7 @@ func on_bat_hit(d: float, vamp: bool) -> void:
 			b.fx.text(b.player.position + Vector2(0, -22), "增殖！", Color(1, 0.4, 0.5))
 			Au.sfx("phase", -6.0)
 			if G.has("bt_epic"):
-				b.player.guard = true
+				b.player.guard_bat = true
 	if vamp and not vamp_used:
 		vamp_acc += d
 		var need := 350.0 * pow(1.55, G.run.chapter - 1) * (0.6 if G.br("bat_vamp") == 0 else 1.0)
@@ -586,7 +601,7 @@ func _tick_bats(dt: float) -> void:
 	if bat_frenzy > 0.0:
 		bat_frenzy -= dt
 		if bat_frenzy <= 0.0 and G.has("bt_epic"):
-			b.player.guard = false
+			b.player.guard_bat = false
 
 # ---------------------------------------------------------------- 冰
 func add_frost(e, n: int) -> void:
@@ -610,12 +625,18 @@ func _tick_ice(dt: float, play: bool) -> void:
 	var r := mist_radius()
 	if r <= 0.0 or not play:
 		return
+	for bl in b.bullets.list:   # 雾里的敌弹慢 30%
+		if not bl.dead and bl.pos.distance_squared_to(b.player.position) < r * r:
+			bl.pos -= bl.vel * dt * 0.3
 	mist_cd -= dt
 	if mist_cd > 0.0:
 		return
 	mist_cd = 0.5
 	var pp: Vector2 = b.player.position
 	b.dmg_src = "ice_mist"
+	if not b.enemies.list.is_empty():   # 寒雾里凝出的冰晶，自己飞向敌人
+		for i in (2 if G.br("ice_mist") == 1 else 1):
+			b.shots.spawn("ice", pp + Vector2.from_angle(randf() * TAU) * r * 0.7, Vector2(0, -150.0), (8.0 if G.weapon("ice_mist").lv < 2 else 12.0) * G.dmg_mult(), {"homing": 6.0, "frost": 1, "slow": 1.0, "src": "ice_mist"})
 	for en in b.enemies.list:
 		if not en.dead and en.pos.distance_to(pp) < r + en.radius:
 			en.hurt(6.0 * G.dmg_mult(), b)

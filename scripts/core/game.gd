@@ -9,6 +9,8 @@ const DIFF_SPEED := 1.25    # 敌弹速度
 const DIFF_RATE := 1.3      # 敌人射击频率
 const DIFF_HP := 1.2        # 杂鱼血量
 const DIFF_BOSS_HP := 1.25  # 精英/Boss 血量
+const BOSS_HP_CH := [1.45, 1.6, 1.7, 1.3]   # 章末 Boss 血量再乘（第 1～4 章）
+const ELITE_HP := 1.3       # 精英血量再乘
 
 var touch_mode := false  # 手机/平板为 true（决定是否启用松手慢动作）
 var bot := false         # 自动测试模式
@@ -406,7 +408,7 @@ func familiar_count() -> int:
 
 func familiar_dmg() -> float:
 	var fw = weapon("familiar")
-	return (1.3 if fw != null and fw.lv >= 2 else 1.0) * 5.0 * (1.3 if has("hourai") else 1.0) * (1.0 + 0.1 * run.power + 0.05 * spirit_lv)
+	return (1.3 if fw != null and fw.lv >= 2 else 1.0) * 5.0 * (1.3 if has("hourai") else 1.0)   # 威力等加成由 dmg_mult() 统一乘
 
 ## 符卡槽：以「格」为单位，默认最多存 2 格
 func bomb_max() -> int:

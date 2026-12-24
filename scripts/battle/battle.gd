@@ -276,7 +276,7 @@ func _tick_waves(dt: float) -> void:
 	while not pending.is_empty() and pending[0].t <= wave_t:
 		var s: Dictionary = pending.pop_front()
 		if s.has("boss"):
-			boss = enemies.spawn_boss(s.boss, hp_mult)
+			boss = enemies.spawn_boss(s.boss, hp_mult * (G.BOSS_HP_CH[clampi(G.run.chapter - 1, 0, 3)] if kind == "boss" else G.ELITE_HP))
 			if boss.phase_name() != "":
 				spell_bg.declare()
 			G.see(Db.BOSSES[s.boss].tex.trim_prefix("c_"))
@@ -501,12 +501,16 @@ func _spell_result(ph: Dictionary) -> void:
 func player_hit() -> void:
 	if player.invuln > 0.0 or state != "play" or G.dev_god:
 		return
-	if player.guard:
-		player.guard = false
-		player.guard_cd = 12.0
+	if player.guard or player.guard_bat:
+		var by_bat: bool = player.guard_bat
+		if by_bat:
+			player.guard_bat = false
+		else:
+			player.guard = false
+			player.guard_cd = 12.0
 		player.invuln = 1.0
 		bullets.clear_near(player.position, 45.0, fx)
-		fx.text(player.position + Vector2(0, -16), "不夜城！" if fams.bat_frenzy > 0.0 else "不动明王！", Color(0.6, 0.95, 1.0))
+		fx.text(player.position + Vector2(0, -16), "不夜城！" if by_bat else "不动明王！", Color(0.6, 0.95, 1.0))
 		return
 	if G.has("fr_fujiwara"):
 		fams.fujiwara()

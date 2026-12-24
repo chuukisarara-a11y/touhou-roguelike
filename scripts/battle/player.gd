@@ -20,6 +20,7 @@ var fams := []          # 使魔：[pos, eat_cd]
 var fam_cd := 0.0
 var speed_s := 99.0     # 平滑后的移动速度
 var focus_t := 0.0
+var guard_bat := false  # 「不夜城」的蝙蝠护盾
 var guard := false      # 「不动明王」的护盾
 var guard_cd := 0.0
 var trail_cd := 0.0
@@ -110,7 +111,7 @@ func _draw() -> void:
 			draw_texture(st, Vector2.from_angle(orb_ang * 0.8 + TAU * i / 4.0) * 20.0 - st.get_size() / 2.0)
 	if G.focus_on:
 		draw_arc(Vector2.ZERO, 7.0, 0, TAU, 20, Color(1, 1, 1, 0.35), 1.0)
-	if guard:
+	if guard or guard_bat:
 		draw_arc(Vector2.ZERO, 11.0, 0, TAU, 24, Color(0.5, 0.95, 1.0, 0.9), 1.5)
 	var ft := G.tex("doll")
 	for fm in fams.slice(0, G.familiar_count()):

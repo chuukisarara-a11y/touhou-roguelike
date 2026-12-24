@@ -31,7 +31,7 @@ func _ready() -> void:
 	var content: Control = sc.content
 	var y := 0.0
 	if _tab == "img":
-		var names := list_names("res://assets/sprites", ".png")
+		var names := list_names("res://assets/sprites", ".png").filter(func(nm): return load("res://assets/sprites/%s.png" % nm) != null)   # 只剩 .import 没有图的跳过
 		for i in names.size():
 			var cx := 4 + (i % 4) * 48
 			var cy := (i / 4) * 62

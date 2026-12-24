@@ -20,7 +20,7 @@ func _ready() -> void:
 	rs.texture = G.tex("c_rinnosuke")
 	rs.position = Vector2(18, 44)
 	add_child(rs)
-	var g := UI.label(self, "霖之助：「%s」" % GREET[G.rng.randi_range(0, GREET.size() - 1)], 34, 10, Color(0.85, 0.85, 0.98), 36, G.FIELD_W - 42)
+	var g := UI.label(self, "「%s」" % GREET[G.rng.randi_range(0, GREET.size() - 1)], 34, 10, Color(0.85, 0.85, 0.98), 36, G.FIELD_W - 42)
 	g.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_stock()
 	for i in TABS.size():
