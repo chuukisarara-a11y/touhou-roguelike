@@ -560,7 +560,18 @@ func _apply_hit(after_window := false) -> void:
 		return
 	G.run.hearts -= 1
 	if G.run.hearts <= 0:
-		if G.has("elixir") and not G.run.revived:
+		if G.has("fr_epic") and G.run.get("phx_ch", 0) != G.run.chapter:   # 浴火重生：每章一次
+			G.run["phx_ch"] = G.run.chapter
+			G.run.hearts = 1
+			player.invuln = maxf(player.invuln, 2.5)
+			bullets.clear_all(fx)
+			for en in enemies.list:
+				if not en.dead:
+					en.burn_t = 3.0
+					en.burn_dps = maxf(en.burn_dps, 20.0 * G.dmg_mult())
+			fx.burst(player.position, Color(1, 0.5, 0.2), 40, 90.0)
+			fx.text(player.position + Vector2(0, -16), "浴火重生！", Color(1, 0.7, 0.3))
+		elif G.has("elixir") and not G.run.revived:
 			G.run.revived = true
 			G.run.hearts = 2
 			fx.text(player.position + Vector2(0, -16), "蓬莱之药！", Color(1, 0.9, 0.5))

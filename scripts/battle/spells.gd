@@ -14,6 +14,13 @@ static func ring(b, pos: Vector2, n: int, spd: float, off: float, shape: int, co
 		out.append(shot(b, pos, off + TAU * i / n, spd, shape, col))
 	return out
 
+## 方形的弹圈：每边 n 颗，速度按到中心的距离放大，张开后仍是正方形
+static func square(b, pos: Vector2, n: int, spd: float, rot: float, shape: int, col: int) -> void:
+	for side in 4:
+		for i in n:
+			var v := Vector2(1.0, -1.0 + 2.0 * i / n).rotated(rot + PI / 2.0 * side)
+			b.bullets.add(pos + v * 8.0, v * spd, shape, col)
+
 static func fan(b, pos: Vector2, base: float, n: int, spread: float, spd: float, shape: int, col: int) -> Array:
 	var out := []
 	for i in n:
@@ -411,6 +418,9 @@ static func run(e, id: String, dt: float, b) -> void:
 						3: b.bullets.add(Vector2(f * G.FIELD_W, -4), Vector2(0, 30), 6, 3)
 			if every(e, "b", 1.0, dt):
 				ring(b, P, 16, 50.0, t * 0.8, 5, 4)
+			if every(e, "sq", 4.4, dt):   # 四层方形结界，一层套一层地转着向外张开
+				for k in 4:
+					square(b, P, 6, 26.0 + 9.0 * k, t * 0.5 + k * PI / 8.0, 6, [4, 1, 3, 0][k])
 		"yuk2":  # 结界「光与暗的网目」：左右交叉的激光织成网，网眼里飞出蝴蝶
 			if every(e, "_las", 3.4, dt):
 				# 每轮随机角度和偏移，从屏幕上下全范围织出整张网；网会缓慢平移
@@ -427,6 +437,9 @@ static func run(e, id: String, dt: float, b) -> void:
 					y += gap
 			if every(e, "a", 0.4, dt):
 				fan(b, P, aim(b, P) + randf_range(-0.3, 0.3), 3, 0.5, 66.0, 5, 4 if randf() < 0.5 else 1)
+			if every(e, "r", 1.7, dt):   # 光与暗：黑白两圈米粒反向错开
+				ring(b, P, 18, 44.0, t, 2, 6)
+				ring(b, P, 18, 36.0, -t, 2, 4)
 		"yuk3":  # 「弹幕结界」：围绕自机出现的弹环向内收拢（留缺口）；紫的双螺旋蝴蝶
 			if every(e, "a", 2.2, dt):
 				var pp: Vector2 = b.player.position
@@ -438,6 +451,11 @@ static func run(e, id: String, dt: float, b) -> void:
 					var a7 := off5 + TAU * i / 32.0
 					var bl = b.bullets.add(pp + Vector2.from_angle(a7) * 130.0, Vector2.from_angle(a7 + PI) * 42.0, 0, 4 if i % 2 == 0 else 1)
 					hold(bl, 0.5)
-			if every(e, "b", 0.1, dt):
-				shot(b, P, t * 2.0, 58.0, 5, 4)
-				shot(b, P, -t * 2.0 + PI, 58.0, 5, 3)
+			var arms: int = 1 if e.hp > e.max_hp * 0.5 else 2   # 体力过半后螺旋翻倍
+			if every(e, "b", 0.12, dt):
+				for k in arms:
+					shot(b, P, t * 2.0 + PI * k, 58.0, 5, 4)
+					shot(b, P, -t * 2.0 + PI + PI * k, 58.0, 5, 3)
+			if every(e, "c", 3.0, dt):   # 大弹慢慢铺开的底阵
+				ring(b, P, 12, 30.0, t * 0.7, 1, 1)
+				ring(b, P, 24, 38.0, t * 0.7, 0, 6)

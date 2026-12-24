@@ -37,6 +37,7 @@ class Shot:
 	var dead := false
 	var age := 0.0
 	var life := 3.0
+	var cut := 0          # 破魔矢：还能击碎几发敌弹
 	var hit_ids := {}
 	var src := ""         # 来自哪张攻符（只用于自动测试统计伤害占比）
 
@@ -56,6 +57,8 @@ func spawn(kind: String, pos: Vector2, vel: Vector2, dmg: float, opts := {}) -> 
 	s.src = src if src != "" else kind
 	for k in opts:
 		s.set(k, opts[k])
+	if G.nd_full and kind == "needle" and G.has("nd_epic"):
+		s.cut = 2
 	if not ctx.is_empty():
 		if ctx.has("pierce"):
 			s.pierce += 2
@@ -145,6 +148,7 @@ func tick(dt: float, battle) -> void:
 				else:
 					s.dead = true
 					break
+	_cut_bullets(battle)
 	list = list.filter(func(s): return not s.dead)
 	for z in zones:
 		z[2] -= dt
@@ -163,6 +167,23 @@ func tick(dt: float, battle) -> void:
 		g[1] -= dt
 	gaps = gaps.filter(func(g): return g[1] > 0.0)
 	queue_redraw()
+
+## 破魔矢：针碰到敌弹就把它击碎。隔两帧分批检查，弹多时也不卡
+var _cut_i := 0
+func _cut_bullets(battle) -> void:
+	_cut_i = (_cut_i + 1) % 3
+	var bl: Array = battle.bullets.list
+	for i in range(_cut_i, list.size(), 3):
+		var s = list[i]
+		if s.cut <= 0 or s.dead:
+			continue
+		for k in bl:
+			if not k.dead and absf(k.pos.x - s.pos.x) < 5.0 and absf(k.pos.y - s.pos.y) < 11.0:
+				k.dead = true
+				battle.bullets._van(k)
+				s.cut -= 1
+				if s.cut <= 0:
+					break
 
 func _on_hit(s: Shot, e, battle) -> void:
 	battle.fx.spark(s.pos)

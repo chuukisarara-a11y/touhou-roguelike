@@ -34,6 +34,11 @@ func _process(dt: float) -> void:
 			b.fams.yy_cnt = 999; b.fams.rf_hits = 999
 		if t > 3.0 and t < 3.05 and OS.get_cmdline_user_args().has("--toggle"):
 			b.fams.toggle_familiars()
+		if t > 3.2 and G.dev_god and OS.get_cmdline_user_args().has("--die"):   # 试复活类效果
+			G.dev_god = false
+			G.run.hearts = 1
+			b._apply_hit()
+			print("HEARTS ", G.run.hearts, " state ", b.state)
 	for k in [3.4, 5.5]:
 		if n == [3.4, 5.5].find(k) and t > k:
 			n += 1

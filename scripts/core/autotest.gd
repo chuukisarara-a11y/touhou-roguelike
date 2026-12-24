@@ -29,6 +29,8 @@ func _ready() -> void:
 
 func _process(dt: float) -> void:
 	var real := dt / Engine.time_scale
+	if OS.get_cmdline_user_args().has("--ch4") and G.run.has("shards"):   # 直接给齐碎片，好测终章
+		G.run.shards = 3
 	t += real
 	var m = get_parent()
 	if m.screen_name != last_screen:

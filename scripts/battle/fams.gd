@@ -126,6 +126,7 @@ func tick(dt: float) -> void:
 		if st_dist >= st_need():
 			st_dist = 0.0
 			meteor(6 * (2 if G.has("st_big") else 1), G.has("st_big"))
+			_galaxy()
 	var tw = G.weapon("star_tail")
 	if tw != null and play:
 		tail_cd -= dt
@@ -292,6 +293,9 @@ func _tick_yy_skill(dt: float) -> void:
 func beam(from: Vector2, ang: float, width: float, dmg: float, col := Color(0.9, 1.0, 1.0), fam_laser := true, attach := true, length := 420.0) -> bool:
 	var dir := Vector2.from_angle(ang)
 	var hit := false
+	var first = null
+	var prism: bool = fam_laser and G.has("ls_epic")
+	var alone: bool = prism and b.enemies.list.filter(func(o): return not o.dead).size() == 1
 	b.dmg_src = b.shots.src if b.shots.src != "" else "familiar"
 	for e in b.enemies.list:
 		if e.dead:
@@ -301,14 +305,24 @@ func beam(from: Vector2, ang: float, width: float, dmg: float, col := Color(0.9,
 		if along <= 0.0 or along > length:
 			continue
 		if absf(rel.cross(dir)) < width / 2.0 + e.radius:
-			e.hurt(dmg, b)
+			e.hurt(dmg * (1.25 if alone else 1.0), b)
 			hit = true
+			if first == null or along < from.distance_to(first.pos):
+				first = e
 			if randf() < 0.25:
 				b.fx.spark(from + dir * along, Color(0.7, 0.95, 1))
 	# 自机发出的射线记录相对自机的偏移，每帧跟着自机画（否则移动时会拖在后面、一跳一跳）
 	b.player.beams.append([from - b.player.position if attach else from, ang, width, 0.12, col, attach, length])
 	if hit and fam_laser:
 		heat_hit = true
+	if prism and hit and not alone:   # 三棱镜：折射向另一个敌人
+		var to = null
+		for o in b.enemies.list:
+			if not o.dead and o != first and (to == null or o.pos.distance_squared_to(first.pos) < to.pos.distance_squared_to(first.pos)):
+				to = o
+		if to != null:
+			var v: Vector2 = to.pos - first.pos
+			beam(first.pos, v.angle(), 2.0, dmg * 0.5, Color(1.0, 0.8, 1.0), false, false, v.length() + 4.0)
 	return hit
 
 ## 会在屏幕左右边缘折回一次的射线（斜射镭射）
@@ -333,6 +347,12 @@ func meteor(n: int, pierce_all := false) -> void:
 		if G.br("starmap") == 1:
 			s.split_mod = true
 
+## 银河之夜：流星雨降下时敌弹减速
+func _galaxy() -> void:
+	if G.has("st_epic"):
+		b.bullet_slow_t = maxf(b.bullet_slow_t, 1.5)
+		b.add_bomb(0.05)
+
 func on_dealt(d: float) -> void:
 	var w = G.weapon("starmap")
 	if w == null or b.state != "play":
@@ -341,6 +361,7 @@ func on_dealt(d: float) -> void:
 	if sm_acc >= sm_need():
 		sm_acc = 0.0
 		meteor(6 if w.lv < 2 else 12)
+		_galaxy()
 		b.fx.text(b.player.position + Vector2(0, -22), "流星雨", Color(1, 1, 0.6))
 
 # ---------------------------------------------------------------- 使魔
@@ -614,6 +635,13 @@ func add_frost(e, n: int) -> void:
 		e.stun_t = maxf(e.stun_t, 1.6 * (0.3 if e.is_boss else 1.0))
 		b.fx.burst(e.pos, Color(0.7, 0.95, 1.0), 10, 18.0)
 		Au.sfx("graze", -6.0, 0.0, 0.7)
+		if G.has("ic_epic"):   # 绝对零度：附近的敌弹变成追踪冰晶
+			var n2 := 0
+			for bl in b.bullets.list:
+				if n2 < 10 and not bl.dead and bl.pos.distance_squared_to(e.pos) < 60.0 * 60.0:
+					n2 += 1
+					bl.dead = true
+					b.shots.spawn("ice", bl.pos, bl.vel.normalized() * 120.0, 8.0 * G.dmg_mult(), {"homing": 7.0, "rot": true, "src": "ic_epic"})
 
 func mist_radius() -> float:
 	var w = G.weapon("ice_mist")
