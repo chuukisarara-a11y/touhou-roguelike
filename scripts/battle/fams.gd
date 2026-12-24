@@ -674,6 +674,8 @@ func _tick_ice(dt: float, play: bool) -> void:
 ## 燃烧中的敌人被击破：爆炸，把火传给附近的敌人
 func fire_burst(pos: Vector2) -> void:
 	var k := 1.5 if G.has("fr_phoenix") else 1.0
+	if G.run.char == "mokou":   # 妹红与火系亲和：爆炸范围 +25%
+		k *= 1.25
 	var m: float = G.dmg_mult()
 	b.dmg_src = "burn"
 	for en in b.enemies.list:
@@ -683,6 +685,9 @@ func fire_burst(pos: Vector2) -> void:
 			en.fire_chain = true
 			en.hurt(15.0 * m * k, b)
 	b.fx.burst(pos, Color(1, 0.55, 0.2), 18, 36.0 * k)
+	if G.has("k_volcano"):   # 富士火山
+		for i in 4:
+			b.shots.spawn("fire", pos, Vector2.from_angle(randf() * TAU) * 170.0, 13.0 * m, {"burn": 8.0 * m, "homing": 5.0, "big": true, "radius": 5.0, "life": 1.8, "src": "k_volcano"})
 	Au.sfx("hit", -2.0, 0.0, 0.7)
 
 func add_patch(pos: Vector2) -> void:

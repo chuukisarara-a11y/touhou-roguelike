@@ -136,6 +136,16 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			b.fams.knife_crit(ps)
 			b.fams.phantom.append(ps)
 			return (0.15 if lv < 2 else 0.12) * (0.7 if G.has("kn_watch") else 1.0)
+		"flame_claw":   # 妹红：短射程的火焰扇 + 每 3 次一只追踪火鸟
+			var nf := 5 if lv < 2 else 7
+			for i in nf:
+				var af := -PI / 2.0 + (i - (nf - 1) / 2.0) * 0.15
+				s.spawn("fire", pos + Vector2(0, -6), Vector2.from_angle(af) * 250.0, (5.5 if lv < 2 else 6.6) * m, {"burn": 7.0 * m, "rot": true, "life": 0.62 * (1.6 if br == 0 else 1.0)})
+			w["n"] = w.get("n", 0) + 1
+			if w["n"] % 3 == 0:
+				for i in (2 if br == 1 else 1):
+					s.spawn("fire", pos + Vector2(0, -8), Vector2(0.0 if br != 1 else (i * 2 - 1) * 90.0, -190.0), (26.0 if lv < 2 else 34.0) * m, {"burn": 12.0 * m, "homing": 6.0, "pierce": 1, "big": true, "radius": 6.0, "rot": true})
+			return 0.42
 		"gungnir":   # 蕾米莉亚：贯穿的红枪 + 小蝙蝠
 			var tgt = s.nearest(pos, b.enemies.list)
 			var ang := -PI / 2.0

@@ -37,6 +37,9 @@ func _draw() -> void:
 		draw_texture(h if i < run.hearts else he, Vector2(4 + i * 10, 4))
 	for i in run.shield:   # 护身结界的层数
 		draw_arc(Vector2(10 + (run.max_hearts + i) * 10, 8), 3.5, 0, TAU, 14, Color(0.55, 0.9, 1.0), 1.5)
+	var reb: int = run.get("rebirth", 0)
+	for i in reb:   # 妹红剩余的重生次数
+		draw_texture(G.tex("fire"), Vector2(7 + (run.max_hearts + run.shield + i) * 10, 3))
 	draw_texture(G.tex("coin"), Vector2(G.FIELD_W - 62, 6))
 	draw_string(f, Vector2(G.FIELD_W - 54, 15), str(run.money), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 0.9, 0.5))
 	# 暂停键
@@ -54,7 +57,10 @@ func _draw() -> void:
 			draw_string(f, Vector2(G.FIELD_W - 26, 54), "%02d" % int(ceilf(left)), HORIZONTAL_ALIGNMENT_RIGHT, 20, 12, Color(1, 0.4, 0.4) if left < 10.0 else Color(1, 1, 1, 0.85))
 		for i in boss.phases.size() - boss.phase_i - 1:
 			draw_rect(Rect2(8 + i * 6, 26, 4, 3), Color(1, 0.8, 0.85))
-		draw_string(f, Vector2(0, 40), boss.def.name + ("  " + boss.phase_name() if boss.phase_name() != "" else ""), HORIZONTAL_ALIGNMENT_CENTER, G.FIELD_W, 12, Color(1, 0.95, 1, 0.9))
+		var ttl: String = boss.def.name + ("  " + boss.phase_name() if boss.phase_name() != "" else "")
+		if f.get_string_size(ttl, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x > G.FIELD_W - 4.0:   # 太长时只写符卡名
+			ttl = boss.phase_name()
+		draw_string(f, Vector2(0, 40), ttl, HORIZONTAL_ALIGNMENT_CENTER, G.FIELD_W, 12, Color(1, 0.95, 1, 0.9))
 	if boss != null and not boss.dead:
 		# 屏幕底部的敌机位置标记
 		var bx: float = clampf(boss.pos.x, 12, G.FIELD_W - 12)

@@ -310,6 +310,69 @@ def f_sash(c):
         d.poly([(30, 43), (37, 40.5), (37.5, 46.5)], c); d.poly([(30.5, 44.5), (36, 51), (32.5, 52)], dark(c, 0.85))
     return f
 
+def f_ofuda_bows(d, fr):
+    """妹红：白底红字的大蝴蝶结和发梢小结"""
+    for m in (1, -1):
+        d.poly(mir([(24, 7), (11.5, -4), (9, 5), (13, 9.5)], m), WHITE)
+        d.poly(mir([(20, 4.6), (12.6, -1.6), (11.4, 3.6)], m), (222, 214, 220))
+        d.line(mir([(13.6, 1.2), (16.8, 3.8)], m), RED, 0.9)
+        d.line(mir([(12.4, 5.2), (15.6, 6.4)], m), RED, 0.7)
+        d.poly(mir([(6.4, 46), (3.4, 49), (6.4, 50), (9.4, 53), (9.6, 48)], m), WHITE)
+        d.line(mir([(5.6, 48.2), (8.2, 50.2)], m), RED, 0.6)
+    d.ell(24, 6.4, 2.8, 2.6, WHITE); d.ell(24, 6.6, 1.3, 1.2, RED)
+def f_overalls(c):
+    """背带裤"""
+    def f(d, fr):
+        d.poly([(16.6, 43.2), (31.4, 43.2), (34.4, 58), (25.2, 58), (24, 50), (22.8, 58), (13.6, 58)], c)
+        d.poly([(28.6, 43.2), (31.4, 43.2), (34.4, 58), (30.8, 58)], dark(c, 0.82))
+        for m in (1, -1):
+            d.line(mir([(18, 43.4), (18.6, 35.4)], m), dark(c, 0.9), 1.2)
+        for x, y in ((17.4, 49), (30.4, 52)):
+            d.rect(x - 1.3, y - 1.7, x + 1.3, y + 1.7, WHITE); d.line([(x, y - 1), (x, y + 1)], RED, 0.5)
+    return f
+def f_keine_hat(d, fr):
+    c = (70, 84, 150)
+    d.poly([(13.5, 9), (34.5, 9), (33, 5), (15, 5)], c); d.poly([(16.5, 5.4), (31.5, 5.4), (30.4, 1.6), (17.6, 1.6)], light(c, 0.12))
+    d.poly([(19.6, 1.8), (28.4, 1.8), (27.6, -5), (24, -7.4), (20.4, -5)], c); d.poly([(25.6, 1.8), (28.4, 1.8), (27.6, -5), (25.6, -6.2)], dark(c, 0.8))
+    d.poly([(22, 0.6), (26, 0.6), (24, -4)], RED); d.line([(14, 8.6), (34, 8.6)], WHITE, 0.6)
+def f_horns(c):
+    def f(d, fr):
+        for m in (1, -1):
+            d.poly(mir([(14.5, 8), (9.5, 4), (7.8, -4), (11, -1), (15, 3), (18, 6.4)], m), c)
+            d.poly(mir([(9.5, 4), (7.8, -4), (9.6, -1.6), (11, 3)], m), dark(c, 0.84))
+        d.ell(9.2, -1.4, 1.7, 1.4, RED)
+    return f
+def f_feather_ears(c):
+    def f(d, fr):
+        for m in (1, -1):
+            d.poly(mir([(12.5, 17), (4.5, 9), (2, 13), (4.6, 14.4), (2.4, 17.6), (6, 18), (5.4, 21.6), (11.5, 21)], m), c)
+            d.line(mir([(12, 17.6), (4.6, 12)], m), light(c, 0.5), 0.7)
+    return f
+def f_cat_ears(c):
+    def f(d, fr):
+        for m in (1, -1):
+            d.poly(mir([(11, 12), (9.4, 0), (20, 6)], m), c); d.poly(mir([(12.2, 9.4), (11.4, 3), (17, 6.2)], m), (250, 180, 180))
+    return f
+def f_two_tails(c):
+    def f(d, fr):
+        for x, y in ((40, 40), (44.4, 47)):
+            d.line([(30, 50), (36, 52), (x, y + 6), (x + 0.6, y)], c, 2.4); d.ell(x + 0.6, y, 1.6, 1.8, WHITE)
+    return f
+def f_ghosthat(d, fr):
+    """幽幽子的帽子：带漩涡纹的三角幡"""
+    c = (150, 190, 236)
+    d.ell(24, 5.6, 14.6, 7, c); d.poly([(9.8, 8.8), (38.2, 8.8), (38.2, 11), (9.8, 11)], WHITE)
+    d.poly([(19, 9.4), (29, 9.4), (24, -2.4)], WHITE); d.ell(24, 5.8, 2.2, 2.2, RED); d.ell(24, 5.8, 1.1, 1.1, WHITE)
+def f_halfghost(d, fr):
+    d.ell(42, 14, 5.2, 5.2, (238, 246, 255, 235)); d.poly([(37.4, 16), (46.4, 17), (44, 24), (47.4, 30), (40.4, 24.4)], (238, 246, 255, 225))
+def f_swords(d, fr):
+    d.line([(7, 30), (36, 52)], (60, 50, 60), 2.0); d.line([(5, 28.6), (9.6, 32)], (214, 180, 90), 2.2); d.line([(3, 27), (6, 29.2)], (120, 40, 50), 1.8)
+    d.line([(35, 51.2), (40.6, 55.4)], (60, 50, 60), 1.5)
+def f_ballcap(c):
+    def f(d, fr):
+        d.ell(24, 5.4, 9.6, 4.6, c); d.poly([(14.6, 5.6), (33.4, 5.6), (32.4, 8.4), (15.6, 8.4)], dark(c, 0.85)); d.ell(24, 1.6, 1.5, 1.3, dark(c, 0.8))
+    return f
+
 SPECS = {
     "reimu": dict(hair=(84, 54, 52), dress=RED, sleeve=WHITE, style="long", eye=(150, 70, 60), mid=[f_collar(YEL)], front=[f_bow(RED), f_tubes, f_cuffs(RED)]),
     "fairy": dict(hair=(252, 220, 104), dress=BLUE, eye=(70, 110, 190), back=[f_wings((196, 238, 255))], mid=[f_collar(YEL)], style="bob"),
@@ -336,12 +399,18 @@ SPECS = {
     "remilia": dict(hair=(178, 196, 236), dress=(250, 214, 224), top=(252, 224, 230), trim=(222, 80, 100), eye=(222, 46, 62), back=[f_batwings((86, 48, 76))], mid=[f_collar(RED), f_brooch, f_sash(RED)], front=[f_mobcap((252, 224, 230)), f_capribbon(RED)], style="bob", bangs=3, shoe=(200, 60, 74)),
     "flandre": dict(hair=(252, 224, 116), dress=(214, 48, 58), top=(214, 48, 58), sleeve=WHITE, trim=WHITE, eye=(226, 44, 52), back=[f_flanwings], mid=[f_collar(YEL)], front=[f_sidetail((252, 224, 116)), f_mobcap((252, 250, 244)), f_capribbon(RED)], style="bob", bangs=2, shoe=(196, 50, 60)),
     "koakuma": dict(hair=(214, 66, 72), dress=(58, 50, 66), top=(58, 50, 66), sleeve=WHITE, trim=(58, 50, 66), eye=(200, 60, 70), back=[f_batwings((66, 44, 74))], mid=[f_collar(RED)], front=[f_headwings((66, 44, 74))], style="long", bangs=1, shoe=(60, 50, 60)),
+    "mokou": dict(hair=(240, 236, 242), dress=(198, 46, 58), top=(248, 246, 244), sleeve=(248, 246, 244), robe=True, eye=(206, 44, 50), mid=[f_overalls((206, 50, 62))], front=[f_ofuda_bows], style="verylong", bangs=1, shoe=(120, 60, 50)),
+    "keine": dict(hair=(214, 238, 222), dress=(84, 146, 112), top=(84, 146, 112), trim=WHITE, eye=(150, 70, 60), mid=[f_collar(RED)], front=[f_horns((232, 220, 196)), f_dot(40, 13, 0.1, RED)], style="verylong", bangs=2, shoe=(70, 60, 90)),
+    "mystia": dict(hair=(244, 170, 190), dress=(150, 96, 70), top=(150, 96, 70), sleeve=WHITE, eye=(130, 80, 90), back=[f_batwings((196, 130, 150))], mid=[f_collar((90, 60, 60))], front=[f_ballcap((150, 96, 70)), f_feather_ears((250, 236, 240))], style="bob", bangs=3, shoe=(110, 66, 60)),
+    "chen": dict(hair=(132, 84, 60), dress=(214, 60, 66), top=(214, 60, 66), sleeve=(214, 60, 66), eye=(150, 90, 50), back=[f_two_tails((70, 50, 50))], mid=[f_collar(WHITE), f_dot(24, 40.6, 1.5, YEL)], front=[f_cat_ears((90, 60, 54)), f_ballcap((96, 170, 110))], style="bob", bangs=2, shoe=(110, 60, 60)),
+    "youmu": dict(hair=(226, 230, 240), dress=(84, 140, 110), top=(84, 140, 110), sleeve=WHITE, eye=(80, 120, 150), back=[f_swords, f_halfghost], mid=[f_collar((50, 50, 60))], front=[f_headband((46, 44, 58))], style="bob", bangs=1, shoe=(50, 60, 60)),
+    "yuyuko": dict(hair=(250, 176, 200), dress=(142, 184, 236), top=(142, 184, 236), sleeve=(160, 198, 242), trim=WHITE, robe=True, eye=(190, 80, 130), mid=[f_collar(WHITE), f_sash((250, 236, 240))], front=[f_ghosthat], style="bob", bangs=3, shoe=(90, 110, 170)),
     "sunny": dict(hair=(252, 198, 104), dress=RED, eye=(70, 130, 206), back=[f_wings((255, 242, 206)), f_twin((252, 198, 104))], mid=[f_collar(WHITE)]),
     "luna": dict(hair=(252, 238, 160), dress=WHITE, trim=(200, 200, 220), eye=(200, 70, 70), back=[f_wings((232, 232, 255))], mid=[f_collar((60, 54, 70))], front=[f_bow((60, 54, 70))], style="long", bangs=2),
     "starf": dict(hair=(70, 60, 92), dress=BLUE, eye=(130, 96, 70), back=[f_wings((214, 228, 255))], mid=[f_collar(WHITE)], front=[f_bow(BLUE)], style="long", bangs=3),
 }
 ANIM = {"fairy", "fairy_red", "bigfairy", "daiyousei", "cirno", "maid", "bamboo"}
-PORTRAITS = ["reimu", "rumia", "daiyousei", "cirno", "nitori", "rinnosuke", "meiling", "patchouli", "tewi", "reisen", "sakuya", "kaguya", "ran", "yukari", "marisa", "alice", "remilia", "flandre", "koakuma"]
+PORTRAITS = ["reimu", "rumia", "daiyousei", "cirno", "nitori", "rinnosuke", "meiling", "patchouli", "tewi", "reisen", "sakuya", "kaguya", "ran", "yukari", "marisa", "alice", "remilia", "flandre", "koakuma", "mokou", "keine", "mystia", "chen", "youmu", "yuyuko"]
 
 def char_img(name, k, frame=0):
     return draw_char(SPECS[name], k, frame)
@@ -476,6 +545,13 @@ def b_gungnir(d):   # 神枪「冈格尼尔」：红色长枪
     d.rect(3.9, 11, 5.1, 25, (214, 40, 60)); d.rect(4.2, 11, 4.7, 24, (255, 170, 180))
     d.poly([(4.5, 21), (7, 26), (4.5, 24.6), (2, 26)], (170, 26, 48))
 small("gungnir", 9, 26, b_gungnir)
+def b_phoenix(d):   # 符卡的火鸟
+    for m in (1, -1):
+        w = [(20, 10), (13, 5), (3, 1), (6, 7), (0.5, 9), (6.5, 12), (3.5, 16.5), (11, 16), (16.5, 19)]
+        w = w if m == 1 else [(40 - x, y) for x, y in w]
+        d.poly(w, (240, 90, 40)); w2 = [(20 + (x - 20) * 0.62, 11 + (y - 11) * 0.62) for x, y in w]; d.poly(w2, (255, 190, 70))
+    d.poly([(20, 1), (23.4, 8), (22.6, 19), (26, 28), (20, 24), (14, 28), (17.4, 19), (16.6, 8)], (255, 214, 96)); d.poly([(20, 3.6), (21.6, 9), (21, 18), (20, 22), (19, 18), (18.4, 9)], (255, 250, 220))
+small("phoenix", 40, 29, b_phoenix)
 def b_orb(d):
     d.ell(5, 5, 4.6, 4.6, RED); d.ell(5, 5, 3.4, 3.4, (255, 190, 196)); d.ell(5, 5, 2.2, 2.2, WHITE)
 small("orb", 10, 10, b_orb, False)
@@ -875,6 +951,48 @@ for i in range(26):
     w = r6.uniform(1.2, 2.4)
     d.poly([(x, y - w * 1.6), (x + w, y), (x, y + w * 1.6), (x - w, y)], dark(c, 0.62)); d.px(x - 0.5, y - 0.8, light(c, 0.3))
 d.save("bg_cellar")
+# 妹红线第一章：人间之里（瓦房屋顶、土路、灯笼）
+d = Dr(200, 256, S)
+d.rect(0, 0, 200, 256, (58, 50, 52))
+r7 = random.Random(311)
+for i in range(90):
+    x = r7.uniform(56, 144); y = r7.uniform(0, 254); d.ell(x, y, r7.uniform(1, 2.6), r7.uniform(0.7, 1.6), r7.choice([(70, 60, 60), (50, 42, 46), (78, 68, 64)]))
+for side in (0, 1):
+    for yy, col in ((4, (52, 60, 86)), (92, (74, 56, 62)), (176, (48, 66, 72))):
+        x0, x1 = (-6, 50) if side == 0 else (150, 206)
+        yy2 = yy + (24 if side else 0)
+        for off in (0, -256):
+            y0 = yy2 + off
+            d.rect(x0, y0, x1, y0 + 66, dark(col, 0.72)); d.rect(x0, y0 + 2, x1, y0 + 62, col)
+            for k in range(8):
+                d.rect(x0, y0 + 4 + k * 7.5, x1, y0 + 5 + k * 7.5, dark(col, 0.76))
+                for j in range(8):
+                    xx = x0 + j * 7.4 + (3.7 if k % 2 else 0); d.rect(xx, y0 + 5 + k * 7.5, xx + 0.8, y0 + 11.5 + k * 7.5, dark(col, 0.82))
+            xr = x1 - 5 if side == 0 else x0
+            d.rect(xr, y0, xr + 5, y0 + 66, light(col, 0.14))
+for x, y in ((56, 40), (144, 70), (56, 168), (144, 206)):
+    d.ell(x, y, 8, 9, (92, 62, 54)); d.ell(x, y, 4.4, 5.4, (236, 110, 70)); d.ell(x, y, 2.4, 3.6, (255, 222, 140)); d.rect(x - 2, y - 6.4, x + 2, y - 5, (40, 30, 34)); d.rect(x - 2, y + 5, x + 2, y + 6.2, (40, 30, 34))
+d.save("bg_village")
+# 妹红线第二章：白玉楼（长石阶、枯山水、飘落的樱花）
+d = Dr(200, 256, S)
+d.rect(0, 0, 200, 256, (36, 34, 58))
+r8 = random.Random(808)
+for i in range(16):
+    c = (74, 72, 100) if i % 2 == 0 else (66, 64, 92)
+    d.rect(44, i * 16, 156, i * 16 + 15, c); d.rect(44, i * 16, 156, i * 16 + 1.6, (108, 106, 138)); d.rect(44, i * 16 + 14, 156, i * 16 + 16, (44, 42, 68))
+for x in (38, 156):
+    d.rect(x, 0, x + 6, 256, (54, 52, 80)); d.rect(x, 0, x + 1, 256, (90, 88, 120))
+for side in (0, 1):
+    for i in range(24):
+        x = r8.uniform(-4, 34); x = x if side == 0 else 200 - x
+        y = r8.uniform(0, 256); rr = r8.uniform(8, 15); c = r8.choice([(196, 130, 166), (178, 112, 152), (214, 150, 182)])
+        for dy in (0, 256, -256):
+            d.ell(x, y + dy, rr, rr * 0.78, dark(c, 0.62)); d.ell(x - 1, y + dy - 1.4, rr * 0.72, rr * 0.5, dark(c, 0.8))
+for i in range(80):
+    x = r8.uniform(2, 198); y = r8.uniform(2, 252); d.ell(x, y, 1.3, 0.8, r8.choice([(250, 196, 216), (236, 168, 198), (255, 224, 234)]))
+for x, y in ((41, 60), (159, 188)):
+    d.rect(x - 4, y, x + 4, y + 12, (112, 110, 134)); d.rect(x - 6, y - 3, x + 6, y, (140, 138, 160)); d.rect(x - 2, y + 2, x + 2, y + 8, (190, 226, 255))
+d.save("bg_hakugyoku")
 # 雾：先画白块再模糊，边缘柔和
 m = Image.new("L", (192 * S, 48 * S), 0)
 md = ImageDraw.Draw(m)

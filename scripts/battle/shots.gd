@@ -296,6 +296,14 @@ func _draw() -> void:
 			draw_rect(Rect2(pc.x - lay[0] / 2.0, -10, lay[0], fh + 20), lay[1])
 			draw_rect(Rect2(-10, pc.y - lay[0] / 2.0, G.FIELD_W + 20, lay[0]), lay[1])
 		draw_circle(pc, cw * 0.75, Color(1, 0.9, 0.92, 0.9))
+	if not battle.birds.is_empty():   # 妹红的符卡：火鸟群
+		var pt := G.tex("phoenix")
+		for bd in battle.birds:
+			if bd[2] <= 0.0:
+				var flap := 1.0 + 0.14 * sin(bd[5] * 18.0)
+				draw_set_transform(bd[0], bd[1].angle() + PI / 2.0, Vector2(1.35 * flap, 1.35))
+				draw_texture(pt, -pt.get_size() / 2.0, Color(1.25, 1.15, 1.0, 0.95))
+		draw_set_transform(Vector2.ZERO)
 	var gt := G.tex("gap")
 	for g in gaps:
 		draw_texture(gt, (g[0] - gt.get_size() / 2.0), Color(1, 1, 1, minf(1.0, g[1] * 4.0)))

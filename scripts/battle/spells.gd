@@ -409,6 +409,160 @@ static func run(e, id: String, dt: float, b) -> void:
 					hold(bl, 0.35)
 			if every(e, "b", 2.0, dt):
 				ring(b, P, 26, 50.0, t, 5, 0)
+		# ---------------------------------------------------------------- 妹红线
+		"mys0":
+			if every(e, "a", 0.55, dt):
+				e.tm["z"] = -e.tm.get("z", 1.0)
+				for bl in fan(b, P, PI / 2.0 + 0.35 * e.tm["z"], 11, 2.0, 62.0, 2, 3):
+					bl.w = 0.25 * e.tm["z"]
+			if every(e, "b", 1.6, dt):
+				fan(b, P, aim(b, P), 5, 0.5, 86.0, 0, 6)
+		"mys1":  # 声符「枭的夜鸣声」：一圈圈声波荡开，波纹之间留着错开的缺口
+			if every(e, "a", 0.5, dt):
+				e.tm["n"] = e.tm.get("n", 0) + 1
+				var gm: float = e.tm["n"] * 0.9
+				for i in 34:
+					if i % 17 >= 14:
+						continue
+					var bw = shot(b, P, gm + TAU * i / 34.0, 48.0, 0 if int(e.tm["n"]) % 2 else 2, 3 if int(e.tm["n"]) % 2 else 4)
+					bw.w = 0.12 if int(e.tm["n"]) % 2 else -0.12
+			if every(e, "b", 1.9, dt):
+				for bl in fan(b, P, aim(b, P), 3, 0.8, 60.0, 5, 5):
+					bl.split = 1.0
+					bl.split_n = 5
+					bl.split_spread = 1.6
+		"kei1":  # 国符「三种神器」：剑（扇形激光）、镜（对开的双层光环）、玉（弯曲的勾玉流）轮番上阵
+			var ck := fmod(t, 7.5)
+			if ck < 2.5:
+				if every(e, "_sw", 2.4, dt):
+					var a1 := aim(b, P) + randf_range(-0.1, 0.1)
+					for i in 5:
+						b.bullets.laser(P, a1 + (i - 2) * 0.42 + 0.21, 520.0, 7.0, 1.0, 0.7, 6 if i % 2 else 5, 0.0, e)
+				if every(e, "s", 0.35, dt):
+					fan(b, P, PI / 2.0 + sin(t * 3.0) * 0.4, 9, 2.4, 62.0, 3, 6)
+			elif ck < 5.0:
+				if every(e, "m", 0.6, dt):
+					ring(b, P, 24, 52.0, t * 0.9, 1, 2)
+					ring(b, P, 24, 36.0, -t * 0.9, 0, 6)
+			else:
+				if every(e, "j", 0.09, dt):
+					for s5 in [-1.0, 1.0]:
+						var mg = shot(b, P, PI / 2.0 + s5 * (0.4 + fmod(t * 1.7, 1.5)), 64.0, 1, 3 if s5 > 0 else 2)
+						mg.w = -s5 * 0.5
+		"kei2":  # 旧史「旧秘境史」：像写书一样一列列写下文字，写满后整页散开
+			if every(e, "col", 0.55, dt):
+				var c3: int = e.tm.get("c", 0)
+				e.tm["c"] = (c3 + 1) % 8
+				var cx := G.FIELD_W - (c3 + 0.5) * G.FIELD_W / 8.0 + randf_range(-3, 3)
+				var hole := randi_range(2, 9)
+				var wait := (8 - c3) * 0.36 + 0.5
+				for i in 13:
+					if absi(i - hole) <= 1:
+						continue
+					var tx = b.bullets.add(Vector2(cx, 24.0 + i * (b.field_h - 40.0) / 13.0), Vector2((-1.0 if c3 % 2 else 1.0) * 22.0, 34.0), 6, [2, 6, 5, 1][c3 % 4])
+					hold(tx, wait + i * 0.03)
+			if every(e, "a", 1.2, dt):
+				ring(b, P, 16, 46.0, randf() * TAU, 0, 0)
+		"kei3":  # 虚史「幻想乡传说」：两颗光球绕着慧音转，交错的红蓝弹幕里不断炸开大玉
+			if every(e, "a", 0.13, dt):
+				for s6 in [-1.0, 1.0]:
+					var q: Vector2 = P + Vector2.from_angle(t * 1.3 * s6 + (0.0 if s6 > 0 else PI)) * 34.0
+					for k in 3:
+						shot(b, q, s6 * t * 1.25 + k * TAU / 3.0, 54.0, 2, 0 if s6 > 0 else 1)
+			if every(e, "b", 1.7, dt):
+				for bl in ring(b, P, 7, 50.0, randf() * TAU, 1, 2):
+					bl.split = 1.1
+					bl.split_n = 9
+					bl.split_spread = TAU * 8.0 / 9.0
+			if every(e, "_l", 6.0, dt):
+				sweep_lasers(b, e, 1.0 if randf() < 0.5 else -1.0, 2, 0.6, 0.55, 2, 1.2, 6.0)
+		"chen0":
+			if every(e, "tp", 2.2, dt):   # 四处乱窜，落点甩出一圈
+				b.fx.burst(P, Color(1, 0.6, 0.3), 16, 26.0)
+				e.target = Vector2(randf_range(35, 165), randf_range(45, 100))
+				ring(b, P, 26, 56.0, randf() * TAU, 2, 0)
+			if every(e, "a", 0.35, dt):
+				fan(b, P, aim(b, P) + randf_range(-0.3, 0.3), 3, 0.5, 74.0, 0, 3)
+		"chen1":  # 式符「飞翔晴明」：在屏幕上画出五芒星，停一下再向外飞散
+			if every(e, "star", 1.7, dt):
+				var ctr := Vector2(randf_range(50, 150), randf_range(60, 130))
+				var rot := randf() * TAU
+				var col: int = [0, 3, 2, 5][randi() % 4]
+				for k in 5:
+					var p0 := ctr + Vector2.from_angle(rot + k * TAU * 2.0 / 5.0) * 40.0
+					var p1 := ctr + Vector2.from_angle(rot + (k + 1) * TAU * 2.0 / 5.0) * 40.0
+					for i in 9:
+						var ps := p0.lerp(p1, i / 9.0)
+						var bs = b.bullets.add(ps, (ps - ctr).normalized().rotated(0.35) * (22.0 + ps.distance_to(ctr) * 0.9), 0 if i % 3 else 4, col)
+						hold(bs, 0.5 + k * 0.08)
+			if every(e, "a", 0.8, dt):
+				ring(b, P, 14, 48.0, t * 0.8, 2, 6)
+		"you0":
+			if every(e, "a", 0.6, dt):
+				e.tm["z"] = -e.tm.get("z", 1.0)
+				for k in 3:
+					fan(b, P, aim(b, P) + 0.25 * e.tm["z"], 7, 1.1, 56.0 + k * 14.0, 2, 2)
+			if every(e, "b", 1.9, dt):
+				ring(b, P, 22, 44.0, randf() * TAU, 1, 6)
+		"you1":  # 人符「现世斩」：一道道斩击划过屏幕，刀痕上的光弹停一下再散落
+			if every(e, "cut", 1.15, dt):
+				var pc: Vector2 = b.player.position + Vector2(randf_range(-40, 40), randf_range(-70, 20))
+				var ac := randf_range(-0.7, 0.7) + (PI if randf() < 0.5 else 0.0)
+				var dc := Vector2.from_angle(ac)
+				b.bullets.laser(pc - dc * 260.0, ac, 520.0, 7.0, 0.95, 0.22, 6)
+				for i in 15:
+					var q2 := pc + dc * (i - 7) * 17.0
+					var bc = b.bullets.add(q2, dc.orthogonal() * (1.0 if i % 2 else -1.0) * randf_range(26.0, 44.0), 2, 2 if i % 2 else 5)
+					hold(bc, 1.35)
+					if q2.distance_to(b.player.position) < 26.0:   # 别直接画在自机身上
+						bc.dead = true
+			if every(e, "a", 0.9, dt):
+				ring(b, P, 20, 52.0, t * 0.7, 0, 2)
+			if every(e, "b", 2.3, dt):
+				fan(b, P, aim(b, P), 4, 0.4, 88.0, 3, 6)
+		"yyk1":  # 亡乡「亡我乡」：缓缓转动的灵光扇，光柱之间飘着一圈圈蝴蝶
+			if not e.tm.has("_las"):
+				e.tm["_las"] = 1.0
+			if every(e, "_las", 5.6, dt):
+				e.tm["ld"] = -e.tm.get("ld", -1.0)
+				var ab := randf() * TAU
+				for k in 6:
+					b.bullets.laser(P, ab + k * TAU / 6.0, 520.0, 6.0, 1.4, 2.6, [3, 4, 1][k % 3], 0.24 * e.tm["ld"], e)
+			if every(e, "a", 0.8, dt):
+				var ld2: float = e.tm.get("ld", 1.0)
+				for bl in ring(b, P, 18, 46.0, t * 0.5, 5, 3):
+					bl.w = -0.18 * ld2
+			if every(e, "b", 0.22, dt):
+				jitter([shot(b, P, aim(b, P) + randf_range(-0.9, 0.9), 60.0, 2, 4)])
+		"yyk2":  # 蝶符「凤蝶纹的死枪」：成群的蝴蝶先向两侧展开，再收拢成一支支长枪
+			if every(e, "a", 1.5, dt):
+				for s7 in [-1.0, 1.0]:
+					for i in 12:
+						var bf = shot(b, P, PI / 2.0 + s7 * (0.5 + i * 0.13), 88.0 - i * 2.0, 5, 3 if s7 > 0 else 1)
+						bf.w = -s7 * (0.55 + i * 0.03)
+						bf.drag = 0.25
+			if every(e, "spear", 2.1, dt):
+				var asp := aim(b, P)
+				for i in 9:
+					var sp2 = shot(b, P, asp, 60.0 + i * 9.0, 2, 4)
+					sp2 = shot(b, P, asp - 0.5, 60.0 + i * 9.0, 2, 4)
+					sp2 = shot(b, P, asp + 0.5, 60.0 + i * 9.0, 2, 4)
+			if every(e, "c", 0.9, dt):
+				ring(b, P, 16, 40.0, -t * 0.7, 0, 6)
+		"yyk3":  # 「反魂蝶」：大玉缓缓铺开，五条蝶流不停旋转；体力过半后樱花也开始飘落
+			if every(e, "a", 0.14, dt):
+				for k in 5:
+					var bfl = shot(b, P, t * 0.85 + k * TAU / 5.0, 50.0, 5, [3, 4, 1, 3, 4][k])
+					bfl.w = 0.2
+			if every(e, "b", 2.0, dt):
+				ring(b, P, 14, 34.0, randf() * TAU, 1, 3)
+			if every(e, "c", 3.4, dt):
+				for bl in ring(b, P, 30, 70.0, randf() * TAU, 5, 6):
+					bl.tag = "sa"
+					bl.go_spread = randf_range(-0.8, 0.8)
+			if e.hp < e.max_hp * 0.5 and every(e, "p", 0.13, dt):
+				var pe = b.bullets.add(Vector2(randf_range(0, G.FIELD_W), -4), Vector2(randf_range(-14, 14), randf_range(38, 58)), 0, 3)
+				pe.w = randf_range(-0.4, 0.4)
 		# ---------------------------------------------------------------- 第三章
 		"tewi0":
 			if every(e, "a", 0.45, dt):

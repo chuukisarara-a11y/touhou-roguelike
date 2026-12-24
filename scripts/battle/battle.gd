@@ -58,6 +58,10 @@ var db_power := 1.0      # 这次符卡是决死放出的：威力倍率
 var _bt := 0.0
 var dmg_src := ""        # 当前这次伤害来自哪里（自动测试统计用）
 var _dmg := {}
+var birds := []         # 妹红的符卡火鸟：[位置, 速度, 延迟, 伤害, 已命中, 年龄]
+var ring_cd := 0.0      # 背水火环
+var rose := false       # 「蓬莱人形」本场的免费重生是否用过
+var wing_cd := 0.0
 var cross_t := 0.0      # 蕾米莉亚的符卡：十字光柱剩余时间
 var cross_w := 0.0
 var cross_dps := 0.0
@@ -205,6 +209,10 @@ func _process(real_dt: float) -> void:
 		_tick_cross(dt)
 	if G.run.char == "remilia":
 		_tick_remilia(dt)
+	if not birds.is_empty():
+		_tick_birds(dt)
+	if G.run.char == "mokou" and state == "play":
+		_tick_mokou(dt)
 	if G.has("m_missile") and state == "play":
 		missile_cd -= dt
 		if missile_cd <= 0.0 and enemies.alive() > 0:
@@ -340,6 +348,104 @@ func _tick_spark(dt: float) -> void:
 				items.drop_points([bl.pos])
 	player.invuln = maxf(player.invuln, 0.3)
 	shake = maxf(shake, 0.06)
+
+## 凤翼天翔：一只只火鸟从自机身边飞起，扑向敌人，烧掉沿途的敌弹
+func _tick_birds(dt: float) -> void:
+	for bd in birds:
+		if bd[2] > 0.0:
+			bd[2] -= dt
+			if bd[2] <= 0.0:
+				bd[0] = player.position + Vector2(randf_range(-26, 26), 6)
+				Au.sfx("shoot", -2.0, 0.0, 0.6)
+			continue
+		bd[5] += dt
+		var tg = null
+		var best := 1e12
+		for en in enemies.list:
+			if not en.dead and not bd[4].has(en.id) and en.pos.distance_squared_to(bd[0]) < best:
+				best = en.pos.distance_squared_to(bd[0])
+				tg = en
+		if tg != null:
+			var diff := wrapf((tg.pos - bd[0]).angle() - bd[1].angle(), -PI, PI)
+			bd[1] = bd[1].rotated(clampf(diff, -5.0 * dt, 5.0 * dt))
+		bd[0] += bd[1] * dt
+		fams.add_patch(bd[0]) if int(bd[5] * 60.0) % 5 == 0 else null
+		bullets.clear_near(bd[0], 24.0, fx)
+		for en in enemies.list:
+			if not en.dead and not bd[4].has(en.id) and en.pos.distance_to(bd[0]) < 22.0 + en.radius:
+				bd[4][en.id] = true
+				dmg_src = "bomb"
+				if G.has("k_burnout") and en.burn_t > 0.0:
+					en.hurt(en.burn_dps * 8.0, self)
+					fx.burst(en.pos, Color(1, 0.8, 0.3), 26, 44.0)
+				en.burn_t = 3.0
+				en.burn_dps = maxf(en.burn_dps, 14.0 * G.dmg_mult())
+				en.hurt(bd[3], self)
+				fx.burst(en.pos, Color(1, 0.5, 0.2), 16, 32.0)
+	birds = birds.filter(func(x): return x[2] > 0.0 or (x[5] < 2.4 and x[0].y > -30.0 and x[0].x > -40.0 and x[0].x < G.FIELD_W + 40.0))
+	if not birds.is_empty():
+		player.invuln = maxf(player.invuln, 0.3)
+
+## 妹红的专属秘符：火环、燃烧轨迹
+func _tick_mokou(dt: float) -> void:
+	ring_cd -= dt
+	wing_cd -= dt
+	if G.has("k_wing") and player.speed_s > 60.0 and wing_cd <= 0.0:
+		wing_cd = 0.08
+		fams.add_patch(player.position + Vector2(0, 6))
+	if G.has("k_ring") and G.run.hearts <= 1 and ring_cd <= 0.0:
+		ring_cd = 0.5
+		var pp := player.position
+		dmg_src = "k_ring"
+		for en in enemies.list:
+			if not en.dead and en.pos.distance_to(pp) < 62.0 + en.radius:
+				en.burn_t = 3.0
+				en.burn_dps = maxf(en.burn_dps, 14.0 * G.dmg_mult())
+				en.hurt(16.0 * G.dmg_mult(), self)
+		var near = null
+		var bd := 40.0 * 40.0
+		for bl in bullets.list:
+			if not bl.dead and bl.pos.distance_squared_to(pp) < bd:
+				bd = bl.pos.distance_squared_to(pp)
+				near = bl
+		if near != null:
+			near.dead = true
+			fx.burst(near.pos, Color(1, 0.6, 0.2), 6, 10.0)
+
+## 岩笠的诅咒：四散的火刃
+func _curse() -> void:
+	if G.has("k_curse"):
+		for i in 24:
+			shots.spawn("fire", player.position, Vector2.from_angle(TAU * i / 24.0) * 190.0, 14.0 * G.dmg_mult(), {"burn": 10.0 * G.dmg_mult(), "rot": true, "pierce": 1, "src": "k_curse"})
+
+## 浴火重生（妹红）：清空敌弹、点燃所有敌人；返回是否成功
+func _rebirth() -> bool:
+	if G.run.char != "mokou":
+		return false
+	if G.has("k_hourai") and not rose:
+		rose = true
+	elif G.run.get("rebirth", 0) > 0:
+		G.run["rebirth"] -= 1
+	else:
+		return false
+	G.run["reborn"] = G.run.get("reborn", 0) + 1
+	if G.run.reborn >= 3:
+		G.ach("rebirth3")
+	G.run.hearts = G.run.max_hearts if G.has("k_rebirth") else mini(2, G.run.max_hearts)
+	player.invuln = maxf(player.invuln, 3.0)
+	_clear_to_points()
+	for en in enemies.list:
+		if not en.dead:
+			en.burn_t = 3.0
+			en.burn_dps = maxf(en.burn_dps, 25.0 * G.dmg_mult())
+	for i in 3:
+		birds.append([player.position, Vector2.from_angle(-PI / 2.0 + (i - 1) * 0.6) * 250.0, 0.05 + i * 0.12, 90.0 * G.dmg_mult(), {}, 0.0])
+	fx.burst(player.position, Color(1, 0.5, 0.2), 50, 110.0)
+	banner = "浴火重生"
+	banner_t = 1.4
+	shake = 0.3
+	Au.sfx("bomb")
+	return true
 
 ## 不夜城红：以自机为中心的十字光柱，随自机移动；光柱外的敌人也会受到较轻的灼烧
 func _tick_cross(dt: float) -> void:
@@ -481,6 +587,9 @@ func on_graze(pos: Vector2) -> void:
 	G.run.grazes_ch += 1
 	if G.has("r_lance") and graze_combo % 20 == 0:
 		shots.spawn("gungnir", player.position, Vector2(0, -300.0), 40.0 * G.dmg_mult(), {"homing": 6.0, "pierce": 99, "rot": true, "radius": 6.0, "src": "r_lance"})
+	if G.has("k_feather") and graze_combo % 10 == 0:
+		for i in 2:
+			shots.spawn("fire", player.position, Vector2((i * 2 - 1) * 120.0, -150.0), 13.0 * G.dmg_mult(), {"burn": 10.0 * G.dmg_mult(), "homing": 9.0, "rot": true, "src": "k_feather"})
 	if G.has("graze_coin") and grazes % 15 == 0:
 		items.drop_coins(pos, 1)
 	if G.has("graze_shield") and graze_combo % 30 == 0:
@@ -541,6 +650,8 @@ func on_enemy_killed(e) -> void:
 	if e.ice_mark or e.frozen_t > 0.0:   # 冻住的敌人碎裂，消除附近敌弹
 		bullets.clear_near(e.pos, 45.0 * (1.5 if G.has("ic_fairy") else 1.0), fx)
 		fx.burst(e.pos, Color(0.7, 0.95, 1.0), 14, 30.0)
+	if e.burn_t > 0.0 and G.has("k_ember"):
+		add_bomb(0.05)
 	if e.burn_t > 0.0 and G.has_fam("fire") and (not e.fire_chain or G.has("fr_phoenix")):
 		fams.fire_burst(e.pos)
 	if e.is_boss:
@@ -655,6 +766,7 @@ func _apply_hit(after_window := false) -> void:
 		G.run.bomb = 0.0
 	if G.has("lantern"):
 		add_bomb(1.0)
+	_curse()
 	if G.has("thorn"):
 		for en in enemies.list:
 			if not en.dead:
@@ -667,7 +779,9 @@ func _apply_hit(after_window := false) -> void:
 		return
 	G.run.hearts -= 1
 	if G.run.hearts <= 0:
-		if G.has("fr_epic") and G.run.get("phx_ch", 0) != G.run.chapter:   # 浴火重生：每章一次
+		if _rebirth():
+			pass
+		elif G.has("fr_epic") and G.run.get("phx_ch", 0) != G.run.chapter:   # 浴火重生：每章一次
 			G.run["phx_ch"] = G.run.chapter
 			G.run.hearts = 1
 			player.invuln = maxf(player.invuln, 2.5)
@@ -746,6 +860,10 @@ func use_bomb() -> void:
 		cross_w = [0.0, 26.0, 34.0, 46.0][k] * (1.3 if rc else 1.0)
 		cross_dps = [0.0, 140.0, 180.0, 225.0][k] * G.dmg_mult() * (1.4 if G.has("bomb_big") else 1.0) * db_power
 		player.invuln = maxf(player.invuln, cross_t + 0.5)
+	elif G.run.char == "mokou":
+		var nb: int = int([0, 4, 8, 13][k] * (1.5 if G.has("k_flock") else 1.0))
+		for i in nb:
+			birds.append([player.position, Vector2.from_angle(-PI / 2.0 + randf_range(-0.9, 0.9)) * randf_range(230.0, 290.0), 0.02 + i * 0.16, 85.0 * G.dmg_mult() * (1.4 if G.has("bomb_big") else 1.0) * db_power, {}, 0.0])
 	fams.on_bomb(k)
 	var orbs: int = [0, 8, 14, 22][k] if G.run.char == "reimu" else 0
 	G.after_t = 5.0

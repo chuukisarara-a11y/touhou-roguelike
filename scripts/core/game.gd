@@ -92,6 +92,8 @@ func load_meta() -> void:
 				meta[k] = d[k]
 	if meta.wins > 0:   # 已经通关过的旧存档，直接解锁蕾米莉亚
 		meta.chars["remilia"] = true
+	if meta.asc.size() >= 2:   # 两个角色通关过：解锁妹红
+		meta.chars["mokou"] = true
 
 func save_meta() -> void:
 	var f := FileAccess.open(META_PATH, FileAccess.WRITE)
@@ -197,6 +199,7 @@ func new_run(ch := "reimu", asc_lv := 0) -> void:
 		"kills": 0, "battles": 0, "revived": false, "tea_kills": 0, "onigiri": 0,
 		"chapter_first": true,
 		"max_weapons": 4, "dolls": 0, "shield": 0, "power": 0, "shards": 0, "sh": [false, false, false],
+		"rebirth": 2 if ch == "mokou" else 0, "reborn": 0,
 		"grazes_ch": 0, "seen_ev": [], "skills": [], "max_skills": 6,
 	}
 	run.map = MapGen.generate(1)
@@ -279,7 +282,7 @@ func remove_skill(id: String) -> void:
 	run.skills.erase(id)
 	if id == "m_power":
 		run.max_weapons += 1
-	if id == "razor":   # 剃刀边缘被遗忘：心的上限恢复
+	if id == "razor" or id == "k_hourai":   # 剃刀边缘、蓬莱人形被遗忘：心的上限恢复
 		run.max_hearts = maxi(1, cdef().hearts + (1 if has("charm") else 0) - (2 if has("greed") else 0))
 
 func add_skill(id: String) -> void:
@@ -292,8 +295,13 @@ func add_skill(id: String) -> void:
 	if id == "m_power":
 		run.max_weapons = maxi(1, run.max_weapons - 1)
 	if id == "razor":
-		run.max_hearts = 2
+		run.max_hearts = mini(run.max_hearts, 2)
 		run.hearts = mini(run.hearts, 2)
+	if id == "k_hourai":
+		run.max_hearts = 1
+		run.hearts = 1
+	if id == "k_rebirth":
+		run["rebirth"] = run.get("rebirth", 0) + 1
 
 func weapon(id: String):
 	for w in run.get("weapons", []):
@@ -373,6 +381,8 @@ func dmg_mult() -> float:
 		m += 0.4
 	if has("first_strike") and battle_t < 6.0:
 		m += 0.5
+	if has("k_rage"):   # 烈火之怨
+		m += 0.15 * run.get("reborn", 0)
 	if moon_on:   # 满月之夜
 		m += 0.25
 	if has("berserk"):

@@ -46,6 +46,7 @@ const WEAPONS := {
 	"ice_lance": {"name": "冰锥", "fam": "ice", "tag": "冰", "desc": ["正前方射出穿透的冰锥，每次命中叠2层冰冻", "伤害+50%"], "br": [["长锥", "穿透所有敌人"], ["寒气", "每次命中叠4层冰冻"]]},
 	"ice_mist": {"name": "冰雾", "fam": "ice", "tag": "冰", "desc": ["身边一圈寒雾：雾里的敌弹变慢，并不断凝出冰晶飞向敌人", "范围+30%，冰晶伤害+50%"], "br": [["扩散", "范围再+50%"], ["冰封", "冰晶数量×2，叠冰冻的速度×2"]]},
 	# —— 火系（燃烧流）：燃烧中的敌人被击破时爆炸，把火传给附近的敌人
+	"flame_claw": {"chars": ["mokou"], "name": "凤翼爪", "fam": "fire", "tag": "火", "desc": ["向前挥出5道短射程的火焰，越近命中越多；每挥3次放出一只追踪火鸟", "火焰增加到7道，伤害+20%"], "br": [["长焰", "火焰的射程+60%"], ["双翼", "每次放出2只追踪火鸟"]]},
 	"fire": {"name": "凤凰火羽", "fam": "fire", "tag": "火", "desc": ["火羽命中后点燃敌人，持续伤害", "同时发射2片"], "br": [["猛火", "点燃伤害翻倍"], ["火羽", "同时发射3片"]]},
 	"fire_bird": {"name": "火鸟", "fam": "fire", "tag": "火", "desc": ["直线飞出的火鸟，飞过的路线燃烧1.5秒，点燃碰到的敌人", "伤害+50%"], "br": [["火海", "燃烧路线持续时间×2"], ["双鸟", "同时放出2只"]]},
 	# —— 月系（赌运流）：打出暴击后「月运」+1，下一发更容易暴击；没暴击就清零
@@ -56,7 +57,7 @@ const WEAPONS := {
 ## 系列的显示名
 const FAMS := {"amulet": "符札", "yinyang": "阴阳玉", "needle": "封魔针", "laser": "镭射", "star": "星屑", "familiar": "使魔", "pillar": "御柱", "rift": "境界裂隙", "knife": "飞刀", "bat": "蝙蝠", "fire": "火", "ice": "冰", "moon": "月"}
 
-const WEAPON_ICON := {"laser": "ic_laser", "pillar": "ic_pillar", "starmap": "ic_starmap", "rift": "gap", "amulet_fan": "amulet", "amulet_seal": "amulet", "yinyang_big": "yinyang", "yinyang_meteor": "yinyang", "needle_wide": "needle", "needle_side": "needle", "laser_diag": "ic_laser", "laser_sweep": "ic_laser", "star_tail": "star", "familiar": "doll", "pillar_side": "ic_pillar", "shimenawa": "ic_pillar", "rift_gate": "gap", "knife_phantom": "knife", "bat_vamp": "bat", "bat_swarm": "bat", "ice_lance": "ice", "ice_mist": "ice", "fire_bird": "fire", "moon_wave": "moon"}
+const WEAPON_ICON := {"flame_claw": "fire", "laser": "ic_laser", "pillar": "ic_pillar", "starmap": "ic_starmap", "rift": "gap", "amulet_fan": "amulet", "amulet_seal": "amulet", "yinyang_big": "yinyang", "yinyang_meteor": "yinyang", "needle_wide": "needle", "needle_side": "needle", "laser_diag": "ic_laser", "laser_sweep": "ic_laser", "star_tail": "star", "familiar": "doll", "pillar_side": "ic_pillar", "shimenawa": "ic_pillar", "rift_gate": "gap", "knife_phantom": "knife", "bat_vamp": "bat", "bat_swarm": "bat", "ice_lance": "ice", "ice_mist": "ice", "fire_bird": "fire", "moon_wave": "moon"}
 
 ## 符札改造：装在某一张符札上，每张最多 2 个。shot=true 表示只能装在发射子弹的符札上
 const MODS := {
@@ -71,7 +72,7 @@ const MODS := {
 	"leech": {"name": "吸灵", "desc": "命中时为符卡槽充能", "shot": true},
 	"homing": {"name": "追尾", "desc": "子弹会缓缓转向敌人", "shot": true},
 }
-const SHOT_WEAPONS := ["gungnir", "amulet", "amulet_fan", "amulet_seal", "needle", "needle_wide", "needle_side", "star", "knife", "bat", "fire", "ice", "doll", "moon", "rift", "rift_gate", "bat_vamp", "bat_swarm", "ice_lance", "fire_bird", "moon_wave"]
+const SHOT_WEAPONS := ["gungnir", "flame_claw", "amulet", "amulet_fan", "amulet_seal", "needle", "needle_wide", "needle_side", "star", "knife", "bat", "fire", "ice", "doll", "moon", "rift", "rift_gate", "bat_vamp", "bat_swarm", "ice_lance", "fire_bird", "moon_wave"]
 ## 「使魔·复制」可以复制的攻符（会射出子弹的那些）
 const COPYABLE := ["amulet", "amulet_fan", "amulet_seal", "needle", "needle_wide", "needle_side", "star", "knife", "bat", "bat_swarm", "fire", "ice", "ice_lance", "moon", "moon_wave"]
 
@@ -151,6 +152,19 @@ const SKILLS := {
 	"r_pact": {"chars": ["remilia"], "g": "契", "name": "血之契约", "rar": 2, "arch": "符卡", "desc": "符卡槽不足一格时也能按符卡：付出 1 心，放出两格威力的符卡（剩 1 心时不能用）"},
 	"r_david": {"chars": ["remilia"], "g": "罚", "name": "大卫之星", "rar": 1, "arch": "使魔", "desc": "每 5 秒，三道红光在最近的敌人身上交汇成六芒星，并消除它附近的敌弹"},
 	"r_tea": {"chars": ["remilia"], "g": "茶", "name": "红魔馆下午茶", "rar": 0, "desc": "无伤打赢精英或 Boss 时回 1 心"},
+	# ---- 妹红专属
+	"k_rage": {"chars": ["mokou"], "g": "怨", "name": "烈火之怨", "rar": 1, "arch": "爆发", "desc": "每次浴火重生后，这一局的伤害 +15%（可以叠加）"},
+	"k_ring": {"chars": ["mokou"], "g": "环", "name": "背水火环", "rar": 1, "arch": "擦弹", "desc": "只剩 1 心时，身边燃起火环：灼烧靠近的敌人，并每 0.5 秒烧掉一发贴近的敌弹"},
+	"k_wing": {"chars": ["mokou"], "g": "翼", "name": "凤凰之翼", "rar": 0, "arch": "高速", "desc": "快速移动时身后留下燃烧的轨迹，经过的敌人会被点燃"},
+	"k_curse": {"chars": ["mokou"], "g": "岩", "name": "岩笠的诅咒", "rar": 0, "desc": "被弹或重生时，向四周射出 24 片火刃"},
+	"k_feather": {"chars": ["mokou"], "g": "羽", "name": "火羽不尽", "rar": 1, "arch": "擦弹", "desc": "擦弹连击每达到 10，射出 2 片追踪火羽"},
+	"k_ember": {"chars": ["mokou"], "g": "烬", "name": "余烬", "rar": 0, "arch": "符卡", "desc": "击破燃烧中的敌人时，符卡充能 +0.05 格"},
+	"k_volcano": {"chars": ["mokou"], "g": "岳", "name": "富士火山", "rar": 1, "arch": "爆发", "desc": "燃烧的敌人爆炸时，喷出 4 颗熔岩弹，飞向周围的敌人"},
+	"k_rebirth": {"chars": ["mokou"], "g": "诞", "name": "不死鸟再诞", "rar": 2, "desc": "立刻获得 1 次重生；以后每次重生都回满心"},
+	"k_hourai": {"chars": ["mokou"], "g": "蓬", "name": "蓬莱人形", "rar": 2, "desc": "心的上限变为 1，但每场战斗都能免费重生一次"},
+	"k_flock": {"chars": ["mokou"], "g": "群", "name": "凤翼连翔", "rar": 1, "arch": "符卡", "desc": "符卡放出的火鸟数量 +50%"},
+	"k_burnout": {"chars": ["mokou"], "g": "尽", "name": "燃尽", "rar": 2, "arch": "符卡", "desc": "符卡的火鸟命中燃烧中的敌人时，立刻引爆它 8 秒份的燃烧伤害"},
+	"k_potato": {"chars": ["mokou"], "g": "薯", "name": "烤红薯", "rar": 0, "desc": "在神社休息时多回 1 心，并补充 1 次重生（最多 2 次）"},
 	"watch": {"arch": "符卡", "g": "表", "name": "咲夜的怀表", "rar": 1, "desc": "发动符卡后敌弹减速3秒"},
 	"db_refund": {"arch": "符卡", "g": "决", "name": "决死结界", "rar": 1, "desc": "决死成功时返还用掉格数的一半，并在 4 秒内擦弹充能翻倍"},
 	"db_epic": {"arch": "符卡", "g": "死", "name": "背水之阵", "rar": 2, "desc": "决死窗口延长一倍；决死放出的符卡威力 ×1.5"},
@@ -276,6 +290,23 @@ const BOSSES := {
 		{"name": "禁忌「莱瓦汀」", "hp": 1400.0, "pat": "fla1"},
 		{"name": "禁忌「四重存在」", "hp": 1500.0, "pat": "fla2"},
 		{"name": "QED「495年的波纹」", "hp": 1600.0, "pat": "fla3"}]},
+	"mystia": {"name": "米斯蒂娅", "tex": "c_mystia", "r": 9.0, "coins": 45, "phases": [
+		{"name": "", "hp": 480.0, "pat": "mys0"},
+		{"name": "声符「枭的夜鸣声」", "hp": 800.0, "pat": "mys1"}]},
+	"keine": {"name": "上白泽慧音", "tex": "c_keine", "r": 9.0, "coins": 90, "phases": [
+		{"name": "国符「三种神器」", "hp": 1400.0, "pat": "kei1"},
+		{"name": "旧史「旧秘境史」", "hp": 1500.0, "pat": "kei2"},
+		{"name": "虚史「幻想乡传说」", "hp": 1600.0, "pat": "kei3"}]},
+	"chen": {"name": "橙", "tex": "c_chen", "r": 9.0, "coins": 50, "phases": [
+		{"name": "", "hp": 480.0, "pat": "chen0"},
+		{"name": "式符「飞翔晴明」", "hp": 820.0, "pat": "chen1"}]},
+	"youmu": {"name": "魂魄妖梦", "tex": "c_youmu", "r": 9.0, "coins": 50, "phases": [
+		{"name": "", "hp": 480.0, "pat": "you0"},
+		{"name": "人符「现世斩」", "hp": 820.0, "pat": "you1"}]},
+	"yuyuko": {"name": "西行寺幽幽子", "tex": "c_yuyuko", "r": 9.0, "coins": 110, "phases": [
+		{"name": "亡乡「亡我乡」", "hp": 1400.0, "pat": "yyk1"},
+		{"name": "蝶符「凤蝶纹的死枪」", "hp": 1500.0, "pat": "yyk2"},
+		{"name": "「反魂蝶」", "hp": 1600.0, "pat": "yyk3"}]},
 	"ran": {"name": "八云蓝", "tex": "c_ran", "r": 9.0, "coins": 60, "phases": [
 		{"name": "", "hp": 500.0, "pat": "ran0"},
 		{"name": "式神「十二神将之宴」", "hp": 860.0, "pat": "ran1"}]},
@@ -336,6 +367,10 @@ const ACH := {
 	"marisa_win": ["普通的魔法使", "用魔理沙通关"],
 	"remilia_win": ["永远鲜红的幼月", "用蕾米莉亚通关"],
 	"boss_flandre": ["恶魔的妹妹", "击败芙兰朵露"],
+	"mokou_win": ["蓬莱的人之形", "用妹红通关"],
+	"boss_keine": ["历史的满月", "击败上白泽慧音"],
+	"boss_yuyuko": ["华胥的亡灵", "击败西行寺幽幽子"],
+	"rebirth3": ["不死鸟", "一局内浴火重生 3 次"],
 	"boss_cirno": ["最强？", "击败琪露诺"],
 	"boss_alice": ["七色的人偶使", "击败爱丽丝"],
 	"boss_sakuya": ["完美潇洒的从者", "击败十六夜咲夜"],
@@ -398,6 +433,15 @@ const CHARS := {
 		"intro": "夜晚长一点本来是好事。可月亮停着不动，命运也看不清了——这可不行。大小姐决定亲自出门问个明白。",
 		"end": "天终于要亮了。蕾米莉亚撑开阳伞，慢悠悠地往家走：「夜晚还是有尽头的好，这样才会期待下一个。」",
 		"end_normal": "辉夜认输了，月亮却还是停在那里。真正动手的人，藏在命运的缝隙后面。"},
+	"mokou": {"short": "妹红", "name": "藤原妹红", "title": "蓬莱的人之形", "hearts": 3, "speed": 1.05, "dmg": 1.15, "start": "flame_claw",
+		"traits": "3 心 · 浴火重生 2 次（心归零时回 2 心）\n初始：凤翼爪（近身火焰）\n符卡：凤翼天翔（火鸟群）\n火系亲和：燃烧爆炸范围 +25%", "unlock": "用两个不同的角色通关",
+		"bombs": ["", "不死「凤翼天翔」", "蓬莱「凯风快晴」", "「不死鸟再诞」"],
+		"route": {
+			1: {"name": "第一章 人间之里", "bg": "village", "elites": ["mystia", "rumia"], "boss": "keine"},
+			2: {"name": "第二章 白玉楼", "bg": "hakugyoku", "elites": ["youmu", "chen"], "boss": "yuyuko", "mobs": ["ghost", "fairy_red", "bigghost", "bat"]}},
+		"intro": "满月不肯落下，慧音就一直变不回来。活了一千多年的人，对漫长的夜晚早就习惯了——可这一晚，得有人去结束它。",
+		"end": "月亮落下去了。慧音头上的角不见了，正趴在桌上打瞌睡。妹红往炉子里添了一把火，等天亮。",
+		"end_normal": "把辉夜揍了一顿，心情是好了不少，月亮却还是没动。看来这次真不是她干的。"},
 }
 
 ## 其他角色的 Boss 战前对话（没写的沿用灵梦的）。说话人 "me" = 自机
@@ -570,6 +614,94 @@ const TALKS_BY := {"marisa": {
 	 "choices": [
 		{"text": "「现在就写给你看。」", "op": "bomb", "reply": "好气势。那么——美丽地、残酷地，来吧。"},
 		{"text": "「打完来喝茶。咲夜泡的。」", "op": "heal", "reply": "一言为定。点心要和果子哦。"}]},
+}, "mokou": {
+	"mystia": {"lines": [
+		["boss", "夜盲啦～夜盲啦～今晚的客人看不见路啦～"],
+		["me", "我自己就是灯。老板娘，今晚没出摊？"],
+		["boss", "天不亮就收不了摊，收不了摊就进不了货！我唱歌发泄一下不行吗！"]],
+	 "choices": [
+		{"text": "「那我陪你唱一段。」", "op": "bomb", "reply": "跑调了可不许怪我！"},
+		{"text": "「上次的八目鳗钱还你。」", "op": "heal", "reply": "哎？你居然记得！……那送你一串，趁热吃。"}]},
+	"rumia": {"lines": [
+		["boss", "是那样吗～？你闻起来像烤肉。"],
+		["me", "我自己就是烤肉的那团火。咬一口试试？"],
+		["boss", "好烫好烫——！"]],
+	 "choices": [
+		{"text": "「让开，烫伤我不负责。」", "op": "bomb", "reply": "那就先把火吹灭～！"},
+		{"text": "「给你烤个红薯，去一边吃。」", "op": "money", "n": 15, "reply": "红薯！……这个亮晶晶的跟你换～"}]},
+	"keine": {"lines": [
+		["boss", "妹红……别过来。今晚的满月，太久了。"],
+		["me", "角都长出来好几个晚上了吧。头疼吗？"],
+		["boss", "幻想乡的历史一下子全涌进来，停不下来……我怕伤到村里的人。"],
+		["me", "那就冲我来。反正我打不坏。"],
+		["boss", "……你总是这样说。那么，请你撑住。"]],
+	 "choices": [
+		{"text": "「把力气全撒出来，就舒服了。」", "op": "bomb", "reply": "对不起……我要上了！"},
+		{"text": "「等天亮了，请我喝酒。」", "op": "heal", "reply": "……好。说定了，你可不许不回来。"}]},
+	"youmu": {"lines": [
+		["boss", "站住。这里是白玉楼，活人不得入内。"],
+		["me", "我算不算活人，你可以先查查看。"],
+		["boss", "……没有寿命？你、你是那种斩不死的人？"]],
+	 "choices": [
+		{"text": "「斩斩看就知道了。」", "op": "bomb", "reply": "妖怪所锻造的这把楼观剑，斩不断的东西几乎没有！"},
+		{"text": "「你后面飘着一团东西。」", "op": "heal", "reply": "那是我的半身！请不要突然吓人……不对，这是我自己……"}]},
+	"chen": {"lines": [
+		["boss", "喵！不许再往前走了！蓝大人叫我看着这里！"],
+		["me", "蓝？八云家的狐狸。她让你看什么？"],
+		["boss", "看……看有没有奇怪的人！你就很奇怪！"]],
+	 "choices": [
+		{"text": "「眼光不错。」", "op": "bomb", "reply": "哼哼，那我就把你赶出去！"},
+		{"text": "「火堆边暖和，要不要过来坐？」", "op": "money", "n": 25, "reply": "……就、就坐一下下。这个给你，不许告诉蓝大人。"}]},
+	"yuyuko": {"lines": [
+		["boss", "哎呀，稀客。永远不会来这里的人，居然自己走上来了。"],
+		["me", "放心，不是来住的。月亮停住了，你这儿的死人倒是挺精神。"],
+		["boss", "是呀，夜晚不结束，大家都舍不得回去睡。赏花的客人太多，点心都不够了。"],
+		["me", "这事和你有关吗？"],
+		["boss", "和我的老朋友有关。不过，我想先看看——死不了的火，会不会引来我的蝴蝶。"]],
+	 "choices": [
+		{"text": "「来吧，看谁先烧完。」", "op": "bomb", "reply": "呵呵，真是热闹的夜晚。"},
+		{"text": "「你那些蝴蝶，别靠太近。」", "op": "heal", "reply": "担心它们吗？你是个温柔的人呢。"}]},
+	"tewi": {"lines": [
+		["boss", "啊，是护卫小姐。今天不送人看病，改送自己呀？"],
+		["me", "送你家公主一程。"],
+		["boss", "哎呀哎呀，又要拆房子了。修理费先付一下吧？"]],
+	 "choices": [
+		{"text": "「记在辉夜账上。」", "op": "bomb", "reply": "那边的账早就记满啦！"},
+		{"text": "「坑是你挖的吧，我差点掉进去。」", "op": "money", "n": 30, "reply": "差点就是没掉嘛！封口费给你～"}]},
+	"reisen": {"lines": [
+		["boss", "又是您……公主今晚说了，想安静赏月。"],
+		["me", "月亮有什么好赏的，都挂了几个晚上了。"],
+		["boss", "其实我也这么觉得……不、不行！我还是得拦您！"]],
+	 "choices": [
+		{"text": "「知道你为难。来吧。」", "op": "bomb", "reply": "失礼了！"},
+		{"text": "「村里的药，谢了。」", "op": "heal", "reply": "……那是师匠的功劳。不过，您能这么说我很高兴。"}]},
+	"kaguya": {"lines": [
+		["boss", "来得真晚。茶都凉了第三遍了。"],
+		["me", "你知道我要来？"],
+		["boss", "夜晚这么长，你除了我这里还能去哪儿。"],
+		["me", "少废话。月亮是你弄停的吧，跟当年一样。"],
+		["boss", "这次真不是我。……不过，你肯信吗？"],
+		["me", "不信。"],
+		["boss", "呵呵，那就老规矩。"]],
+	 "choices": [
+		{"text": "「今晚也杀到天亮。」", "op": "bomb", "reply": "天要是会亮就好了。来吧，妹红。"},
+		{"text": "「赢了你就告诉我是谁干的。」", "op": "money", "n": 40, "reply": "可以呀。零花钱也先给你，免得你哭着回去。"}]},
+	"ran": {"lines": [
+		["boss", "藤原妹红。紫大人交代过，对你不必留手。"],
+		["me", "因为留手也没用？"],
+		["boss", "因为你不会介意。"]],
+	 "choices": [
+		{"text": "「说得对，别客气。」", "op": "bomb", "reply": "那么，失礼了。"},
+		{"text": "「你家的猫在白玉楼乱跑。」", "op": "heal", "reply": "橙？！……多谢告知。她没有受伤吧？"}]},
+	"yukari": {"lines": [
+		["boss", "哎呀，永远活着的人，也会嫌一个夜晚太长吗？"],
+		["me", "我不嫌。村里有个人嫌。"],
+		["boss", "那位半兽的老师呀。真没想到，你会为了别人跑到这里。"],
+		["me", "……少啰嗦。把昼夜的境界放回去。"],
+		["boss", "生与死的境界你已经没有了。那就用昼与夜的，陪你烧一场吧。"]],
+	 "choices": [
+		{"text": "「把这片缝隙也点着。」", "op": "bomb", "reply": "呵呵，别烫到我的被子哦。"},
+		{"text": "「烧完了你请客。」", "op": "heal", "reply": "行呀。烤八目鳗怎么样？"}]},
 }}
 
 ## 特定构筑遇到特定 Boss 的额外对话（插在选项之前）。need: 持有的攻符或秘符的 id
@@ -587,7 +719,7 @@ const TALK_FAM := {
 	"bat": {"sakuya": [["boss", "这些蝙蝠……有大小姐的味道。你和红魔馆是什么关系？"], ["me", "路上跟过来的。"]]},
 	"moon": {"reisen": [["boss", "月之弹？你的波长……乱得很呢。"], ["me", "乱才打不中嘛。"]], "kaguya": [["boss", "月的力量，在地上被用得这么随便——真让人怀念。"]]},
 	"knife": {"sakuya": [["boss", "全是我的刀……你该不会是来还的吧？"], ["me", "用完就还。"]]},
-	"fire": {"kaguya": [["boss", "这火……让我想起一个讨厌的家伙。"], ["me", "谁？"], ["boss", "不重要。"]]},
+	"fire": {"kaguya": [["boss", "这火……让我想起一个讨厌的家伙。"], ["me", "谁？"], ["boss", "不重要。"]]},   # 妹红自己不会触发（见 talk.gd）
 }
 
 const TALK_EXTRA := [
@@ -600,6 +732,10 @@ const TALK_EXTRA := [
 	{"char": "remilia", "boss": "flandre", "need": "laevatein", "lines": [["boss", "啊！那不是我的莱瓦汀吗！"], ["me", "……放在走廊里会绊倒人。我替你收着而已。"]]},
 	{"char": "remilia", "boss": "kaguya", "need": "fire", "lines": [["boss", "吸血鬼也玩火？真不怕把自己烧着。"], ["me", "烧着了也很好看，不是吗？"]]},
 	{"char": "remilia", "boss": "yukari", "need": "r_fate", "lines": [["boss", "操纵命运吗。那你看得到这一战的结局吗？"], ["me", "看到了。你会很没面子。"]]},
+	{"char": "mokou", "boss": "kaguya", "need": "k_hourai", "lines": [["boss", "把命削得只剩一口气来见我，你还是这么乱来。"], ["me", "反正死不了。你不也是。"]]},
+	{"char": "mokou", "boss": "kaguya", "need": "phoenix", "lines": [["boss", "那根尾羽，是你自己拔的？"], ["me", "捡的。……笑什么。"]]},
+	{"char": "mokou", "boss": "keine", "need": "k_potato", "lines": [["boss", "你身上怎么有股烤红薯的味道。"], ["me", "带了一个给你。打完再吃。"]]},
+	{"char": "mokou", "boss": "yuyuko", "need": "k_potato", "lines": [["boss", "好香。你带了吃的？"], ["me", "……就一个。"], ["boss", "一个也好呀。"]]},
 	{"char": "marisa", "boss": "patchouli_b", "need": "laser", "lines": [["boss", "那个镭射的术式……你又偷看我的笔记了。"], ["me", "借鉴，叫借鉴。"]]},
 	{"char": "marisa", "boss": "alice", "need": "doll", "lines": [["boss", "……你背后那两个人偶，是从我家拿的吧。"], ["me", "它们自己跟来的，我可没偷。"]]},
 	{"char": "marisa", "boss": "patchouli_b", "need": "m_final", "lines": [["boss", "终极火花……用那种东西，图书馆会塌的。"], ["me", "放心，我瞄得很准。大概。"]]},
@@ -634,8 +770,21 @@ const EVENT_LINES := {"marisa": {
 	"流星": ["我不许愿。我让愿望自己过来。"],
 	"图书馆的禁书": ["整座图书馆都是我的。我想看哪本就看哪本。"],
 	"竹林的陷阱": ["会飞的人，为什么会掉进坑里呢。"],
+}, "mokou": {
+	"路边的小神社": ["一千年里，见过好多这样的神社。……给你添炷香吧。"],
+	"河童的摊位": ["上次的防火手套，一戴就着了。"],
+	"三月精的恶作剧": ["……钱包里只有炭哦。站住，别跑。"],
+	"湖边的茶会": ["没人看的火最危险。我替他们喝完吧。"],
+	"毛玉的大群": ["别靠近我，会烧起来的。"],
+	"香霖的委托": ["有诅咒也无所谓，反正我死不了。它有什么用？"],
+	"迷路的妖精": ["竹林的向导，今晚兼职带湖边的路。走吧。"],
+	"赛钱箱上的猫": ["运尸体的猫？别看我，我没你的生意。"],
+	"魔法使的箩筐": ["蘑菇……烤一烤应该能吃。"],
+	"河童的赌局": ["我活得够久，见过你这招。"],
+	"流星": ["许过的愿望，差不多都忘光了。"],
+	"竹林的陷阱": ["这条路我一天走八遍。"],
 }}
-const EVENT_SKIP := {"marisa": ["魔法使的箩筐"], "remilia": ["红魔馆的酒窖"]}
+const EVENT_SKIP := {"marisa": ["魔法使的箩筐"], "remilia": ["红魔馆的酒窖"], "mokou": ["女仆的茶歇", "红魔馆的酒窖", "图书馆的禁书"]}
 
 ## Boss 战前对话。choices 的 op: bomb 符卡槽充满 / heal 回1心 / money 得 n 钱
 ## 精英 / Boss 被击破时说的一句话
@@ -644,6 +793,11 @@ const DEFEAT := {
 	"sakuya_r": "……是我失礼了。请带上阳伞，大小姐。早些回来。",
 	"koakuma": "呜……书架又全倒了……今晚别想睡了……",
 	"flandre": "哈哈，好开心！姐姐，下次也要陪我玩哦。……说好了的。",
+	"mystia": "呜……嗓子都唱哑了……下次来吃八目鳗，不给你打折！",
+	"keine": "……是我太急躁了。去吧，妹红。历史会记住今晚的。",
+	"chen": "喵呜……我要去告诉蓝大人……",
+	"youmu": "是我修行不够……请进吧。幽幽子大人在等您。",
+	"yuyuko": "哎呀，真是温暖的火。下次带点烤的东西来吧。",
 	"patchouli_b": "咳……书可以借。但是要登记，要还。听到没有。",
 	"sakuya_e": "……大小姐问起来，我就说没看见你。",
 	"rumia": "呜……天还没亮，怎么就输了……",
