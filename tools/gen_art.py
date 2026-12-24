@@ -810,6 +810,10 @@ for key, col, mo in (("atk", (120, 70, 150), m_atk), ("graze", (50, 130, 160), m
                      ("fam", (170, 90, 150), m_fam), ("slow", (60, 130, 90), m_slow), ("misc", (86, 92, 130), m_misc)):
     card_bg(key, col, mo)
 
+# 宝具图标（字符像素画，单独放在 gen_relics.py）
+import gen_relics
+gen_relics.main()
+
 # 应用图标
 ic = Dr(192, 192, 1)
 grad(ic, (46, 28, 96), (136, 56, 116), bands=24)

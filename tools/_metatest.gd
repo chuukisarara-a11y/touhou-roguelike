@@ -9,7 +9,7 @@ func _ready() -> void:
 	G.meta.asc = {"reimu": 4}
 	G.meta.chars["marisa"] = true
 	G.meta.tut = true
-	for id in ["amulet", "needle", "hakkero", "fan"]:
+	for id in ["amulet", "needle"] + Db.RELICS.keys():
 		G.meta.codex[id] = true
 	G.meta.ach = {"first_win": true, "combo50": true}
 	G.meta.spells = {"rumia:夜符「夜雀之歌」": {"try": 3, "cap": 1}}
@@ -47,4 +47,6 @@ func _process(dt: float) -> void:
 		16: shot("chapter_card"); UI.open_settings(G.main.screen)
 		17: shot("settings"); G.main.goto("title"); G.main.screen._moon_reply()
 		18: pass
-		19: shot("moon"); get_tree().quit()
+		19: shot("moon"); G.main.goto("codex"); G.main.screen.tab = 2; G.main.goto("codex")
+		20: shot("codex_relic"); Bag.detail(G.main.screen, "relic", "bullet_time")
+		21: shot("relic_detail"); get_tree().quit()

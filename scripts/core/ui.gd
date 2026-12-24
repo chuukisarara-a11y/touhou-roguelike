@@ -155,7 +155,9 @@ class Icon extends Control:
 		if spec.has("tex"):
 			var t := G.tex(spec.tex)
 			var sz := t.get_size()
-			if sz.x > 12 or sz.y > 12:
+			if spec.get("full", false):   # 宝具图标本身就是 16×16，缩小会糊
+				draw_texture(t, Vector2.ZERO)
+			elif sz.x > 12 or sz.y > 12:
 				var k := 12.0 / maxf(sz.x, sz.y)
 				draw_texture_rect(t, Rect2((Vector2(16, 16) - sz * k) / 2.0, sz * k), false)
 			else:
@@ -463,6 +465,13 @@ class Card extends Control:
 					draw_rect(Rect2(2 + i * (r * 2 + 1), 2, r * 2, r * 2), Color(0.5, 0.9, 1.0))
 				if w.get("awake", false):
 					draw_rect(Rect2(Vector2.ONE, size - Vector2(2, 2)), Color(1, 0.85, 0.3), false, 1.0)
+		elif kind == "relic":   # 宝具：16×16 像素物件，按整数倍放大保持像素整齐
+			var t := G.tex("relic_" + id)
+			var k := maxf(1.0, floorf(minf(size.x * 0.9 / 16.0, size.y * 0.7 / 16.0)))
+			var sz := Vector2(16, 16) * k
+			var o := ((size - sz) / 2.0).round()
+			draw_circle(size / 2.0, sz.x * 0.62, Color(0.05, 0.03, 0.1, 0.45))
+			draw_texture_rect(t, Rect2(o, sz), false)
 		else:
 			var fs := int(12 * maxf(1.0, floorf(size.x / 20.0)))
 			var gw := G.font.get_string_size(d.g, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x

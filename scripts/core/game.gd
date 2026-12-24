@@ -560,7 +560,7 @@ func card_icon(c: Dictionary) -> Dictionary:
 	return {"tile": "tile_1" if c.kind == "mod" else "tile_w", "tex": Db.WEAPON_ICON.get(c.id, c.id)}
 
 func relic_icon(id: String) -> Dictionary:
-	return {"tile": "tile_%d" % Db.RELICS[id].rar, "glyph": Db.RELICS[id].g}
+	return {"tile": "tile_%d" % Db.RELICS[id].rar, "tex": "relic_" + id, "full": true}
 
 ## 给随机一张符札装上随机改造；返回说明文字（没有可装的返回 ""）
 func random_mod() -> String:
