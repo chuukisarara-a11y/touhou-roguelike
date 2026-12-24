@@ -6,3 +6,4 @@
 - 写好 `tools/setup_env.sh`（新会话一键装环境，已实测约 1 分钟装好并能打包）和本手册 `docs/AUTOPILOT.md`。
 - 签名钥匙等用户重新上传后，加密成 `tools/release.keystore.enc` 放进仓库，口令只写在定时任务提示里。
 - 当前版本 v0.17；剩余待办：17 宝具图标重画（单独慢慢做）。
+- 用户已重新上传签名钥匙；已加密为 `tools/release.keystore.enc`（AES-256，口令只在定时任务提示里），实测解密 + 打包签名正常（证书 SHA-256 以 C1:1F:6A:37 开头）。
