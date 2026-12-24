@@ -20,6 +20,8 @@ class Enemy:
 	var stay := 0.0
 	var atk_t := 1.0
 	var burn_t := 0.0
+	var twin_who := 0         # 秘封双星：上一次被谁打中
+	var twin_t := -9.0
 	var burn_dps := 0.0
 	var slow_t := 0.0
 	var steam_cd := 0.0

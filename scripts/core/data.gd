@@ -47,6 +47,7 @@ const WEAPONS := {
 	"ice_mist": {"name": "冰雾", "fam": "ice", "tag": "冰", "desc": ["身边一圈寒雾：雾里的敌弹变慢，并不断凝出冰晶飞向敌人", "范围+30%，冰晶伤害+50%"], "br": [["扩散", "范围再+50%"], ["冰封", "冰晶数量×2，叠冰冻的速度×2"]]},
 	# —— 火系（燃烧流）：燃烧中的敌人被击破时爆炸，把火传给附近的敌人
 	"flame_claw": {"chars": ["mokou"], "name": "凤翼爪", "fam": "fire", "tag": "火", "desc": ["向前挥出5道短射程的火焰，越近命中越多；每挥3次放出一只追踪火鸟", "火焰增加到7道，伤害+20%"], "br": [["长焰", "火焰的射程+60%"], ["双翼", "每次放出2只追踪火鸟"]]},
+	"twin_star": {"chars": ["renko"], "name": "秘封双星", "fam": "star", "tag": "扩散", "desc": ["你和镜像位置的梅莉一起发射星弹；两人先后打中同一个敌人时，伤害+50%", "两人各多发射1颗"], "br": [["弦振动", "星弹左右摇摆着前进，可以多穿透1个敌人"], ["引星", "每第10轮发射，降下3颗流星"]]},
 	"fire": {"name": "凤凰火羽", "fam": "fire", "tag": "火", "desc": ["火羽命中后点燃敌人，持续伤害", "同时发射2片"], "br": [["猛火", "点燃伤害翻倍"], ["火羽", "同时发射3片"]]},
 	"fire_bird": {"name": "火鸟", "fam": "fire", "tag": "火", "desc": ["直线飞出的火鸟，飞过的路线燃烧1.5秒，点燃碰到的敌人", "伤害+50%"], "br": [["火海", "燃烧路线持续时间×2"], ["双鸟", "同时放出2只"]]},
 	# —— 月系（赌运流）：打出暴击后「月运」+1，下一发更容易暴击；没暴击就清零
@@ -57,7 +58,7 @@ const WEAPONS := {
 ## 系列的显示名
 const FAMS := {"amulet": "符札", "yinyang": "阴阳玉", "needle": "封魔针", "laser": "镭射", "star": "星屑", "familiar": "使魔", "pillar": "御柱", "rift": "境界裂隙", "knife": "飞刀", "bat": "蝙蝠", "fire": "火", "ice": "冰", "moon": "月"}
 
-const WEAPON_ICON := {"flame_claw": "fire", "laser": "ic_laser", "pillar": "ic_pillar", "starmap": "ic_starmap", "rift": "gap", "amulet_fan": "amulet", "amulet_seal": "amulet", "yinyang_big": "yinyang", "yinyang_meteor": "yinyang", "needle_wide": "needle", "needle_side": "needle", "laser_diag": "ic_laser", "laser_sweep": "ic_laser", "star_tail": "star", "familiar": "doll", "pillar_side": "ic_pillar", "shimenawa": "ic_pillar", "rift_gate": "gap", "knife_phantom": "knife", "bat_vamp": "bat", "bat_swarm": "bat", "ice_lance": "ice", "ice_mist": "ice", "fire_bird": "fire", "moon_wave": "moon"}
+const WEAPON_ICON := {"twin_star": "star", "flame_claw": "fire", "laser": "ic_laser", "pillar": "ic_pillar", "starmap": "ic_starmap", "rift": "gap", "amulet_fan": "amulet", "amulet_seal": "amulet", "yinyang_big": "yinyang", "yinyang_meteor": "yinyang", "needle_wide": "needle", "needle_side": "needle", "laser_diag": "ic_laser", "laser_sweep": "ic_laser", "star_tail": "star", "familiar": "doll", "pillar_side": "ic_pillar", "shimenawa": "ic_pillar", "rift_gate": "gap", "knife_phantom": "knife", "bat_vamp": "bat", "bat_swarm": "bat", "ice_lance": "ice", "ice_mist": "ice", "fire_bird": "fire", "moon_wave": "moon"}
 
 ## 符札改造：装在某一张符札上，每张最多 2 个。shot=true 表示只能装在发射子弹的符札上
 const MODS := {
@@ -72,7 +73,7 @@ const MODS := {
 	"leech": {"name": "吸灵", "desc": "命中时为符卡槽充能", "shot": true},
 	"homing": {"name": "追尾", "desc": "子弹会缓缓转向敌人", "shot": true},
 }
-const SHOT_WEAPONS := ["gungnir", "flame_claw", "amulet", "amulet_fan", "amulet_seal", "needle", "needle_wide", "needle_side", "star", "knife", "bat", "fire", "ice", "doll", "moon", "rift", "rift_gate", "bat_vamp", "bat_swarm", "ice_lance", "fire_bird", "moon_wave"]
+const SHOT_WEAPONS := ["twin_star", "gungnir", "flame_claw", "amulet", "amulet_fan", "amulet_seal", "needle", "needle_wide", "needle_side", "star", "knife", "bat", "fire", "ice", "doll", "moon", "rift", "rift_gate", "bat_vamp", "bat_swarm", "ice_lance", "fire_bird", "moon_wave"]
 ## 「使魔·复制」可以复制的攻符（会射出子弹的那些）
 const COPYABLE := ["amulet", "amulet_fan", "amulet_seal", "needle", "needle_wide", "needle_side", "star", "knife", "bat", "bat_swarm", "fire", "ice", "ice_lance", "moon", "moon_wave"]
 
@@ -165,6 +166,19 @@ const SKILLS := {
 	"k_flock": {"chars": ["mokou"], "g": "群", "name": "凤翼连翔", "rar": 1, "arch": "符卡", "desc": "符卡放出的火鸟数量 +50%"},
 	"k_burnout": {"chars": ["mokou"], "g": "尽", "name": "燃尽", "rar": 2, "arch": "符卡", "desc": "符卡的火鸟命中燃烧中的敌人时，立刻引爆它 8 秒份的燃烧伤害"},
 	"k_potato": {"chars": ["mokou"], "g": "薯", "name": "烤红薯", "rar": 0, "desc": "在神社休息时多回 1 心，并补充 1 次重生（最多 2 次）"},
+	# ---- 莲子专属
+	"h_swap": {"chars": ["renko"], "g": "违", "name": "梦违", "rar": 1, "desc": "被弹时和梅莉交换位置，抵消这次伤害（每 30 秒一次）"},
+	"h_eye": {"chars": ["renko"], "g": "眼", "name": "境界之眼", "rar": 0, "desc": "梅莉身边的敌弹慢 45%，靠她最近的会被她收进境界里消失"},
+	"h_cross": {"chars": ["renko"], "g": "测", "name": "三角测量", "rar": 1, "desc": "每 4 秒，你和梅莉各射出一道视线，在最近的敌人处交汇爆炸，并消除那里的敌弹"},
+	"h_time": {"chars": ["renko"], "g": "时", "name": "看星知时", "rar": 1, "arch": "星屑", "desc": "每 15 秒整点报时：敌弹减速 1.5 秒，并降下 5 颗流星"},
+	"h_place": {"chars": ["renko"], "g": "位", "name": "看月知位", "rar": 0, "arch": "专注", "desc": "停留或慢速移动满 1.5 秒后，伤害 +30%，直到快速移动"},
+	"h_train": {"chars": ["renko"], "g": "列", "name": "临时加开", "rar": 1, "arch": "符卡", "desc": "使用符卡时，多开 2 趟列车"},
+	"h_ticket": {"chars": ["renko"], "g": "票", "name": "车票钱", "rar": 0, "arch": "符卡", "desc": "被列车撞到的敌人掉落 1 枚钱币（Boss 掉 3 枚）"},
+	"h_photo": {"chars": ["renko"], "g": "照", "name": "灵异照片", "rar": 1, "arch": "擦弹", "desc": "擦弹连击每达到 15，拍下一张照片：消除前方一大块敌弹，并伤害照片里的敌人"},
+	"h_string": {"chars": ["renko"], "g": "弦", "name": "超弦理论", "rar": 1, "arch": "星屑", "desc": "「秘封双星」两人打中同一个敌人的加成变成 +100%，并弹向附近的敌人"},
+	"h_sky": {"chars": ["renko"], "g": "轨", "name": "大空魔术", "rar": 1, "arch": "符卡", "desc": "列车经过后留下 5 秒的星之轨道，碰到轨道的敌弹会消失"},
+	"h_copy": {"chars": ["renko"], "g": "共", "name": "共有的梦", "rar": 2, "desc": "梅莉也会使用你的另一张攻符（取等级最高的一张，威力 60%）"},
+	"h_dream": {"chars": ["renko"], "g": "醒", "name": "梦醒时分", "rar": 2, "desc": "每局一次：满身疮痍时从梦中醒来，这场战斗重新开始，心恢复到开战时（至少 2 心）"},
 	"watch": {"arch": "符卡", "g": "表", "name": "咲夜的怀表", "rar": 1, "desc": "发动符卡后敌弹减速3秒"},
 	"db_refund": {"arch": "符卡", "g": "决", "name": "决死结界", "rar": 1, "desc": "决死成功时返还用掉格数的一半，并在 4 秒内擦弹充能翻倍"},
 	"db_epic": {"arch": "符卡", "g": "死", "name": "背水之阵", "rar": 2, "desc": "决死窗口延长一倍；决死放出的符卡威力 ×1.5"},
@@ -307,6 +321,26 @@ const BOSSES := {
 		{"name": "亡乡「亡我乡」", "hp": 1400.0, "pat": "yyk1"},
 		{"name": "蝶符「凤蝶纹的死枪」", "hp": 1500.0, "pat": "yyk2"},
 		{"name": "「反魂蝶」", "hp": 1600.0, "pat": "yyk3"}]},
+	"kogasa": {"name": "多多良小伞", "tex": "c_kogasa", "r": 9.0, "coins": 45, "phases": [
+		{"name": "", "hp": 480.0, "pat": "kog0"},
+		{"name": "伞符「大颗的泪雨」", "hp": 800.0, "pat": "kog1"}]},
+	"komachi": {"name": "小野塚小町", "tex": "c_komachi", "r": 9.0, "coins": 50, "phases": [
+		{"name": "", "hp": 480.0, "pat": "kom0"},
+		{"name": "死神「彼岸归航」", "hp": 820.0, "pat": "kom1"}]},
+	"sumireko": {"name": "宇佐见堇子", "tex": "c_sumireko", "r": 9.0, "coins": 90, "phases": [
+		{"name": "枪符「3D打印枪」", "hp": 1400.0, "pat": "smi1"},
+		{"name": "念力「念动力 电波塔」", "hp": 1500.0, "pat": "smi2"},
+		{"name": "「幻视吧！异世界的狂气」", "hp": 1600.0, "pat": "smi3"}]},
+	"aya": {"name": "射命丸文", "tex": "c_aya", "r": 9.0, "coins": 50, "phases": [
+		{"name": "", "hp": 480.0, "pat": "aya0"},
+		{"name": "风神「天狗颪」", "hp": 820.0, "pat": "aya1"}]},
+	"nitori": {"name": "河城荷取", "tex": "c_nitori", "r": 9.0, "coins": 50, "phases": [
+		{"name": "", "hp": 480.0, "pat": "nit0"},
+		{"name": "光学「光学迷彩」", "hp": 820.0, "pat": "nit1"}]},
+	"sanae": {"name": "东风谷早苗", "tex": "c_sanae", "r": 9.0, "coins": 110, "phases": [
+		{"name": "秘术「灰色奇术」", "hp": 1400.0, "pat": "san1"},
+		{"name": "奇迹「白昼的客星」", "hp": 1500.0, "pat": "san2"},
+		{"name": "准备「召请建御名方神」", "hp": 1600.0, "pat": "san3"}]},
 	"ran": {"name": "八云蓝", "tex": "c_ran", "r": 9.0, "coins": 60, "phases": [
 		{"name": "", "hp": 500.0, "pat": "ran0"},
 		{"name": "式神「十二神将之宴」", "hp": 860.0, "pat": "ran1"}]},
@@ -371,6 +405,9 @@ const ACH := {
 	"boss_keine": ["历史的满月", "击败上白泽慧音"],
 	"boss_yuyuko": ["华胥的亡灵", "击败西行寺幽幽子"],
 	"rebirth3": ["不死鸟", "一局内浴火重生 3 次"],
+	"renko_win": ["秘封俱乐部", "用莲子通关"],
+	"boss_sumireko": ["初代会长", "击败宇佐见堇子"],
+	"boss_sanae": ["现代的现人神", "击败东风谷早苗"],
 	"boss_cirno": ["最强？", "击败琪露诺"],
 	"boss_alice": ["七色的人偶使", "击败爱丽丝"],
 	"boss_sakuya": ["完美潇洒的从者", "击败十六夜咲夜"],
@@ -442,6 +479,15 @@ const CHARS := {
 		"intro": "满月不肯落下，慧音就一直变不回来。活了一千多年的人，对漫长的夜晚早就习惯了——可这一晚，得有人去结束它。",
 		"end": "月亮落下去了。慧音头上的角不见了，正趴在桌上打瞌睡。妹红往炉子里添了一把火，等天亮。",
 		"end_normal": "把辉夜揍了一顿，心情是好了不少，月亮却还是没动。看来这次真不是她干的。"},
+	"renko": {"short": "莲子", "name": "宇佐见莲子", "title": "秘封俱乐部", "hearts": 4, "speed": 1.1, "dmg": 1.15, "start": "twin_star",
+		"traits": "4 心 · 梅莉在左右镜像的位置同行\n初始：秘封双星（两人一起射击）\n符卡：广重号（列车横穿战场）\n星屑系亲和：流星雨来得更快", "unlock": "击败终章的 Boss",
+		"bombs": ["", "秘封「广重36号」", "秘封「卯酉东海道」", "「科学世纪的少年少女」"],
+		"route": {
+			1: {"name": "第一章 莲台野", "bg": "rendaino", "elites": ["kogasa", "komachi"], "boss": "sumireko", "mobs": ["ghost", "fairy", "fairy_red", "kedama"]},
+			2: {"name": "第二章 守矢神社", "bg": "moriya", "elites": ["aya", "nitori"], "boss": "sanae", "mobs": ["fairy_red", "ghost", "bigfairy", "bat"]}},
+		"intro": "莲台野的墓前，梅莉看见了境界的裂缝。再睁开眼时，天上的星星都停在同一个时刻——凌晨两点三十分，一秒也不走。",
+		"end": "两人在京都的咖啡馆里醒来，表针又开始走了。「呐，梅莉，刚才那个梦……」「我也梦到了哦。」桌上多了一枚没见过的旧铜钱。",
+		"end_normal": "竹林里的公主也不知道时间停住的原因。莲子抬头看星星，还是两点三十分。「梅莉，你说谁能动得了境界？」"},
 }
 
 ## 其他角色的 Boss 战前对话（没写的沿用灵梦的）。说话人 "me" = 自机
@@ -702,6 +748,96 @@ const TALKS_BY := {"marisa": {
 	 "choices": [
 		{"text": "「把这片缝隙也点着。」", "op": "bomb", "reply": "呵呵，别烫到我的被子哦。"},
 		{"text": "「烧完了你请客。」", "op": "heal", "reply": "行呀。烤八目鳗怎么样？"}]},
+}, "renko": {
+	"kogasa": {"lines": [
+		["boss", "恨～呀～！"],
+		["me", "……梅莉，你看，会说话的雨伞。"],
+		["boss", "被、被观察了？！应该先被吓到才对吧！"]],
+	 "choices": [
+		{"text": "「哇、好可怕（棒读）。」", "op": "bomb", "reply": "一点感情都没有！气死我啦！"},
+		{"text": "「你的构造好有趣，能看看吗？」", "op": "heal", "reply": "诶……还是第一次有人说我有趣……"}]},
+	"komachi": {"lines": [
+		["boss", "哦？半夜来墓地散步，两位胆子不小。"],
+		["me", "你看得见她？"],
+		["boss", "当然。不过你俩的寿命，刻度写得不太一样……唔，不是这个时代的？"]],
+	 "choices": [
+		{"text": "「死神也会好奇？」", "op": "bomb", "reply": "会啊，好奇的时候就不用上班了。来，陪我打一场。"},
+		{"text": "「渡河要多少钱？只是调查。」", "op": "money", "n": 20, "reply": "哈哈，活人不收。这几文算我请你们的。"}]},
+	"sumireko": {"lines": [
+		["boss", "站住！这一带的秘密，是我秘封俱乐部先发现的！"],
+		["me", "……秘封俱乐部？"],
+		["boss", "没错！初代会长，宇佐见堇子！怎么样，吓到了吧！"],
+		["me", "我姓宇佐见。宇佐见莲子。也是秘封俱乐部的。"],
+		["boss", "……哈？！等等，我可没批准过新会员！"],
+		["me", "梅莉，她好像真的是「初代」。"]],
+	 "choices": [
+		{"text": "「那就请前辈指教了。」", "op": "bomb", "reply": "好，入会考试现在开始！超能力可是很严格的！"},
+		{"text": "「前辈，墓地里太冷了，早点回家。」", "op": "heal", "reply": "用不着你操心！……这个暖宝宝给你，我还有。"}]},
+	"aya": {"lines": [
+		["boss", "您好，我是清廉正直的射命丸。请问两位从哪里来？"],
+		["me", "京都。坐五十三分钟的车就到东京的那种。"],
+		["boss", "五十三分钟？我飞过去也差不多。不过这条新闻可以上头版！"]],
+	 "choices": [
+		{"text": "「要登的话，请写对名字。」", "op": "bomb", "reply": "当然！为了照片好看，请摆出打架的姿势！"},
+		{"text": "「稿费呢？」", "op": "money", "n": 25, "reply": "哎呀，真会做生意。预付一点吧。"}]},
+	"nitori": {"lines": [
+		["boss", "嘘——你看不见我，你看不见我……"],
+		["me", "光线在你周围弯折了。是超材料吗？"],
+		["boss", "咿？！你、你怎么知道的！人类的技术已经到这一步了吗！"]],
+	 "choices": [
+		{"text": "「在我们那儿，这是旧技术了。」", "op": "bomb", "reply": "旧、旧的？！河童的尊严不允许！"},
+		{"text": "「能把图纸给我看看吗？」", "op": "heal", "reply": "盟友之间可以交换！你先尝尝这根黄瓜。"}]},
+	"sanae": {"lines": [
+		["boss", "欢迎来到守矢神社！……咦，那条裙子的布料，是外面世界的？"],
+		["me", "你能看出来？"],
+		["boss", "我以前也住在外面。上学、坐电车、放学去便利店……请问，现在的年轻人还相信神吗？"],
+		["me", "我们那个时代，连竹笋都是合成的。"],
+		["boss", "合成的……竹笋。看来，必须先让两位见识一下真正的奇迹。"]],
+	 "choices": [
+		{"text": "「请务必。我带了笔记本。」", "op": "bomb", "reply": "那么，请仔细看好现人神的力量！"},
+		{"text": "「便利店的饭团，还有得卖哦。」", "op": "heal", "reply": "真的吗！啊，好怀念……呃，咳咳，神明在看着呢。"}]},
+	"tewi": {"lines": [
+		["boss", "两位客人，走这边能遇到好事哦～"],
+		["me", "梅莉说那边有一个很大的坑。"],
+		["boss", "……她眼睛真好使。"]],
+	 "choices": [
+		{"text": "「幸运是概率问题。」", "op": "bomb", "reply": "那我就让你的概率变成零！"},
+		{"text": "「幸运草卖吗？」", "op": "money", "n": 30, "reply": "买一送一！……开玩笑的，看你顺眼，送你点零钱。"}]},
+	"reisen": {"lines": [
+		["boss", "请停下！前面是永远亭，不接待观光客。"],
+		["me", "我们不是来观光的，是社团活动。"],
+		["boss", "社团……活动？你旁边那位的波长，怎么像是在两个地方同时存在？"]],
+	 "choices": [
+		{"text": "「你也看得出来？详细说说。」", "op": "bomb", "reply": "别、别靠过来记笔记！看我的眼睛！"},
+		{"text": "「她做梦的时候都这样。」", "op": "heal", "reply": "……请让她多休息。这个安神的药，拿去吧。"}]},
+	"kaguya": {"lines": [
+		["boss", "稀罕的客人。你们身上，有月亮的味道，却没有月亮的臭气。"],
+		["me", "月面旅行太贵了，我们没去成。"],
+		["boss", "呵呵，不去也好。那里比这里无聊多了。"],
+		["me", "请问，现在几点？我从星星上看，一直是两点三十分。"],
+		["boss", "谁知道呢。对我来说，几点都一样。"]],
+	 "choices": [
+		{"text": "「那这道难题，我来解。」", "op": "bomb", "reply": "五个男人都没解开哦。来试试吧。"},
+		{"text": "「您就是辉夜姬本人？能签名吗？」", "op": "money", "n": 40, "reply": "千年来头一个要签名的。零花钱也拿去。"}]},
+	"ran": {"lines": [
+		["boss", "外来人请止步。前面不是人类该看的地方。"],
+		["me", "「不该看的地方」，正是我们的活动内容。"],
+		["boss", "……那位金发的小姐，请不要一直盯着我看。"],
+		["me", "她说你有九条尾巴，很好摸的样子。"]],
+	 "choices": [
+		{"text": "「梅莉，记下来。」", "op": "bomb", "reply": "到此为止。请两位回到该回的地方去。"},
+		{"text": "「可以摸一下吗？就一下。」", "op": "heal", "reply": "不行。……不过这里风大，把这个披上。"}]},
+	"yukari": {"lines": [
+		["boss", "哎呀。真是令人怀念的两个人。"],
+		["me", "……梅莉？"],
+		["boss", "不对哦。她不就在你的旁边吗？"],
+		["me", "可是，你们……长得太像了。"],
+		["boss", "世上相似的人多得是。相似的梦，也多得是。"],
+		["me", "时间为什么停在两点三十分？"],
+		["boss", "因为有人希望，这一晚的散步不要结束。……好了，该送迷路的孩子回家了。"]],
+	 "choices": [
+		{"text": "「回去之前，把秘密告诉我们。」", "op": "bomb", "reply": "秘密要自己揭开才有趣，对吧，秘封俱乐部？"},
+		{"text": "「谢谢你，这个梦很好看。」", "op": "heal", "reply": "……真是的。你总是这样，叫人没办法。"}]},
 }}
 
 ## 特定构筑遇到特定 Boss 的额外对话（插在选项之前）。need: 持有的攻符或秘符的 id
@@ -736,6 +872,10 @@ const TALK_EXTRA := [
 	{"char": "mokou", "boss": "kaguya", "need": "phoenix", "lines": [["boss", "那根尾羽，是你自己拔的？"], ["me", "捡的。……笑什么。"]]},
 	{"char": "mokou", "boss": "keine", "need": "k_potato", "lines": [["boss", "你身上怎么有股烤红薯的味道。"], ["me", "带了一个给你。打完再吃。"]]},
 	{"char": "mokou", "boss": "yuyuko", "need": "k_potato", "lines": [["boss", "好香。你带了吃的？"], ["me", "……就一个。"], ["boss", "一个也好呀。"]]},
+	{"char": "renko", "boss": "yukari", "need": "h_dream", "lines": [["boss", "从梦里醒来的办法，你已经知道了吧？"], ["me", "知道。但还没看完，不想醒。"]]},
+	{"char": "renko", "boss": "yukari", "need": "rift", "lines": [["boss", "你们也会开隙间了？学得真快。"], ["me", "梅莉说，她只是照着看见的样子做。"]]},
+	{"char": "renko", "boss": "sumireko", "need": "h_photo", "lines": [["boss", "照片拍得不错嘛。要不要投给我的博客？"], ["me", "「博客」……古代的那种？"]]},
+	{"char": "renko", "boss": "aya", "need": "h_photo", "lines": [["boss", "这个相机，成像原理是什么？可以让我看看吗？"], ["me", "这是商业机密。"]]},
 	{"char": "marisa", "boss": "patchouli_b", "need": "laser", "lines": [["boss", "那个镭射的术式……你又偷看我的笔记了。"], ["me", "借鉴，叫借鉴。"]]},
 	{"char": "marisa", "boss": "alice", "need": "doll", "lines": [["boss", "……你背后那两个人偶，是从我家拿的吧。"], ["me", "它们自己跟来的，我可没偷。"]]},
 	{"char": "marisa", "boss": "patchouli_b", "need": "m_final", "lines": [["boss", "终极火花……用那种东西，图书馆会塌的。"], ["me", "放心，我瞄得很准。大概。"]]},
@@ -783,8 +923,21 @@ const EVENT_LINES := {"marisa": {
 	"河童的赌局": ["我活得够久，见过你这招。"],
 	"流星": ["许过的愿望，差不多都忘光了。"],
 	"竹林的陷阱": ["这条路我一天走八遍。"],
+}, "renko": {
+	"路边的小神社": ["梅莉，这里的鸟居是木头的。真的木头。"],
+	"河童的摊位": ["这个齿轮……没有电池也会转？"],
+	"三月精的恶作剧": ["光、声音、气配……三种都能操纵？请再来一次，我要记录。"],
+	"湖边的茶会": ["梅莉说是天然的茶叶。我们那儿喝不起的。"],
+	"毛玉的大群": ["梅莉，别摸。……好吧，可以摸一下。"],
+	"香霖的委托": ["这台机器我见过。在博物馆里。"],
+	"迷路的妖精": ["看星星的话，这里是……往那边走，三百米。"],
+	"赛钱箱上的猫": ["两条尾巴，不是基因改造的。"],
+	"魔法使的箩筐": ["野生的蘑菇！我们那边只有合成的。"],
+	"河童的赌局": ["期望值是负的。但是……样本也很珍贵。"],
+	"流星": ["2 点 30 分 0 秒，流星一颗。许愿的话，算你一个，算我一个。"],
+	"竹林的陷阱": ["抛物线算过了，跳得过去。"],
 }}
-const EVENT_SKIP := {"marisa": ["魔法使的箩筐"], "remilia": ["红魔馆的酒窖"], "mokou": ["女仆的茶歇", "红魔馆的酒窖", "图书馆的禁书"]}
+const EVENT_SKIP := {"marisa": ["魔法使的箩筐"], "remilia": ["红魔馆的酒窖"], "mokou": ["女仆的茶歇", "红魔馆的酒窖", "图书馆的禁书"], "renko": ["女仆的茶歇", "红魔馆的酒窖", "图书馆的禁书"]}
 
 ## Boss 战前对话。choices 的 op: bomb 符卡槽充满 / heal 回1心 / money 得 n 钱
 ## 精英 / Boss 被击破时说的一句话
@@ -798,6 +951,12 @@ const DEFEAT := {
 	"chen": "喵呜……我要去告诉蓝大人……",
 	"youmu": "是我修行不够……请进吧。幽幽子大人在等您。",
 	"yuyuko": "哎呀，真是温暖的火。下次带点烤的东西来吧。",
+	"kogasa": "呜……结果被吓到的是我……",
+	"komachi": "哎呀输了输了，正好当作休息。别告诉四季大人啊。",
+	"sumireko": "不愧是……秘封俱乐部的后辈？咦，我为什么会这么说？",
+	"aya": "号外号外！「外来人大破天狗」！……这篇还是不登了吧。",
+	"nitori": "技术上没有输！下次改进一下续航！",
+	"sanae": "外面的世界……现在是什么样子呢？下次请讲给我听吧。",
 	"patchouli_b": "咳……书可以借。但是要登记，要还。听到没有。",
 	"sakuya_e": "……大小姐问起来，我就说没看见你。",
 	"rumia": "呜……天还没亮，怎么就输了……",

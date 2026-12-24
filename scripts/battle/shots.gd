@@ -38,6 +38,7 @@ class Shot:
 	var age := 0.0
 	var life := 3.0
 	var back := false     # 神枪·必中：飞到尽头后折返一次
+	var twin := 0         # 秘封双星：1 = 莲子，2 = 梅莉
 	var cut := 0          # 破魔矢：还能击碎几发敌弹
 	var hit_ids := {}
 	var src := ""         # 来自哪张攻符（只用于自动测试统计伤害占比）
@@ -226,6 +227,18 @@ func _on_hit(s: Shot, e, battle) -> void:
 		battle.fams.on_bat_hit(d, s.vamp)
 	if s.crit and G.has("mn_eye"):
 		battle.fams.moon_eye(e.pos)
+	if s.twin > 0:
+		if e.twin_who != 0 and e.twin_who != s.twin and battle.t_now - e.twin_t < 0.8:   # 两人交汇
+			d *= 2.0 if G.has("h_string") else 1.5
+			battle.fx.spark(s.pos, Color(0.8, 0.7, 1.0))
+			if G.has("h_string") and not s.child:
+				for o in battle.enemies.list:
+					if not o.dead and o != e and o.pos.distance_squared_to(e.pos) < 70.0 * 70.0:
+						var c2 := spawn("star", s.pos, (o.pos - s.pos).normalized() * 240.0, s.dmg * 0.8, {"child": true, "src": "h_string", "life": 0.8})
+						c2.hit_ids[e.id] = true
+						break
+		e.twin_who = s.twin
+		e.twin_t = battle.t_now
 	if s.stun > 0.0:
 		e.stun_t = maxf(e.stun_t, s.stun * (0.35 if e.is_boss else 1.0))
 		e.sealed = s.seal
@@ -296,6 +309,34 @@ func _draw() -> void:
 			draw_rect(Rect2(pc.x - lay[0] / 2.0, -10, lay[0], fh + 20), lay[1])
 			draw_rect(Rect2(-10, pc.y - lay[0] / 2.0, G.FIELD_W + 20, lay[0]), lay[1])
 		draw_circle(pc, cw * 0.75, Color(1, 0.9, 0.92, 0.9))
+	if G.run.char == "renko" and battle.state != "lost":   # 梅莉，以及列车、轨道、照片
+		for rl in battle.rails:
+			var ra := minf(1.0, rl[1])
+			for k in 9:
+				var ry := fmod(k * battle.field_h / 9.0 + battle.t_now * 60.0, battle.field_h)
+				draw_texture(G.tex("star"), Vector2(rl[0] - 4.0 + 7.0 * sin(k * 2.0 + battle.t_now * 3.0), ry), Color(1, 1, 1, 0.8 * ra))
+			draw_rect(Rect2(rl[0] - 11, 0, 1, battle.field_h), Color(0.75, 0.65, 1.0, 0.6 * ra))
+			draw_rect(Rect2(rl[0] + 10, 0, 1, battle.field_h), Color(0.75, 0.65, 1.0, 0.6 * ra))
+		var mt := G.tex("c_merry")
+		draw_texture(mt, battle.merry + Vector2(0, sin(battle.t_now * 3.0)) - mt.get_size() / 2.0, Color(1, 1, 1, 0.9))
+		if G.has("h_eye"):
+			draw_arc(battle.merry, 38.0, 0, TAU, 32, Color(0.8, 0.6, 1.0, 0.4), 1.0)
+		for tr in battle.trains:
+			if tr[2] > 0.0:
+				if tr[2] < 0.35:   # 进站提示
+					draw_rect(Rect2(tr[0] - 13, 0, 26, battle.field_h), Color(0.8, 0.7, 1.0, 0.18))
+				continue
+			var hd := G.tex("train")
+			var car := G.tex("train_car")
+			draw_set_transform(Vector2(tr[0], tr[1]), 0.0 if tr[4] < 0.0 else PI, Vector2.ONE)
+			draw_texture(hd, Vector2(-hd.get_size().x / 2.0, 0))
+			for k in 4:
+				draw_texture(car, Vector2(-car.get_size().x / 2.0, hd.get_size().y - 2.0 + k * (car.get_size().y - 1.0)))
+		draw_set_transform(Vector2.ZERO)
+		if battle.photo_t > 0.0:
+			var pr: Rect2 = battle.photo
+			draw_rect(pr, Color(1, 1, 1, 0.5 * battle.photo_t / 0.5))
+			draw_rect(pr, Color(1, 1, 1, 0.9), false, 2.0)
 	if not battle.birds.is_empty():   # 妹红的符卡：火鸟群
 		var pt := G.tex("phoenix")
 		for bd in battle.birds:

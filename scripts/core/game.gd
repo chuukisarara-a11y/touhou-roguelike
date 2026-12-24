@@ -13,6 +13,7 @@ const BOSS_HP_CH := [1.45, 1.6, 1.7, 1.3]   # 章末 Boss 血量再乘（第 1�
 const ELITE_HP := 1.3       # 精英血量再乘
 
 var touch_mode := false  # 手机/平板为 true（决定是否启用松手慢动作）
+var place_on := false     # 「看月知位」生效中
 var moon_on := false      # 「满月之夜」生效中（战斗里每帧更新）
 var bot := false         # 自动测试模式
 var main
@@ -94,6 +95,8 @@ func load_meta() -> void:
 		meta.chars["remilia"] = true
 	if meta.asc.size() >= 2:   # 两个角色通关过：解锁妹红
 		meta.chars["mokou"] = true
+	if meta.ach.has("true_end"):   # 到过真结局：解锁莲子
+		meta.chars["renko"] = true
 
 func save_meta() -> void:
 	var f := FileAccess.open(META_PATH, FileAccess.WRITE)
@@ -383,6 +386,8 @@ func dmg_mult() -> float:
 		m += 0.5
 	if has("k_rage"):   # 烈火之怨
 		m += 0.15 * run.get("reborn", 0)
+	if place_on:   # 看月知位
+		m += 0.3
 	if moon_on:   # 满月之夜
 		m += 0.25
 	if has("berserk"):

@@ -136,6 +136,25 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			b.fams.knife_crit(ps)
 			b.fams.phantom.append(ps)
 			return (0.15 if lv < 2 else 0.12) * (0.7 if G.has("kn_watch") else 1.0)
+		"twin_star":   # 莲子：两人一起射击，梅莉那边的星弹朝最近的敌人收拢
+			var ns := 2 if lv < 2 else 3
+			w["n"] = w.get("n", 0) + 1
+			var opt := {"twin": 1, "rot": false}
+			if br == 0:
+				opt["wave"] = 5.0
+				opt["pierce"] = 1
+			for i in ns:
+				var o1 := (i - (ns - 1) / 2.0)
+				s.spawn("star", pos + Vector2(o1 * 8.0, -8), Vector2(o1 * 14.0, -260.0), 5.0 * m, opt)
+			var tg = s.nearest(b.merry, b.enemies.list)
+			var dm: Vector2 = Vector2.UP if tg == null else (tg.pos - b.merry).normalized()
+			opt["twin"] = 2
+			for i in ns:
+				var o2 := (i - (ns - 1) / 2.0)
+				s.spawn("star", b.merry + Vector2(o2 * 8.0, -8), dm.rotated(o2 * 0.05) * 240.0, 4.4 * m, opt)
+			if br == 1 and w["n"] % 10 == 0:
+				b.fams.meteor(3)
+			return 0.3
 		"flame_claw":   # 妹红：短射程的火焰扇 + 每 3 次一只追踪火鸟
 			var nf := 5 if lv < 2 else 7
 			for i in nf:

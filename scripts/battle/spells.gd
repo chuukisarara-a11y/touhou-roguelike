@@ -563,6 +563,157 @@ static func run(e, id: String, dt: float, b) -> void:
 			if e.hp < e.max_hp * 0.5 and every(e, "p", 0.13, dt):
 				var pe = b.bullets.add(Vector2(randf_range(0, G.FIELD_W), -4), Vector2(randf_range(-14, 14), randf_range(38, 58)), 0, 3)
 				pe.w = randf_range(-0.4, 0.4)
+		# ---------------------------------------------------------------- 莲子线
+		"kog0":
+			if every(e, "a", 1.3, dt):   # 伞面一样张开的两层弧
+				var ka := aim(b, P)
+				fan(b, P, ka, 13, 2.2, 58.0, 0, 1)
+				fan(b, P, ka, 12, 2.0, 74.0, 2, 5)
+			if every(e, "b", 0.5, dt):
+				jitter(fan(b, P, PI / 2.0 + randf_range(-0.8, 0.8), 3, 0.4, 66.0, 0, 5))
+		"kog1":  # 伞符「大颗的泪雨」：泪滴先向上抛起，再变成雨落下来
+			if every(e, "a", 0.1, dt):
+				for s8 in [-1.0, 1.0]:
+					var bd8 = b.bullets.add(P, Vector2(s8 * randf_range(4.0, 80.0), randf_range(-52.0, -20.0)), 0, 1 if s8 > 0 else 5)
+					bd8.acc = Vector2(0, 42.0)
+					bd8.maxs = 92.0
+			if every(e, "b", 1.8, dt):
+				ring(b, P, 12, 44.0, randf() * TAU, 1, 1)
+		"kom0":
+			if every(e, "a", 1.0, dt):   # 撒钱：三排钱币一样的圆弹，快慢不同
+				var kb := aim(b, P)
+				for k in 3:
+					jitter(fan(b, P, kb, 7, 1.5, 48.0 + k * 17.0, 0, 6 if k == 1 else 4), 0.05)
+			if every(e, "b", 2.1, dt):
+				ring(b, P, 24, 50.0, randf() * TAU, 2, 0)
+		"kom1":  # 死神「彼岸归航」：镰刀弧光来回收割，从两侧漂来的灵魂慢慢合拢
+			if every(e, "a", 1.4, dt):
+				var kd: float = -e.tm.get("d", 1.0)
+				e.tm["d"] = kd
+				for k in 2:
+					for i in 16:
+						var sc = shot(b, P, PI / 2.0 + kd * (1.3 - i * 0.16), 46.0 + i * 3.4 + k * 14.0, 2, 0)
+						sc.w = -kd * 0.12
+			if every(e, "b", 0.34, dt):
+				var ky := randf_range(70.0, b.field_h - 30.0)
+				var ks := 1.0 if randf() < 0.5 else -1.0
+				b.bullets.add(Vector2(G.FIELD_W / 2.0 - ks * (G.FIELD_W / 2.0 + 4.0), ky), Vector2(ks * randf_range(22.0, 34.0), 8.0), 1, 2 if randf() < 0.5 else 6)
+		"smi1":  # 枪符「3D打印枪」：一把把枪打印出来，瞄准后连射；中间夹着彩色的弹环
+			if every(e, "gun", 1.7, dt):
+				for s9 in [-1.0, 0.0, 1.0]:
+					var gp: Vector2 = P + Vector2(s9 * 55.0, 16.0 + randf_range(-8, 8))
+					b.fx.burst(gp, Color(0.8, 0.6, 1.0), 10, 14.0)
+					var ga := aim(b, gp) + randf_range(-0.12, 0.12)
+					b.bullets.laser(gp, ga, 520.0, 3.0, 0.7, 0.12, 4)
+					for i in 6:
+						hold(shot(b, gp, ga, 80.0 + i * 11.0, 3, 6 if i % 2 else 4), 0.75)
+			if every(e, "a", 0.75, dt):
+				e.tm["c"] = e.tm.get("c", 0) + 1
+				ring(b, P, 22, 48.0, t * 0.6, 0, [4, 3, 1][int(e.tm["c"]) % 3])
+		"smi2":  # 念力「念动力 电波塔」：两座电波塔一圈圈放出电波，被念力举起的碎片一起砸落
+			if every(e, "a", 1.05, dt):
+				for s1 in [-1.0, 1.0]:
+					var tp := Vector2(G.FIELD_W / 2.0 + s1 * 72.0, 62.0)
+					b.fx.burst(tp, Color(1, 0.4, 0.5), 8, 18.0)
+					ring(b, tp, 22, 50.0, t * 0.5 * s1, 2, 0 if s1 > 0 else 1)
+			if every(e, "b", 2.6, dt):
+				for i in 14:
+					var up = b.bullets.add(Vector2(randf_range(8, G.FIELD_W - 8), randf_range(16.0, 90.0)), Vector2(randf_range(-10, 10), randf_range(64, 92)), 1 if i % 3 == 0 else 4, 6 if i % 2 else 4)
+					hold(up, 0.9 + i * 0.03)
+			if every(e, "c", 1.5, dt):
+				fan(b, P, aim(b, P), 5, 0.7, 76.0, 3, 5)
+		"smi3":  # 「幻视吧！异世界的狂气」：卡牌旋涡正反两层，符文大阵不断收缩后散开
+			if every(e, "a", 0.17, dt):
+				for k in 4:
+					var c1 = shot(b, P, t * 0.95 + k * TAU / 4.0, 56.0, 6, 4)
+					c1.w = 0.22
+					var c2 = shot(b, P, -t * 0.8 + k * TAU / 4.0, 46.0, 6, 0)
+					c2.w = -0.22
+			if every(e, "rune", 3.0, dt):
+				var rc := Vector2(randf_range(50, 150), randf_range(70, 150))
+				for i in 28:
+					var ra := TAU * i / 28.0
+					hold(b.bullets.add(rc + Vector2.from_angle(ra) * 34.0, Vector2.from_angle(ra + (0.9 if i % 2 else -0.9)) * 46.0, 4 if i % 2 else 0, 6 if i % 2 else 3), 0.8)
+			if every(e, "c", 2.2, dt):
+				fan(b, P, aim(b, P), 3, 0.5, 70.0, 1, 1)
+		"aya0":
+			if every(e, "tp", 1.9, dt):   # 高速横移，沿途甩下弹幕
+				e.target = Vector2(170.0 if P.x < 100.0 else 30.0, randf_range(45, 95))
+			if every(e, "a", 0.18, dt):
+				fan(b, P, PI / 2.0 + sin(t * 4.0) * 0.4, 3, 0.9, 62.0, 2, 0 if int(t * 2) % 2 else 6)
+			if every(e, "b", 1.5, dt):
+				fan(b, P, aim(b, P), 7, 0.9, 88.0, 2, 3)
+		"aya1":  # 风神「天狗颪」：从山顶刮下来的风，叶刃随风向整片偏转
+			if every(e, "wind", 2.4, dt):
+				e.tm["wd"] = 1.0 if randf() < 0.5 else -1.0
+				ring(b, P, 24, 62.0, randf() * TAU, 1, 6)
+			if every(e, "a", 0.12, dt):
+				var wd: float = e.tm.get("wd", 1.0)
+				var lf = b.bullets.add(Vector2(randf_range(-30, G.FIELD_W + 30), -4), Vector2(wd * 16.0, randf_range(62, 88)), 2, 2 if randf() < 0.6 else 6)
+				lf.w = -wd * 0.12
+			if every(e, "b", 0.9, dt):
+				fan(b, P, aim(b, P), 9, 1.7, 58.0, 2, 0)
+		"nit0":
+			if every(e, "a", 0.14, dt):   # 两股水流左右摆动
+				for s2 in [-1.0, 1.0]:
+					shot(b, P + Vector2(s2 * 14.0, 6), PI / 2.0 + s2 * 0.35 + sin(t * 2.2) * 0.6, 72.0, 0, 1 if s2 > 0 else 5)
+			if every(e, "b", 1.6, dt):
+				ring(b, P, 20, 46.0, randf() * TAU, 2, 5)
+		"nit1":  # 光学「光学迷彩」：先放出看得见的弹环，再从藏身处洒出两组交错的水花
+			if every(e, "tp", 2.6, dt):
+				b.fx.burst(P, Color(0.5, 0.9, 1.0), 22, 34.0)
+				e.pos = Vector2(randf_range(40, 160), randf_range(45, 105))
+				e.target = e.pos
+				b.fx.burst(e.pos, Color(0.5, 0.9, 1.0), 22, 34.0)
+				for k in 3:
+					ring(b, e.pos, 20, 40.0 + k * 13.0, k * 0.16, 2 if k % 2 else 0, [1, 5, 6][k])
+			if every(e, "a", 0.45, dt):
+				for bl in fan(b, P, aim(b, P) + sin(t * 2.0) * 0.5, 5, 1.0, 64.0, 0, 5):
+					bl.w = 0.2 * sin(t * 3.0)
+			if every(e, "b", 1.9, dt):
+				for bl in fan(b, P, PI / 2.0, 4, 2.2, 52.0, 1, 1):
+					bl.split = 1.0
+					bl.split_n = 6
+					bl.split_spread = 2.4
+		"san1":  # 秘术「灰色奇术」：一颗颗五芒星画好后，五条边各自飞散
+			if every(e, "star", 1.55, dt):
+				var ctr2: Vector2 = P + Vector2(randf_range(-46, 46), randf_range(-6, 40))
+				var rt2 := randf() * TAU
+				for k in 5:
+					var a0 := ctr2 + Vector2.from_angle(rt2 + k * TAU * 2.0 / 5.0) * 46.0
+					var a1b := ctr2 + Vector2.from_angle(rt2 + (k + 1) * TAU * 2.0 / 5.0) * 46.0
+					var dirk := Vector2.from_angle(rt2 + k * TAU / 5.0 + randf_range(-0.1, 0.1))
+					for i in 10:
+						var psn := a0.lerp(a1b, i / 10.0)
+						hold(b.bullets.add(psn, dirk * 40.0 + (psn - ctr2) * 0.55, 2, [0, 1, 2, 6, 3][k]), 0.35 + k * 0.09 + i * 0.008)
+			if every(e, "a", 1.0, dt):
+				ring(b, P, 18, 44.0, t * 0.6, 0, 2)
+		"san2":  # 奇迹「白昼的客星」：客星在高处亮起，光束洒向四方，星屑从天而降
+			if every(e, "sun", 3.4, dt):
+				var su := Vector2(randf_range(40, 160), 34.0)
+				var sa := randf_range(0.0, 0.5)
+				b.fx.burst(su, Color(1, 1, 0.7), 26, 40.0)
+				for k in 6:
+					b.bullets.laser(su, sa + k * 0.52, 520.0, 6.0, 1.2, 0.8, 3 if k % 2 else 6, 0.06 if randf() < 0.5 else -0.06)
+				for bl in ring(b, su, 26, 52.0, randf() * TAU, 4, 6):
+					hold(bl, 1.2)
+			if every(e, "a", 0.15, dt):
+				b.bullets.add(Vector2(randf_range(4, G.FIELD_W - 4), -4), Vector2(randf_range(-12, 12), randf_range(48, 74)), 4, [2, 6, 5][randi() % 3])
+			if every(e, "b", 1.1, dt):
+				fan(b, P, aim(b, P), 7, 1.3, 62.0, 2, 2)
+		"san3":  # 准备「召请建御名方神」：左右两道符札旋臂夹出通路，神风一阵阵改变方向；御柱从天而降
+			if every(e, "a", 0.13, dt):
+				for k in 3:
+					var o1 = shot(b, P, t * 1.1 + k * TAU / 3.0, 58.0, 6, 2)
+					o1.w = 0.15
+					var o2 = shot(b, P, -t * 1.1 + PI + k * TAU / 3.0, 50.0, 2, 6)
+					o2.w = -0.15
+			if every(e, "pil", 2.8, dt):
+				var px0: float = clampf(b.player.position.x + randf_range(-20, 20), 15.0, G.FIELD_W - 15.0)
+				for k in 2:
+					b.bullets.laser(Vector2(px0 if k == 0 else fposmod(px0 + randf_range(60, 130), G.FIELD_W), -4), PI / 2.0, 520.0, 13.0, 1.3, 0.45, 0)
+			if every(e, "b", 1.8, dt):
+				ring(b, P, 16, 42.0, randf() * TAU, 1, 1)
 		# ---------------------------------------------------------------- 第三章
 		"tewi0":
 			if every(e, "a", 0.45, dt):

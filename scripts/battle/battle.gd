@@ -59,6 +59,17 @@ var _bt := 0.0
 var dmg_src := ""        # 当前这次伤害来自哪里（自动测试统计用）
 var _dmg := {}
 var birds := []         # 妹红的符卡火鸟：[位置, 速度, 延迟, 伤害, 已命中, 年龄]
+var t_now := 0.0
+var merry := Vector2(100, 200)   # 梅莉的位置（莲子）
+var trains := []        # 列车：[x, 车头 y, 延迟, 每秒伤害, 速度, 已掉钱的敌人]
+var rails := []         # 大空魔术：[x, 剩余秒数]
+var photo := Rect2()
+var photo_t := 0.0
+var swap_cd := 0.0
+var sight_cd := 2.0
+var copy_cd := 0.0
+var clock_cd := 15.0
+var dream_snap := {}    # 梦醒时分：开战时的整局状态
 var ring_cd := 0.0      # 背水火环
 var rose := false       # 「蓬莱人形」本场的免费重生是否用过
 var wing_cd := 0.0
@@ -87,6 +98,9 @@ func _ready() -> void:
 	G.after_t = 0.0
 	G.battle_t = 0.0
 	G.moon_on = false
+	G.place_on = false
+	if G.has("h_dream") and not G.run.get("dreamed", false):
+		dream_snap = G.run.duplicate(true)
 	slow_budget = slow_max()
 	if G.has("bomb_start"):
 		add_bomb(0.5)
@@ -107,6 +121,7 @@ func _ready() -> void:
 	player = Player.new(); add_child(player)
 	fams = FamSys.new(); add_child(fams); fams.setup(self)
 	player.position = Vector2(G.FIELD_W / 2, field_h - 70)
+	merry = player.position + Vector2(18, 0)
 	bullets = BulletLayer.new(); add_child(bullets)
 	fx = FxLayer.new(); add_child(fx)
 	_dim = ColorRect.new()
@@ -209,6 +224,9 @@ func _process(real_dt: float) -> void:
 		_tick_cross(dt)
 	if G.run.char == "remilia":
 		_tick_remilia(dt)
+	t_now += dt
+	if G.run.char == "renko":
+		_tick_renko(dt)
 	if not birds.is_empty():
 		_tick_birds(dt)
 	if G.run.char == "mokou" and state == "play":
@@ -348,6 +366,136 @@ func _tick_spark(dt: float) -> void:
 				items.drop_points([bl.pos])
 	player.invuln = maxf(player.invuln, 0.3)
 	shake = maxf(shake, 0.06)
+
+## 莲子：梅莉的镜像位置、列车、轨道与专属秘符
+func _tick_renko(dt: float) -> void:
+	var pp := player.position
+	var mx := G.FIELD_W - pp.x
+	if absf(mx - pp.x) < 28.0:   # 靠近中线时并肩站，不重叠
+		mx = pp.x + (14.0 if merry.x >= pp.x else -14.0)
+	merry = merry.lerp(Vector2(clampf(mx, 7.0, G.FIELD_W - 7.0), pp.y), minf(1.0, dt * 12.0))
+	swap_cd -= dt
+	photo_t -= dt
+	G.place_on = G.has("h_place") and player.focus_t >= 1.5
+	var cars_len := 205.0
+	for tr in trains:
+		if tr[2] > 0.0:
+			tr[2] -= dt
+			if tr[2] <= 0.0:
+				Au.sfx("bomb", -6.0, 0.0, 1.5)
+				shake = maxf(shake, 0.25)
+			continue
+		tr[1] += tr[4] * dt
+		var y0: float = tr[1] if tr[4] < 0.0 else tr[1] - cars_len
+		var body := Rect2(tr[0] - 15.0, y0, 30.0, cars_len)
+		for bl in bullets.list:
+			if not bl.dead and body.has_point(bl.pos):
+				bl.dead = true
+				bullets._van(bl)
+		dmg_src = "bomb"
+		for en in enemies.list:
+			if not en.dead and body.grow(en.radius).has_point(en.pos):
+				en.hurt(tr[3] * dt, self)
+				if G.has("h_ticket") and not tr[5].has(en.id):
+					tr[5][en.id] = true
+					items.drop_coins(en.pos, 3 if en.is_boss else 1)
+		if G.has("h_sky") and not tr[5].has("rail") and (y0 + cars_len < 0.0 if tr[4] < 0.0 else y0 > field_h):
+			tr[5]["rail"] = true
+			rails.append([tr[0], 5.0])
+	trains = trains.filter(func(x): return x[2] > 0.0 or (x[1] > -cars_len - 20.0 if x[4] < 0.0 else x[1] < field_h + cars_len + 20.0))
+	if not trains.is_empty():
+		player.invuln = maxf(player.invuln, 0.3)
+	for rl in rails:
+		rl[1] -= dt
+		for bl in bullets.list:
+			if not bl.dead and absf(bl.pos.x - rl[0]) < 11.0:
+				bl.dead = true
+				bullets._van(bl)
+	rails = rails.filter(func(x): return x[1] > 0.0)
+	if state != "play":
+		return
+	if G.has("h_eye"):
+		for bl in bullets.list:
+			if bl.dead:
+				continue
+			var dd: float = bl.pos.distance_squared_to(merry)
+			if dd < 9.0 * 9.0:
+				bl.dead = true
+				bullets._van(bl)
+			elif dd < 38.0 * 38.0:
+				bl.pos -= bl.vel * dt * 0.45
+	if G.has("h_copy"):   # 共有的梦：梅莉也用你等级最高的另一张攻符
+		copy_cd -= dt
+		if copy_cd <= 0.0 and enemies.alive() > 0:
+			var best = null
+			for w in G.run.weapons:
+				if w.id != "twin_star" and w.id in Db.COPYABLE and (best == null or w.lv > best.lv):
+					best = w
+			copy_cd = 0.5 if best == null else maxf(0.1, Weapons.fire_at(best.duplicate(), player, self, merry, 0.6))
+	if G.has("h_cross"):
+		sight_cd -= dt
+		var tg = shots.nearest(pp, enemies.list)
+		if sight_cd <= 0.0 and tg != null:
+			sight_cd = 4.0
+			shots.src = "h_cross"
+			for o in [pp, merry]:
+				fams.beam(o, (tg.pos - o).angle(), 4.0, 14.0 * G.dmg_mult(), Color(0.85, 0.75, 1.0), false, false, o.distance_to(tg.pos) + 8.0)
+			shots.src = ""
+			dmg_src = "h_cross"
+			var at: Vector2 = tg.pos
+			for en in enemies.list:
+				if not en.dead and en.pos.distance_to(at) < 34.0 + en.radius:
+					en.hurt(45.0 * G.dmg_mult(), self)
+			bullets.clear_near(at, 40.0, fx)
+			fx.burst(at, Color(0.85, 0.7, 1.0), 20, 40.0)
+			Au.sfx("phase", -12.0)
+	if G.has("h_time"):
+		clock_cd -= dt
+		if clock_cd <= 0.0:
+			clock_cd = 15.0
+			bullet_slow_t = maxf(bullet_slow_t, 1.5)
+			fams.meteor(5)
+			fx.text(pp + Vector2(0, -22), "2 点 30 分", Color(1, 1, 0.7))
+
+## 梦违：和梅莉交换位置，抵消一次被弹
+func _renko_dodge() -> bool:
+	if not G.has("h_swap") or swap_cd > 0.0:
+		return false
+	swap_cd = 30.0
+	var old := player.position
+	player.position = merry
+	merry = old
+	player.invuln = 1.4
+	bullets.clear_near(old, 40.0, fx)
+	bullets.clear_near(player.position, 40.0, fx)
+	fx.burst(old, Color(0.8, 0.6, 1.0), 20, 30.0)
+	fx.burst(player.position, Color(0.8, 0.6, 1.0), 20, 30.0)
+	fx.text(player.position + Vector2(0, -16), "梦违", Color(0.9, 0.75, 1.0))
+	Au.sfx("phase", -4.0)
+	return true
+
+## 灵异照片：消除前方一块敌弹，伤害照片里的敌人
+func _take_photo() -> void:
+	photo = Rect2(player.position + Vector2(-42, -118), Vector2(84, 104))
+	photo_t = 0.5
+	Au.sfx("select", 0.0, 0.0, 1.6)
+	for bl in bullets.list:
+		if not bl.dead and photo.has_point(bl.pos):
+			bl.dead = true
+			bullets._van(bl)
+	dmg_src = "h_photo"
+	for en in enemies.list:
+		if not en.dead and photo.grow(en.radius).has_point(en.pos):
+			en.hurt(60.0 * G.dmg_mult(), self)
+
+## 梦醒时分：回到开战时的状态，重新打这一场
+func _wake_up() -> void:
+	set_process(false)
+	G.run = dream_snap
+	G.run["dreamed"] = true
+	G.run.hearts = maxi(mini(2, G.run.max_hearts), G.run.hearts)
+	G.main.toast("从梦中醒来：这场战斗重新开始")
+	G.main.goto.call_deferred("battle", {"kind": kind, "boss": boss_override})
 
 ## 凤翼天翔：一只只火鸟从自机身边飞起，扑向敌人，烧掉沿途的敌弹
 func _tick_birds(dt: float) -> void:
@@ -587,6 +735,8 @@ func on_graze(pos: Vector2) -> void:
 	G.run.grazes_ch += 1
 	if G.has("r_lance") and graze_combo % 20 == 0:
 		shots.spawn("gungnir", player.position, Vector2(0, -300.0), 40.0 * G.dmg_mult(), {"homing": 6.0, "pierce": 99, "rot": true, "radius": 6.0, "src": "r_lance"})
+	if G.has("h_photo") and graze_combo % 15 == 0:
+		_take_photo()
 	if G.has("k_feather") and graze_combo % 10 == 0:
 		for i in 2:
 			shots.spawn("fire", player.position, Vector2((i * 2 - 1) * 120.0, -150.0), 13.0 * G.dmg_mult(), {"burn": 10.0 * G.dmg_mult(), "homing": 9.0, "rot": true, "src": "k_feather"})
@@ -730,6 +880,8 @@ func player_hit() -> void:
 		return
 	if G.run.char == "remilia" and _remilia_dodge():
 		return
+	if G.run.char == "renko" and _renko_dodge():
+		return
 	if G.has("fr_fujiwara"):
 		fams.fujiwara()
 	if _can_deathbomb():
@@ -800,6 +952,8 @@ func _apply_hit(after_window := false) -> void:
 			G.run.dolls -= 1
 			G.run.hearts = 2
 			fx.text(player.position + Vector2(0, -16), "替身人偶！", Color(1, 0.9, 0.5))
+		elif not dream_snap.is_empty():
+			_wake_up()
 		else:
 			state = "lost"
 			end_t = 1.8
@@ -864,6 +1018,15 @@ func use_bomb() -> void:
 		var nb: int = int([0, 4, 8, 13][k] * (1.5 if G.has("k_flock") else 1.0))
 		for i in nb:
 			birds.append([player.position, Vector2.from_angle(-PI / 2.0 + randf_range(-0.9, 0.9)) * randf_range(230.0, 290.0), 0.02 + i * 0.16, 85.0 * G.dmg_mult() * (1.4 if G.has("bomb_big") else 1.0) * db_power, {}, 0.0])
+	elif G.run.char == "renko":
+		var nt: int = [0, 2, 4, 7][k] + (2 if G.has("h_train") else 0)
+		for i in nt:
+			var up := i % 2 == 0
+			var tx: float = player.position.x if i == 0 else randf_range(20.0, G.FIELD_W - 20.0)
+			var alive: Array = enemies.list.filter(func(x): return not x.dead)
+			if not alive.is_empty() and i % 3 != 2:
+				tx = clampf(alive[randi() % alive.size()].pos.x + randf_range(-8, 8), 15.0, G.FIELD_W - 15.0)
+			trains.append([tx, field_h + 10.0 if up else -10.0, 0.05 + i * 0.35, 400.0 * G.dmg_mult() * (1.4 if G.has("bomb_big") else 1.0) * db_power, -430.0 if up else 430.0, {}])
 	fams.on_bomb(k)
 	var orbs: int = [0, 8, 14, 22][k] if G.run.char == "reimu" else 0
 	G.after_t = 5.0

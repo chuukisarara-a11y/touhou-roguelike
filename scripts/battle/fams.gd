@@ -76,10 +76,10 @@ func rf_need() -> int:
 
 func sm_need() -> float:
 	var w = G.weapon("starmap")
-	return 260.0 * pow(1.55, G.run.chapter - 1) * (0.65 if (w != null and G.br("starmap") == 0) else 1.0)
+	return 260.0 * pow(1.55, G.run.chapter - 1) * (0.65 if (w != null and G.br("starmap") == 0) else 1.0) * (0.75 if G.run.char == "renko" else 1.0)   # 莲子与星屑系亲和
 
 func st_need() -> float:
-	return 900.0 * (0.65 if G.has("st_grav") else 1.0)
+	return 900.0 * (0.65 if G.has("st_grav") else 1.0) * (0.75 if G.run.char == "renko" else 1.0)
 
 # ---------------------------------------------------------------- 每帧
 func tick(dt: float) -> void:

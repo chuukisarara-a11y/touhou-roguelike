@@ -21,8 +21,12 @@ func setup(arg: Dictionary) -> void:
 			G.ach("remilia_win")
 		elif ch == "mokou":
 			G.ach("mokou_win")
+		elif ch == "renko":
+			G.ach("renko_win")
 		if G.meta.asc.size() >= 2 and G.unlock_char("mokou"):
 			G.main.toast("新角色解锁：藤原妹红")
+		if true_end and G.unlock_char("renko"):
+			G.main.toast("新角色解锁：宇佐见莲子")
 		if G.asc() >= 1:
 			G.ach("asc1")
 		if G.asc() >= 5:
