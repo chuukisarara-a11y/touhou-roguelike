@@ -48,7 +48,7 @@ func _ready() -> void:
 			snap("rest")
 			G.main.goto("reward", {"kind": "battle", "no_hit": false, "earned": 20})],
 		[0.8, func(): snap("reward"); G.main.goto("map")],
-		[0.5, func(): G.main.enter_node(G.main.screen.reachable()[0])],
+		[0.5, func(): G.main.goto("battle", {"kind": "battle"})],
 		[2.0, func(): G.main.screen.pause()],
 		[0.6, func(): snap("pause")],
 		[0.1, func(): print("save exists=", G.has_save()); get_tree().paused = false; G.main.goto("title")],

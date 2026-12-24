@@ -32,6 +32,11 @@ func _ready() -> void:
 	_show()
 
 func _add(t: int, card: Array, name: String, desc: String, price: int, buy: Callable, repeat := false) -> Dictionary:
+	for br in ["（", "〔"]:   # 名字后面的类型、稀有度挪到说明开头，名字就不会被截断
+		var k := name.rfind(br)
+		if k > 0:
+			desc = "〔%s〕%s" % [name.substr(k + 1, name.length() - k - 2), desc]
+			name = name.substr(0, k)
 	var it := {"tab": t, "card": card, "name": name, "desc": desc, "price": price, "buy": buy, "repeat": repeat, "sold": false, "swap": ""}
 	items.append(it)
 	return it

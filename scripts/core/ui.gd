@@ -47,23 +47,70 @@ static func install_theme(root: Window) -> void:
 	root.theme = th
 
 ## 文字按给定宽度断行后的高度（用和 Label 相同的断行方式实际排一遍，保证不会算少）
+## 按宽度手动折行：标点不落在行首、左括号不留在行尾、数字和英文单词不拆开
+const NO_HEAD := "，。、；：！？）」』〕》”…%％～·）"
+const NO_TAIL := "（「『〔《“"
+static var _cw := {}
+static func _char_w(c: String, size: int) -> float:
+	var k := c + str(size)
+	if not _cw.has(k):
+		_cw[k] = (G.font10 if size <= 10 else G.font).get_string_size(c, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	return _cw[k]
+
+static func fold(text: String, width: float, size := 12) -> String:
+	var fsz := 10 if size <= 10 else size
+	var out := PackedStringArray()
+	for para in text.split("\n"):
+		var line := ""
+		var lw := 0.0
+		for i in para.length():
+			var c := para[i]
+			var cw := _char_w(c, fsz)
+			if lw + cw > width and line != "":
+				var cut := line.length()
+				var next := c
+				while cut > 1 and line.length() - cut < 8:
+					var prev := line[cut - 1]
+					var glue: bool = NO_HEAD.contains(next) or NO_TAIL.contains(prev) or (_word(prev) and _word(next)) or (next == "%" or (prev == "+" or prev == "-") and _word(next))
+					if not glue:
+						break
+					cut -= 1
+					next = prev
+				if cut <= 1 or line.length() - cut >= 8:   # 实在找不到好的断点就硬断
+					cut = line.length()
+				out.append(line.substr(0, cut).strip_edges(false, true))
+				line = line.substr(cut).strip_edges(true, false)
+				lw = 0.0
+				for ch in line:
+					lw += _char_w(ch, fsz)
+				if c == " " and line == "":
+					continue
+			line += c
+			lw += cw
+		out.append(line)
+	return "\n".join(out)
+
+static func _word(c: String) -> bool:
+	var u := c.unicode_at(0)
+	return (u >= 48 and u <= 57) or (u >= 65 and u <= 90) or (u >= 97 and u <= 122) or c == "." or c == "_"
+
 static func text_h(text: String, width: float, size := 12) -> float:
+	text = fold(text, width, size)
 	var f: Font = G.font10 if size <= 10 else G.font
-	var tp := TextParagraph.new()
-	tp.width = maxf(8.0, width)
-	tp.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_GRAPHEME_BOUND
-	tp.add_string(text, f, size)
-	return maxi(1, tp.get_line_count()) * (f.get_height(size) + 2.0)
+	return (text.count("\n") + 1) * (f.get_height(size) + 2.0)
 
 ## 字号自适应：12 号字放不进 max_h 就换成 10 号字；返回实际高度
 static func fit(l: Label, max_h: float) -> float:
 	var w: float = l.size.x
-	var hh := text_h(l.text, w, 12)
+	var raw: String = l.get_meta("raw", l.text)
+	var hh := text_h(raw, w, 12)
 	if hh > max_h:
 		l.add_theme_font_override("font", G.font10)
 		l.add_theme_font_size_override("font_size", 10)
-		hh = text_h(l.text, w, 10)
+		hh = text_h(raw, w, 10)
+		l.text = fold(raw, w, 10)
 	else:
+		l.text = fold(raw, w, 12)
 		l.add_theme_font_override("font", G.font)
 		l.add_theme_font_size_override("font_size", 12)
 	l.size.y = maxf(l.size.y, hh)
@@ -71,19 +118,23 @@ static func fit(l: Label, max_h: float) -> float:
 
 static func label(parent: Node, text: String, y: float, size := 12, color := Color.WHITE, x := 0.0, w := -1.0) -> Label:
 	var l := Label.new()
-	l.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY  # 必须先于 text/size 设置，否则宽度会被长文本撑开
-	l.text = text
-	l.position = Vector2(x, y)
+	l.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY   # 折行主要由 fold() 负责；之后换字请用 put()
 	var width := w if w > 0.0 else G.FIELD_W - x * 2.0
-	l.custom_minimum_size = Vector2(width, 0)
-	l.size = Vector2(width, text_h(text, width, size))
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	# 字号也要先设好：否则按默认 12 号字折行，算出来的高度会偏大
 	l.add_theme_font_size_override("font_size", size)
 	if size <= 10:
 		l.add_theme_font_override("font", G.font10)
+	l.text = fold(text, width, size)
+	l.set_meta("raw", text)
+	l.position = Vector2(x, y)
+	l.custom_minimum_size = Vector2(width, 0)
+	l.size = Vector2(width, text_h(text, width, size))
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.add_theme_color_override("font_color", color)
 	l.add_theme_constant_override("line_spacing", 2)
 	parent.add_child(l)
+	l.update_minimum_size()   # 进树后字体才生效，之前按默认字体算的尺寸会偏大，重设一次
+	l.size = Vector2(width, text_h(text, width, size))
 	if not (parent is Button):
 		_appear(l, parent, 0.0)
 	return l
@@ -131,12 +182,19 @@ static func _appear(c: CanvasItem, parent: Node, slide: float) -> void:
 		c.position.x = x + slide
 		tw.tween_property(c, "position:x", x, 0.26).set_delay(delay).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
+## 给已有的 Label 换字，同样处理折行
+static func put(l: Label, text: String) -> void:
+	l.set_meta("raw", text)
+	l.text = fold(text, l.size.x, l.get_theme_font_size("font_size"))
+
 static func set_disabled(b: Button, d: bool) -> void:
 	b.disabled = d
 	b.get_child(0).modulate.a = 0.4 if d else 1.0
 
 static func set_text(b: Button, text: String) -> void:
-	(b.get_child(0) as Label).text = text
+	var l := b.get_child(0) as Label
+	l.text = fold(text, l.size.x, 12)
+	l.set_meta("raw", text)
 
 static func picture(parent: Node, tex_name: String, y: float) -> Sprite2D:
 	var s := Sprite2D.new()

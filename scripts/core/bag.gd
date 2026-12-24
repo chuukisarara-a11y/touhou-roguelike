@@ -84,12 +84,14 @@ static func detail(parent: Node, kind: String, id: String) -> void:
 		lines.append(d2.desc)
 	var text := "\n".join(lines)
 	var th := UI.text_h(text, G.FIELD_W - 24.0)
-	var ov := UI.Overlay.new("", 96.0 + 46.0 + th + 40.0)
+	var small: bool = 182.0 + th > G.field_h()   # 说明太长时缩小卡面，免得超出屏幕
+	var ch := 44.0 if small else 88.0
+	var ov := UI.Overlay.new("", ch + 54.0 + th + 40.0)
 	parent.add_child(ov)
-	var c := UI.Card.new(kind, id, Vector2(66, 88))
-	c.position = Vector2((G.FIELD_W - 66) / 2.0, 8)
+	var c := UI.Card.new(kind, id, Vector2(ch * 0.75, ch))
+	c.position = Vector2((G.FIELD_W - ch * 0.75) / 2.0, 8)
 	ov.panel.add_child(c)
-	ov.y = 100
+	ov.y = ch + 12.0
 	UI.label(ov.panel, item_name(kind, id), ov.y, 12, Color(1, 0.85, 0.55))
 	ov.y += 16
 	UI.label(ov.panel, head, ov.y, 12, Color(0.7, 0.75, 0.95))

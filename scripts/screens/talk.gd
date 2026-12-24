@@ -66,7 +66,7 @@ func _ready() -> void:
 func _say(who: String, text: String) -> void:
 	var is_me := who == "reimu" or who == "me"
 	_name.text = G.cdef().name if is_me else Db.BOSSES[boss_id].name
-	_text.text = text
+	UI.put(_text, text)
 	UI.fit(_text, 62.0)
 	_text.visible_ratio = 0.0
 	_text.create_tween().tween_property(_text, "visible_ratio", 1.0, minf(0.6, text.length() * 0.025))

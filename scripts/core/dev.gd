@@ -4,7 +4,7 @@ class_name Dev
 static func open(parent: Node) -> void:
 	var ov := UI.Overlay.new("开发者菜单", 350.0)
 	parent.add_child(ov)
-	ov.add_label("从某章开头开始（自动给一套构筑）", Color(0.8, 0.8, 0.95))
+	ov.add_label("从某章开始（自动给构筑）", Color(0.8, 0.8, 0.95))
 	var row := Control.new()
 	row.position = Vector2(0, ov.y)
 	ov.panel.add_child(row)

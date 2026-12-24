@@ -243,7 +243,7 @@ func pause() -> void:
 	ov.add_button("保存并退出", func():
 		get_tree().paused = false
 		G.main.goto("title"))
-	ov.add_label("※ 下次继续时，这场战斗从头开始", Color(0.65, 0.65, 0.8))
+	ov.add_label("※ 下次从这场战斗的开头继续", Color(0.65, 0.65, 0.8))
 
 func unpause() -> void:
 	if _paused_ov != null:

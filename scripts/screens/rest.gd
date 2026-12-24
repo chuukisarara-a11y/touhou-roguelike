@@ -12,7 +12,7 @@ func _ready() -> void:
 	UI.status(self)
 	UI.picture(self, "ev_rest", 22)
 	UI.label(self, "博丽神社的分社", 90, 12, Color(1, 0.7, 0.8))
-	UI.label(self, "已经休整过了。还可以整理一下秘符。" if _used() else "鸟居下很安静，可以稍作休整。", 108, 12, Color(0.9, 0.9, 1.0), 10)
+	UI.label(self, "已经休整过了。还可以整理秘符。" if _used() else "鸟居下很安静，可以稍作休整。", 108, 12, Color(0.9, 0.9, 1.0), 10)
 	var heal := 1 if G.asc() >= 6 else 2
 	var b := UI.button(self, "休息（回复 %d 心）" % heal, 134, func():
 		G.heal(heal)
