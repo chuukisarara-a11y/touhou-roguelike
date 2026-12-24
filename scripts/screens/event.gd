@@ -129,7 +129,7 @@ func _choose(ch: Dictionary) -> void:
 				lines.append("符卡槽充满了")
 			"maxhp":
 				G.run.max_hearts = maxi(1, G.run.max_hearts + op[1])
-				G.run.hearts = mini(G.run.hearts, G.run.max_hearts)
+				G.cap_hearts()
 				lines.append("心的上限 %+d" % op[1])
 			"relic":
 				var rid := G.roll_relic(op[1], 2)

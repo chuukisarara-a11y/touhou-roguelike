@@ -10,7 +10,7 @@ func _ready() -> void:
 	top = maxf(0.0, (h - 356.0) * 0.3)
 	UI.picture(self, "title_art", top + 62)
 	_moon = Vector2(152, top + 62 + 36)
-	var pr := UI.picture(self, "p_reimu", top + 62 + 150 - 120 - 2)
+	var pr := UI.picture(self, "p_" + String(G.meta.get("last_char", "reimu")), top + 62 + 150 - 120 - 2)
 	var tw := pr.create_tween().set_loops()
 	tw.tween_property(pr, "position:y", pr.position.y - 3.0, 1.4).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(pr, "position:y", pr.position.y, 1.4).set_trans(Tween.TRANS_SINE)

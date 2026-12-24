@@ -287,6 +287,15 @@ func remove_skill(id: String) -> void:
 		run.max_weapons += 1
 	if id == "razor" or id == "k_hourai":   # 剃刀边缘、蓬莱人形被遗忘：心的上限恢复
 		run.max_hearts = maxi(1, cdef().hearts + (1 if has("charm") else 0) - (2 if has("greed") else 0))
+		cap_hearts()
+
+## 剃刀边缘、蓬莱人形对心上限的限制；凡是改动心上限之后都要调用
+func cap_hearts() -> void:
+	if has("razor"):
+		run.max_hearts = mini(run.max_hearts, 2)
+	if has("k_hourai"):
+		run.max_hearts = 1
+	run.hearts = mini(run.hearts, run.max_hearts)
 
 func add_skill(id: String) -> void:
 	if id == "" or has(id):
@@ -297,12 +306,8 @@ func add_skill(id: String) -> void:
 		ach("epic")
 	if id == "m_power":
 		run.max_weapons = maxi(1, run.max_weapons - 1)
-	if id == "razor":
-		run.max_hearts = mini(run.max_hearts, 2)
-		run.hearts = mini(run.hearts, 2)
-	if id == "k_hourai":
-		run.max_hearts = 1
-		run.hearts = 1
+	if id == "razor" or id == "k_hourai":
+		cap_hearts()
 	if id == "k_rebirth":
 		run["rebirth"] = run.get("rebirth", 0) + 1
 
@@ -452,6 +457,7 @@ func add_relic(id: String) -> void:
 	if id == "charm":
 		run.max_hearts += 1
 		run.hearts += 1
+		cap_hearts()
 	elif id == "greed":
 		run.max_hearts = maxi(1, run.max_hearts - 2)
 		run.hearts = mini(run.hearts, run.max_hearts)

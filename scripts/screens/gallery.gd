@@ -31,7 +31,7 @@ func _ready() -> void:
 		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		tr.modulate = Color.WHITE if seen else Color(0, 0, 0, 0.85)
 		sc.content.add_child(tr)
-		var l := UI.label(sc.content, UI.GALLERY[id][0] if seen else "？？？", cy + 74, 12, Color(0.92, 0.9, 1.0), cx, 60)
+		var l := UI.label(sc.content, UI.GALLERY[id][0].get_slice("·", 0) if seen else "？？？", cy + 74, 12, Color(0.92, 0.9, 1.0), cx, 60)
 		l.clip_text = true
 		if seen:
 			var cid: String = id

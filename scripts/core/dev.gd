@@ -32,18 +32,42 @@ static func open(parent: Node) -> void:
 		G.meta.dev = false; G.save_meta(); ov.close(); G.main.goto("title"))
 	ov.add_button("返回", func(): ov.close())
 
+## 先选角色路线，再选那条路线上的精英 / Boss（同一个 Boss 在不同路线上的弹幕可能不同）
 static func _pick_boss(parent: Node) -> void:
-	var ov := UI.Overlay.new("选择对手", 330.0)
+	var ov := UI.Overlay.new("谁的路线？", 66.0 + Db.CHARS.size() * 30.0)
+	parent.add_child(ov)
+	for cid in Db.CHARS:
+		var who: String = cid
+		ov.add_button(Db.CHARS[who].name, func(): ov.close(); _pick_route_boss(parent, who), 24.0)
+	ov.add_button("返回", func(): ov.close())
+
+static func _pick_route_boss(parent: Node, who: String) -> void:
+	var rows := []
+	for c in Db.CHAPTERS:
+		var cd: Dictionary = Db.CHAPTERS[c].duplicate()
+		cd.merge(Db.CHARS[who].route.get(c, {}), true)
+		rows.append([cd.name, cd.elites + [cd.boss]])
+	var ov := UI.Overlay.new(Db.CHARS[who].name + "的路线", 60.0 + rows.size() * 44.0)
 	parent.add_child(ov)
 	var row := Control.new()
 	row.position = Vector2(0, ov.y)
 	ov.panel.add_child(row)
-	var i := 0
-	for id in Db.BOSSES:
-		var bid: String = id
-		UI.button(row, Db.BOSSES[id].name, (i / 2) * 26, func(): ov.close(); G.main.dev_fight(bid), 22.0, false, {}, 8 + (i % 2) * 94, 90)
-		i += 1
-	ov.y += ceilf(i / 2.0) * 26 + 6
+	var y := 0.0
+	for r in rows:
+		UI.label(row, r[0], y, 12, Color(0.75, 0.72, 0.95))
+		var n: int = r[1].size()
+		var w := (184.0 - (n - 1) * 4.0) / n
+		for i in n:
+			var bid: String = r[1][i]
+			var nm: String = Db.BOSSES[bid].name
+			if nm.length() > 4:   # 按钮窄，只写名
+				nm = nm.right(nm.length() - 3)
+			UI.button(row, nm, y + 16, func():
+				ov.close()
+				G.meta["dev_char"] = who
+				G.main.dev_fight(bid), 22.0, false, {}, 8.0 + i * (w + 4.0), w)
+		y += 44.0
+	ov.y += y
 	ov.add_button("返回", func(): ov.close())
 
 ## 地图界面的作弊按钮

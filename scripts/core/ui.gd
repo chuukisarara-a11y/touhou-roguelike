@@ -263,6 +263,8 @@ class Status extends Node2D:
 		var he := G.tex("heart_empty")
 		for i in G.run.max_hearts:
 			draw_texture(h if i < G.run.hearts else he, Vector2(4 + i * 10, 4))
+		for i in G.run.get("rebirth", 0):   # 妹红剩余的重生次数
+			draw_texture(G.tex("fire"), Vector2(7 + (G.run.max_hearts + i) * 10, 3))
 		draw_texture(G.tex("coin"), Vector2(G.FIELD_W - 62, 6))
 		draw_string(G.font, Vector2(G.FIELD_W - 54, 15), str(G.run.money), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 0.9, 0.5))
 

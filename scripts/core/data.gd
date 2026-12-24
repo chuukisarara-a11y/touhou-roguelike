@@ -176,7 +176,7 @@ const SKILLS := {
 	"h_ticket": {"chars": ["renko"], "g": "票", "name": "车票钱", "rar": 0, "arch": "符卡", "desc": "被列车撞到的敌人掉落 1 枚钱币（Boss 掉 3 枚）"},
 	"h_photo": {"chars": ["renko"], "g": "照", "name": "灵异照片", "rar": 1, "arch": "擦弹", "desc": "擦弹连击每达到 15，拍下一张照片：消除前方一大块敌弹，并伤害照片里的敌人"},
 	"h_string": {"chars": ["renko"], "g": "弦", "name": "超弦理论", "rar": 1, "arch": "星屑", "desc": "「秘封双星」两人打中同一个敌人的加成变成 +100%，并弹向附近的敌人"},
-	"h_sky": {"chars": ["renko"], "g": "轨", "name": "大空魔术", "rar": 1, "arch": "符卡", "desc": "列车经过后留下 5 秒的星之轨道，碰到轨道的敌弹会消失"},
+	"h_sky": {"chars": ["renko"], "g": "轨", "name": "星之轨道", "rar": 1, "arch": "符卡", "desc": "列车经过后留下 5 秒的星之轨道，碰到轨道的敌弹会消失"},
 	"h_copy": {"chars": ["renko"], "g": "共", "name": "共有的梦", "rar": 2, "desc": "梅莉也会使用你的另一张攻符（取等级最高的一张，威力 60%）"},
 	"h_dream": {"chars": ["renko"], "g": "醒", "name": "梦醒时分", "rar": 2, "desc": "每局一次：满身疮痍时从梦中醒来，这场战斗重新开始，心恢复到开战时（至少 2 心）"},
 	"watch": {"arch": "符卡", "g": "表", "name": "咲夜的怀表", "rar": 1, "desc": "发动符卡后敌弹减速3秒"},
@@ -283,16 +283,16 @@ const ENEMIES := {
 
 const BOSSES := {
 	"alice": {"name": "爱丽丝", "tex": "c_alice", "r": 9.0, "coins": 90, "phases": [
-		{"name": "咒符「上海人偶」", "hp": 1400.0, "pat": "alice1"},
-		{"name": "战符「小小军势」", "hp": 1500.0, "pat": "alice2"},
-		{"name": "咒诅「魔彩光的上海人偶」", "hp": 1600.0, "pat": "alice3"}]},
+		{"name": "咒符「上海人偶」", "hp": 1650.0, "pat": "alice1"},
+		{"name": "战符「小小军势」", "hp": 1800.0, "pat": "alice2"},
+		{"name": "咒诅「魔彩光的上海人偶」", "hp": 1900.0, "pat": "alice3"}]},
 	"patchouli_b": {"name": "帕秋莉", "tex": "c_patchouli", "r": 9.0, "coins": 100, "phases": [
-		{"name": "火符「火神之光」", "hp": 1400.0, "pat": "patb1"},
-		{"name": "火水符「燃素之雨」", "hp": 1500.0, "pat": "pat1"},
+		{"name": "火符「火神之光」", "hp": 1850.0, "pat": "patb1"},
+		{"name": "火水符「燃素之雨」", "hp": 1750.0, "pat": "pat1"},
 		{"name": "日符「皇家烈焰」", "hp": 1600.0, "pat": "patb3"}]},
 	"sakuya_e": {"name": "十六夜咲夜", "tex": "c_sakuya", "r": 9.0, "coins": 50, "phases": [
-		{"name": "", "hp": 480.0, "pat": "saku0"},
-		{"name": "幻象「月神之钟」", "hp": 820.0, "pat": "saku1"}]},
+		{"name": "", "hp": 600.0, "pat": "saku0"},
+		{"name": "幻象「月神之钟」", "hp": 1020.0, "pat": "saku1"}]},
 	"sakuya_r": {"name": "十六夜咲夜", "tex": "c_sakuya", "ach": "sakuya", "r": 9.0, "coins": 90, "phases": [
 		{"name": "奇术「误导」", "hp": 1400.0, "pat": "saku4"},
 		{"name": "幻世「The World」", "hp": 1500.0, "pat": "saku2"},

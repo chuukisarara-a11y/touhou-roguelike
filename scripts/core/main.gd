@@ -93,7 +93,7 @@ func _ready() -> void:
 	cl.add_child(_fade)
 	_cl = cl
 	goto("title")
-	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest"]:   # 开发用的自动测试脚本
+	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest"]:   # 开发用的自动测试脚本
 		if OS.get_cmdline_user_args().has("--" + tn.trim_prefix("_")):
 			add_child(load("res://tools/%s.gd" % tn).new())
 
@@ -133,6 +133,10 @@ func _pick_bgm(name: String, arg: Dictionary) -> void:
 func start_run(ch := "reimu", asc_lv := 0) -> void:
 	G.clear_run()
 	G.new_run(ch, asc_lv)
+	G.meta["last_char"] = ch   # 标题画面显示上次用的角色
+	G.see(ch)
+	if ch == "renko":
+		G.see("merry")
 	G.meta.runs += 1
 	G.save_meta()
 	goto("map")
