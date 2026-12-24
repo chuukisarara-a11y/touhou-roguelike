@@ -6,6 +6,7 @@ const THEME := {
 	"rumia": Color(0.5, 0.3, 0.9), "daiyousei": Color(0.35, 0.9, 0.5), "cirno": Color(0.45, 0.85, 1.0),
 	"meiling": Color(1.0, 0.55, 0.35), "patchouli": Color(0.75, 0.45, 1.0), "sakuya": Color(0.55, 0.65, 1.0),
 	"tewi": Color(1.0, 0.6, 0.8), "reisen": Color(1.0, 0.3, 0.4), "kaguya": Color(0.9, 0.5, 1.0),
+	"sakuya_r": Color(0.55, 0.65, 1.0), "sakuya_e": Color(0.55, 0.65, 1.0), "koakuma": Color(0.9, 0.3, 0.5), "flandre": Color(1.0, 0.25, 0.3), "alice": Color(0.5, 0.7, 1.0), "patchouli_b": Color(0.75, 0.45, 1.0),
 	"ran": Color(1.0, 0.8, 0.35), "yukari": Color(0.7, 0.35, 0.95),
 }
 var battle

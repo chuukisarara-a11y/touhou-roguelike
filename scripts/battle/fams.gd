@@ -594,7 +594,7 @@ func _tick_knives(_dt: float, play: bool) -> void:
 
 # ---------------------------------------------------------------- 蝙蝠
 func bat_need() -> float:
-	return 220.0 * pow(1.55, G.run.chapter - 1)
+	return 220.0 * pow(1.55, G.run.chapter - 1) * (0.7 if G.run.char == "remilia" else 1.0)   # 蕾米莉亚与蝙蝠系亲和
 
 func on_bat_hit(d: float, vamp: bool) -> void:
 	if bat_frenzy > 0.0:

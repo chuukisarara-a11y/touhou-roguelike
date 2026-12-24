@@ -29,6 +29,15 @@ func _ready() -> void:
 
 func _process(dt: float) -> void:
 	var real := dt / Engine.time_scale
+	for a in OS.get_cmdline_user_args():   # --give=秘符,宝具：开局就带上，专门试某几张
+		if a.begins_with("--give=") and G.run.has("skills") and not G.run.has("_given"):
+			G.run["_given"] = true
+			for id in a.substr(7).split(","):
+				if Db.SKILLS.has(id):
+					G.run.max_skills = maxi(G.run.max_skills, G.run.skills.size() + 2)
+					G.add_skill(id)
+				elif Db.RELICS.has(id):
+					G.add_relic(id)
 	if OS.get_cmdline_user_args().has("--ch4") and G.run.has("shards"):   # 直接给齐碎片，好测终章
 		G.run.shards = 3
 	t += real

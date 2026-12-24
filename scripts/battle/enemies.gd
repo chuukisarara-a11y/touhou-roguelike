@@ -209,7 +209,8 @@ func tick(dt: float, battle) -> void:
 		else:
 			_tick_mob(e, edt, h, battle)
 		if battle.state == "play" and e.pos.distance_squared_to(pp) < (e.radius + 2.0) * (e.radius + 2.0):
-			battle.player_hit()
+			if not battle.ram(e):
+				battle.player_hit()
 	# 钻进隙间的敌人：从 list 拿出来，预警结束后从屏幕下方冲出
 	for e in list:
 		if e.mphase == 3 and not e.dead and not e.gone:

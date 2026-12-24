@@ -37,6 +37,7 @@ class Shot:
 	var dead := false
 	var age := 0.0
 	var life := 3.0
+	var back := false     # 神枪·必中：飞到尽头后折返一次
 	var cut := 0          # 破魔矢：还能击碎几发敌弹
 	var hit_ids := {}
 	var src := ""         # 来自哪张攻符（只用于自动测试统计伤害占比）
@@ -118,6 +119,13 @@ func tick(dt: float, battle) -> void:
 				s.vel.x = -s.vel.x; s.bounce -= 1
 			if s.pos.y < 2 and s.vel.y < 0:
 				s.vel.y = -s.vel.y; s.bounce -= 1
+		if s.back and (s.pos.y < 2.0 or s.pos.x < 2.0 or s.pos.x > w - 2.0):
+			s.back = false
+			s.hit_ids.clear()
+			s.dmg *= 0.6
+			s.age = 0.0
+			var bt = _nearest(s.pos, enemies)
+			s.vel = ((bt.pos if bt != null else battle.player.position) - s.pos).normalized() * s.vel.length()
 		if s.pos.y < -16 or s.pos.y > h + 16 or s.pos.x < -16 or s.pos.x > w + 16:
 			s.dead = true
 			continue
@@ -214,7 +222,7 @@ func _on_hit(s: Shot, e, battle) -> void:
 		d *= 1.4
 	if s.frost > 0:
 		battle.fams.add_frost(e, s.frost)
-	if s.kind == "bat":
+	if s.kind == "bat" or s.kind == "gungnir":
 		battle.fams.on_bat_hit(d, s.vamp)
 	if s.crit and G.has("mn_eye"):
 		battle.fams.moon_eye(e.pos)
@@ -280,6 +288,14 @@ func _draw() -> void:
 		draw_rect(Rect2(sx - sw / 2.0, -10, sw, sy + 10), Color.from_hsv(fmod(hue + 0.15, 1.0), 0.35, 1.0, 0.8))
 		draw_rect(Rect2(sx - sw * 0.3, -10, sw * 0.6, sy + 10), Color(1, 1, 1, 0.95))
 		draw_circle(Vector2(sx, sy), sw * 0.6, Color(1, 1, 1, 0.9))
+	if battle.cross_t > 0.0:   # 不夜城红：以自机为中心的十字光柱
+		var cw: float = battle.cross_w * minf(1.0, battle.cross_t * 4.0) * (1.0 + 0.05 * sin(battle.cross_t * 40.0))
+		var pc: Vector2 = p.position
+		var fh: float = battle.field_h
+		for lay in [[cw + 12.0, Color(0.8, 0.0, 0.12, 0.3)], [cw, Color(1.0, 0.12, 0.25, 0.75)], [cw * 0.5, Color(1.0, 0.75, 0.8, 0.95)]]:
+			draw_rect(Rect2(pc.x - lay[0] / 2.0, -10, lay[0], fh + 20), lay[1])
+			draw_rect(Rect2(-10, pc.y - lay[0] / 2.0, G.FIELD_W + 20, lay[0]), lay[1])
+		draw_circle(pc, cw * 0.75, Color(1, 0.9, 0.92, 0.9))
 	var gt := G.tex("gap")
 	for g in gaps:
 		draw_texture(gt, (g[0] - gt.get_size() / 2.0), Color(1, 1, 1, minf(1.0, g[1] * 4.0)))

@@ -35,6 +35,8 @@ func _draw() -> void:
 	var he := G.tex("heart_empty")
 	for i in run.max_hearts:
 		draw_texture(h if i < run.hearts else he, Vector2(4 + i * 10, 4))
+	for i in run.shield:   # 护身结界的层数
+		draw_arc(Vector2(10 + (run.max_hearts + i) * 10, 8), 3.5, 0, TAU, 14, Color(0.55, 0.9, 1.0), 1.5)
 	draw_texture(G.tex("coin"), Vector2(G.FIELD_W - 62, 6))
 	draw_string(f, Vector2(G.FIELD_W - 54, 15), str(run.money), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 0.9, 0.5))
 	# 暂停键
@@ -91,10 +93,11 @@ func _draw() -> void:
 	# 灵压
 	if battle.spirit > 0:
 		var lv: int = G.spirit_lv
-		draw_string(f, Vector2(4, 30), "灵压Lv%d" % lv, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.6, 0.95, 1.0, 0.85))
+		var sy := 54.0 if (boss != null and not boss.dead) else 30.0   # Boss 战时让开名字和血条
+		draw_string(f, Vector2(4, sy), "灵压Lv%d" % lv, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.6, 0.95, 1.0, 0.85))
 		if lv < 5:
-			draw_rect(Rect2(4, 33, 40, 2), Color(0, 0, 0, 0.5))
-			draw_rect(Rect2(4, 33, 40.0 * (battle.spirit % 40) / 40.0, 2), Color(0.6, 0.95, 1.0))
+			draw_rect(Rect2(4, sy + 3, 40, 2), Color(0, 0, 0, 0.5))
+			draw_rect(Rect2(4, sy + 3, 40.0 * (battle.spirit % 40) / 40.0, 2), Color(0.6, 0.95, 1.0))
 	if battle.slowmo_active:
 		var sw: float = 60.0 * battle.slow_budget / battle.slow_max()
 		draw_rect(Rect2(G.FIELD_W / 2 - 30, battle.field_h - 10, 60, 2), Color(0, 0, 0, 0.5))

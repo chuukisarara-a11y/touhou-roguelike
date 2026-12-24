@@ -58,6 +58,15 @@ var db_power := 1.0      # 这次符卡是决死放出的：威力倍率
 var _bt := 0.0
 var dmg_src := ""        # 当前这次伤害来自哪里（自动测试统计用）
 var _dmg := {}
+var cross_t := 0.0      # 蕾米莉亚的符卡：十字光柱剩余时间
+var cross_w := 0.0
+var cross_dps := 0.0
+var fate_used := false  # 「命运操纵」本场是否用过
+var walk_cd := 0.0
+var cradle_cd := 0.0
+var pact_cd := 0.0
+var david_cd := 3.0
+var david := []         # 大卫之星：[中心, 起始角, 剩余次数, 间隔]
 var _bot_v := Vector2.ZERO
 var _bot_cd := 0.0
 var _phase_log := []
@@ -73,6 +82,7 @@ func _ready() -> void:
 	G.combo = 0
 	G.after_t = 0.0
 	G.battle_t = 0.0
+	G.moon_on = false
 	slow_budget = slow_max()
 	if G.has("bomb_start"):
 		add_bomb(0.5)
@@ -191,6 +201,10 @@ func _process(real_dt: float) -> void:
 	fams.tick(dt)
 	if spark_t > 0.0:
 		_tick_spark(dt)
+	if cross_t > 0.0:
+		_tick_cross(dt)
+	if G.run.char == "remilia":
+		_tick_remilia(dt)
 	if G.has("m_missile") and state == "play":
 		missile_cd -= dt
 		if missile_cd <= 0.0 and enemies.alive() > 0:
@@ -327,6 +341,92 @@ func _tick_spark(dt: float) -> void:
 	player.invuln = maxf(player.invuln, 0.3)
 	shake = maxf(shake, 0.06)
 
+## 不夜城红：以自机为中心的十字光柱，随自机移动；光柱外的敌人也会受到较轻的灼烧
+func _tick_cross(dt: float) -> void:
+	cross_t -= dt
+	var pc: Vector2 = player.position
+	var hw := cross_w / 2.0
+	dmg_src = "bomb"
+	for en in enemies.list:
+		if not en.dead:
+			var inside: bool = absf(en.pos.x - pc.x) < hw + en.radius or absf(en.pos.y - pc.y) < hw + en.radius
+			en.hurt(cross_dps * (1.0 if inside else 0.35) * dt, self)
+	var k := 0
+	var brood := G.has("r_scarlet")
+	for bl in bullets.list:
+		if not bl.dead and (absf(bl.pos.x - pc.x) < hw or absf(bl.pos.y - pc.y) < hw):
+			bl.dead = true
+			k += 1
+			if brood and k <= 3 and shots.list.size() < 160:
+				shots.spawn("bat", bl.pos, Vector2.from_angle(randf() * TAU) * 130.0, 9.0 * G.dmg_mult(), {"homing": 8.0, "src": "r_scarlet"})
+			elif k % 3 == 0:
+				items.drop_points([bl.pos])
+	player.invuln = maxf(player.invuln, 0.3)
+	shake = maxf(shake, 0.05)
+
+## 蕾米莉亚的专属秘符：冷却、满月、大卫之星
+func _tick_remilia(dt: float) -> void:
+	walk_cd -= dt
+	cradle_cd -= dt
+	pact_cd -= dt
+	G.moon_on = G.has("r_moon") and state == "play" and ((boss != null and not boss.dead and boss.hp < boss.max_hp * 0.5) if boss != null else wave_i == waves.size() - 1)
+	if not G.has("r_david") or state != "play":
+		return
+	david_cd -= dt
+	var tg = shots.nearest(player.position, enemies.list)
+	if david_cd <= 0.0 and tg != null:
+		david_cd = 5.0
+		david = [tg.pos, randf() * PI, 5, 0.0]
+		bullets.clear_near(tg.pos, 46.0, fx)
+		fx.burst(tg.pos, Color(1, 0.3, 0.4), 18, 46.0)
+		Au.sfx("phase", -10.0)
+	if not david.is_empty():
+		david[3] -= dt
+		if david[3] <= 0.0:
+			david[3] = 0.1
+			david[2] -= 1
+			shots.src = "r_david"
+			for i in 3:
+				var a: float = david[1] + PI / 3.0 * i
+				var off := Vector2.from_angle(a + PI / 2.0) * 7.0
+				fams.beam(david[0] + off - Vector2.from_angle(a) * 260.0, a, 4.0, 7.0 * G.dmg_mult(), Color(1.0, 0.35, 0.45), false, false, 520.0)
+			shots.src = ""
+			if david[2] <= 0:
+				david = []
+
+## 蕾米莉亚的防御类秘符；返回 true 表示这次被弹被化解
+func _remilia_dodge() -> bool:
+	if G.has("r_walk") and walk_cd <= 0.0 and player.speed_s > 60.0:
+		walk_cd = 10.0
+		player.invuln = 0.9
+		fx.burst(player.position, Color(0.7, 0.1, 0.25), 22, 30.0)
+		fx.text(player.position + Vector2(0, -16), "化作蝙蝠", Color(1, 0.5, 0.6))
+		for i in 4:
+			shots.spawn("bat", player.position, Vector2.from_angle(TAU * i / 4.0) * 140.0, 6.0 * G.dmg_mult(), {"homing": 7.0, "src": "r_walk"})
+		return true
+	if G.has("r_fate") and not fate_used:
+		fate_used = true
+		player.invuln = 1.2
+		_clear_to_points()
+		bullet_slow_t = maxf(bullet_slow_t, 1.5)
+		_dbf.color.a = 0.4
+		Au.sfx("phase")
+		fx.text(player.position + Vector2(0, -16), "命运改写", Color(1, 0.4, 0.5))
+		return true
+	return false
+
+## 恶魔摇篮：撞到敌人时由 EnemyLayer 调用；返回 true 表示不算被弹
+func ram(e) -> bool:
+	if not G.has("r_cradle") or cradle_cd > 0.0 or player.invuln > 0.0:
+		return false
+	cradle_cd = 2.0
+	player.invuln = 0.7
+	dmg_src = "r_cradle"
+	e.hurt(120.0 * G.dmg_mult(), self)
+	fx.burst(e.pos, Color(1, 0.2, 0.3), 24, 36.0)
+	Au.sfx("bomb", -8.0)
+	return true
+
 ## 符卡限时到了：直接进入下一阶段（不算收取）；最后一张则算击破
 func on_spell_timeout(e) -> void:
 	phase_clean = false
@@ -379,6 +479,8 @@ func on_graze(pos: Vector2) -> void:
 	combo_t = 0.8 * (2.0 if G.has("focus") else 1.0)
 	grazes += 1
 	G.run.grazes_ch += 1
+	if G.has("r_lance") and graze_combo % 20 == 0:
+		shots.spawn("gungnir", player.position, Vector2(0, -300.0), 40.0 * G.dmg_mult(), {"homing": 6.0, "pierce": 99, "rot": true, "radius": 6.0, "src": "r_lance"})
 	if G.has("graze_coin") and grazes % 15 == 0:
 		items.drop_coins(pos, 1)
 	if G.has("graze_shield") and graze_combo % 30 == 0:
@@ -431,6 +533,9 @@ func on_enemy_killed(e) -> void:
 		Pat.ring(self, e.pos, 12, 62.0, randf() * TAU, 0, 0)
 		fx.burst(e.pos, Color(1, 0.5, 0.4), 16, 34.0)
 	Weapons.on_kill(self)
+	if G.has("r_brood"):
+		for i in 2:
+			shots.spawn("bat", e.pos, Vector2.from_angle(randf() * TAU) * 140.0, 8.0 * G.dmg_mult(), {"homing": 7.0, "src": "r_brood"})
 	if G.has("m_borrow") and randf() < 0.25:
 		items.drop_coins(e.pos, 1)
 	if e.ice_mark or e.frozen_t > 0.0:   # 冻住的敌人碎裂，消除附近敌弹
@@ -440,7 +545,7 @@ func on_enemy_killed(e) -> void:
 		fams.fire_burst(e.pos)
 	if e.is_boss:
 		_spell_result(e.phases[e.phase_i])
-		var aid: String = "boss_" + e.kind.trim_suffix("_b")
+		var aid: String = "boss_" + e.def.get("ach", e.kind.trim_suffix("_b"))
 		if kind == "boss":
 			if Db.ACH.has(aid):
 				G.ach(aid)
@@ -511,6 +616,8 @@ func player_hit() -> void:
 		player.invuln = 1.0
 		bullets.clear_near(player.position, 45.0, fx)
 		fx.text(player.position + Vector2(0, -16), "不夜城！" if by_bat else "不动明王！", Color(0.6, 0.95, 1.0))
+		return
+	if G.run.char == "remilia" and _remilia_dodge():
 		return
 	if G.has("fr_fujiwara"):
 		fams.fujiwara()
@@ -589,8 +696,15 @@ func _apply_hit(after_window := false) -> void:
 const BOMB_NAMES := ["", "灵符「梦想封印」", "神灵「梦想封印·瞬」", "「梦想天生」"]
 func use_bomb() -> void:
 	var k := int(floorf(G.run.bomb))
-	if k < 1 or state != "play":
+	var pact: bool = k < 1 and G.has("r_pact") and G.run.hearts > 1 and pact_cd <= 0.0
+	if (k < 1 and not pact) or state != "play":
 		return
+	if pact:   # 血之契约：用 1 心换两格符卡
+		pact_cd = 4.0
+		G.run.hearts -= 1
+		G.run.bomb += 2.0
+		k = 2
+		fx.text(player.position + Vector2(0, -30), "血之契约 -1 心", Color(1, 0.35, 0.45))
 	if G.has("m_final") and G.run.bomb < G.bomb_max():
 		fx.text(player.position + Vector2(0, -18), "还没存满", Color(1, 0.8, 0.5))
 		return
@@ -626,6 +740,12 @@ func use_bomb() -> void:
 		spark_w = [0.0, 30.0, 42.0, 58.0][k] * (1.3 if plus else 1.0) * fin
 		spark_dps = [0.0, 150.0, 190.0, 240.0][k] * G.dmg_mult() * (1.4 if G.has("bomb_big") else 1.0) * (3.0 if G.has("m_final") else 1.0) * db_power
 		player.invuln = maxf(player.invuln, spark_t + 0.5)
+	elif G.run.char == "remilia":
+		var rc := G.has("r_cross")
+		cross_t = [0.0, 1.8, 2.6, 3.6][k] * (1.6 if rc else 1.0)
+		cross_w = [0.0, 26.0, 34.0, 46.0][k] * (1.3 if rc else 1.0)
+		cross_dps = [0.0, 140.0, 180.0, 225.0][k] * G.dmg_mult() * (1.4 if G.has("bomb_big") else 1.0) * db_power
+		player.invuln = maxf(player.invuln, cross_t + 0.5)
 	fams.on_bomb(k)
 	var orbs: int = [0, 8, 14, 22][k] if G.run.char == "reimu" else 0
 	G.after_t = 5.0

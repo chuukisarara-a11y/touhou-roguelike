@@ -55,7 +55,7 @@ static func hold(bl, d: float) -> void:
 	bl.delay = d
 
 ## 爱丽丝的人偶：保持 n 个；被打掉的每 6 秒复活一个
-static func _dolls(b, e, n: int, radius: float, dt: float) -> void:
+static func _dolls(b, e, n: int, radius: float, dt: float, who := "a_doll") -> void:
 	var alive := 0
 	for en in b.enemies.list:
 		if en.owner == e and not en.dead and not en.gone:
@@ -63,14 +63,14 @@ static func _dolls(b, e, n: int, radius: float, dt: float) -> void:
 	if not e.tm.has("dolls"):
 		e.tm["dolls"] = true
 		for i in n:
-			b.enemies.spawn("a_doll", {"type": "orbit", "owner": e, "ang": TAU * i / n, "r": radius}, b.get_meta("hp_mult"))
+			b.enemies.spawn(who, {"type": "orbit", "owner": e, "ang": TAU * i / n, "r": radius}, b.get_meta("hp_mult"))
 		return
 	if alive < n:
 		e.tm["_rs"] = e.tm.get("_rs", 0.0) + dt
 		if e.tm["_rs"] >= 6.0:
 			e.tm["_rs"] = 0.0
 			var ang := randf() * TAU
-			b.enemies.spawn("a_doll", {"type": "orbit", "owner": e, "ang": ang, "r": radius}, b.get_meta("hp_mult"))
+			b.enemies.spawn(who, {"type": "orbit", "owner": e, "ang": ang, "r": radius}, b.get_meta("hp_mult"))
 			b.fx.burst(e.pos + Vector2.from_angle(ang) * radius, Color(1.0, 0.85, 0.5), 14, 24.0)
 	else:
 		e.tm["_rs"] = 0.0
@@ -236,14 +236,15 @@ static func run(e, id: String, dt: float, b) -> void:
 				fan(b, P, aim(b, P), 3, 0.3, 90.0, 1, 0)
 		"mei1":  # 华符「芳华绚烂」：八瓣彩虹风车 + 绽开成小花的大玉
 			if every(e, "a", 0.075, dt):
-				for k in 6:
-					var bl = shot(b, P, t * 1.15 + k * TAU / 6.0, 50.0, 2, k % 6)
+				var arm := 6 if G.run.chapter > 1 else 4   # 蕾米莉亚线第一章就会遇到，稍微放稀一点
+				for k in arm:
+					var bl = shot(b, P, t * 1.15 + k * TAU / arm, 50.0, 2, k % 6)
 					bl.w = 0.32
 			if every(e, "b", 1.5, dt):
 				for bl in ring(b, P, 8, 55.0, randf() * TAU, 1, 3):
 					bl.split = 0.9
-					bl.split_n = 7
-					bl.split_spread = TAU * 6.0 / 7.0
+					bl.split_n = 7 if G.run.chapter > 1 else 5
+					bl.split_spread = TAU * (bl.split_n - 1.0) / bl.split_n
 		"pat0":
 			if every(e, "a", 0.85, dt):
 				var k2: int = e.tm.get("el", 0)
@@ -319,6 +320,95 @@ static func run(e, id: String, dt: float, b) -> void:
 						bl.go_spread = randf_range(-0.3, 0.3)
 			if every(e, "b", 0.6, dt):
 				fan(b, P, aim(b, P), 3, 0.25, 95.0, 3, 0)
+		# ---------------------------------------------------------------- 蕾米莉亚线
+		"saku4":  # 奇术「误导」：两侧甩出的弧形飞刀绕向身后，正面的刀先虚晃一下再改向
+			if every(e, "a", 0.09, dt):
+				var ph4 := fmod(t * 0.9, 1.0)
+				for s4 in [-1.0, 1.0]:
+					var kb = shot(b, P, PI / 2.0 + s4 * (1.7 - ph4 * 0.7), 66.0 + ph4 * 18.0, 3, 1 if s4 > 0 else 5)
+					kb.w = -s4 * 0.42
+			if every(e, "b", 1.8, dt):
+				for bl in fan(b, P, aim(b, P) + (0.7 if randf() < 0.5 else -0.7), 9, 1.0, 84.0, 3, 6):
+					bl.tag = "sa"
+					bl.go_spread = randf_range(-0.22, 0.22)
+			if every(e, "c", 2.4, dt):
+				ring(b, P, 18, 46.0, randf() * TAU, 0, 0)
+		"koa0":
+			if every(e, "a", 0.7, dt):
+				ring(b, P, 14, 44.0, t * 0.6, 1, 0)
+				ring(b, P, 14, 60.0, -t * 0.6, 2, 4)
+			if every(e, "b", 1.5, dt):
+				fan(b, P, aim(b, P), 5, 0.6, 84.0, 0, 6)
+		"koa1":  # 书架「整理不完的藏书」：左右两边轮流推出一排排书页，中间撒下大玉
+			if every(e, "row", 0.62, dt):
+				e.tm["sd"] = -e.tm.get("sd", 1.0)
+				var sd: float = e.tm["sd"]
+				var gp := randi() % 9
+				for i in 11:
+					if i == gp or i == gp + 1:
+						continue
+					var bk = b.bullets.add(Vector2(-4 if sd > 0 else G.FIELD_W + 4, 30.0 + i * (b.field_h - 60.0) / 11.0 + randf_range(-6, 6)), Vector2(sd * 46.0, 9.0), 6, [0, 1, 4, 2][int(t * 2.0) % 4])
+					bk.acc = Vector2(0, 5.0)
+			if every(e, "a", 1.1, dt):
+				ring(b, P, 12, 42.0, randf() * TAU, 1, 0)
+			if every(e, "b", 0.5, dt):
+				jitter(fan(b, P, aim(b, P), 2, 0.3, 80.0, 2, 3))
+		"fla1":  # 禁忌「莱瓦汀」：一柄大火剑扫过下方，沿途洒下停一会儿才散开的火星；每轮换边
+			if not e.tm.has("_las"):
+				e.tm["_las"] = 0.8
+			if every(e, "_las", 5.2, dt):
+				e.tm["ld"] = -e.tm.get("ld", -1.0)
+				var dl: float = e.tm["ld"]
+				e.tm["sw"] = b.bullets.laser(P, 0.0 if dl > 0.0 else PI, 560.0, 15.0, 1.3, 2.7, 0, dl * 0.75, e)
+				b.bullets.laser(P, 0.0 if dl > 0.0 else PI, 560.0, 5.0, 1.3, 2.7, 3, dl * 0.75, e)
+				Au.sfx("warn", -8.0)
+			var sw = e.tm.get("sw")
+			if sw != null and sw.t > sw.warn and sw.t < sw.warn + sw.life and every(e, "em", 0.05, dt):
+				var dv := Vector2.from_angle(sw.a)
+				for i in 2:
+					var em = b.bullets.add(P + dv * randf_range(30.0, 380.0), dv.orthogonal() * -signf(sw.rot) * randf_range(16.0, 40.0), 0 if randf() < 0.7 else 1, 0 if randf() < 0.6 else 3)
+					hold(em, 0.5)
+			if every(e, "a", 1.0, dt):
+				ring(b, P, 20, 48.0, t * 0.8, 2, 0)
+			if every(e, "b", 1.9, dt):
+				fan(b, P, aim(b, P), 5, 0.7, 78.0, 1, 0)
+		"fla2":  # 禁忌「四重存在」：三个分身和本体一起转圈，各放一种弹幕（打掉的分身 6 秒后回来）
+			_dolls(b, e, 3, 46.0, dt, "a_flan")
+			var idx := 0
+			for en in b.enemies.list:
+				if en.owner == e and not en.dead and not en.gone:
+					idx += 1
+					var ek: String = "c%d" % en.id
+					match en.id % 3:
+						0:
+							if every(e, ek, 0.16, dt):
+								shot(b, en.pos, t * 2.2 + idx, 54.0, 2, 1)
+								shot(b, en.pos, t * 2.2 + idx + PI, 54.0, 2, 1)
+						1:
+							if every(e, ek, 1.3, dt):
+								ring(b, en.pos, 16, 46.0, randf() * TAU, 0, 2)
+						2:
+							if every(e, ek, 1.5, dt):
+								fan(b, en.pos, aim(b, en.pos), 5, 0.8, 72.0, 0, 3)
+			if every(e, "a", 0.9, dt):
+				ring(b, P, 18, 50.0, t * 0.7, 1, 0)
+			if every(e, "b", 0.13, dt):
+				shot(b, P, -t * 1.7, 58.0, 4, 4)
+		"fla3":  # QED「495年的波纹」：屏幕各处荡开的波纹，碰到左右两边会弹回来一次，越到后面越密
+			var iv3 := 0.95 if e.hp > e.max_hp * 0.5 else 0.7
+			if every(e, "a", iv3, dt):
+				var pw := Vector2(randf_range(20, G.FIELD_W - 20), randf_range(30, b.field_h * 0.62))
+				for k in 6:   # 别在自机身边冒出来
+					if pw.distance_to(b.player.position) > 85.0:
+						break
+					pw = Vector2(randf_range(20, G.FIELD_W - 20), randf_range(30, b.field_h * 0.45))
+				e.tm["n"] = e.tm.get("n", 0) + 1
+				b.fx.burst(pw, Color(1, 0.5, 0.6), 12, 24.0)
+				for bl in ring(b, pw, 24, 42.0, randf() * TAU, 0 if e.tm["n"] % 3 else 2, int(e.tm["n"]) % 6):
+					bl.bounce = 1
+					hold(bl, 0.35)
+			if every(e, "b", 2.0, dt):
+				ring(b, P, 26, 50.0, t, 5, 0)
 		# ---------------------------------------------------------------- 第三章
 		"tewi0":
 			if every(e, "a", 0.45, dt):

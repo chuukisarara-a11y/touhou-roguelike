@@ -17,6 +17,8 @@ func setup(arg: Dictionary) -> void:
 			G.ach("true_end")
 		if ch == "marisa":
 			G.ach("marisa_win")
+		elif ch == "remilia":
+			G.ach("remilia_win")
 		if G.asc() >= 1:
 			G.ach("asc1")
 		if G.asc() >= 5:

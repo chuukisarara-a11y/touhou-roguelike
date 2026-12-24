@@ -136,6 +136,18 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			b.fams.knife_crit(ps)
 			b.fams.phantom.append(ps)
 			return (0.15 if lv < 2 else 0.12) * (0.7 if G.has("kn_watch") else 1.0)
+		"gungnir":   # 蕾米莉亚：贯穿的红枪 + 小蝙蝠
+			var tgt = s.nearest(pos, b.enemies.list)
+			var ang := -PI / 2.0
+			if tgt != null:
+				ang = (tgt.pos - pos).angle()
+			for i in (1 if lv < 2 else 2):
+				var side_g := 0.0 if lv < 2 else (i * 2 - 1) * 8.0
+				s.spawn("gungnir", pos + Vector2(side_g, -6), Vector2.from_angle(ang) * 330.0, (24.0 if lv < 2 else 19.0) * m * line * (1.35 if br == 1 else 1.0),
+					{"pierce": 99, "rot": true, "radius": 6.0, "back": br == 0, "charge": 0.012 if br == 1 else 0.0})
+			for i in (2 if lv < 2 else 3) * (2 if b.fams.bat_frenzy > 0.0 else 1):
+				s.spawn("bat", pos + Vector2(randf_range(-8, 8), -2), Vector2.from_angle(-PI / 2.0 + randf_range(-1.2, 1.2)) * 140.0, 2.6 * m, {"homing": 7.0, "radius": 3.0})
+			return 0.8
 		"bat":
 			var n5 := (1 if lv < 2 else 2) * (2 if G.has("oozora") else 1) * (2 if b.fams.bat_frenzy > 0.0 else 1)
 			for i in n5:

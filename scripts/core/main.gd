@@ -148,6 +148,8 @@ func continue_run() -> void:
 func dev_start_chapter(n: int) -> void:
 	G.new_run(G.meta.get("dev_char", "reimu"))
 	var ids := ["amulet", "needle", "laser", "yinyang"]
+	if not ids.has(G.cdef().start):
+		ids[0] = G.cdef().start
 	G.run.weapons = []
 	for id in ids:
 		G.run.weapons.append({"id": id, "lv": mini(3, n + 1), "cd": 0.0})
@@ -159,6 +161,17 @@ func dev_start_chapter(n: int) -> void:
 
 ## 开发者：直接打某个 Boss / 精英
 func dev_fight(boss_id: String) -> void:
+	for who in [G.meta.get("dev_char", "reimu")] + Db.CHARS.keys():   # 当前角色的路线上没有这个 Boss，就换成有的角色
+		var found := false
+		for c in Db.CHAPTERS:
+			var cd: Dictionary = Db.CHAPTERS[c].duplicate()
+			cd.merge(Db.CHARS[who].route.get(c, {}), true)
+			if cd.boss == boss_id or cd.elites.has(boss_id):
+				found = true
+		if found:
+			G.meta["dev_char"] = who
+			G.run["char"] = who
+			break
 	var ch := 1
 	for c in Db.CHAPTERS:
 		if G.chap(c).boss == boss_id or G.chap(c).elites.has(boss_id):
@@ -200,6 +213,10 @@ func battle_done(info: Dictionary) -> void:
 	run.battles += 1
 	if info.kind == "boss" and run.chapter == 1 and G.unlock_char("marisa"):
 		info["unlock"] = "雾雨魔理沙"
+	if info.kind == "boss" and run.chapter == 3 and G.unlock_char("remilia"):
+		info["unlock"] = "蕾米莉亚·斯卡蕾特"
+	if G.has("r_tea") and info.kind != "battle" and info.no_hit:
+		G.heal(1)
 	# 第一章的境界碎片：无伤击破精英
 	if info.kind == "elite":
 		if run.chapter == 1 and not run.sh[0]:

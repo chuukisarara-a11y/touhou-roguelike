@@ -3,3 +3,4 @@
 *.idsig
 build/
 *.keystore
+tools/__pycache__/

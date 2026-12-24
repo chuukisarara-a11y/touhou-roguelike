@@ -13,6 +13,7 @@ const BOSS_HP_CH := [1.45, 1.6, 1.7, 1.3]   # 章末 Boss 血量再乘（第 1�
 const ELITE_HP := 1.3       # 精英血量再乘
 
 var touch_mode := false  # 手机/平板为 true（决定是否启用松手慢动作）
+var moon_on := false      # 「满月之夜」生效中（战斗里每帧更新）
 var bot := false         # 自动测试模式
 var main
 var run := {}
@@ -89,6 +90,8 @@ func load_meta() -> void:
 				meta[k].merge(d[k], true)
 			else:
 				meta[k] = d[k]
+	if meta.wins > 0:   # 已经通关过的旧存档，直接解锁蕾米莉亚
+		meta.chars["remilia"] = true
 
 func save_meta() -> void:
 	var f := FileAccess.open(META_PATH, FileAccess.WRITE)
@@ -370,6 +373,8 @@ func dmg_mult() -> float:
 		m += 0.4
 	if has("first_strike") and battle_t < 6.0:
 		m += 0.5
+	if moon_on:   # 满月之夜
+		m += 0.25
 	if has("berserk"):
 		m += 0.12 * (run.max_hearts - run.hearts)
 	if has("m_speed") and not focus_on:
@@ -418,6 +423,8 @@ func fill_bomb() -> void:
 	run.bomb = float(bomb_max())
 
 func heal(n: int) -> void:
+	if run.hearts >= run.max_hearts and n > 0 and has("r_over") and run.shield < 2:   # 千年吸血鬼
+		run.shield += 1
 	run.hearts = mini(run.max_hearts, run.hearts + n)
 
 func add_relic(id: String) -> void:
@@ -467,7 +474,7 @@ func card_pool() -> Array:
 			cands.append({"kind": "up", "id": w.id})
 	if run.weapons.size() < run.max_weapons:
 		for id in Db.WEAPONS:
-			if weapon(id) == null:
+			if weapon(id) == null and Db.WEAPONS[id].get("chars", [run.char]).has(run.char):
 				cands.append({"kind": "new", "id": id})
 	if run.skills.size() < run.max_skills:
 		for id in Db.SKILLS:
