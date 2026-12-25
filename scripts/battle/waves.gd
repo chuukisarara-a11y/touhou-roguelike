@@ -19,7 +19,7 @@ static func build(chapter: int, floor_i: int, kind: String) -> Array:
 		G.run["elites_seen"] = seen
 		return [[{"t": 0.0, "boss": pick}]]
 	var f := floor_i
-	_mobs = ch.mobs
+	_mobs = ch.mobs2 if ch.has("mobs2") and G.rng.randf() < 0.5 else ch.mobs
 	var sp: Array = ch.get("specials", [])
 	var tpl := [0, 1, 2, 3, 4, 5]
 	for i in range(tpl.size() - 1, 0, -1):

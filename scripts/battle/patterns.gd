@@ -106,6 +106,35 @@ static func enemy_attack(e, b) -> void:
 		"ripple":   # 大青蛙：两层水波
 			ring(b, e.pos, 12, 40.0, e.t, 0, 1)
 			ring(b, e.pos, 12, 54.0, e.t + 0.26, 2, 5)
+		"sprout":   # 竹笋：向上抛出，再落下来
+			for i in 5:
+				var sb = b.bullets.add(e.pos, Vector2(-44.0 + i * 22.0, -52.0), 2, 2)
+				sb.acc = Vector2(0, 62.0)
+				sb.maxs = 92.0
+		"mochi":   # 年糕：一大团飞出去，裂成三小团
+			var mb = b.bullets.add(e.pos, (b.player.position - e.pos).normalized() * 56.0, 1, 6)
+			mb.split = 0.9
+			mb.split_n = 3
+			mb.split_spread = 0.9
+		"veil":   # 大年糕臼：两圈反向旋开的米粒
+			for i in 14:
+				var vb = b.bullets.add(e.pos, Vector2.from_angle(TAU * i / 14.0 + e.t) * 52.0, 2, 3 if i % 2 else 5)
+				vb.w = 0.45 if i % 2 else -0.45
+		"glow":   # 萤火：慢慢飘的小光点
+			var gb = b.bullets.add(e.pos, Vector2.from_angle(PI / 2.0 + randf_range(-0.9, 0.9)) * 42.0, 0, 2)
+			gb.w = randf_range(-0.5, 0.5)
+			gb.life = 5.0
+		"detour":   # 路标：先走岔路，停一下再拐向自机
+			for s2 in [-1.0, 1.0]:
+				var db = b.bullets.add(e.pos, Vector2(s2 * 46.0, 18.0), 2, 0)
+				db.tag = "sa"
+		"lamp":   # 路灯：垂直照下来的一道光
+			b.bullets.laser(e.pos + Vector2(0, 4), PI / 2.0, 420.0, 6.0, 1.0, 0.35, 3, 0.0, e)
+		"clock":   # 大钟：时针和分针
+			for k in 5:
+				b.bullets.add(e.pos, Vector2.from_angle(e.t * 0.9) * (36.0 + k * 9.0), 2, 4)
+				if k < 3:
+					b.bullets.add(e.pos, Vector2.from_angle(PI / 2.0 - e.t * 0.35) * (36.0 + k * 11.0), 1, 4)
 		"feather":   # 乌鸦：两片黑羽
 			aimed(b, e.pos, 2, 22, 84.0, 2, 4)
 		"ringaim":

@@ -29,11 +29,12 @@ func _ready() -> void:
 			tag = p[0] + p[1]
 			b.pending.clear()
 			var i := 0
-			for m in Db.CHARS[p[0]].route[int(p[1])].mobs:
+			var rt: Dictionary = Db.CHARS[p[0]].route.get(int(p[1]), Db.CHAPTERS[int(p[1])])   # 第三、四章看 mobs2
+			for m in rt.get("mobs2", rt.mobs):
 				for k in 2:
 					b.pending.append(Waves._hover(m, 0.1 * i, 35.0 + (i % 4) * 43.0, 60.0 + (i / 4) * 40.0, 20.0))
 					i += 1
-			b.bg.mode = Db.CHARS[p[0]].route[int(p[1])].bg
+			b.bg.mode = rt.bg
 	b.pending.sort_custom(func(a, c): return a.t < c.t)
 func _process(dt: float) -> void:
 	t += dt

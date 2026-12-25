@@ -277,6 +277,14 @@ const ENEMIES := {
 	"frog": {"tex": "mob_frog", "hp": 42.0, "r": 7.0, "coins": 1, "atk": "hop", "cd": 1.9},
 	"bigfrog": {"tex": "mob_bigfrog", "hp": 290.0, "r": 10.0, "coins": 5, "atk": "ripple", "cd": 2.2},
 	"crow": {"tex": "mob_crow", "hp": 24.0, "r": 6.0, "coins": 1, "atk": "feather", "cd": 1.5},
+	"shoot": {"tex": "mob_shoot", "hp": 56.0, "r": 7.0, "coins": 2, "atk": "sprout", "cd": 1.7},
+	"mochi": {"tex": "mob_mochi", "hp": 44.0, "r": 7.0, "coins": 1, "atk": "mochi", "cd": 1.9},
+	"bigmochi": {"tex": "mob_bigmochi", "hp": 300.0, "r": 10.0, "coins": 5, "atk": "veil", "cd": 2.1},
+	"firefly": {"tex": "mob_firefly", "hp": 22.0, "r": 6.0, "coins": 1, "atk": "glow", "cd": 1.3},
+	"sign": {"tex": "mob_sign", "hp": 46.0, "r": 7.0, "coins": 1, "atk": "detour", "cd": 1.9},
+	"lamp": {"tex": "mob_lamp", "hp": 60.0, "r": 7.0, "coins": 2, "atk": "lamp", "cd": 2.4},
+	"bigclock": {"tex": "mob_clock", "hp": 320.0, "r": 11.0, "coins": 6, "atk": "clock", "cd": 0.9},
+	"gapfly": {"tex": "mob_gapfly", "hp": 26.0, "r": 6.0, "coins": 1, "atk": "flutter", "cd": 1.9},
 	# 机制小怪（tex 写 "@0/@1/@2" 表示借用本章第几种杂鱼的外观）
 	"a_doll": {"tex": "doll", "hp": 70.0, "r": 5.0, "coins": 1, "atk": "fan3", "cd": 1.9},
 	"a_flan": {"tex": "c_flandre", "hp": 170.0, "r": 7.0, "coins": 2, "atk": "", "cd": 9.0},
@@ -395,12 +403,12 @@ const BOSSES := {
 		{"name": "难题「蓬莱的玉枝」", "hp": 1600.0, "pat": "kagu3"}]},
 }
 
-## mobs: 波次生成用的四种角色 [排成一排的, 火力点, 大型, 成串冲下来的]
+## mobs: 波次生成用的四种角色 [排成一排的, 火力点, 大型, 成串冲下来的]；mobs2: 另一组，每场战斗随机用其中一组
 const CHAPTERS := {
 	1: {"name": "第一章 雾之湖", "bg": "lake", "elites": ["rumia", "daiyousei"], "boss": "cirno", "mobs": ["fairy", "fairy_red", "bigfairy", "kedama"], "specials": ["m_split", "m_bomber", "m_runner", "m_shield"]},
 	2: {"name": "第二章 红魔馆", "bg": "mansion", "elites": ["meiling", "patchouli"], "boss": "sakuya", "mobs": ["maid", "book", "bigbook", "bat"], "specials": ["m_shield", "m_mine", "m_sniper", "m_runner", "m_bomber"]},
-	3: {"name": "第三章 迷途竹林", "bg": "bamboo", "elites": ["tewi", "reisen"], "boss": "kaguya", "mobs": ["rabbit", "bamboo", "bigghost", "ghost"], "specials": ["m_mirror", "m_sniper", "m_guard", "m_split", "m_mine"]},
-	4: {"name": "终章 境界的缝隙", "bg": "gap", "elites": ["ran"], "boss": "yukari", "mobs": ["eye", "shiki", "bigeye", "ghost"], "specials": ["m_gap", "m_gap", "m_shield", "m_mirror", "m_mine", "m_bomber", "m_guard", "m_sniper"]},
+	3: {"name": "第三章 迷途竹林", "bg": "bamboo", "elites": ["tewi", "reisen"], "boss": "kaguya", "mobs": ["rabbit", "bamboo", "bigghost", "ghost"], "mobs2": ["mochi", "shoot", "bigmochi", "firefly"], "specials": ["m_mirror", "m_sniper", "m_guard", "m_split", "m_mine"]},
+	4: {"name": "终章 境界的缝隙", "bg": "gap", "elites": ["ran"], "boss": "yukari", "mobs": ["eye", "shiki", "bigeye", "ghost"], "mobs2": ["sign", "lamp", "bigclock", "gapfly"], "specials": ["m_gap", "m_gap", "m_shield", "m_mirror", "m_mine", "m_bomber", "m_guard", "m_sniper"]},
 }
 
 ## 异变等级：通关后解锁下一级，每级在之前的基础上再加一条（按角色分别记录）
