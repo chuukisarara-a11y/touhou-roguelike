@@ -61,7 +61,52 @@ func _ready() -> void:
 		ws.append("〈%s〉" % Db.SKILLS[r].name)
 	var txt := "击破敌人：%d\n完成战斗：%d\n持有钱：%d\n\n符札：%s\n宝具：%s" % [run.kills, run.battles, run.money, "、".join(ws), "、".join(rs) if not rs.is_empty() else "无"]
 	var l := UI.label(self, txt, y, 12, Color(0.8, 0.8, 0.95), 10)
-	UI.button(self, "回到标题", minf(h - 36, l.position.y + l.size.y + 12), func(): G.main.goto("title"), 28.0)
+	if run.has("stats"):
+		UI.button(self, "这一局的统计", minf(h - 66, l.position.y + l.size.y + 12), _stats, 24.0)
+	UI.button(self, "回到标题", minf(h - 36, l.position.y + l.size.y + (42 if run.has("stats") else 12)), func(): G.main.goto("title"), 28.0)
+
+## 伤害来源的显示名（攻符、秘符以外的来源在这里起名）
+const SRC := {"bomb": "符卡", "burn": "燃烧", "orb": "灵力光球", "meteor": "流星", "wall": "御柱", "yy_return": "阴阳玉·反击", "yy_skill": "阴阳玉·鸣动", "": "其他"}
+func _src_name(k: String) -> String:
+	if Db.WEAPONS.has(k):
+		return Db.WEAPONS[k].name
+	if Db.SKILLS.has(k):
+		return Db.SKILLS[k].name
+	return SRC.get(k, SRC[""])
+
+func _stats() -> void:
+	var st: Dictionary = G.run.stats
+	var sum := {}
+	var tot := 0.0
+	for k in st.dmg:
+		var n := _src_name(k)
+		sum[n] = sum.get(n, 0.0) + st.dmg[k]
+		tot += st.dmg[k]
+	var ks := sum.keys()
+	ks.sort_custom(func(a, c): return sum[a] > sum[c])
+	ks = ks.slice(0, 7)
+	var ov := UI.Overlay.new("这一局的统计", 130.0 + ks.size() * 25.0)
+	add_child(ov)
+	ov.add_label("被弹 %d 次　擦弹 %d 次\n战斗时间 %d 分 %02d 秒" % [st.hits, st.graze, int(st.time) / 60, int(st.time) % 60], Color(0.85, 0.85, 1.0))
+	ov.add_label("伤害来源", Color(1, 0.85, 0.55))
+	for k in ks:
+		var pct: float = sum[k] / maxf(tot, 1.0)
+		var bg := ColorRect.new()
+		bg.color = Color(0.2, 0.16, 0.34)
+		bg.position = Vector2(12, ov.y + 17)
+		bg.size = Vector2(G.FIELD_W - 24, 5)
+		ov.panel.add_child(bg)
+		var bar := ColorRect.new()
+		bar.color = Color(1.0, 0.62, 0.72)
+		bar.position = bg.position
+		bar.size = Vector2((G.FIELD_W - 24) * pct / maxf(sum[ks[0]] / maxf(tot, 1.0), 0.01), 5)
+		ov.panel.add_child(bar)
+		var a := UI.label(ov.panel, k, ov.y, 12, Color(0.92, 0.92, 1.0), 12, 130)
+		a.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var b := UI.label(ov.panel, "%d%%" % roundi(pct * 100.0), ov.y, 12, Color(1, 0.9, 0.6), G.FIELD_W - 60, 48)
+		b.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		ov.y += 25.0
+	ov.add_button("关闭", func(): ov.close())
 
 func bot_step() -> void:
 	var at = G.main.get_children().filter(func(c): return c.has_method("note"))

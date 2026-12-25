@@ -85,6 +85,7 @@ var david := []         # 大卫之星：[中心, 起始角, 剩余次数, 间�
 var _bot_v := Vector2.ZERO
 var _bot_cd := 0.0
 var _phase_log := []
+var _prac_clean := false  # 练习的这张符卡是不是无伤、没放符卡、没超时
 
 func setup(arg: Dictionary) -> void:
 	kind = arg.get("kind", "battle")
@@ -253,6 +254,10 @@ func _process(real_dt: float) -> void:
 		end_t -= real_dt
 		if end_t <= 0.0:
 			set_process(false)
+			if not G.practice.is_empty():
+				G.main.goto("codex", {"practice": G.practice, "won": state == "won", "clean": _prac_clean})
+				return
+			_merge_stats()
 			if not G.bot:
 				G.meta.kills += kills
 				if G.meta.kills >= 1000:
@@ -267,6 +272,16 @@ func _process(real_dt: float) -> void:
 			else:
 				G.main.game_over()
 
+## 把这一场的伤害来源、被弹、擦弹记进整局统计（结算页用）
+func _merge_stats() -> void:
+	var st: Dictionary = G.run.get("stats", {"dmg": {}, "hits": 0, "graze": 0, "time": 0.0})
+	for k in _dmg:
+		st.dmg[k] = st.dmg.get(k, 0.0) + _dmg[k]
+	st.hits += hits
+	st.graze += grazes
+	st.time += G.battle_t
+	G.run["stats"] = st
+
 ## 时间停止：只有 Boss 在动（布置飞刀），其余全部冻结；自机不能移动也不能射击
 ## 暂停：冻结整棵场景树，只有暂停菜单在动
 func pause() -> void:
@@ -274,6 +289,19 @@ func pause() -> void:
 		return
 	get_tree().paused = true
 	move_finger = -1
+	if not G.practice.is_empty():
+		var pv := UI.Overlay.new("练习暂停", 166.0)
+		add_child(pv)
+		_paused_ov = pv
+		pv.add_button("继续", unpause, 28.0)
+		pv.add_button("重新开始", func():
+			get_tree().paused = false
+			G.main.start_practice(G.practice.boss, G.practice.phase, G.practice.char))
+		pv.add_button("设置", func(): UI.open_settings(pv))
+		pv.add_button("结束练习", func():
+			get_tree().paused = false
+			G.main.goto("codex"))
+		return
 	var ov := UI.Overlay.new("暂停", 178.0)
 	add_child(ov)
 	_paused_ov = ov
@@ -317,6 +345,10 @@ func _tick_waves(dt: float) -> void:
 		var s: Dictionary = pending.pop_front()
 		if s.has("boss"):
 			boss = enemies.spawn_boss(s.boss, hp_mult * (G.BOSS_HP_CH[clampi(G.run.chapter - 1, 0, 3)] if kind == "boss" else G.ELITE_HP))
+			if not G.practice.is_empty():
+				boss.phases = [boss.phases[G.practice.phase]]
+				boss.load_phase()
+				boss.pause = 1.8
 			if boss.phase_name() != "":
 				spell_bg.declare()
 			G.see(Db.BOSSES[s.boss].tex.trim_prefix("c_"))
@@ -707,8 +739,7 @@ func graze_charge() -> float:
 
 ## 敌人受到的伤害（星图按伤害计数）
 func on_dealt(d: float) -> void:
-	if G.bot:
-		_dmg[dmg_src] = _dmg.get(dmg_src, 0.0) + d
+	_dmg[dmg_src] = _dmg.get(dmg_src, 0.0) + d
 	fams.on_dealt(d)
 
 ## 吃到 P 点：等于 3 次擦弹的充能
@@ -842,6 +873,9 @@ func on_boss_phase(e) -> void:
 
 ## 符卡收取：本阶段没被弹、没放符卡 → 额外奖励
 func _spell_result(ph: Dictionary) -> void:
+	if not G.practice.is_empty():   # 练习：只记练习次数，不算正式收取
+		_prac_clean = phase_clean
+		return
 	if ph.name != "" and boss != null and not G.bot:   # 图鉴：这张符卡的挑战 / 收取次数
 		var key: String = boss.kind + ":" + ph.name
 		var rec: Dictionary = G.meta.spells.get(key, {"try": 0, "cap": 0})

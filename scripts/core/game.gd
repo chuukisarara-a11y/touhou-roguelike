@@ -16,6 +16,7 @@ var touch_mode := false  # 手机/平板为 true（决定是否启用松手慢�
 var place_on := false     # 「看月知位」生效中
 var moon_on := false      # 「满月之夜」生效中（战斗里每帧更新）
 var bot := false         # 自动测试模式
+var practice := {}       # 符卡练习：{"boss", "phase", "char"}；非空时不存档、不记成就
 var bot_mortal := false  # --mortal：自动测试时机器人会真的扣血、会死
 var main
 var run := {}
@@ -115,7 +116,7 @@ func has_save() -> bool:
 ## 进入每个界面时自动存档：保存「进入这个界面之前」的状态与界面名。
 ## 中途退出后读档，会从这个界面的开头重来（战斗从头打，商店重新进货）。
 func save_run(screen: String, arg: Dictionary) -> void:
-	if run.is_empty() or bot:
+	if run.is_empty() or bot or not practice.is_empty():
 		return
 	var f := FileAccess.open(RUN_PATH, FileAccess.WRITE)
 	if f != null:
@@ -224,7 +225,7 @@ func asc_rate() -> float:
 
 ## 达成成就（已达成过的不会重复提示）
 func ach(id: String) -> void:
-	if meta.ach.get(id, false) or bot:
+	if meta.ach.get(id, false) or bot or not practice.is_empty():
 		return
 	meta.ach[id] = true
 	save_meta()

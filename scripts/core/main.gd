@@ -93,7 +93,7 @@ func _ready() -> void:
 	cl.add_child(_fade)
 	_cl = cl
 	goto("title")
-	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest"]:   # 开发用的自动测试脚本
+	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest"]:   # 开发用的自动测试脚本
 		if OS.get_cmdline_user_args().has("--" + tn.trim_prefix("_")):
 			add_child(load("res://tools/%s.gd" % tn).new())
 
@@ -107,6 +107,8 @@ func goto(name: String, arg := {}) -> void:
 		G.save_run(name, arg)
 	elif name == "result":
 		G.clear_run()
+	if name in ["title", "codex", "chars"] and not G.practice.is_empty():   # 离开练习（临时局留着不要紧，「继续游戏」总是从存档读）
+		G.practice = {}
 	_pick_bgm(name, arg)
 	if screen.has_method("setup"):
 		screen.setup(arg)
@@ -141,6 +143,29 @@ func start_run(ch := "reimu", asc_lv := 0) -> void:
 	G.save_meta()
 	goto("map")
 	chapter_card(1)
+
+## 符卡练习：临时开一局，只打一张符卡。不影响正在进行的那一局。
+func start_practice(boss_id: String, phase: int, who: String) -> void:
+	var ch := 1
+	for c in Db.CHAPTERS:   # 这个 Boss 出现在第几章：先看所选角色的路线，再看别人的
+		for cid in Db.CHARS.keys() + [who]:
+			var cd: Dictionary = Db.CHAPTERS[c].duplicate()
+			cd.merge(Db.CHARS[cid].route.get(c, {}), true)
+			if cd.boss == boss_id or cd.elites.has(boss_id):
+				ch = c
+	G.practice = {"boss": boss_id, "phase": phase, "char": who}
+	G.new_run(who)
+	for i in range(1, ch):
+		G.next_chapter()
+	var ids := [Db.CHARS[who].start, "amulet", "star", "needle"]   # 按章节给一套中等构筑
+	G.run.weapons = []
+	for id in ids:
+		if G.run.weapons.size() <= ch and G.weapon(id) == null:
+			G.run.weapons.append({"id": id, "lv": mini(3, ch + (1 if id == ids[0] else 0)), "cd": 0.0})
+	G.run.power = ch - 1
+	G.run.floor = 8
+	var is_boss: bool = Db.BOSSES[boss_id].phases.size() >= 3
+	goto("battle", {"kind": "boss" if is_boss else "elite", "boss": boss_id})
 
 func continue_run() -> void:
 	if G.load_run():

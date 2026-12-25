@@ -3,6 +3,13 @@ extends Node2D
 
 const TABS := ["成就", "符札", "宝具", "符卡"]
 static var tab := 0
+static var prac_char := ""   # 上次练习用的角色
+var _res := {}
+
+func setup(arg: Dictionary) -> void:
+	if arg.has("practice"):
+		_res = arg
+		tab = 3
 
 func _ready() -> void:
 	var h := G.field_h()
@@ -23,6 +30,8 @@ func _ready() -> void:
 		2: _cards(sc, [["relic", Db.RELICS]])
 		3: _spells(sc)
 	UI.button(self, "返回", h - 30, func(): G.main.goto("title"), 24.0)
+	if not _res.is_empty():
+		_practice_result()
 
 func _row(sc: UI.Scroll, y: float, title: String, sub: String, done: bool, hh := 30.0) -> void:
 	var bg := ColorRect.new()
@@ -90,17 +99,56 @@ func _spells(sc: UI.Scroll) -> void:
 			var rec: Dictionary = G.meta.spells.get(kind + ":" + ph.name, {})
 			if rec.get("cap", 0) > 0:
 				got += 1
-			rows.append([Db.BOSSES[kind].name, ph.name, rec])
-	UI.label(sc.content, "已收取 %d / %d" % [got, tot], 0, 10, Color(0.75, 0.72, 0.95))
+			rows.append([Db.BOSSES[kind].name, ph.name, rec, kind, Db.BOSSES[kind].phases.find(ph)])
+	UI.label(sc.content, "已收取 %d / %d　　点一张符卡可以单独练习" % [got, tot], 0, 10, Color(0.75, 0.72, 0.95))
 	y = 16.0
 	for r in rows:
 		var rec: Dictionary = r[2]
 		if rec.is_empty():
 			_row(sc, y, "？？？", "还没遇到过", false)
 		else:
-			_row(sc, y, r[1], "%s　收取 %d / 挑战 %d" % [r[0], rec.cap, rec.try], rec.cap > 0)
+			_row(sc, y, r[1], "%s　收取 %d / 挑战 %d%s" % [r[0], rec.cap, rec.try, ("　练习 %d / %d" % [rec.get("pc", 0), rec.p]) if rec.has("p") else ""], rec.cap > 0)
+			sc.add_tap(Rect2(6, y, G.FIELD_W - 12, 28), func(): _practice(r[3], r[4]))
 		y += 30.0
 	sc.content_h = y
+
+## 选角色，开始练习
+func _practice(kind: String, phase: int) -> void:
+	var who := []
+	for c in Db.CHARS:
+		if G.meta.chars.get(c, false):
+			who.append(c)
+	if not who.has(prac_char):
+		prac_char = G.meta.get("last_char", "reimu") if who.has(G.meta.get("last_char", "reimu")) else "reimu"
+	var ov := UI.Overlay.new("符卡练习", 192.0)
+	add_child(ov)
+	ov.add_label("%s\n%s" % [Db.BOSSES[kind].name, Db.BOSSES[kind].phases[phase].name], Color(1, 0.92, 0.7))
+	var box := []
+	box.append(ov.add_button("角色：" + Db.CHARS[prac_char].name, func():
+		prac_char = who[(who.find(prac_char) + 1) % who.size()]
+		UI.set_text(box[0], "角色：" + Db.CHARS[prac_char].name)))
+	ov.add_button("开始", func(): ov.close(); G.main.start_practice(kind, phase, prac_char), 28.0)
+	ov.add_button("返回", func(): ov.close())
+	ov.add_label("※ 不影响正在进行的那一局", Color(0.65, 0.65, 0.8))
+
+func _practice_result() -> void:
+	var p: Dictionary = _res.practice
+	var nm: String = Db.BOSSES[p.boss].phases[p.phase].name
+	var key: String = p.boss + ":" + nm
+	var rec: Dictionary = G.meta.spells.get(key, {"try": 0, "cap": 0})
+	rec["p"] = rec.get("p", 0) + 1
+	var ok: bool = _res.won and _res.clean
+	if ok:
+		rec["pc"] = rec.get("pc", 0) + 1
+	G.meta.spells[key] = rec
+	G.save_meta()
+	Au.sfx("win" if ok else "select")
+	var ov := UI.Overlay.new("无伤收取！" if ok else ("击破了，但没能收取" if _res.won else "满身疮痍"), 142.0)
+	add_child(ov)
+	ov.add_label(nm, Color(1, 0.92, 0.7))
+	ov.add_label("练习成功 %d / %d 次" % [rec.get("pc", 0), rec.p])
+	ov.add_button("再来一次", func(): ov.close(); G.main.start_practice(p.boss, p.phase, p.char), 28.0)
+	ov.add_button("返回图鉴", func(): ov.close())
 
 func on_back() -> void:
 	G.main.goto("title")
