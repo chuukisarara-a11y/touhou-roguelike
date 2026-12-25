@@ -87,7 +87,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			var spread3 := 0.5 if lv < 2 else 0.8
 			for i in n3:
 				var a3 := -PI / 2.0 - spread3 / 2.0 + spread3 * i / (n3 - 1)
-				s.spawn("star", pos + Vector2(0, -6), Vector2.from_angle(a3) * 230.0, 8.5 * m * (1.4 if br == 1 else 1.0), {"big": br == 1})
+				s.spawn("star", pos + Vector2(0, -6), Vector2.from_angle(a3) * 230.0, (10.5 if lv < 2 else 13.0) * m * (1.4 if br == 1 else 1.0), {"big": br == 1})
 			return 0.21 if br == 0 else 0.3
 		"starmap", "star_tail", "yinyang", "yinyang_big", "yinyang_meteor", "pillar_side", "shimenawa":
 			return 0.5   # 由 FamSys 处理
@@ -200,7 +200,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			var n6: int = [0, 1, 2, 2][lv] + (2 if br == 1 else 0)
 			for i in n6:
 				var a6: float = -PI / 2.0 + randf_range(-0.12, 0.12) + (0.0 if n6 == 1 else (i - (n6 - 1) / 2.0) * 0.13)
-				s.spawn("fire", pos + Vector2(0, -6), Vector2.from_angle(a6) * 210.0, 6.0 * m, {"burn": (24.0 if br == 0 else 12.0) * m})
+				s.spawn("fire", pos + Vector2(0, -6), Vector2.from_angle(a6) * 210.0, 9.0 * m, {"burn": (28.0 if br == 0 else 17.0) * m})
 			return 0.35
 		"fire_bird":
 			for i in (2 if br == 1 else 1):
@@ -276,6 +276,10 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			var d3 := 4.5 * m * (1.5 if br == 0 else 1.0)
 			for i in (1 if lv < 2 else 2):
 				var e3 = alive2[randi() % alive2.size()]
+				if i == 0:   # 第一道先补刀体力最低的，免得火力分散谁也打不死
+					for o3 in alive2:
+						if o3.hp < e3.hp:
+							e3 = o3
 				var side4 := -1.0 if randf() < 0.5 else 1.0
 				var gp: Vector2 = e3.pos + Vector2(side4 * (e3.radius + 14.0), randf_range(-6, 6))
 				gp.x = clampf(gp.x, 8.0, G.FIELD_W - 8.0)

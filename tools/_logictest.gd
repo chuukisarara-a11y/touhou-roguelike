@@ -73,6 +73,29 @@ func _run() -> void:
 				G.main.enter_node(0)
 				got.append(G.main.screen.boss_id)
 			ok(got[0] != got[1] or G.chap(c).elites.size() < 2, "%s 第 %d 章精英重复 %s" % [ch, c, got])
+	# 第二套装备：初始攻符、秘符池互不串
+	for ch in Db.CHARS:
+		for k in 2:
+			G.new_run(ch, 0, k)
+			ok(G.run.weapons[0].id == (Db.CHARS[ch].kit.start if k == 1 else Db.CHARS[ch].start), "%s 装备 %d 的初始攻符" % [ch, k])
+			ok(G.kit_def().bombs.size() == 4, "%s 装备 %d 的符卡名" % [ch, k])
+			for id in Db.SKILLS:
+				if Db.SKILLS[id].has("kit") and Db.SKILLS[id].chars.has(ch):
+					ok(G.skill_ok(id) == (Db.SKILLS[id].kit == k), "%s 装备 %d 秘符 %s" % [ch, k, id])
+	# v0.30 宝具
+	G.new_run("reimu")
+	var d0 := G.dmg_mult()
+	G.run.money = 1000
+	G.add_relic("pagoda")
+	ok(is_equal_approx(G.dmg_mult(), d0 + 0.24), "宝塔最多 +24%")
+	G.add_relic("jewel")
+	ok(is_equal_approx(G.dmg_mult(), d0 + 0.32), "弹枝按宝具数量加伤害")
+	var mh: int = G.run.max_hearts
+	G.add_relic("peach")
+	ok(G.run.max_hearts == mh + 2, "桃子心上限 +2")
+	ok(G.roll_relic(0, 0, Db.RELICS.keys().filter(func(x): return x != "doll_box")) == "", "没有使魔时不出人偶师的木箱")
+	for id in Db.RELICS:
+		ok(ResourceLoader.exists("res://assets/sprites/relic_%s.png" % id), "宝具图标 " + id)
 	# 存档：写坏了用备份恢复
 	var keep := FileAccess.get_file_as_bytes(G.META_PATH) if FileAccess.file_exists(G.META_PATH) else PackedByteArray()
 	G.meta["probe"] = 7
