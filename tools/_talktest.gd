@@ -10,8 +10,8 @@ func _ready() -> void:
 		G.new_run(ch)
 		G.run["alt_boss"] = true
 		var c := 0
-		for n in [1, 2, 3]:
-			if G.chap(n).boss == boss:
+		for n in [1, 2, 3, 4]:
+			if G.chap(n).boss == boss or G.chap(n).elites.has(boss):
 				c = n
 		if c == 0:
 			continue

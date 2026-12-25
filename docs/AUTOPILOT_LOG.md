@@ -64,3 +64,5 @@
 - 查通关率：`bench.py` 加了 `--seed0=`（从第几个种子开始）。种子 101 起，v0.35 和 v0.37 都是 120 局过 102 局，没有变难。放软第一章的慧音和咲夜（详见 DECISIONS.md），随下一版打包。
 - 第一章的另一个 Boss 五位（详见 DECISIONS.md 的 v0.38）。`--talktest --boss=wakasagi` 这类可以看任何一位 Boss 的对话；`--spelltest --alt --only=` 看候补符卡。验证：20 张符卡逐张截图、`--logictest` 2259 条、`--savetest` 40 次、`--rushtest`、`--dailytest`、`--uitest`、`--evtest` 都没有脚本错误；会死模式 70 局过 65 局。
 - 打包 v0.38。
+- 每章第三个精英（详见 DECISIONS.md 的 v0.39）。`--talktest --boss=` 现在也能看精英的对话。验证：`--logictest` 2291 条、`--savetest` 40 次、其余回归测试都没有脚本错误；会死模式带终章 70 局过 68 局。
+- 打包 v0.39。

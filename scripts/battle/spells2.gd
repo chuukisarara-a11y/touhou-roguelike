@@ -268,11 +268,11 @@ static func run(e, id: String, dt: float, b) -> void:
 		"let2":  # 白符「起伏的光」：几条光带一起左右摇着落下来，顺着两条光带中间走
 			if Spells.every(e, "a", 0.13, dt):
 				for k in 5:
-					var lx := 20.0 + k * 40.0 + 17.0 * sin(t * 1.25)
-					var l2 = b.bullets.add(Vector2(lx, -4.0), Vector2(14.0 * cos(t * 1.25), 66.0), 2, 6 if k % 2 else 5)
+					var lx := W / 2.0 + (k - 2) * 47.0 + 13.0 * sin(t * 1.1)
+					var l2 = b.bullets.add(Vector2(lx, -4.0), Vector2(10.0 * cos(t * 1.1), 62.0), 2, 6 if k % 2 else 5)
 					l2.maxs = 80.0
-			if Spells.every(e, "b", 1.25, dt):
-				Spells.ring(b, P, 13, 48.0, randf() * TAU, 1, 1)
+			if Spells.every(e, "b", 1.5, dt):
+				Spells.ring(b, P, 11, 46.0, randf() * TAU, 1, 1)
 		"wri0":
 			if Spells.every(e, "a", 0.17, dt):
 				for s in [-1.0, 1.0]:
@@ -294,14 +294,14 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "a", 1.1, dt):
 				Spells.ring(b, P, 14, 48.0, t, 2, 5)
 		"wri2":  # 蠢符「小虫风暴」：两大群虫从左右上角绕着弯扑下来，虫群中间总留着空
-			if Spells.every(e, "a", 0.07, dt):
+			if Spells.every(e, "a", 0.13, dt):
 				for s in [-1.0, 1.0]:
-					var wa: float = 0.5 + 0.42 * sin(t * 1.15 + (1.6 if s > 0 else 0.0))
-					var w2 = Spells.shot(b, Vector2(W / 2.0 - s * (W / 2.0 + 2.0), 24.0 + randf_range(-14, 14)), PI / 2.0 - s * wa + randf_range(-0.1, 0.1), randf_range(62, 74), 2, 2 if s > 0 else 4)
-					w2.w = s * 0.16
-			if Spells.every(e, "r", 1.3, dt):
-				Spells.ring(b, P, 14, 50.0, randf() * TAU, 0, 6)
-			if Spells.every(e, "b", 2.3, dt):
+					var wa: float = 0.45 + 0.38 * sin(t * 0.9 + (1.6 if s > 0 else 0.0))
+					var w2 = Spells.shot(b, Vector2(W / 2.0 - s * (W / 2.0 + 2.0), 24.0 + randf_range(-9, 9)), PI / 2.0 - s * wa + randf_range(-0.1, 0.1), randf_range(58, 66), 2, 2 if s > 0 else 4)
+					w2.w = s * 0.1
+			if Spells.every(e, "r", 1.6, dt):
+				Spells.ring(b, P, 13, 48.0, randf() * TAU, 0, 6)
+			if Spells.every(e, "b", 2.8, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 3, 0.5, 66.0, 1, 2)
 		"hin0":
 			if Spells.every(e, "a", 0.2, dt):
