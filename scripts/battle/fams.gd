@@ -86,7 +86,11 @@ func rate(id: String) -> float:
 	if w == null:
 		return 1.0
 	var ms: Array = w.get("mods", [])
-	return (1.35 if ms.has("rapid") else 1.0) / (1.25 if ms.has("heavy") else 1.0)
+	return (1.35 if ms.has("rapid") else 1.0) / (1.25 if ms.has("heavy") else 1.0) * gear()
+
+## 河童的齿轮箱、苍天：影响所有攻符的射速（其他攻符在 Weapons.fire_at 里算）
+func gear() -> float:
+	return (1.0 / 0.88 if G.has("gear") else 1.0) / (1.12 if G.wx("souten") else 1.0)
 
 func setup(battle) -> void:
 	b = battle
@@ -453,7 +457,7 @@ func _tick_familiars(dt: float, play: bool) -> void:
 	var base: float = G.familiar_dmg() * (1.5 if (fam_stay and G.has("fm_array")) else 1.0)
 	base *= pw("familiar")
 	var m: float = base * mult()
-	var frt := rate("familiar")
+	var frt := rate("familiar") if G.weapon("familiar") != null else gear()
 	var fw = G.weapon("familiar")
 	var copy_id: String = fw.get("copy", "") if (fw != null and G.br("familiar") == 1) else ""
 	for i in mini(n, p.fams.size()):
@@ -466,7 +470,7 @@ func _tick_familiars(dt: float, play: bool) -> void:
 			continue
 		if copy_id != "" and G.weapon(copy_id) != null:
 			var cw: Dictionary = G.weapon(copy_id).duplicate()
-			fam_cds[i] = Weapons.fire_at(cw, p, b, fp, 0.4 * base / 5.0) * 1.2 / (2.0 if G.has("puppeteer") else 1.0) / (2.0 if G.has("sniper") else 1.0)
+			fam_cds[i] = Weapons.fire_at(cw, p, b, fp, 0.4 * base / 5.0) * gear() * 1.2 / (2.0 if G.has("puppeteer") else 1.0) / (2.0 if G.has("sniper") else 1.0)
 		elif G.run.char == "marisa":   # 初始攻击的削弱版：细镭射
 			beam(fp, -PI / 2.0, 2.0, m * 0.45, Color(1, 0.95, 0.8), false, false)
 			fam_cds[i] = 0.1 / (2.0 if G.has("puppeteer") else 1.0)

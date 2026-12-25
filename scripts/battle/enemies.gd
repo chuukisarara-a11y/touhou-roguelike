@@ -64,6 +64,8 @@ class Enemy:
 		if armor:
 			d *= 0.35
 		d *= G.target_mult(self)
+		if frozen_t > 0.0 and G.has("ic_perfect"):   # 完美冻结：镭射、斩击、符卡等所有伤害都算
+			d *= 1.4
 		hp -= d
 		if battle.has_method("on_dealt"):
 			battle.on_dealt(d)

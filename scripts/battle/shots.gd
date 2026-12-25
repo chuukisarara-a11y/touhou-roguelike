@@ -220,8 +220,6 @@ func _on_hit(s: Shot, e, battle) -> void:
 		d *= clampf(2.0 - dist / 110.0, 0.9, 1.9) * (2.0 if (G.br("amulet_fan") == 0 and dist < 50.0) else 1.0)
 	if e.stun_t > 0.0 and e.sealed:
 		d *= 1.3
-	if e.frozen_t > 0.0 and G.has("ic_perfect"):
-		d *= 1.4
 	if s.frost > 0:
 		battle.fams.add_frost(e, s.frost)
 	if s.kind == "bat" or s.kind == "gungnir":

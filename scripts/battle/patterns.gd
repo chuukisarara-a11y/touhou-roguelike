@@ -135,6 +135,139 @@ static func enemy_attack(e, b) -> void:
 				b.bullets.add(e.pos, Vector2.from_angle(e.t * 0.9) * (36.0 + k * 9.0), 2, 4)
 				if k < 3:
 					b.bullets.add(e.pos, Vector2.from_angle(PI / 2.0 - e.t * 0.35) * (36.0 + k * 11.0), 1, 4)
+		# ---- 第一、二章的第二组小怪
+		"drip":   # 水滴：抛起来落下的三滴水
+			for k in 3:
+				var dp = b.bullets.add(e.pos, Vector2((k - 1) * 26.0 + randf_range(-6, 6), -40.0), 0, 5)
+				dp.acc = Vector2(0, 66.0)
+				dp.maxs = 84.0
+		"icicle":   # 冰棱：一串越落越快的冰锥，对着自机所在的那一列
+			var ix := clampf((b.player.position.x - e.pos.x) * 0.35, -26.0, 26.0)
+			for k in 4:
+				var ic = b.bullets.add(e.pos + Vector2(0, -k * 7.0), Vector2(ix, 26.0), 2, 1)
+				ic.acc = Vector2(0, 40.0)
+				ic.maxs = 104.0
+		"snow":   # 雪人：左右飘着落下来的雪
+			for i in 9:
+				var sn = b.bullets.add(e.pos, Vector2.from_angle(PI / 2.0 + (i - 4) * 0.3) * randf_range(36, 56), 1 if i % 3 == 0 else 0, 6)
+				sn.w = (0.35 if i % 2 else -0.35)
+		"steam":   # 茶杯：三缕打着卷的热气
+			for k in 3:
+				for j in 2:
+					var st = b.bullets.add(e.pos, Vector2.from_angle(PI / 2.0 + (k - 1) * 0.55) * (44.0 + j * 14.0), 0, 6 if j else 3)
+					st.w = 0.55 if j else -0.55
+		"candle":   # 烛台：三朵火苗，先慢后快
+			for k in 3:
+				var cd2 = b.bullets.add(e.pos + Vector2((k - 1) * 9.0, 0), Vector2((k - 1) * 14.0, 28.0), 1 if k == 1 else 0, 0 if k == 1 else 3)
+				cd2.acc = Vector2(0, 46.0)
+				cd2.maxs = 98.0
+		"rampart":   # 盔甲：一整排剑，中间留门，朝自机推过去
+			var ra: float = (b.player.position - e.pos).angle()
+			var gate := randi_range(2, 6)
+			for i in 9:
+				if absi(i - gate) >= 1:
+					b.bullets.add(e.pos + Vector2.from_angle(ra + PI / 2.0) * (i - 4) * 11.0, Vector2.from_angle(ra) * 56.0, 3, 1)
+		"cards":   # 塔罗牌：一左一右两张
+			aimed(b, e.pos, 2, 34, 74.0, 6, 4)
+		"splash":   # 药瓶：抛出去摔碎
+			var sp5 = b.bullets.add(e.pos, (b.player.position - e.pos).normalized() * 62.0, 1, 2)
+			sp5.split = 0.8
+			sp5.split_n = 5
+			sp5.split_spread = 2.2
+		"horn":   # 独角仙：直直的三连冲刺
+			for k in 3:
+				aimed(b, e.pos, 1, 0, 58.0 + k * 17.0, 2, 3)
+		"hoot":   # 猫头鹰：两道扇形的叫声
+			aimed(b, e.pos, 9, 92, 50.0, 0, 4)
+			aimed(b, e.pos, 8, 82, 66.0, 2, 3)
+		"dust":   # 飞蛾：身后留一点鳞粉
+			for k in 2:
+				var du = b.bullets.add(e.pos, Vector2(randf_range(-16, 16), 24.0), 0, 3)
+				du.life = 4.0
+		"sprinkle":   # 浇水壶：朝自机那边洒一排水
+			var sd := signf(b.player.position.x - e.pos.x)
+			for i in 5:
+				var wa = b.bullets.add(e.pos, Vector2(sd * (8.0 + i * 15.0), -34.0 + i * 3.0), 0, 5)
+				wa.acc = Vector2(0, 58.0)
+				wa.maxs = 86.0
+		"bloom":   # 郁金香：花瓣慢慢张开，再飞出去
+			for i in 6:
+				var tb = b.bullets.add(e.pos, Vector2.from_angle(TAU * i / 6.0 + e.t) * 58.0, 2, 0 if i % 2 else 3)
+				tb.tag = "sa" if i % 3 == 0 else ""
+		"leafring":   # 树篱：一圈叶子，每次换方向打旋
+			var ls := 1.0 if int(e.t * 0.5) % 2 else -1.0
+			for i in 13:
+				var lf = b.bullets.add(e.pos, Vector2.from_angle(TAU * i / 13.0 + e.t) * 54.0, 2, 2)
+				lf.w = ls * 0.4
+		"sting":   # 蜜蜂：一根快针
+			aimed(b, e.pos, 1, 0, 98.0, 2, 3)
+		"square":   # 积木：方方正正的一框子弹
+			var qv: Vector2 = (b.player.position - e.pos).normalized() * 54.0
+			for ix2 in 3:
+				for iy2 in 3:
+					if ix2 != 1 or iy2 != 1:
+						b.bullets.add(e.pos + Vector2((ix2 - 1) * 9.0, (iy2 - 1) * 9.0), qv, 0, 3 if (ix2 + iy2) % 2 else 1)
+		"chain":   # 钥匙：甩出一条锁链
+			var ca: float = (b.player.position - e.pos).angle()
+			for i in 5:
+				var ch = b.bullets.add(e.pos, Vector2.from_angle(ca + 0.35) * (46.0 + i * 9.0), 0, 6)
+				ch.w = -0.28
+		"surprise":   # 惊吓盒：弹簧一样甩出来的星弹
+			for i in 6:
+				for j in 2:
+					b.bullets.add(e.pos, Vector2.from_angle(TAU * i / 6.0 + e.t * 1.3 + j * 0.24) * (48.0 + j * 14.0), 4, i)
+		"bounce":   # 达摩：碰到左右墙会弹回来
+			for s3 in [-1.0, 1.0]:
+				var bo = b.bullets.add(e.pos, Vector2.from_angle(PI / 2.0 + s3 * 0.85) * 64.0, 1, 0)
+				bo.bounce = 1
+		"skewer":   # 团子：串成一串的三颗
+			for k in 3:
+				aimed(b, e.pos, 1, 0, 52.0 + k * 11.0, 1, [2, 6, 0][k])
+		"leaves":   # 狸猫：撒叶子，再丢一个大酒壶
+			for i in 10:
+				var lv2 = b.bullets.add(e.pos, Vector2.from_angle(TAU * i / 10.0 + e.t) * randf_range(40, 60), 2, 2 if i % 2 else 3)
+				lv2.w = randf_range(-0.4, 0.4)
+			aimed(b, e.pos, 1, 0, 78.0, 1, 0)
+		"foldfan":   # 折扇：慢慢展开的扇面
+			var fa: float = (b.player.position - e.pos).angle()
+			for i in 6:
+				var ff = b.bullets.add(e.pos, Vector2.from_angle(fa + (i - 2.5) * 0.1) * 58.0, 5, 0 if i % 2 else 4)
+				ff.w = (i - 2.5) * 0.09
+		"cut":   # 楼观剑的影子：斜着的一道剑痕
+			var cs := 1.0 if randf() < 0.5 else -1.0
+			var cv: Vector2 = (b.player.position - e.pos).normalized()
+			for i in 6:
+				b.bullets.add(e.pos + Vector2((i - 2.5) * 9.0, (i - 2.5) * 5.0 * cs), cv * 66.0, 2, 1)
+		"cherry":   # 石灯笼：一朵五瓣的樱花
+			for i in 20:
+				b.bullets.add(e.pos, Vector2.from_angle(TAU * i / 20.0 + e.t) * (34.0 + 24.0 * absf(sin(TAU * i / 20.0 * 2.5))), 2, 0 if i % 4 else 6)
+		"plank":   # 卒塔婆：左右两列直落的木片
+			for s4 in [-1.0, 1.0]:
+				for k in 3:
+					b.bullets.add(e.pos + Vector2(s4 * 7.0, 0), Vector2(s4 * 7.0, 48.0 + k * 13.0), 6, 3)
+		"lily":   # 彼岸花：花丝向上翻开，再垂落
+			for i in 7:
+				var hl = b.bullets.add(e.pos, Vector2((i - 3) * 19.0, -46.0 + absi(i - 3) * 7.0), 2, 0)
+				hl.acc = Vector2(0, 50.0)
+				hl.maxs = 78.0
+		"grave":   # 墓碑：一圈停下来、再朝你飞来的鬼火
+			for i in 8:
+				var gv = b.bullets.add(e.pos, Vector2.from_angle(TAU * i / 8.0 + e.t) * 44.0, 1 if i % 2 else 0, 1)
+				if i % 2:
+					gv.tag = "sa"
+		"slither":   # 白蛇：扭着身子的一条弹
+			var ss := 1.0 if randf() < 0.5 else -1.0
+			var sa2: float = (b.player.position - e.pos).angle()
+			for i in 6:
+				var sk = b.bullets.add(e.pos, Vector2.from_angle(sa2 + ss * 0.45) * (44.0 + i * 7.0), 1 if i == 5 else 0, 6)
+				sk.w = -ss * 0.42
+		"shide":   # 御币：折来折去的纸垂
+			for k in 4:
+				var sh = b.bullets.add(e.pos, Vector2.from_angle(PI / 2.0 + (0.5 if k % 2 else -0.5)) * (52.0 + k * 8.0), 6, 6)
+				sh.w = -0.35 if k % 2 else 0.35
+		"cog":   # 河童的机器：转动的齿轮
+			for k in 4:
+				b.bullets.add(e.pos, Vector2.from_angle(e.t * 0.8 + k * PI / 2.0) * 58.0, 1 if k % 2 else 0, 5 if k % 2 else 2)
 		"feather":   # 乌鸦：两片黑羽
 			aimed(b, e.pos, 2, 22, 84.0, 2, 4)
 		"ringaim":
