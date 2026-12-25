@@ -13,12 +13,15 @@ func _ready() -> void:
 	UI.backdrop(self)
 	UI.status(self)
 	var y := 26.0
-	UI.label(self, "战斗胜利" if not info.get("skipped", false) else "卯酉东海道：直接通过", y, 12, Color(1, 0.9, 0.6))
+	UI.label(self, "整理装备" if info.get("rush", false) else "战斗胜利" if not info.get("skipped", false) else "卯酉东海道：直接通过", y, 12, Color(1, 0.9, 0.6))
 	y += 18
 	var bonus := 0
 	if info.no_hit and info.earned > 0:
 		bonus = int(info.earned * 0.5)
 		G.run.money += bonus
+	if info.get("rush", false):   # 连战里多抽的几次
+		_show_cards(y)
+		return
 	UI.label(self, "获得 %d 钱%s" % [info.earned, ("（无伤奖励 +%d）" % bonus) if bonus > 0 else ""], y, 12, Color(0.9, 0.9, 1.0))
 	y += 18
 	if info.has("unlock"):
@@ -41,8 +44,11 @@ func _ready() -> void:
 			G.add_relic(rid)
 			y += UI.card_row(self, y, ["relic", rid], "获得" + G.relic_text(rid)) + 5
 	if info.kind == "boss":
-		G.run.hearts = G.run.max_hearts
-		UI.label(self, "击破 Boss！心已回满", y, 12, Color(1, 0.6, 0.7))
+		if G.run.has("rush"):   # 连战不回满
+			G.heal(2)
+		else:
+			G.run.hearts = G.run.max_hearts
+		UI.label(self, "击破 Boss！" + ("回复 2 心" if G.run.has("rush") else "心已回满"), y, 12, Color(1, 0.6, 0.7))
 		y += 20
 		_show_relics(y)
 	else:

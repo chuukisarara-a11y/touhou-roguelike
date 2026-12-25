@@ -53,3 +53,5 @@
 - 打包 v0.33。
 - 第二章的另一个 Boss、改造搭配（详见 DECISIONS.md 的 v0.34）。`--eirin` 现在表示「每章都遇到另一个 Boss」，`--talktest --boss=remilia / flandre / suwako` 看对话。验证：`--spelltest` 逐张截图、`--logictest` 2275 条、`--savetest` 40 次全过；带终章会死模式 21 局过 19 局，异变 10 24 局过 15 局，0 脚本错误。
 - 打包 v0.34。
+- 符卡连战（详见 DECISIONS.md 的 v0.35）。新测试 `--rushtest`（界面截图、存读档、150 份对手列表），机器人加 `--rush`。验证：会死模式 30 局过 28 局、中位时长 60～127 秒，`--logictest`、`--savetest`、`--dailytest` 全过，0 脚本错误。
+- 打包 v0.35。下一步：继续打磨。

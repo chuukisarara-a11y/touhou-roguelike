@@ -9,6 +9,10 @@ func setup(arg: Dictionary) -> void:
 	true_end = arg.get("true_end", false)
 	if not G.bot:
 		_history()
+	if G.run.has("rush"):
+		if not G.bot:
+			G.rush_record(win)
+		return
 	if G.run.has("daily") and not G.bot:
 		var sc := G.daily_score(win, true_end)
 		var rec: Dictionary = G.meta.get("daily", {})
@@ -62,7 +66,7 @@ func _history() -> void:
 		ws.append([w.id, w.lv])
 	var hist: Array = G.meta.get("hist", [])
 	hist.push_front({
-		"date": G.today(), "char": run.char, "kit": run.get("kit", 0), "asc": G.asc(), "daily": run.has("daily"),
+		"date": G.today(), "char": run.char, "kit": run.get("kit", 0), "asc": G.asc(), "daily": run.has("daily"), "rush": run.rush.i if run.has("rush") else -1,
 		"score": G.daily_score(win, true_end), "weapons": ws, "skills": run.skills.duplicate(), "relics": run.relics.size(),
 		"kills": run.kills, "hits": run.get("stats", {}).get("hits", 0), "time": run.get("stats", {}).get("time", 0.0),
 	})
@@ -79,19 +83,22 @@ func _ready() -> void:
 	add_child(sc)
 	var body: Label
 	var pic := "end_lose"
+	var rush: bool = run.has("rush")
 	if win:
 		pic = "end_" + (run.char if true_end else "normal")
 	UI.picture(sc.content, pic, 0)   # 结局插图
 	const PIC_H := 70.0
 	if win:
-		UI.label(self, "真·异变解决" if true_end else "异变解决", y, 24, Color(1, 0.9, 0.6))
+		UI.label(self, "连战全胜" if rush else "真·异变解决" if true_end else "异变解决", y, 24, Color(1, 0.9, 0.6))
 		var msg: String = G.cdef().end
-		if not true_end:
+		if rush:
+			msg = "七个对手全部认输了。\n用时 %s，被弹 %d 次。" % [G.clock(run.stats.time), run.stats.hits]
+		elif not true_end:
 			msg = (Db.END_EIRIN[run.char] if run.get("alt_boss", false) else G.cdef().end_normal) + "\n（前三章各藏着一片境界碎片，获得方法都不一样。一局集齐 3 片，就能追到幕后的人。本局 %d/3）" % G.run.shards
 		body = UI.label(sc.content, msg, PIC_H, 12, Color(0.9, 0.9, 1.0), 10)
 	else:
 		UI.label(self, "满身疮痍", y, 24, Color(1, 0.45, 0.55))
-		body = UI.label(sc.content, "在%s的第 %d 层倒下了。\n下次会更顺利的。" % [G.chap(run.chapter).name, run.floor], PIC_H, 12, Color(0.9, 0.9, 1.0), 10)
+		body = UI.label(sc.content, "打赢了 %d 个对手，倒在了%s面前。\n下次会更顺利的。" % [run.rush.i, Db.BOSSES[run.rush.list[run.rush.i].id].name] if rush else "在%s的第 %d 层倒下了。\n下次会更顺利的。" % [G.chap(run.chapter).name, run.floor], PIC_H, 12, Color(0.9, 0.9, 1.0), 10)
 	y = body.position.y + body.size.y + 10
 	var ws := []
 	for w in run.weapons:
@@ -102,6 +109,8 @@ func _ready() -> void:
 	for r in run.skills:
 		ws.append("〈%s〉" % Db.SKILLS[r].name)
 	var dt := ""
+	if rush:
+		dt = "%s的最好成绩：%s\n" % [G.cdef().short, G.rush_text(run.char)]
 	if run.has("daily"):
 		dt = "每日异变 %s　今天最好：%s\n" % [run.daily.date.substr(5), G.daily_text(int(G.meta.get("daily", {}).get("best", 0)))]
 	var txt := dt + "击破敌人：%d\n完成战斗：%d\n持有钱：%d\n\n符札：%s\n宝具：%s" % [run.kills, run.battles, run.money, "、".join(ws), "、".join(rs) if not rs.is_empty() else "无"]

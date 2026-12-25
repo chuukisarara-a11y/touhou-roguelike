@@ -163,6 +163,8 @@ func _ready() -> void:
 	add_child(_dbf)
 	hud = Hud.new(); add_child(hud); hud.setup(self)
 	var hp_mult: float = (1.0 + (G.run.floor - 1) * 0.07) * pow(1.55, G.run.chapter - 1)
+	if G.run.has("rush"):   # 连战里拿到的奖励比走地图少，对手的体力也相应降低
+		hp_mult *= [0.85, 0.78, 0.72, 0.65][G.run.chapter - 1]
 	waves = [[{"t": 0.0, "boss": boss_override}]] if boss_override != "" else Waves.build(G.run.chapter, G.run.floor, kind)
 	set_meta("hp_mult", hp_mult)
 	if G.weather != "":

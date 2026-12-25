@@ -11,6 +11,7 @@ func _ready() -> void:
 	add_child(sc)
 	_sc = sc
 	var y := _daily(sc)
+	y = _rush(sc, y)
 	for id in Db.CHARS:
 		var cid: String = id
 		var d: Dictionary = Db.CHARS[id]
@@ -98,6 +99,34 @@ func _daily(sc: UI.Scroll) -> float:
 	if open:
 		sc.add_tap(Rect2(6, 0, G.FIELD_W - 12, hh), func(): _ask_daily(info))
 	return hh + 6.0
+
+## 符卡连战：通关一次后开放
+func _rush(sc: UI.Scroll, y: float) -> float:
+	var open: bool = G.meta.wins > 0 or G.meta.dev
+	var bg := ColorRect.new()
+	bg.color = Color(0.13, 0.20, 0.34, 0.95)
+	bg.position = Vector2(6, y)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sc.content.add_child(bg)
+	var a := UI.label(sc.content, "符卡连战", y + 5, 12, Color(0.7, 0.9, 1.0), 12, G.FIELD_W - 24)
+	a.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var l := UI.label(sc.content, "不走地图，从各条路线上抽 7 个对手连着打。每赢一场选宝具、抽两次奖励、逛一次商店，回 2 心。" if open else "通关一次后开放：从各条路线上抽 7 个对手连着打。", y + 23, 10, Color(0.88, 0.92, 1.0), 12, G.FIELD_W - 24)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var hh := 23.0 + l.size.y + 6.0
+	bg.size = Vector2(G.FIELD_W - 12, hh)
+	if open:
+		sc.add_tap(Rect2(6, y, G.FIELD_W - 12, hh), _ask_rush)
+	return y + hh + 6.0
+
+func _ask_rush() -> void:
+	var ids := Db.CHARS.keys().filter(func(c): return G.meta.chars.get(c, false))
+	var ov := UI.Overlay.new("用谁去连战？", 58.0 + ids.size() * 32.0 + 30.0)
+	add_child(ov)
+	ov.add_label("使用当前选择的装备。")
+	for id in ids:
+		var cid: String = id
+		ov.add_button("%s%s　%s" % [Db.CHARS[cid].short, "·乙" if _kit(cid) == 1 else "", G.rush_text(cid)], func(): G.main.start_rush(cid, _kit(cid)), 26.0)
+	ov.add_button("算了", func(): ov.close())
 
 func _ask_daily(info: Dictionary) -> void:
 	var ov := UI.Overlay.new("每日异变", 120.0)

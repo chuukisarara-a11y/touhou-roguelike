@@ -10,6 +10,7 @@ const SCREENS := {
 	"event": "res://scripts/screens/event.gd",
 	"chest": "res://scripts/screens/chest.gd",
 	"rest": "res://scripts/screens/rest.gd",
+	"rush": "res://scripts/screens/rush.gd",
 	"result": "res://scripts/screens/result.gd",
 	"talk": "res://scripts/screens/talk.gd",
 	"gallery": "res://scripts/screens/gallery.gd",
@@ -94,7 +95,7 @@ func _ready() -> void:
 	cl.add_child(_fade)
 	_cl = cl
 	goto("title")
-	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest", "_perftest", "_logictest", "_dailytest", "_rewardtest", "_wxtest", "_talktest", "_playshots"]:   # 开发用的自动测试脚本
+	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest", "_perftest", "_logictest", "_dailytest", "_rewardtest", "_wxtest", "_talktest", "_playshots", "_rushtest"]:   # 开发用的自动测试脚本
 		if OS.get_cmdline_user_args().has("--" + tn.trim_prefix("_")):
 			add_child(load("res://tools/%s.gd" % tn).new())
 
@@ -104,7 +105,7 @@ func goto(name: String, arg := {}) -> void:
 	screen = Node2D.new()
 	screen.set_script(load(SCREENS[name]))
 	screen_name = name
-	if name in ["map", "battle", "reward", "shop", "event", "rest", "chest", "talk"]:
+	if name in ["map", "battle", "reward", "shop", "event", "rest", "chest", "talk", "rush"]:
 		G.save_run(name, arg)
 	elif name == "result":
 		G.clear_run()
@@ -147,6 +148,30 @@ func start_run(ch := "reimu", asc_lv := 0, daily := {}, kit := 0) -> void:
 	G.save_meta()
 	goto("map")
 	chapter_card(1)
+
+## 符卡连战
+func start_rush(ch: String, kit := 0) -> void:
+	G.clear_run()
+	G.new_rush(ch, kit)
+	G.meta["last_char"] = ch
+	G.see(ch)
+	G.meta.runs += 1
+	G.save_meta()
+	rush_next()
+
+## 连战里做完一步，接着做下一步
+func rush_next() -> void:
+	var step: String = G.run.rush.todo.pop_front()
+	if step == "reward":
+		goto("reward", {"kind": "battle", "no_hit": false, "earned": 0, "rush": true})
+	else:
+		goto(step)
+
+func rush_fight() -> void:
+	var cur: Dictionary = G.run.rush.list[G.run.rush.i]
+	G.run.chapter = cur.ch
+	G.run.floor = 8
+	goto("battle", {"kind": cur.kind, "boss": cur.id})
 
 ## 每日异变
 func start_daily() -> void:
@@ -259,6 +284,14 @@ func battle_done(info: Dictionary) -> void:
 	run.battles += 1
 	if G.weather == "hisouten" and info.kind == "battle" and info.no_hit and not info.get("skipped", false):
 		G.ach("hisouten")
+	if run.has("rush"):
+		run.rush.i += 1
+		if run.rush.i >= run.rush.list.size():
+			goto("result", {"win": true})
+		else:
+			run.rush.todo = ["reward", "reward", "shop", "rush"]
+			goto("reward", info)
+		return
 	if info.kind == "boss" and run.chapter == 1 and G.unlock_char("marisa"):
 		info["unlock"] = "雾雨魔理沙"
 	if info.kind == "boss" and run.chapter == 3 and G.unlock_char("remilia"):
@@ -289,6 +322,9 @@ func battle_done(info: Dictionary) -> void:
 	goto("reward", info)
 
 func node_done() -> void:
+	if G.run.has("rush"):
+		rush_next()
+		return
 	var node: Dictionary = G.run.map[G.run.pos]
 	if node.type == "boss":
 		var ch: int = G.run.chapter

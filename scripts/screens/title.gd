@@ -32,7 +32,7 @@ func _ready() -> void:
 	y += 26
 	UI.button(self, "游戏说明", y, func(): UI.tutorial(self), 23.0, false, {}, 8.0, hw)
 	UI.button(self, "设置", y, func(): UI.open_settings(self), 23.0, false, {}, 12.0 + hw, hw)
-	UI.label(self, "东方Project 同人作品　v0.34", h - 16, 12, Color(0.55, 0.53, 0.7))
+	UI.label(self, "东方Project 同人作品　v0.35", h - 16, 12, Color(0.55, 0.53, 0.7))
 
 func _new_game() -> void:
 	if G.has_save():
@@ -98,6 +98,9 @@ func bot_step() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--char="):
 			ch = a.substr(7)
+	if OS.get_cmdline_user_args().has("--rush"):
+		G.main.start_rush(ch, 1 if OS.get_cmdline_user_args().has("--kit") else 0)
+		return
 	var asc_lv := 0
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--asc="):

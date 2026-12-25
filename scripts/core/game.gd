@@ -230,6 +230,55 @@ func new_run(ch := "reimu", asc_lv := 0, kit := 0) -> void:
 	run.map = MapGen.generate(1)
 	codex(st)
 
+# ---------- 符卡连战 ----------
+## 从各条路线上抽 7 个对手，按章节由弱到强；打赢之后抽奖励、逛商店，再打下一个
+func new_rush(ch: String, kit: int) -> void:
+	new_run(ch, 0, kit)
+	run.weapons[0].lv = 2
+	run.money = 60
+	var lst := []
+	var used := []
+	for want in [[1, 2, "boss"], [2, 2, "boss"], [3, 1, "boss"], [4, 1, "elite"], [4, 1, "boss"]]:
+		var pool := rush_pool(want[0], want[2]).filter(func(x): return Db.BOSSES[x.id].tex != "c_" + ch)   # 不会遇到自己
+		for i in want[1]:
+			var left: Array = pool.filter(func(x): return not used.has(Db.BOSSES[x.id].tex))
+			var x: Dictionary = left[rng.randi_range(0, left.size() - 1)]
+			used.append(Db.BOSSES[x.id].tex)   # 咲夜这样在两条路线上都有的，只出现一次
+			lst.append(x)
+	run["rush"] = {"list": lst, "i": 0, "todo": ["reward", "reward", "reward", "rush"]}
+
+## 第 c 章在所有路线上可能遇到的 Boss 或精英：[{id, ch, kind, bg}]
+func rush_pool(c: int, kind: String) -> Array:
+	var out := {}
+	for cid in Db.CHARS:
+		var d: Dictionary = Db.CHAPTERS[c].duplicate()
+		d.merge(Db.CHARS[cid].route.get(c, {}), true)
+		for id in (d.elites if kind == "elite" else ([d.boss, d.boss2] if d.has("boss2") else [d.boss])):
+			out[id] = {"id": id, "ch": c, "kind": kind, "bg": d.bg}
+	return out.values()
+
+func clock(sec: float) -> String:
+	return "%d:%02d" % [int(sec) / 60, int(sec) % 60]
+
+## 某个角色的连战最好成绩：{i 打赢几个, time 全胜用时, hits}
+func rush_text(ch: String) -> String:
+	var r: Dictionary = meta.get("rush", {}).get(ch, {})
+	if r.is_empty():
+		return "还没挑战"
+	return "全胜　%s　被弹 %d" % [clock(r.time), r.hits] if r.i >= 7 else "打赢 %d 个" % r.i
+
+func rush_record(win: bool) -> void:
+	var st: Dictionary = run.get("stats", {})
+	var now := {"i": 7 if win else int(run.rush.i), "time": st.get("time", 0.0), "hits": st.get("hits", 0)}
+	var all: Dictionary = meta.get("rush", {})
+	var old: Dictionary = all.get(run.char, {})
+	if old.is_empty() or now.i > old.i or (now.i == old.i and win and now.time < old.time):
+		all[run.char] = now
+	meta["rush"] = all
+	if win:
+		ach("rush")
+	save_meta()
+
 # ---------- 每日异变 ----------
 func today() -> String:
 	return Time.get_date_string_from_system()
@@ -334,6 +383,8 @@ func chap(n: int) -> Dictionary:
 	d.merge(cdef().route.get(n, {}), true)
 	if d.has("boss2") and run.get("alt_boss", false):   # 这一局这一章换成另一个 Boss
 		d["boss"] = d.boss2
+	if run.has("rush"):   # 连战：背景用那个 Boss 自己的地方
+		d["bg"] = run.rush.list[mini(run.rush.i, run.rush.list.size() - 1)].bg
 	return d
 
 ## 这张秘符当前角色能不能用
