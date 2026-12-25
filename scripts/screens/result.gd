@@ -7,6 +7,17 @@ var true_end := false
 func setup(arg: Dictionary) -> void:
 	win = arg.get("win", false)
 	true_end = arg.get("true_end", false)
+	if G.run.has("daily") and not G.bot:
+		var sc := G.daily_score(win, true_end)
+		var rec: Dictionary = G.meta.get("daily", {})
+		if rec.get("date", "") != G.run.daily.date:
+			rec = {"date": G.run.daily.date, "best": 0, "days": rec.get("days", 0) + (1 if win else 0), "won": win}
+		elif win and not rec.get("won", false):
+			rec["won"] = true
+			rec["days"] = rec.get("days", 0) + 1
+		rec["best"] = maxi(rec.best, sc)
+		G.meta["daily"] = rec
+		G.save_meta()
 	if win and not G.bot:
 		G.meta.wins += 1
 		var ch: String = G.run.char
@@ -39,17 +50,20 @@ func _ready() -> void:
 	var h := G.field_h()
 	UI.backdrop(self)
 	var run: Dictionary = G.run
-	var y := h * 0.14
+	var y := h * 0.07
+	var foot := 68.0 if run.has("stats") else 38.0
+	var sc := UI.Scroll.new(Vector2(0, y + 32), Vector2(G.FIELD_W, h - y - 32 - foot))   # 文字太长时可以上下拖
+	add_child(sc)
 	var body: Label
 	if win:
 		UI.label(self, "真·异变解决" if true_end else "异变解决", y, 24, Color(1, 0.9, 0.6))
 		var msg: String = G.cdef().end
 		if not true_end:
 			msg = G.cdef().end_normal + "\n（前三章各藏着一片境界碎片，获得方法都不一样。一局集齐 3 片，就能追到幕后的人。本局 %d/3）" % G.run.shards
-		body = UI.label(self, msg, y + 34, 12, Color(0.9, 0.9, 1.0), 10)
+		body = UI.label(sc.content, msg, 0, 12, Color(0.9, 0.9, 1.0), 10)
 	else:
 		UI.label(self, "满身疮痍", y, 24, Color(1, 0.45, 0.55))
-		body = UI.label(self, "在%s的第 %d 层倒下了。\n下次会更顺利的。" % [G.chap(run.chapter).name, run.floor], y + 34, 12, Color(0.9, 0.9, 1.0), 10)
+		body = UI.label(sc.content, "在%s的第 %d 层倒下了。\n下次会更顺利的。" % [G.chap(run.chapter).name, run.floor], 0, 12, Color(0.9, 0.9, 1.0), 10)
 	y = body.position.y + body.size.y + 10
 	var ws := []
 	for w in run.weapons:
@@ -59,11 +73,15 @@ func _ready() -> void:
 		rs.append(Db.RELICS[r].name)
 	for r in run.skills:
 		ws.append("〈%s〉" % Db.SKILLS[r].name)
-	var txt := "击破敌人：%d\n完成战斗：%d\n持有钱：%d\n\n符札：%s\n宝具：%s" % [run.kills, run.battles, run.money, "、".join(ws), "、".join(rs) if not rs.is_empty() else "无"]
-	var l := UI.label(self, txt, y, 12, Color(0.8, 0.8, 0.95), 10)
+	var dt := ""
+	if run.has("daily"):
+		dt = "每日异变 %s　今天最好：%s\n" % [run.daily.date.substr(5), G.daily_text(int(G.meta.get("daily", {}).get("best", 0)))]
+	var txt := dt + "击破敌人：%d\n完成战斗：%d\n持有钱：%d\n\n符札：%s\n宝具：%s" % [run.kills, run.battles, run.money, "、".join(ws), "、".join(rs) if not rs.is_empty() else "无"]
+	var l := UI.label(sc.content, txt, y, 12, Color(0.8, 0.8, 0.95), 10)
+	sc.content_h = y + l.size.y + 4
 	if run.has("stats"):
-		UI.button(self, "这一局的统计", minf(h - 66, l.position.y + l.size.y + 12), _stats, 24.0)
-	UI.button(self, "回到标题", minf(h - 36, l.position.y + l.size.y + (42 if run.has("stats") else 12)), func(): G.main.goto("title"), 28.0)
+		UI.button(self, "这一局的统计", h - 64, _stats, 24.0)
+	UI.button(self, "回到标题", h - 34, func(): G.main.goto("title"), 28.0)
 
 ## 伤害来源的显示名（攻符、秘符以外的来源在这里起名）
 const SRC := {"bomb": "符卡", "burn": "燃烧", "orb": "灵力光球", "meteor": "流星", "wall": "御柱", "yy_return": "阴阳玉·反击", "yy_skill": "阴阳玉·鸣动", "": "其他"}
@@ -113,6 +131,6 @@ func bot_step() -> void:
 	var ws := []
 	for w in G.run.weapons:
 		ws.append("%s%d" % [w.id, w.lv])
-	at[0].finish("win=%s kills=%d battles=%d money=%d hearts=%d weapons=%s relics=%s" % [win, G.run.kills, G.run.battles, G.run.money, G.run.hearts, ",".join(ws), ",".join(G.run.relics)])
+	at[0].finish("asc=%d " % G.asc() + "win=%s kills=%d battles=%d money=%d hearts=%d weapons=%s relics=%s" % [win, G.run.kills, G.run.battles, G.run.money, G.run.hearts, ",".join(ws), ",".join(G.run.relics)])
 	if at[0].runs_left > 0:
 		G.main.goto("title")

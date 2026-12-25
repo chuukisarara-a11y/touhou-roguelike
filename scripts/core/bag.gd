@@ -16,6 +16,10 @@ static func open(parent: Node) -> void:
 	y = _section(sc, ov, "秘符　%d / %d" % [run.skills.size(), run.max_skills], run.skills.map(func(s): return ["skill", s]), y)
 	y = _section(sc, ov, "宝具　%d" % run.relics.size(), run.relics.map(func(r): return ["relic", r]), y)
 	var ex := []
+	if run.has("daily"):
+		for r in run.daily.rules:
+			var d: Array = Db.DAILY_GOOD.get(r, Db.DAILY_BAD.get(r, ["", ""]))
+			ex.append("每日异变·%s：%s" % d)
 	if run.power > 0:
 		ex.append("灵力结晶 ×%d（伤害 +%d%%）" % [run.power, run.power * 10])
 	if run.dolls > 0:

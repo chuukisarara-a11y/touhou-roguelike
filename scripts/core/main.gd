@@ -93,7 +93,7 @@ func _ready() -> void:
 	cl.add_child(_fade)
 	_cl = cl
 	goto("title")
-	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest", "_perftest", "_logictest"]:   # 开发用的自动测试脚本
+	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest", "_perftest", "_logictest", "_dailytest"]:   # 开发用的自动测试脚本
 		if OS.get_cmdline_user_args().has("--" + tn.trim_prefix("_")):
 			add_child(load("res://tools/%s.gd" % tn).new())
 
@@ -132,9 +132,12 @@ func _pick_bgm(name: String, arg: Dictionary) -> void:
 		_:
 			Au.bgm("map")
 
-func start_run(ch := "reimu", asc_lv := 0) -> void:
+func start_run(ch := "reimu", asc_lv := 0, daily := {}) -> void:
 	G.clear_run()
-	G.new_run(ch, asc_lv)
+	if daily.is_empty():
+		G.new_run(ch, asc_lv)
+	else:
+		G.new_daily(daily)
 	G.meta["last_char"] = ch   # 标题画面显示上次用的角色
 	G.see(ch)
 	if ch == "renko":
@@ -143,6 +146,11 @@ func start_run(ch := "reimu", asc_lv := 0) -> void:
 	G.save_meta()
 	goto("map")
 	chapter_card(1)
+
+## 每日异变
+func start_daily() -> void:
+	var info: Dictionary = G.daily_info(G.today())
+	start_run(info.char, 0, info)
 
 ## 符卡练习：临时开一局，只打一张符卡。不影响正在进行的那一局。
 func start_practice(boss_id: String, phase: int, who: String) -> void:

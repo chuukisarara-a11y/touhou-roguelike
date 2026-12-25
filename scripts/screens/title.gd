@@ -98,4 +98,12 @@ func bot_step() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--char="):
 			ch = a.substr(7)
-	G.main.start_run(ch)
+	var asc_lv := 0
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--asc="):
+			asc_lv = int(a.substr(6))
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--rules="):   # 测试每日异变的规则：--rules=d_money,d_fast
+			G.main.start_run(ch, 0, {"date": G.today(), "char": ch, "rules": Array(a.substr(8).split(","))})
+			return
+	G.main.start_run(ch, asc_lv)

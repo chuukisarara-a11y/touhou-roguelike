@@ -32,7 +32,7 @@ func _ready() -> void:
 		G.ach("allmax")
 	if G.run.shards >= 3:
 		G.ach("shards3")
-	var cl := UI.label(self, (G.chap(G.run.chapter).name if G.asc() == 0 else G.chap(G.run.chapter).name.get_slice(" ", 1) + "　异变%d" % G.asc()), 3, 12, Color(0.85, 0.8, 1.0), 52, 84)
+	var cl := UI.label(self, (G.chap(G.run.chapter).name.get_slice(" ", 1) + "　每日") if G.run.has("daily") else (G.chap(G.run.chapter).name if G.asc() == 0 else G.chap(G.run.chapter).name.get_slice(" ", 1) + "　异变%d" % G.asc()), 3, 12, Color(0.85, 0.8, 1.0), 52, 84)
 	cl.size.y = 0
 	UI.fit(cl, 14.0)
 	var ex := ""

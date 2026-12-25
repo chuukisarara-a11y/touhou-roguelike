@@ -57,17 +57,17 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "a", 1.75, dt):
 				var tilt := randf_range(-0.35, 0.35)
 				b.fx.burst(P, Color(1, 0.7, 0.9), 16, 40.0)
-				for layer in 6:
+				for layer in 5:
 					var rr := 22.0 + layer * 9.0
-					for i in 9:
-						var an := PI / 2.0 + tilt + (i - 4) * 0.36
+					for i in 8:
+						var an := PI / 2.0 + tilt + (i - 3.5) * 0.4
 						var v := Vector2.from_angle(an) * randf_range(8.0, 22.0) + Vector2(randf_range(-26, 26), randf_range(16, 34))
 						var bl = b.bullets.add(P + Vector2.from_angle(an) * rr, v, 0 if layer % 2 else 4, [0, 3, 4, 1, 5, 2][layer])
 						Spells.hold(bl, 0.45 + layer * 0.07)
 						bl.acc = Vector2(0, 20.0)
 						bl.maxs = 88.0
-			if Spells.every(e, "b", 1.3, dt):
-				Spells.ring(b, P, 15, 46.0, t * 0.9, 1, 0)
+			if Spells.every(e, "b", 1.7, dt):
+				Spells.ring(b, P, 13, 46.0, t * 0.9, 1, 0)
 		"kei4":  # 产灵「最初的金字塔」：三角形的光阵一座座张开，三个顶点再各放一圈
 			if Spells.every(e, "a", 1.45, dt):
 				var rot := randf() * TAU

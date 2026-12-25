@@ -17,6 +17,7 @@ var place_on := false     # 「看月知位」生效中
 var moon_on := false      # 「满月之夜」生效中（战斗里每帧更新）
 var bot := false         # 自动测试模式
 var practice := {}       # 符卡练习：{"boss", "phase", "char"}；非空时不存档、不记成就
+var bot_pat := {}        # 测试统计：每张符卡 [秒数, 被弹]
 var bot_mortal := false  # --mortal：自动测试时机器人会真的扣血、会死
 var main
 var run := {}
@@ -223,18 +224,69 @@ func new_run(ch := "reimu", asc_lv := 0) -> void:
 	run.map = MapGen.generate(1)
 	codex(cd.start)
 
+# ---------- 每日异变 ----------
+func today() -> String:
+	return Time.get_date_string_from_system()
+
+## 这一天的内容：角色（从已解锁的里面选）和一好一坏两条规则
+func daily_info(date: String) -> Dictionary:
+	var r := RandomNumberGenerator.new()
+	r.seed = hash("yakou" + date)
+	var x := [r.randi(), r.randi(), r.randi()]
+	var open := Db.CHARS.keys().filter(func(c): return meta.chars.get(c, false))
+	return {"date": date, "char": open[x[0] % open.size()], "rules": [Db.DAILY_GOOD.keys()[x[1] % Db.DAILY_GOOD.size()], Db.DAILY_BAD.keys()[x[2] % Db.DAILY_BAD.size()]]}
+
+## 同一天同一章的地图固定
+func daily_seed() -> void:
+	if run.has("daily"):
+		rng.seed = hash("%s-%d" % [run.daily.date, run.chapter])
+
+func rule(id: String) -> bool:
+	return run.has("daily") and run.daily.rules.has(id)
+
+func new_daily(info: Dictionary) -> void:
+	new_run(info.char)
+	run["daily"] = info
+	daily_seed()
+	run.map = MapGen.generate(1)
+	if rule("d_frail"):
+		run.max_hearts -= 1
+		run.hearts -= 1
+	if rule("d_epic"):
+		var pool := Db.SKILLS.keys().filter(func(k): return Db.SKILLS[k].rar == 2 and skill_ok(k) and (not Db.SKILLS[k].has("fam") or has_fam(Db.SKILLS[k].fam)))
+		add_skill(pool[rng.randi_range(0, pool.size() - 1)])
+	if rule("d_relic"):
+		for i in 2:
+			add_relic(roll_relic())
+	if rule("d_arms"):
+		var ws := Db.WEAPONS.keys().filter(func(k): return not Db.WEAPONS[k].has("chars") and weapon(k) == null and not Db.WEAPONS[k].has("base"))
+		run.weapons[0].lv = 2
+		var wid: String = ws[rng.randi_range(0, ws.size() - 1)]
+		run.weapons.append({"id": wid, "lv": 2, "cd": 0.0})
+		codex(wid)
+	rng.randomize()   # 地图固定，之后的奖励和商店仍然随机
+
+## 记录今天的最好成绩（章 × 100 + 层；通关 1000，真结局 2000）
+func daily_score(win: bool, true_end: bool) -> int:
+	return 2000 if true_end else (1000 if win else run.chapter * 100 + run.floor)
+
+func daily_text(sc: int) -> String:
+	if sc <= 0:
+		return "还没挑战"
+	return "真·异变解决" if sc >= 2000 else ("异变解决" if sc >= 1000 else "第 %d 章第 %d 层" % [sc / 100, sc % 100])
+
 # ---------- 异变等级 / 成就 / 图鉴 ----------
 func asc() -> int:
 	return run.get("asc", 0)
 
 func asc_speed() -> float:
-	return (1.08 if asc() >= 1 else 1.0) * (1.08 if asc() >= 9 else 1.0)
+	return (1.08 if asc() >= 1 else 1.0) * (1.08 if asc() >= 9 else 1.0) * (1.15 if rule("d_fast") else 1.0)
 
 func asc_hp() -> float:
 	return 1.15 if asc() >= 2 else 1.0
 
 func asc_rate() -> float:
-	return 1.15 if asc() >= 5 else 1.0
+	return (1.15 if asc() >= 5 else 1.0) * (1.2 if rule("d_rate") else 1.0)
 
 ## 达成成就（已达成过的不会重复提示）
 func ach(id: String) -> void:
@@ -282,7 +334,10 @@ func next_chapter() -> void:
 	run.grazes_ch = 0
 	run["elites_ch"] = 0
 	run["elites_seen"] = []
+	daily_seed()
 	run.map = MapGen.generate(run.chapter)
+	if run.has("daily"):
+		rng.randomize()
 
 ## 拿到第 ch 章的境界碎片（每章一片）
 func give_shard(ch: int) -> bool:

@@ -7,7 +7,7 @@ func _ready() -> void:
 	UI.label(self, "选择角色", 8, 12, Color(1, 0.85, 0.55))
 	var sc := UI.Scroll.new(Vector2(0, 28), Vector2(G.FIELD_W, h - 28 - 34))
 	add_child(sc)
-	var y := 0.0
+	var y := _daily(sc)
 	for id in Db.CHARS:
 		var cid: String = id
 		var d: Dictionary = Db.CHARS[id]
@@ -62,6 +62,39 @@ func _ready() -> void:
 		y = yy + 6
 	sc.content_h = y
 	UI.button(self, "返回", h - 30, func(): G.main.goto("title"), 24.0)
+
+## 每日异变：通关一次后开放
+func _daily(sc: UI.Scroll) -> float:
+	var open: bool = G.meta.wins > 0 or G.meta.dev
+	var info: Dictionary = G.daily_info(G.today())
+	var bg := ColorRect.new()
+	bg.color = Color(0.30, 0.13, 0.22, 0.95)
+	bg.position = Vector2(6, 0)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sc.content.add_child(bg)
+	var a := UI.label(sc.content, "每日异变　%s" % info.date.substr(5), 5, 12, Color(1, 0.85, 0.5), 12, G.FIELD_W - 24)
+	a.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var txt := "通关一次后开放：每天一张固定的地图，加上一好一坏两条规则。"
+	if open:
+		var rec: Dictionary = G.meta.get("daily", {})
+		var best: int = int(rec.get("best", 0)) if rec.get("date", "") == info.date else 0
+		var g: Array = Db.DAILY_GOOD[info.rules[0]]
+		var d: Array = Db.DAILY_BAD[info.rules[1]]
+		txt = "角色：%s\n○ %s：%s\n× %s：%s\n今天最好：%s　解决过 %d 天" % [Db.CHARS[info.char].name, g[0], g[1], d[0], d[1], G.daily_text(best), int(rec.get("days", 0))]
+	var l := UI.label(sc.content, txt, 23, 10, Color(0.95, 0.88, 0.95), 12, G.FIELD_W - 24)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var hh := 23.0 + l.size.y + 6.0
+	bg.size = Vector2(G.FIELD_W - 12, hh)
+	if open:
+		sc.add_tap(Rect2(6, 0, G.FIELD_W - 12, hh), func(): _ask_daily(info))
+	return hh + 6.0
+
+func _ask_daily(info: Dictionary) -> void:
+	var ov := UI.Overlay.new("每日异变", 120.0)
+	add_child(ov)
+	ov.add_label("用%s出发吗？\n一天可以挑战很多次，只记最好的一次。" % Db.CHARS[info.char].name)
+	ov.add_button("出发", func(): G.main.start_daily(), 26.0)
+	ov.add_button("算了", func(): ov.close())
 
 func _asc(cid: String) -> int:
 	return mini(G.meta.get("asc_pick", {}).get(cid, 0), G.meta.asc.get(cid, 0))   # 记住上次选的等级

@@ -86,7 +86,11 @@ static func _ensure_elite_path(nodes: Array, need: int) -> void:
 		cur = nx[G.rng.randi_range(0, nx.size() - 1)]
 	var mids := path.filter(func(i): return nodes[i].f >= 2 and nodes[i].f <= 5)
 	var have := mids.filter(func(i): return nodes[i].type == "elite").size()
-	mids.shuffle()
+	for i in range(mids.size() - 1, 0, -1):   # 不用 shuffle()：每日异变要求同一个种子得到同一张地图
+		var j := G.rng.randi_range(0, i)
+		var tmp = mids[i]
+		mids[i] = mids[j]
+		mids[j] = tmp
 	for i in mids:
 		if have >= need:
 			break

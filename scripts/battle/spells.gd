@@ -38,13 +38,20 @@ static func jitter(arr: Array, ang := 0.06, spd := 0.08) -> Array:
 			bl.vel = bl.vel.rotated(randf_range(-ang, ang)) * (1.0 + randf_range(-spd, spd))
 	return arr
 
-## 从一侧水平方向扫向另一侧的一组激光：只扫过下方约 3/5 的区域就消失，剩下的 2/5 是安全区。
+## 从水平方向扫过来的激光该亮多久：扫到屏幕底边离远侧 56 像素的地方就停，那一侧一直是安全区。
+## 注意激光在预警时就已经在转，所以要减掉 warn。
+static func sweep_life(b, P: Vector2, dir: float, rot: float, warn: float, lag := 0.0) -> float:
+	var far := Vector2(56.0 if dir > 0.0 else G.FIELD_W - 56.0, b.field_h - 14.0)
+	var a := (far - P).angle()
+	return maxf(0.4, ((a if dir > 0.0 else PI - a) + lag) / rot - warn)
+
+## 从一侧水平方向扫向另一侧的一组激光，远侧留出安全区。
 ## dir = 1 从右往左扫，-1 从左往右扫；n 道激光前后相隔 gap 弧度
 static func sweep_lasers(b, e, dir: float, n: int, gap: float, rot: float, col: int, warn := 1.2, width := 6.0) -> void:
-	var life := 0.6 * PI / rot
+	var P: Vector2 = e.pos
 	for i in n:
 		var a0 := (0.0 if dir > 0.0 else PI) - dir * gap * i
-		b.bullets.laser(e.pos, a0, 520.0, width, warn, life, (col + i * 2) % 7, dir * rot, e)
+		b.bullets.laser(e.pos, a0, 520.0, width, warn, sweep_life(b, P, dir, rot, warn, gap * i), (col + i * 2) % 7, dir * rot, e)
 
 ## 先静止 d 秒再出发
 static func hold(bl, d: float) -> void:
@@ -207,7 +214,7 @@ static func run(e, id: String, dt: float, b) -> void:
 				shot(b, P, t * 1.9, 52.0, 2, int(t * 3.0) % 6)
 				shot(b, P, t * 1.9 + PI, 52.0, 2, int(t * 3.0 + 3) % 6)
 		"patb1":  # 火符「火神之光」：五条火焰旋臂
-			if every(e, "a", 0.07, dt):
+			if every(e, "a", 0.085, dt):
 				for k in 5:
 					var bl = shot(b, P, t * 1.5 + k * TAU / 5.0, 54.0, 2, 0)
 					bl.w = 0.45
@@ -315,10 +322,10 @@ static func run(e, id: String, dt: float, b) -> void:
 			if every(e, "a", 1.7, dt):
 				var off3 := randf() * TAU
 				for layer in 3:
-					for bl in ring(b, P, 20, 48.0 + layer * 16.0, off3 + layer * 0.1, 3, [1, 5, 6][layer]):
+					for bl in ring(b, P, 11 if G.run.chapter == 1 else 15, 48.0 + layer * 16.0, off3 + layer * 0.1, 3, [1, 5, 6][layer]):
 						bl.tag = "sa"
-						bl.go_spread = randf_range(-0.3, 0.3)
-			if every(e, "b", 0.6, dt):
+						bl.go_spread = randf_range(-0.45, 0.45)
+			if every(e, "b", 0.8, dt):
 				fan(b, P, aim(b, P), 3, 0.25, 95.0, 3, 0)
 		# ---------------------------------------------------------------- 蕾米莉亚线
 		"saku4":  # 奇术「误导」：两侧甩出的弧形飞刀绕向身后，正面的刀先虚晃一下再改向
@@ -359,18 +366,18 @@ static func run(e, id: String, dt: float, b) -> void:
 			if every(e, "_las", 5.2, dt):
 				e.tm["ld"] = -e.tm.get("ld", -1.0)
 				var dl: float = e.tm["ld"]
-				e.tm["sw"] = b.bullets.laser(P, 0.0 if dl > 0.0 else PI, 560.0, 15.0, 1.3, 2.7, 0, dl * 0.75, e)
-				b.bullets.laser(P, 0.0 if dl > 0.0 else PI, 560.0, 5.0, 1.3, 2.7, 3, dl * 0.75, e)
+				e.tm["sw"] = b.bullets.laser(P, 0.0 if dl > 0.0 else PI, 560.0, 15.0, 1.0, sweep_life(b, P, dl, 0.62, 1.0), 0, dl * 0.62, e)
+				b.bullets.laser(P, 0.0 if dl > 0.0 else PI, 560.0, 5.0, 1.0, sweep_life(b, P, dl, 0.62, 1.0), 3, dl * 0.62, e)
 				Au.sfx("warn", -8.0)
 			var sw = e.tm.get("sw")
-			if sw != null and sw.t > sw.warn and sw.t < sw.warn + sw.life and every(e, "em", 0.05, dt):
+			if sw != null and sw.t > sw.warn and sw.t < sw.warn + sw.life and every(e, "em", 0.075, dt):
 				var dv := Vector2.from_angle(sw.a)
 				for i in 2:
 					var em = b.bullets.add(P + dv * randf_range(30.0, 380.0), dv.orthogonal() * -signf(sw.rot) * randf_range(16.0, 40.0), 0 if randf() < 0.7 else 1, 0 if randf() < 0.6 else 3)
 					hold(em, 0.5)
-			if every(e, "a", 1.0, dt):
-				ring(b, P, 20, 48.0, t * 0.8, 2, 0)
-			if every(e, "b", 1.9, dt):
+			if every(e, "a", 1.25, dt):
+				ring(b, P, 16, 48.0, t * 0.8, 2, 0)
+			if every(e, "b", 2.4, dt):
 				fan(b, P, aim(b, P), 5, 0.7, 78.0, 1, 0)
 		"fla2":  # 禁忌「四重存在」：三个分身和本体一起转圈，各放一种弹幕（打掉的分身 6 秒后回来）
 			_dolls(b, e, 3, 46.0, dt, "a_flan")
@@ -438,12 +445,12 @@ static func run(e, id: String, dt: float, b) -> void:
 					var a1 := aim(b, P) + randf_range(-0.1, 0.1)
 					for i in 5:
 						b.bullets.laser(P, a1 + (i - 2) * 0.42 + 0.21, 520.0, 7.0, 1.0, 0.7, 6 if i % 2 else 5, 0.0, e)
-				if every(e, "s", 0.35, dt):
+				if every(e, "s", 0.45, dt):
 					fan(b, P, PI / 2.0 + sin(t * 3.0) * 0.4, 9, 2.4, 62.0, 3, 6)
 			elif ck < 5.0:
 				if every(e, "m", 0.6, dt):
-					ring(b, P, 18, 52.0, t * 0.9, 1, 2)
-					ring(b, P, 20, 36.0, -t * 0.9, 0, 6)
+					ring(b, P, 14, 52.0, t * 0.9, 1, 2)
+					ring(b, P, 16, 36.0, -t * 0.9, 0, 6)
 			else:
 				if every(e, "j", 0.09, dt):
 					for s5 in [-1.0, 1.0]:
@@ -464,7 +471,7 @@ static func run(e, id: String, dt: float, b) -> void:
 			if every(e, "a", 1.7, dt):
 				ring(b, P, 14, 46.0, randf() * TAU, 0, 0)
 		"kei3":  # 虚史「幻想乡传说」：两颗光球绕着慧音转，交错的红蓝弹幕里不断炸开大玉
-			if every(e, "a", 0.13, dt):
+			if every(e, "a", 0.17, dt):
 				for s6 in [-1.0, 1.0]:
 					var q: Vector2 = P + Vector2.from_angle(t * 1.3 * s6 + (0.0 if s6 > 0 else PI)) * 34.0
 					for k in 2:
@@ -472,10 +479,10 @@ static func run(e, id: String, dt: float, b) -> void:
 			if every(e, "b", 2.2, dt):
 				for bl in ring(b, P, 6, 50.0, randf() * TAU, 1, 2):
 					bl.split = 1.1
-					bl.split_n = 8
-					bl.split_spread = TAU * 7.0 / 8.0
+					bl.split_n = 6
+					bl.split_spread = TAU * 5.0 / 6.0
 			if every(e, "_l", 7.5, dt):
-				sweep_lasers(b, e, 1.0 if randf() < 0.5 else -1.0, 2, 0.75, 0.32, 2, 1.5, 5.0)
+				sweep_lasers(b, e, 1.0 if randf() < 0.5 else -1.0, 2, 0.75, 0.3, 2, 1.6, 4.0)
 		"chen0":
 			if every(e, "tp", 2.2, dt):   # 四处乱窜，落点甩出一圈
 				b.fx.burst(P, Color(1, 0.6, 0.3), 16, 26.0)
@@ -550,7 +557,7 @@ static func run(e, id: String, dt: float, b) -> void:
 			if every(e, "c", 0.9, dt):
 				ring(b, P, 16, 40.0, -t * 0.7, 0, 6)
 		"yyk3":  # 「反魂蝶」：大玉缓缓铺开，五条蝶流不停旋转；体力过半后樱花也开始飘落
-			if every(e, "a", 0.14, dt):
+			if every(e, "a", 0.17, dt):
 				for k in 5:
 					var bfl = shot(b, P, t * 0.85 + k * TAU / 5.0, 50.0, 5, [3, 4, 1, 3, 4][k])
 					bfl.w = 0.2
@@ -599,7 +606,7 @@ static func run(e, id: String, dt: float, b) -> void:
 				var ks := 1.0 if randf() < 0.5 else -1.0
 				b.bullets.add(Vector2(G.FIELD_W / 2.0 - ks * (G.FIELD_W / 2.0 + 4.0), ky), Vector2(ks * randf_range(22.0, 34.0), 8.0), 1, 2 if randf() < 0.5 else 6)
 		"smi1":  # 枪符「3D打印枪」：一把把枪打印出来，瞄准后连射；中间夹着彩色的弹环
-			if every(e, "gun", 1.7, dt):
+			if every(e, "gun", 1.9, dt):
 				for s9 in [-1.0, 0.0, 1.0]:
 					var gp: Vector2 = P + Vector2(s9 * 55.0, 16.0 + randf_range(-8, 8))
 					b.fx.burst(gp, Color(0.8, 0.6, 1.0), 10, 14.0)
@@ -609,7 +616,7 @@ static func run(e, id: String, dt: float, b) -> void:
 						hold(shot(b, gp, ga, 80.0 + i * 11.0, 3, 6 if i % 2 else 4), 0.75)
 			if every(e, "a", 0.75, dt):
 				e.tm["c"] = e.tm.get("c", 0) + 1
-				ring(b, P, 22, 48.0, t * 0.6, 0, [4, 3, 1][int(e.tm["c"]) % 3])
+				ring(b, P, 17, 48.0, t * 0.6, 0, [4, 3, 1][int(e.tm["c"]) % 3])
 		"smi2":  # 念力「念动力 电波塔」：两座电波塔一圈圈放出电波，被念力举起的碎片一起砸落
 			if every(e, "a", 1.05, dt):
 				for s1 in [-1.0, 1.0]:
@@ -740,13 +747,13 @@ static func run(e, id: String, dt: float, b) -> void:
 			if every(e, "_las", 6.0, dt):   # 两道激光从一侧扫过下方约 3/5 就消失，每轮换边
 				e.tm["ld"] = -e.tm.get("ld", -1.0)
 				sweep_lasers(b, e, e.tm["ld"], 2, 0.5, 0.5, 0, 1.1, 7.0)
-			if every(e, "a", 1.4, dt):
+			if every(e, "a", 1.6, dt):
 				var n2 := 0
-				for bl in ring(b, P, 28, 76.0, t, 0, 4):
+				for bl in ring(b, P, 22, 76.0, t, 0, 4):
 					n2 += 1
 					bl.col = 0 if n2 % 2 == 0 else 4
 					bl.tag = "sa"
-					bl.go_spread = randf_range(-0.2, 0.2)
+					bl.go_spread = randf_range(-0.4, 0.4)
 		"kagu1":  # 难题「佛御石之钵」：三条激光互成 120°（风车），一起转约 65° 后消失，每轮换方向、起始角随机；
 			# 稀疏的固定弹道与激光反向旋转，另有少量缓慢的自机狙
 			if not e.tm.has("_las"):
@@ -754,7 +761,7 @@ static func run(e, id: String, dt: float, b) -> void:
 			if every(e, "_las", 7.0, dt):
 				e.tm["ld"] = -e.tm.get("ld", -1.0)
 				var rs: float = 0.46 * e.tm["ld"]
-				var life3 := deg_to_rad(65.0) / absf(rs)
+				var life3 := deg_to_rad(82.0) / absf(rs) - 1.2   # 预警的 1.2 秒也在转，要算进去
 				var a0 := randf() * TAU
 				for k in 3:
 					b.bullets.laser(P, a0 + k * TAU / 3.0, 520.0, 6.0, 1.2, life3, (k * 2) % 7, rs, e)
@@ -780,7 +787,7 @@ static func run(e, id: String, dt: float, b) -> void:
 					bl.split_n = 2
 					bl.split_spread = 0.55
 					bl.split_depth = 2
-			if every(e, "b", 0.16, dt):
+			if every(e, "b", 0.2, dt):
 				for i in 7:
 					shot(b, P, t * 1.4 + i * TAU / 7.0, 45.0, 4, i)
 		# ---------------------------------------------------------------- 终章

@@ -18,12 +18,15 @@ def run(job):
 
 jobs = [(c, s) for c in chars for s in range(1, n + 1)]
 dur = collections.defaultdict(list); hit = collections.defaultdict(list); ph = collections.defaultdict(list)
-share = collections.defaultdict(list); lv3 = collections.Counter(); money = []; tot_hits = collections.defaultdict(list); errs = collections.Counter(); bad = []
+pats = collections.defaultdict(lambda: [0.0, 0]); share = collections.defaultdict(list); lv3 = collections.Counter(); money = []; tot_hits = collections.defaultdict(list); errs = collections.Counter(); bad = []
 with ThreadPoolExecutor(4) as ex:
     for ch, seed, out in ex.map(run, jobs):
         for m in re.findall(r"SCRIPT ERROR: (.*)\n\s*at: (.*)", out):
             errs[m] += 1
         a = re.search(r"AUTOTEST (.*)", out)
+        want = [x[6:] for x in extra if x.startswith("--asc=")]   # 参数没生效就报错，免得测了半天是普通难度
+        if a and want and "asc=%s " % want[0] not in a[1]:
+            sys.exit("异变等级没有生效：" + a[1][:60])
         if not a or "win=true" not in a[1]:
             bad.append((ch, seed, a[1] if a else out[-300:]))
         if not a:
@@ -40,6 +43,10 @@ with ThreadPoolExecutor(4) as ex:
                     chap += 1
         tot_hits[ch].append(h)
         money.append(int(re.search(r"money=(\d+)", a[1])[1]))
+        for kv in re.search(r"PATS (.*)", out)[1].split():
+            k, v = kv.split("=")
+            x, y = v.split("/")
+            pats[k][0] += float(x); pats[k][1] += int(y)
         d = re.search(r"DMG (.*)", out)
         if d:
             for kv in d[1].split():
@@ -50,10 +57,13 @@ for k in sorted(dur, key=lambda x: (x[0], not x[1].startswith("道中"), x[1])):
     print("%-7s %-12s 场数%3d  时长 中位%4.0f  最短%3d 最长%3d  被弹均%.1f  %s" % (k[0], k[1], len(v), st.median(v), min(v), max(v), st.mean(hit[k]), " ".join(ph[k][:3])))
 print("每局总被弹:", {k: "%.1f" % st.mean(v) for k, v in tot_hits.items()}, " 剩钱中位:", st.median(money) if money else "-")
 print("伤害占比（出现局数, 平均占比）:", "  ".join("%s(%d,%.0f%%)" % (k, len(v), st.mean(v)) for k, v in sorted(share.items(), key=lambda x: -st.mean(x[1]))))
+if "--pats" in extra:   # 每张符卡每 30 秒被弹几次（机器人），从难到易
+    print("符卡难度:", "  ".join("%s %.1f(%.0fs)" % (k, 30 * v[1] / max(v[0], 1), v[0]) for k, v in sorted(pats.items(), key=lambda x: -x[1][1] / max(x[1][0], 1))))
 if "--mortal" in extra:
     died = collections.Counter()
     for b in bad:
         fights = re.findall(r"(battle|elite|boss)(?::(\w+))? hits=", b[2])
         died[(fights[-1][1] or "道中") + " 之后" if fights else "?"] += 1
-    print("通关率: %d/%d  死在:" % (len(jobs) - len(bad), len(jobs)), dict(died)); bad = []
+    print("通关率: %d/%d  死在:" % (len(jobs) - len(bad), len(jobs)), dict(died))
+    print("各角色通关:", {c: "%d/%d" % (n - sum(1 for b in bad if b[0] == c), n) for c in chars}); bad = []
 print("脚本错误:", dict(errs) or "无"); print("没打通:", [(b[0], b[1], b[2][:200]) for b in bad] or "无")

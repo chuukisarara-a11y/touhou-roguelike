@@ -800,10 +800,12 @@ func slow_max() -> float:
 func add_bomb(v: float) -> void:
 	if G.asc() >= 10 and v > 0.0 and v < 1.0:
 		v *= 0.75
+	if G.rule("d_charge") and v > 0.0 and v < 1.0:
+		v *= 1.6
 	G.run.bomb = minf(float(G.bomb_max()), G.run.bomb + v)
 
 func graze_radius() -> float:
-	return player.graze_radius() * (1.0 + 0.08 * G.spirit_lv) * (1.5 if afterglow_t > 0.0 else 1.0) * (1.5 if (G.nd_full and G.has("nd_mirror")) else 1.0)
+	return player.graze_radius() * (1.0 + 0.08 * G.spirit_lv) * (1.5 if afterglow_t > 0.0 else 1.0) * (1.5 if (G.nd_full and G.has("nd_mirror")) else 1.0) * (1.4 if G.rule("d_graze") else 1.0)
 
 ## 一次擦弹的符卡充能（随连击倍率，最多 ×3；吃剃刀边缘、红茶、余韵等加成）
 func graze_charge() -> float:
@@ -983,6 +985,8 @@ func _spell_result(ph: Dictionary) -> void:
 func player_hit() -> void:
 	if player.invuln > 0.0 or state != "play" or G.dev_god:
 		return
+	if G.bot and boss != null and not boss.dead and boss.pause <= 0.0:
+		G.bot_pat.get_or_add(boss.phases[boss.phase_i].pat, [0.0, 0])[1] += 1
 	if player.guard or player.guard_bat:
 		var by_bat: bool = player.guard_bat
 		if by_bat:
@@ -1180,6 +1184,32 @@ func use_bomb() -> void:
 func bot_step() -> void:
 	pass
 
+## 有旋转激光时，离 tx 最近、从现在到激光消失都不会被扫到的横坐标；没有旋转激光返回 -1
+func _bot_sweep_x(tx: float, y: float) -> float:
+	var rots := bullets.lasers.filter(func(l): return absf(l.rot) > 0.15)
+	if rots.is_empty():
+		return -1.0
+	var best := -1.0
+	var bd := 1e9
+	for i in 16:
+		var x := 10.0 + i * (G.FIELD_W - 20.0) / 15.0
+		var pen := absf(x - tx) * 0.3 + absf(x - player.position.x) * 0.2
+		for l in rots:
+			var end: float = l.a + l.rot * maxf(0.0, l.warn + l.life - l.t)
+			if l.has_stop:
+				end = l.stop_a
+			var qa := (Vector2(x, y) - l.o as Vector2).angle()
+			var lo := minf(l.a, end) - 0.1
+			var hi := maxf(l.a, end) + 0.1
+			for w in [-2, -1, 0, 1, 2]:
+				if qa + w * TAU > lo and qa + w * TAU < hi:
+					pen += 200.0
+					break
+		if pen < bd:
+			bd = pen
+			best = x
+	return best
+
 ## 机器人走位：每 0.1 秒从 9 个方向里挑一个最不容易撞弹的，同时尽量待在敌人正下方（模拟普通玩家，会失误）
 func _bot_move(dt: float) -> void:
 	if OS.get_cmdline_user_args().has("--dumb"):   # 旧的来回晃动
@@ -1199,6 +1229,11 @@ func _bot_move(dt: float) -> void:
 			tg = boss
 		if tg != null:
 			tx = clampf(tg.pos.x, 24.0, G.FIELD_W - 24.0)
+		var tw := 0.12
+		var safe := _bot_sweep_x(tx, pp.y)   # 旋转激光：像人一样提前站到扫不到的一侧
+		if safe >= 0.0:
+			tx = safe
+			tw = 0.5
 		var best := 1e12
 		for i in 9:
 			var v := Vector2.ZERO if i == 8 else Vector2.from_angle(TAU * i / 8.0) * 100.0
@@ -1220,7 +1255,7 @@ func _bot_move(dt: float) -> void:
 					if en.pos.distance_to(q) < en.radius + 14.0:
 						c += 60.0
 			var fin := pp + v * 0.3
-			c += absf(fin.x - tx) * 0.12 + absf(fin.y - (field_h - 85.0)) * 0.1 + randf() * 2.0
+			c += absf(fin.x - tx) * tw + absf(fin.y - (field_h - 85.0)) * 0.1 + randf() * 2.0
 			if c < best:
 				best = c
 				_bot_v = v

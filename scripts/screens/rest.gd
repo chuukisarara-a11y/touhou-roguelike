@@ -22,7 +22,9 @@ func _ready() -> void:
 		Au.sfx("heal")
 		G.main.goto("rest"), 30.0)
 	var need_reb: bool = G.has("k_potato") and G.run.get("rebirth", 0) < 2
-	UI.set_disabled(b, _used() or (G.run.hearts >= G.run.max_hearts and not need_reb))
+	if G.rule("d_norest"):
+		UI.set_text(b, "休息（每日异变：神社关门）")
+	UI.set_disabled(b, G.rule("d_norest") or _used() or (G.run.hearts >= G.run.max_hearts and not need_reb))
 	var b2 := UI.button(self, "祈愿（强化一张符札）", 168, _pick_upgrade, 30.0)
 	UI.set_disabled(b2, _used() or G.upgradable().is_empty())
 	var b3 := UI.button(self, "遗忘一张秘符（不占用休息）", 202, _pick_forget, 24.0)
@@ -107,7 +109,7 @@ func _pick_forget() -> void:
 
 func bot_step() -> void:
 	if not _used():
-		if G.run.hearts < G.run.max_hearts:
+		if G.run.hearts < G.run.max_hearts and not G.rule("d_norest"):
 			G.heal(2)
 		elif not G.upgradable().is_empty():
 			G.upgradable()[0].lv += 1

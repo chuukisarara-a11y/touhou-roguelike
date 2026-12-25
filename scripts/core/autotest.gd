@@ -80,6 +80,8 @@ func finish(why: String) -> void:
 	var ks := dmg.keys()
 	ks.sort_custom(func(a, c): return dmg[a] > dmg[c])
 	print("DMG ", " ".join(ks.map(func(k): return "%s=%.0f%%" % [k, 100.0 * dmg[k] / maxf(tot, 1.0)])))
+	print("PATS ", " ".join(G.bot_pat.keys().map(func(k): return "%s=%.0f/%d" % [k, G.bot_pat[k][0], G.bot_pat[k][1]])))
+	G.bot_pat.clear()
 	dmg.clear()
 	t = 0.0
 	log.clear()

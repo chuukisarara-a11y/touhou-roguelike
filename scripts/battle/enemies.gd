@@ -148,7 +148,7 @@ func spawn(kind: String, move: Dictionary, hp_mult: float, opts := {}) -> Enemy:
 static func pick_phases(all: Array) -> Array:
 	var out := all.filter(func(p): return not p.has("alt"))
 	for p in all:
-		if p.has("alt") and (randf() < 0.5 or OS.get_cmdline_user_args().has("--alt")):   # --alt：测试时必出候补
+		if p.has("alt") and (randf() < 0.5 or G.rule("d_alt") or OS.get_cmdline_user_args().has("--alt")):   # --alt：测试时必出候补
 			out[p.alt] = p
 	return out
 
@@ -158,7 +158,7 @@ func spawn_boss(bid: String, hp_mult: float) -> Enemy:
 	e.id = _next_id; _next_id += 1
 	e.kind = bid; e.def = d; e.is_boss = true
 	e.radius = d.r; e.coins = d.coins
-	e.phases = pick_phases(d.phases); e.hp_mult = hp_mult * G.DIFF_BOSS_HP * G.asc_hp() * (1.25 if G.asc() >= 7 else 1.0)
+	e.phases = pick_phases(d.phases); e.hp_mult = hp_mult * G.DIFF_BOSS_HP * G.asc_hp() * (1.25 if G.asc() >= 7 else 1.0) * (1.15 if G.rule("d_alt") else 1.0)
 	e.pos = Vector2(G.FIELD_W / 2, -20)
 	e.target = Vector2(G.FIELD_W / 2, 62)
 	e.load_phase()
@@ -353,6 +353,8 @@ func _tick_boss(e: Enemy, dt: float, battle) -> void:
 	if Pat.every(e, "_mv", 3.6, dt):
 		e.target = Vector2(randf_range(45, G.FIELD_W - 45), randf_range(48, 82))
 	e.pt += dt
+	if G.bot:
+		G.bot_pat.get_or_add(e.phases[e.phase_i].pat, [0.0, 0])[0] += dt
 	Pat.boss(e, e.phases[e.phase_i].pat, dt, battle)
 
 ## 下方的隙间预警：闪烁的裂缝 + 红色感叹号 + 冲出路线
