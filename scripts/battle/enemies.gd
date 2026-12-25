@@ -144,13 +144,21 @@ func spawn(kind: String, move: Dictionary, hp_mult: float, opts := {}) -> Enemy:
 	list.append(e)
 	return e
 
+## 这一场用哪几张符卡：候补的有一半机会换掉它对应的那张
+static func pick_phases(all: Array) -> Array:
+	var out := all.filter(func(p): return not p.has("alt"))
+	for p in all:
+		if p.has("alt") and (randf() < 0.5 or OS.get_cmdline_user_args().has("--alt")):   # --alt：测试时必出候补
+			out[p.alt] = p
+	return out
+
 func spawn_boss(bid: String, hp_mult: float) -> Enemy:
 	var e := Enemy.new()
 	var d: Dictionary = Db.BOSSES[bid]
 	e.id = _next_id; _next_id += 1
 	e.kind = bid; e.def = d; e.is_boss = true
 	e.radius = d.r; e.coins = d.coins
-	e.phases = d.phases; e.hp_mult = hp_mult * G.DIFF_BOSS_HP * G.asc_hp() * (1.25 if G.asc() >= 7 else 1.0)
+	e.phases = pick_phases(d.phases); e.hp_mult = hp_mult * G.DIFF_BOSS_HP * G.asc_hp() * (1.25 if G.asc() >= 7 else 1.0)
 	e.pos = Vector2(G.FIELD_W / 2, -20)
 	e.target = Vector2(G.FIELD_W / 2, 62)
 	e.load_phase()

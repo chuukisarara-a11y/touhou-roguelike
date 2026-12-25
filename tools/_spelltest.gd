@@ -13,7 +13,8 @@ func _ready() -> void:
 			ids = Array(arg.trim_prefix("--only=").split(","))
 	for id in (["alice", "patchouli_b"] if OS.get_cmdline_user_args().has("--few") and ids.size() == Db.BOSSES.size() else ids):
 		for i in Db.BOSSES[id].phases.size():
-			queue.append([id, i])
+			if not OS.get_cmdline_user_args().has("--alt") or Db.BOSSES[id].phases[i].has("alt"):   # --alt：只看候补符卡
+				queue.append([id, i])
 	_next()
 func _next() -> void:
 	if queue.is_empty():
@@ -37,8 +38,10 @@ func _process(dt: float) -> void:
 	var b = G.main.screen
 	if b == null or not b.has_method("pause") or b.boss == null:
 		return
-	if t > 0.3 and t < 0.4 and b.boss.phase_i != cur[1]:
-		b.boss.phase_i = cur[1]
+	if t > 0.3 and t < 0.4 and not b.boss.has_meta("t"):
+		b.boss.set_meta("t", true)
+		b.boss.phases = [Db.BOSSES[cur[0]].phases[cur[1]]]
+		b.boss.phase_i = 0
 		b.boss.load_phase()
 		b.boss.pause = 0.0
 	b.boss.hp = b.boss.max_hp
@@ -52,5 +55,5 @@ func _process(dt: float) -> void:
 		if t > st and t < st + dt * 1.5:
 			get_viewport().get_texture().get_image().save_png("/tmp/spx/sp_%s_%d%s.png" % [cur[0], cur[1], "" if st == 5.0 else "_%d" % int(st * 10)])
 	if t > (5.3 if not OS.get_cmdline_user_args().has("--few") else 7.3):
-		print("SPELL %s %d %s | 最多子弹 %d" % [cur[0], cur[1], b.boss.phases[cur[1]].name, maxb])
+		print("SPELL %s %d %s | 最多子弹 %d" % [cur[0], cur[1], b.boss.phases[0].name, maxb])
 		_next()

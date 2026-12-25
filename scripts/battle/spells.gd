@@ -890,3 +890,5 @@ static func run(e, id: String, dt: float, b) -> void:
 			if every(e, "c", 3.0, dt):   # 大弹慢慢铺开的底阵
 				ring(b, P, 12, 30.0, t * 0.7, 1, 1)
 				ring(b, P, 24, 38.0, t * 0.7, 0, 6)
+		_:
+			Spells2.run(e, id, dt, b)

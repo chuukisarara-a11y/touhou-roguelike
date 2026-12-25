@@ -360,7 +360,7 @@ func _tick_waves(dt: float) -> void:
 		if s.has("boss"):
 			boss = enemies.spawn_boss(s.boss, hp_mult * (G.BOSS_HP_CH[clampi(G.run.chapter - 1, 0, 3)] if kind == "boss" else G.ELITE_HP))
 			if not G.practice.is_empty():
-				boss.phases = [boss.phases[G.practice.phase]]
+				boss.phases = [Db.BOSSES[s.boss].phases[G.practice.phase]]
 				boss.load_phase()
 				boss.pause = 1.8
 			if boss.phase_name() != "":
