@@ -39,6 +39,10 @@ var slowmo_active := false
 var graze_combo := 0
 var combo_t := 0.0
 var grazes := 0
+var bombs := 0         # 这一场放了几次符卡、收取了几张、最高连击、一次符卡最多抹掉几发（委托用）
+var caps := 0
+var top_combo := 0
+var top_sweep := 0
 var spirit := 0
 var afterglow_t := 0.0
 var counter_cd := 0.0
@@ -303,6 +307,7 @@ func _process(real_dt: float) -> void:
 				at[0].note("%s%s hits=%d kills=%d t=%.0fs%s" % [kind, "" if boss == null else ":" + boss.kind, hits, kills, _bt, "" if _phase_log.is_empty() else " " + "/".join(_phase_log)])
 				at[0].add_dmg(_dmg)
 			if state == "won":
+				Quest.on_battle(self)
 				G.main.battle_done({"kind": kind, "no_hit": hits == 0, "hits": hits, "earned": earned})
 			else:
 				G.main.game_over()
@@ -339,7 +344,9 @@ func pause() -> void:
 		return
 	var wid := "kyokkou" if aurora else G.weather
 	var wt: String = "" if wid == "" else "天气「%s」：%s" % [Db.WEATHER[wid][0], Db.WEATHER[wid][1]]
-	var ov := UI.Overlay.new("暂停", 178.0 + (UI.text_h(wt, G.FIELD_W - 24.0) + 6.0 if wid != "" else 0.0))
+	var q: Dictionary = G.run.get("quest", {})
+	var qt := "" if q.is_empty() else "委托：%s（%s）" % [Quest.cond(q.id, q.need), Quest.progress()]
+	var ov := UI.Overlay.new("暂停", 178.0 + (UI.text_h(qt, G.FIELD_W - 24.0) + 6.0 if qt != "" else 0.0) + (UI.text_h(wt, G.FIELD_W - 24.0) + 6.0 if wid != "" else 0.0))
 	add_child(ov)
 	_paused_ov = ov
 	ov.add_button("继续", unpause, 28.0)
@@ -350,6 +357,8 @@ func pause() -> void:
 		G.main.goto("title"))
 	if wid != "":
 		ov.add_label(wt, Color(0.7, 0.95, 1.0))
+	if qt != "":
+		ov.add_label(qt, Quest.COL)
 	ov.add_label("※ 下次从这场战斗的开头继续", Color(0.65, 0.65, 0.8))
 
 func unpause() -> void:
@@ -872,6 +881,7 @@ func freeze_bullets(sec: float) -> void:
 
 func on_graze(pos: Vector2, real := true) -> void:
 	graze_combo += 1
+	top_combo = maxi(top_combo, graze_combo)
 	fams.slash.on_graze()
 	if graze_combo == 50:
 		G.ach("combo50")
@@ -998,6 +1008,18 @@ func on_boss_phase(e) -> void:
 	if e.phase_name() != "":
 		spell_bg.declare()
 
+## 倒下了：记下倒在谁的哪张符卡（结算页用），这张也算挑战过一次
+func _fell() -> void:
+	if boss == null or boss.dead or G.bot or not G.practice.is_empty():
+		return
+	var nm: String = boss.phase_name()
+	G.run["fell"] = {"boss": boss.kind, "name": nm}
+	if nm != "":
+		var key: String = boss.kind + ":" + nm
+		var rec: Dictionary = G.meta.spells.get(key, {"try": 0, "cap": 0})
+		rec.try += 1
+		G.meta.spells[key] = rec
+
 ## 符卡收取：本阶段没被弹、没放符卡 → 额外奖励
 func _spell_result(ph: Dictionary) -> void:
 	if not G.practice.is_empty():   # 练习：只记练习次数，不算正式收取
@@ -1019,6 +1041,7 @@ func _spell_result(ph: Dictionary) -> void:
 				G.ach("timestop")
 		G.meta.spells[key] = rec
 	if ph.name != "" and phase_clean:
+		caps += 1
 		var bonus: int = 12 * G.run.chapter
 		if G.has("news"):
 			bonus += 15
@@ -1131,6 +1154,7 @@ func _apply_hit(after_window := false) -> void:
 			_wake_up()
 		else:
 			state = "lost"
+			_fell()
 			end_t = 1.8
 			banner = "满身疮痍"
 			banner_t = 1.8
@@ -1170,6 +1194,8 @@ func use_bomb() -> void:
 	Au.sfx("bomb")
 	player.invuln = maxf(player.invuln, 2.0 + 0.8 * k)
 	var n := _clear_to_points()
+	bombs += 1
+	top_sweep = maxi(top_sweep, n)
 	if G.has("camera"):
 		items.drop_coins(player.position + Vector2(0, -30), mini(n / 4, 20))
 	if G.has("watch"):

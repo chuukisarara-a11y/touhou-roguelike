@@ -95,7 +95,7 @@ func _ready() -> void:
 	cl.add_child(_fade)
 	_cl = cl
 	goto("title")
-	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest", "_perftest", "_logictest", "_dailytest", "_rewardtest", "_wxtest", "_talktest", "_playshots", "_rushtest", "_devshot"]:   # 开发用的自动测试脚本
+	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest", "_perftest", "_logictest", "_dailytest", "_rewardtest", "_wxtest", "_talktest", "_playshots", "_rushtest", "_devshot", "_questtest"]:   # 开发用的自动测试脚本
 		if OS.get_cmdline_user_args().has("--" + tn.trim_prefix("_")):
 			add_child(load("res://tools/%s.gd" % tn).new())
 
@@ -105,6 +105,11 @@ func goto(name: String, arg := {}) -> void:
 	screen = Node2D.new()
 	screen.set_script(load(SCREENS[name]))
 	screen_name = name
+	if name in ["reward", "shop", "event", "chest"] and not G.bot:   # 记下随机种子：退出重进，出现的东西和第一次一样
+		arg = arg.duplicate()
+		if not arg.has("rs"):
+			arg["rs"] = G.rng.randi()
+		G.rng.seed = arg.rs
 	if name in ["map", "battle", "reward", "shop", "event", "rest", "chest", "talk", "rush"]:
 		G.save_run(name, arg)
 	elif name == "result":
@@ -338,6 +343,8 @@ func node_done() -> void:
 		rush_next()
 		return
 	var node: Dictionary = G.run.map[G.run.pos]
+	if not node.type in ["battle", "elite", "boss"]:
+		Quest.add("nodes", 1)
 	if node.type == "boss":
 		var ch: int = G.run.chapter
 		if ch < 3 or (ch == 3 and G.run.shards >= 3):

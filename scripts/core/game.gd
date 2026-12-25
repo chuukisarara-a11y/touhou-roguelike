@@ -229,6 +229,7 @@ func new_run(ch := "reimu", asc_lv := 0, kit := 0) -> void:
 	}
 	run.map = MapGen.generate(1)
 	roll_alt()
+	Quest.roll()
 	codex(st)
 
 # ---------- 符卡连战 ----------
@@ -306,6 +307,8 @@ func new_daily(info: Dictionary) -> void:
 	daily_seed()
 	run.map = MapGen.generate(1)
 	roll_alt()
+	run.erase("quest_seen")   # 同一天的委托也固定
+	Quest.roll()
 	if rule("d_frail"):
 		run.max_hearts -= 1
 		run.hearts -= 1
@@ -430,6 +433,7 @@ func next_chapter() -> void:
 	daily_seed()
 	run.map = MapGen.generate(run.chapter)
 	roll_alt()
+	Quest.roll()
 	if run.has("daily"):
 		rng.randomize()
 

@@ -78,7 +78,8 @@ func _ready() -> void:
 	UI.backdrop(self)
 	var run: Dictionary = G.run
 	var y := h * 0.04
-	var foot := 68.0 if run.has("stats") else 38.0
+	var fp := _fell_phase()
+	var foot := (68.0 if run.has("stats") else 38.0) + (30.0 if fp >= 0 else 0.0)
 	var sc := UI.Scroll.new(Vector2(0, y + 32), Vector2(G.FIELD_W, h - y - 32 - foot))   # 文字太长时可以上下拖
 	add_child(sc)
 	var body: Label
@@ -98,7 +99,7 @@ func _ready() -> void:
 		body = UI.label(sc.content, msg, PIC_H, 12, Color(0.9, 0.9, 1.0), 10)
 	else:
 		UI.label(self, "满身疮痍", y, 24, Color(1, 0.45, 0.55))
-		body = UI.label(sc.content, "打赢了 %d 个对手，倒在了%s面前。\n下次会更顺利的。" % [run.rush.i, Db.BOSSES[run.rush.list[run.rush.i].id].name] if rush else "在%s的第 %d 层倒下了。\n下次会更顺利的。" % [G.chap(run.chapter).name, run.floor], PIC_H, 12, Color(0.9, 0.9, 1.0), 10)
+		body = UI.label(sc.content, "打赢了 %d 个对手，倒在了%s面前。\n下次会更顺利的。" % [run.rush.i, _by(Db.BOSSES[run.rush.list[run.rush.i].id].name)] if rush else ("在%s的第 %d 层倒下了。" % [G.chap(run.chapter).name, run.floor] if not run.has("fell") else "在%s倒在了%s面前。" % [G.chap(run.chapter).name, _by("")]) + "\n下次会更顺利的。", PIC_H, 12, Color(0.9, 0.9, 1.0), 10)
 	y = body.position.y + body.size.y + 10
 	var ws := []
 	for w in run.weapons:
@@ -118,7 +119,28 @@ func _ready() -> void:
 	sc.content_h = y + l.size.y + 4
 	if run.has("stats"):
 		UI.button(self, "这一局的统计", h - 64, _stats, 24.0)
+	if fp >= 0:
+		var fb: String = run.fell.boss
+		var who: String = run.char
+		UI.button(self, "练习这张符卡", h - foot + 4.0, func(): G.main.start_practice(fb, fp, who), 24.0)
 	UI.button(self, "回到标题", h - 34, func(): G.main.goto("title"), 28.0)
+
+## 倒在谁的哪张符卡面前
+func _by(who: String) -> String:
+	var f: Dictionary = G.run.get("fell", {})
+	if f.is_empty():
+		return who
+	return Db.BOSSES[f.boss].name + ("的" + f.name if f.name != "" else "")
+
+## 打倒自己的那张符卡是第几张（不是符卡就返回 -1）
+func _fell_phase() -> int:
+	var f: Dictionary = G.run.get("fell", {})
+	if win or f.get("name", "") == "":
+		return -1
+	for i in Db.BOSSES[f.boss].phases.size():
+		if Db.BOSSES[f.boss].phases[i].name == f.name:
+			return i
+	return -1
 
 ## 伤害来源的显示名（攻符、秘符以外的来源在这里起名）
 const SRC := {"bomb": "符卡", "burn": "燃烧", "orb": "灵力光球", "meteor": "流星", "wall": "御柱", "yy_return": "阴阳玉·反击", "yy_skill": "阴阳玉·鸣动", "gapshot": "黑洞·反射", "sl_six": "六根清净斩", "swave": "剑气", "coin": "铜钱", "weather": "天气「烈日」", "": "其他"}

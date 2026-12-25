@@ -11,6 +11,7 @@ const NAME := {"battle": "战斗", "elite": "精英", "event": "事件", "shop":
 var h := 356.0
 const GAP_NEED := 120
 const GAP_POS := Vector2(22, 46)
+const QUEST_POS := Vector2(20, 36)
 
 ## 第二章：擦弹够多时，地图上会出现隙间
 func gap_open() -> bool:
@@ -23,7 +24,7 @@ func _ready() -> void:
 	h = G.field_h()
 	UI.backdrop(self)
 	UI.status(self)
-	_branch_check.call_deferred()
+	_arrive.call_deferred()
 	if G.run.money >= 500:
 		G.ach("rich")
 	if G.run.skills.size() >= 6:
@@ -102,6 +103,22 @@ func _shard_info() -> void:
 	sc.content_h = th
 	ov.y += box + 4.0
 	ov.add_button("知道了", func(): ov.close())
+
+## 到地图上：先领完成的委托，再选攻符分支
+func _arrive() -> void:
+	if G.bot:
+		return
+	if not G.run.has("quest_offer"):   # 旧存档没有委托
+		Quest.roll()
+		G.save_run("map", {})
+	Quest.check()
+	if G.run.get("quest", {}).get("st", "") == "done":
+		Quest.show_claim(self, _branch_check)
+	else:
+		_branch_check()
+
+func _quest_open() -> bool:
+	return G.run.has("quest") or not G.run.get("quest_offer", []).is_empty()
 
 ## 攻符升到 Lv3：二选一的分支
 func _branch_check() -> void:
@@ -183,6 +200,10 @@ func _unhandled_input(ev: InputEvent) -> void:
 			Au.sfx("phase")
 			G.main.goto("event", {"id": "gap", "free": true})
 			return
+		if _quest_open() and ev.position.distance_to(QUEST_POS + Vector2(0, 5)) < 20.0:
+			Au.sfx("click")
+			Quest.open(self, _arrive)
+			return
 		for i in reachable():
 			if node_pos(G.run.map[i]).distance_to(ev.position) < 17.0:
 				Au.sfx("select")
@@ -199,6 +220,16 @@ func _draw() -> void:
 		draw_circle(GAP_POS, 18.0 * k, Color(0.5, 0.2, 0.8, 0.25))
 		draw_texture_rect(et, Rect2(GAP_POS - et.get_size() * k / 2.0, et.get_size() * k), false)
 		draw_string(G.font, GAP_POS + Vector2(-12, 24), "隙间", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.85, 0.6, 1.0))
+	if _quest_open():   # 委托：还没接的时候轻轻晃动
+		var q: Dictionary = G.run.get("quest", {})
+		var qt := G.tex("n_quest")
+		var qp := QUEST_POS + (Vector2(0, sin(t * 4.0) * 1.5) if q.is_empty() else Vector2.ZERO)
+		if q.is_empty():
+			draw_circle(qp, 13.0 + sin(t * 4.0), Color(1.0, 0.8, 0.4, 0.18))
+		draw_texture(qt, (qp - qt.get_size() / 2.0).round())
+		var qs := "委托" if q.is_empty() else Quest.progress()
+		var qw := G.font10.get_string_size(qs, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+		draw_string(G.font10, (QUEST_POS + Vector2(-qw / 2.0, 19)).round(), qs, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.6, 0.6, 0.7) if q.get("st", "") == "fail" else Quest.COL)
 	var m: Array = G.run.map
 	var reach := reachable()
 	for i in m.size():
@@ -229,6 +260,14 @@ func _draw() -> void:
 			draw_string(G.font10, wp, wn, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(1.0, 0.45, 0.45) if n2.wx == "hisouten" else Color(0.65, 0.92, 1.0))
 
 func bot_step() -> void:
+	Quest.check()
+	if G.run.get("quest", {}).get("st", "") == "done":
+		_bot_note("委托%s:ok" % G.run.quest.id)
+		Quest.claim()
+	elif G.run.get("quest", {}).is_empty() and not G.run.quest_offer.is_empty():
+		var qid: String = G.run.quest_offer[0]
+		Quest.accept(qid)
+		_bot_note("委托%s" % qid)
 	var pw = G.pending_branch()
 	while pw != null:
 		pw["br"] = G.rng.randi_range(0, 1)
@@ -241,7 +280,10 @@ func bot_step() -> void:
 	for i in r:
 		if G.run.map[i].type == "elite":
 			pick = i
-	var at = G.main.get_children().filter(func(c): return c.has_method("note"))
-	if not at.is_empty():
-		at[0].note("F%d:%s" % [G.run.map[pick].f + 1, G.run.map[pick].type])
+	_bot_note("F%d:%s" % [G.run.map[pick].f + 1, G.run.map[pick].type])
 	G.main.enter_node(pick)
+
+func _bot_note(s: String) -> void:
+	for c in G.main.get_children():
+		if c.has_method("note"):
+			c.note(s)
