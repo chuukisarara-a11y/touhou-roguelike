@@ -131,6 +131,7 @@ func tick(dt: float, battle) -> void:
 	var graze_r: float = battle.graze_radius()
 	var alive: bool = battle.state == "play"
 	var inv: bool = battle.player.invuln > 0.0
+	var phr: float = battle.player.hit_r()
 	for v in vanish:
 		v[3] += dt
 	vanish = vanish.filter(func(v): return v[3] < 0.25)
@@ -186,7 +187,7 @@ func tick(dt: float, battle) -> void:
 		if not alive:
 			continue
 		var d2: float = b.pos.distance_squared_to(pp)
-		var hr: float = b.r + Player.HIT_RADIUS
+		var hr: float = b.r + phr
 		if inv:   # 无敌期间：碰到自机的子弹被擦掉
 			if d2 < (b.r + 9.0) * (b.r + 9.0):
 				b.dead = true
@@ -237,7 +238,7 @@ func _tick_lasers(dt: float, battle, pp: Vector2, graze_r: float, alive: bool) -
 		var along: float = clampf(rel.dot(dir), 0.0, l.length)
 		var dist: float = (rel - dir * along).length()
 		var half: float = l.cur_w() * 0.35
-		if dist < half + Player.HIT_RADIUS:
+		if dist < half + battle.player.hit_r():
 			battle.player_hit()
 		elif dist < half + graze_r:
 			l.graze_cd -= dt

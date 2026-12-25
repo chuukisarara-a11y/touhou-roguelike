@@ -49,6 +49,7 @@ class Enemy:
 	var split_lv := 0
 	var vel := Vector2.ZERO
 	var stun_t := 0.0     # 被封印札定住
+	var stick := 0        # 贴符爆破：身上贴着的符札
 	var frost := 0        # 冰冻层数（满 5 层冻住）
 	var frozen_t := 0.0
 	var fire_chain := false   # 被爆炸点燃的（没有「不死鸟」时不再连锁）

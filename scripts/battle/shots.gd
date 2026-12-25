@@ -38,6 +38,7 @@ class Shot:
 	var age := 0.0
 	var life := 3.0
 	var back := false     # 神枪·必中：飞到尽头后折返一次
+	var aim = null        # 指定追踪的敌人
 	var twin := 0         # 秘封双星：1 = 莲子，2 = 梅莉
 	var cut := 0          # 破魔矢：还能击碎几发敌弹
 	var hit_ids := {}
@@ -98,7 +99,7 @@ func tick(dt: float, battle) -> void:
 			s.dead = true
 			continue
 		if s.homing > 0.0:
-			var target = _nearest(s.pos, enemies)
+			var target = s.aim if s.aim != null and not s.aim.dead and not s.aim.gone and not s.hit_ids.has(s.aim.id) else _nearest(s.pos, enemies)
 			if target != null:
 				var diff := wrapf((target.pos - s.pos).angle() - s.vel.angle(), -PI, PI)
 				var turn: float = (s.homing + s.age * 8.0) * dt
@@ -227,6 +228,9 @@ func _on_hit(s: Shot, e, battle) -> void:
 		battle.fams.on_bat_hit(d, s.vamp)
 	if s.crit and G.has("mn_eye"):
 		battle.fams.moon_eye(e.pos)
+	if s.crit and G.has("mn_full"):
+		battle.fams.moon_pillar(e.pos.x)
+		battle.dmg_src = s.src
 	if s.twin > 0:
 		if e.twin_who != 0 and e.twin_who != s.twin and battle.t_now - e.twin_t < 0.8:   # 两人交汇
 			d *= 2.0 if G.has("h_string") else 1.5
@@ -245,7 +249,21 @@ func _on_hit(s: Shot, e, battle) -> void:
 	if s.clear_r > 0.0:
 		battle.bullets.clear_near(e.pos, s.clear_r, battle.fx)
 	if G.has_fam("amulet") and G.has("am_seal") and s.kind == "amulet":
-		battle.on_graze(s.pos)
+		battle.on_graze(s.pos, false)
+	if G.has("am_stick") and Db.WEAPONS.get(s.src, {}).get("fam", "") == "amulet":
+		e.stick += 1
+		if e.stick >= 25:   # 贴符爆破
+			e.stick = 0
+			battle.dmg_src = "am_stick"
+			for o in battle.enemies.list:
+				if not o.dead and o.pos.distance_to(e.pos) < 40.0 + o.radius:
+					o.hurt(110.0 * G.dmg_mult(), battle)
+			battle.bullets.clear_near(e.pos, 44.0, battle.fx)
+			battle.fx.burst(e.pos, Color(1, 0.85, 0.7), 22, 40.0)
+			Au.sfx("bomb", -10.0)
+			battle.dmg_src = s.src
+			if e.dead:
+				return
 	if s.rift:
 		battle.fams.on_rift_hit()
 	if s.pen and (e.armor or (e.mech == "shield" and e.shield_n > 0)):
@@ -309,6 +327,20 @@ func _draw() -> void:
 			draw_rect(Rect2(pc.x - lay[0] / 2.0, -10, lay[0], fh + 20), lay[1])
 			draw_rect(Rect2(-10, pc.y - lay[0] / 2.0, G.FIELD_W + 20, lay[0]), lay[1])
 		draw_circle(pc, cw * 0.75, Color(1, 0.9, 0.92, 0.9))
+	for bl in battle.balls:   # 阴阳飞鸟井
+		var bt := G.tex("yinyang")
+		draw_set_transform(bl[0], bl[2] * 9.0, Vector2.ONE)
+		draw_texture_rect(bt, Rect2(-17, -17, 34, 34), false)
+	draw_set_transform(Vector2.ZERO)
+	if battle.ward_t > 0.0:   # 八方鬼缚阵：两个错开的方形结界
+		var wa: float = minf(1.0, battle.ward_t * 3.0)
+		draw_circle(battle.ward_pos, battle.WARD_R, Color(1, 0.3, 0.35, 0.14 * wa))
+		for q in 2:
+			var pts := PackedVector2Array()
+			for i in 5:
+				pts.append(battle.ward_pos + Vector2.from_angle(battle.ward_t * (1.2 if q else -1.2) + q * PI / 4.0 + i * PI / 2.0) * battle.WARD_R)
+			draw_polyline(pts, Color(1, 0.55, 0.5, 0.9 * wa), 1.5)
+		draw_arc(battle.ward_pos, battle.WARD_R, 0, TAU, 40, Color(1, 0.8, 0.7, 0.6 * wa), 1.0)
 	if G.run.char == "renko" and battle.state != "lost":   # 梅莉，以及列车、轨道、照片
 		for rl in battle.rails:
 			var ra := minf(1.0, rl[1])

@@ -40,6 +40,10 @@ func _ready() -> void:
 	for w in G.run.weapons:
 		w.cd = 0.0
 
+## 判定点半径（「飞行的程度」：快速移动时减半）
+func hit_r() -> float:
+	return HIT_RADIUS * (0.5 if speed_s > 60.0 and G.has("b_fly") else 1.0)
+
 func graze_radius() -> float:
 	return GRAZE_RADIUS * (1.5 if G.has("gohei") else 1.0) * (2.0 if G.has("razor") else 1.0) * (1.5 if (G.has("slow_graze") and G.focus_on) else 1.0)
 

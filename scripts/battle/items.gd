@@ -54,6 +54,7 @@ func tick(dt: float, battle) -> void:
 			G.run.money += v
 			Au.sfx("coin", -4.0)
 			battle.earned += v
+			battle.on_coin()
 		elif it[2] == "got_power":
 			battle.on_power()
 		elif it[2] == "got_point":

@@ -62,6 +62,10 @@ var patches := []     # 燃烧路线：[pos, life]
 var patch_cd := 0.0
 # 月
 var luck := 0
+var beam_cd := 0.0    # 月光柱
+# 符札：护身灵符环绕的张数
+var am_ring := 0
+var guard_cds := []   # 使魔挡弹冷却
 
 ## 持续输出的攻符没有「射速」可以减半，一击必杀改为伤害减半（和其他攻符一样净 +20%）
 func mult() -> float:
@@ -141,6 +145,8 @@ func tick(dt: float) -> void:
 				{"pierce": 99 if G.br("star_tail") == 0 else 2, "life": 5.0 if G.br("star_tail") == 0 else 2.6, "homing": 0.9 if G.br("star_tail") == 1 else 0.0, "radius": 5.0 if big else 4.0, "src": "star_tail"})
 	# 使魔
 	_tick_familiars(dt, play)
+	_tick_ring()
+	beam_cd -= dt
 	# 御柱：墙
 	_tick_walls(dt, play)
 	# 境界裂隙：黑洞
@@ -413,6 +419,7 @@ func _tick_familiars(dt: float, play: bool) -> void:
 		Au.sfx("select", -4.0)
 		if G.has("fm_home"):
 			b.bullets.clear_near(p.position, 42.0, b.fx)
+	_tick_wires(dt, n)
 	# 射击
 	while fam_cds.size() < n:
 		fam_cds.append(randf() * 0.3)
@@ -442,6 +449,55 @@ func _tick_familiars(dt: float, play: bool) -> void:
 			var dir: Vector2 = Vector2.UP if tg == null else (tg.pos - fp).normalized()
 			b.shots.spawn("amulet", fp, dir * 200.0, m * 0.8, {"homing": 7.0, "rot": true})
 			fam_cds[i] = 0.4 / (2.0 if G.has("puppeteer") else 1.0)
+
+## 使魔挡弹、魔力之线
+func _tick_wires(dt: float, n: int) -> void:
+	var p: Player = b.player
+	while guard_cds.size() < n:
+		guard_cds.append(0.0)
+	var guard := G.has("fm_guard")
+	var wire := G.has("fm_wire")
+	if not guard and not wire:
+		return
+	for i in mini(n, p.fams.size()):
+		guard_cds[i] -= dt
+		var fp: Vector2 = p.fams[i][0]
+		var v: Vector2 = fp - p.position
+		var ln := maxf(v.length(), 1.0)
+		for bl in b.bullets.list:
+			if bl.dead:
+				continue
+			if guard and guard_cds[i] <= 0.0 and bl.pos.distance_squared_to(fp) < 8.0 * 8.0:
+				guard_cds[i] = 0.8
+				bl.dead = true
+				b.bullets._van(bl)
+			elif wire and _seg(bl.pos, p.position, v, ln) < 2.5 and bl.pos.distance_squared_to(p.position) > 100.0:
+				bl.dead = true
+				b.bullets._van(bl)
+		if wire:
+			b.dmg_src = "fm_wire"
+			for en in b.enemies.list:
+				if not en.dead and _seg(en.pos, p.position, v, ln) < en.radius + 3.0:
+					en.hurt(55.0 * mult() * dt, b)
+
+## 点到线段（起点 o，方向 v，长 ln）的距离
+func _seg(q: Vector2, o: Vector2, v: Vector2, ln: float) -> float:
+	var k := clampf((q - o).dot(v) / (ln * ln), 0.0, 1.0)
+	return q.distance_to(o + v * k)
+
+## 护身灵符：环绕的符札各挡一发
+func _tick_ring() -> void:
+	if am_ring <= 0:
+		return
+	for i in am_ring:
+		var q: Vector2 = b.player.position + Vector2.from_angle(t * 3.0 + TAU * i / 8.0) * 15.0
+		for bl in b.bullets.list:
+			if not bl.dead and bl.pos.distance_squared_to(q) < (bl.r + 4.5) * (bl.r + 4.5):
+				bl.dead = true
+				b.bullets._van(bl)
+				b.fx.spark(q, Color(1, 0.8, 0.7))
+				am_ring -= 1
+				return
 
 func on_bomb(k: int) -> void:
 	var p: Player = b.player
@@ -728,9 +784,22 @@ func _tick_fire(dt: float) -> void:
 # ---------------------------------------------------------------- 月
 func on_moon(crit: bool) -> void:
 	if crit:
-		luck = mini(luck + 1, 5 + (3 if G.has("mn_epic") else 0))
+		luck = mini(luck + 1, luck_max())
 	else:
-		luck = 0
+		luck = maxi(0, luck - 1) if G.has("mn_tide") else 0
+
+func luck_max() -> int:
+	return 5 + (3 if G.has("mn_epic") else 0)
+
+## 月光柱：贯穿敌人所在的整列
+func moon_pillar(x: float) -> void:
+	if beam_cd > 0.0 or luck < luck_max():
+		return
+	beam_cd = 1.5
+	b.shots.src = "mn_full"
+	beam(Vector2(x, b.field_h + 10.0), -PI / 2.0, 16.0, 60.0 * mult(), Color(1.0, 0.9, 0.6), false, false, b.field_h + 20.0)
+	b.shots.src = ""
+	Au.sfx("phase", -12.0)
 
 ## 狂气之瞳：暴击时附近敌弹被扰乱、偏向两侧
 func moon_eye(pos: Vector2) -> void:
@@ -774,6 +843,16 @@ func _draw() -> void:
 		var a3: float = clampf(pt[1] / 0.5, 0.0, 1.0)
 		draw_circle(pt[0], 5.0 + sin(t * 20.0 + pt[0].x) * 1.2, Color(1, 0.45, 0.15, 0.45 * a3))
 		draw_circle(pt[0], 2.5, Color(1, 0.85, 0.4, 0.7 * a3))
+	if am_ring > 0:   # 护身灵符
+		var at := G.tex("amulet")
+		for k in am_ring:
+			var ang := t * 3.0 + TAU * k / 8.0
+			draw_set_transform(b.player.position + Vector2.from_angle(ang) * 15.0, ang + PI / 2.0, Vector2.ONE)
+			draw_texture(at, -at.get_size() / 2.0)
+		draw_set_transform(Vector2.ZERO)
+	if G.has("fm_wire") and G.familiar_count() > 0:   # 魔力之线
+		for fm in b.player.fams.slice(0, G.familiar_count()):
+			draw_line(b.player.position, fm[0], Color(0.75, 0.85, 1.0, 0.55 + 0.25 * sin(t * 9.0)), 1.0)
 	var mr := mist_radius()
 	if mr > 0.0:   # 冰雾
 		draw_circle(b.player.position, mr, Color(0.7, 0.9, 1.0, 0.08))

@@ -74,6 +74,12 @@ var dream_snap := {}    # 梦醒时分：开战时的整局状态
 var ring_cd := 0.0      # 背水火环
 var rose := false       # 「蓬莱人形」本场的免费重生是否用过
 var wing_cd := 0.0
+var kick_cd := 3.0      # 阴阳飞鸟井
+var balls := []         # 踢出去的大阴阳玉：[位置, 已命中, 年龄]
+var ward_t := 0.0       # 八方鬼缚阵剩余秒数
+var ward_cd := 0.0
+var ward_pos := Vector2.ZERO
+var sense_cd := 0.0     # 巫女的直觉
 var cross_t := 0.0      # 蕾米莉亚的符卡：十字光柱剩余时间
 var cross_w := 0.0
 var cross_dps := 0.0
@@ -229,6 +235,8 @@ func _process(real_dt: float) -> void:
 		_tick_spark(dt)
 	if cross_t > 0.0:
 		_tick_cross(dt)
+	if G.run.char == "reimu":
+		_tick_reimu(dt)
 	if G.run.char == "remilia":
 		_tick_remilia(dt)
 	t_now += dt
@@ -656,6 +664,65 @@ func _tick_cross(dt: float) -> void:
 	player.invuln = maxf(player.invuln, 0.3)
 	shake = maxf(shake, 0.05)
 
+## 灵梦的专属秘符：踢阴阳玉、鬼缚阵、直觉
+const WARD_R := 46.0
+func _tick_reimu(dt: float) -> void:
+	var pp := player.position
+	for bl in balls:
+		bl[2] += dt
+		bl[0] += Vector2(0, -150.0) * dt
+		dmg_src = "b_kick"
+		for en in enemies.list:
+			if not en.dead and not bl[1].has(en.id) and en.pos.distance_to(bl[0]) < 17.0 + en.radius:
+				bl[1][en.id] = true
+				en.hurt(110.0 * G.dmg_mult(), self)
+				fx.burst(en.pos, Color(1, 0.6, 0.6), 16, 30.0)
+				shake = maxf(shake, 0.08)
+		for k in bullets.list:
+			if not k.dead and k.pos.distance_squared_to(bl[0]) < 19.0 * 19.0:
+				k.dead = true
+				bullets._van(k)
+	balls = balls.filter(func(x): return x[0].y > -24.0)
+	if ward_t > 0.0:
+		ward_t -= dt
+		dmg_src = "b_ward"
+		for en in enemies.list:
+			if not en.dead and en.pos.distance_to(ward_pos) < WARD_R + en.radius:
+				en.hurt(130.0 * G.dmg_mult() * dt, self)
+		bullets.clear_near(ward_pos, WARD_R, fx)
+	if state != "play":
+		return
+	if G.has("b_kick"):
+		kick_cd -= dt
+		if kick_cd <= 0.0 and enemies.alive() > 0:
+			kick_cd = 6.0
+			balls.append([pp + Vector2(0, -14), {}, 0.0])
+			Au.sfx("hit", 0.0, 0.0, 0.6)
+			fx.burst(pp + Vector2(0, -10), Color(1, 0.7, 0.7), 10, 20.0)
+	ward_cd -= dt
+	if G.has("b_ward") and ward_cd <= 0.0 and player.focus_t >= 3.0:
+		ward_cd = 12.0
+		ward_t = 2.0
+		ward_pos = pp
+		fx.burst(pp, Color(1, 0.5, 0.5), 24, WARD_R)
+		Au.sfx("phase", -6.0)
+	sense_cd -= dt
+	if G.has("b_sense") and sense_cd <= 0.0 and player.invuln <= 0.0:
+		for k in bullets.list:
+			if not k.dead and k.pos.distance_squared_to(pp) < 12.0 * 12.0 and (pp - k.pos).dot(k.vel) > 0.0:
+				sense_cd = 9.0
+				bullet_slow_t = maxf(bullet_slow_t, 1.2)
+				fx.text(pp + Vector2(0, -18), "！", Color(1, 0.9, 0.5))
+				Au.sfx("graze", 0.0, 0.0, 0.6)
+				break
+
+## 捡到钱
+func on_coin() -> void:
+	if G.has("b_coin") and state == "play":
+		var tg = shots.nearest(player.position, enemies.list)
+		var dir: Vector2 = Vector2.UP if tg == null else (tg.pos - player.position).normalized()
+		shots.spawn("coin", player.position, dir * 280.0, 24.0 * G.dmg_mult(), {"pierce": 99, "radius": 5.0, "src": "b_coin"})
+
 ## 蕾米莉亚的专属秘符：冷却、满月、大卫之星
 func _tick_remilia(dt: float) -> void:
 	walk_cd -= dt
@@ -760,16 +827,18 @@ func drop_coins_scaled(pos: Vector2, n: int) -> void:
 	if k > 0:
 		items.drop_coins(pos, k)
 
-## 擦弹：连击越高充能越快；「御札返し」会顺手反击
-func on_graze(pos: Vector2) -> void:
+## 擦弹：连击越高充能越快；「灵札回敬」会顺手反击
+## real = false：只涨连击（博丽结界），不充能、不算擦弹次数
+func on_graze(pos: Vector2, real := true) -> void:
 	graze_combo += 1
 	if graze_combo == 50:
 		G.ach("combo50")
 	elif graze_combo == 100:
 		G.ach("combo100")
 	combo_t = 0.8 * (2.0 if G.has("focus") else 1.0)
-	grazes += 1
-	G.run.grazes_ch += 1
+	if real:
+		grazes += 1
+		G.run.grazes_ch += 1
 	if G.has("r_lance") and graze_combo % 20 == 0:
 		shots.spawn("gungnir", player.position, Vector2(0, -300.0), 40.0 * G.dmg_mult(), {"homing": 6.0, "pierce": 99, "rot": true, "radius": 6.0, "src": "r_lance"})
 	if G.has("h_photo") and graze_combo % 15 == 0:
@@ -777,11 +846,18 @@ func on_graze(pos: Vector2) -> void:
 	if G.has("k_feather") and graze_combo % 10 == 0:
 		for i in 2:
 			shots.spawn("fire", player.position, Vector2((i * 2 - 1) * 120.0, -150.0), 13.0 * G.dmg_mult(), {"burn": 10.0 * G.dmg_mult(), "homing": 9.0, "rot": true, "src": "k_feather"})
-	if G.has("graze_coin") and grazes % 15 == 0:
-		items.drop_coins(pos, 1)
+	if G.has("b_burst") and graze_combo % 15 == 0:
+		for i in 8:
+			shots.spawn("amulet", player.position, Vector2.from_angle(TAU * i / 8.0) * 190.0, 9.0 * G.dmg_mult(), {"homing": 8.0, "rot": true, "src": "b_burst"})
 	if G.has("graze_shield") and graze_combo % 30 == 0:
 		bullets.clear_near(player.position, 55.0, fx)
 		fx.burst(player.position, Color(0.8, 1.0, 1.0), 16, 55.0)
+	if G.has("am_orbit") and G.has_fam("amulet") and graze_combo % 20 == 0:
+		fams.am_ring = mini(8, fams.am_ring + 2)
+	if not real:
+		return
+	if G.has("graze_coin") and grazes % 15 == 0:
+		items.drop_coins(pos, 1)
 	if G.has("reflect"):
 		var tg = shots.nearest(pos, enemies.list)
 		var dir: Vector2 = Vector2.UP if tg == null else (tg.pos - pos).normalized()
@@ -1086,8 +1162,14 @@ func use_bomb() -> void:
 	if G.has("burst_free") and randf() < 0.25:
 		add_bomb(1.0)
 		fx.text(player.position + Vector2(0, -36), "二重结界！", Color(1, 0.8, 0.9))
+	var top = null
+	if G.has("b_gather"):   # 梦想封印·集：盯住体力最高的敌人
+		dmg *= 1.4
+		for en in enemies.list:
+			if not en.dead and (top == null or en.hp > top.hp):
+				top = en
 	for i in orbs:
-		shots.spawn("orb", player.position, Vector2.from_angle(TAU * i / orbs) * (150.0 + 20.0 * k), dmg, {"homing": 7.0, "pierce": 2 + k, "radius": 6.0 + k, "life": 3.5 + k * 0.5})
+		shots.spawn("orb", player.position, Vector2.from_angle(TAU * i / orbs) * (150.0 + 20.0 * k), dmg, {"homing": 7.0, "pierce": 2 + k, "radius": 6.0 + k, "life": 3.5 + k * 0.5, "aim": top, "clear_r": 34.0 if G.has("b_scatter") else 0.0, "src": "bomb"})
 	if k >= 3:
 		bullet_slow_t = maxf(bullet_slow_t, 2.5)
 	fx.burst(player.position, Color(1, 0.5, 0.6), 20 + 15 * k, 40.0 + 25.0 * k)
