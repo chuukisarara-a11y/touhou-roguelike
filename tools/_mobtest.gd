@@ -29,7 +29,7 @@ func _ready() -> void:
 			tag = p[0] + p[1]
 			b.pending.clear()
 			var i := 0
-			var rt: Dictionary = Db.CHARS[p[0]].route.get(int(p[1]), Db.CHAPTERS[int(p[1])])   # 第三、四章看 mobs2
+			var rt: Dictionary = Db.CHAPTERS[int(p[1])].merged(Db.CHARS[p[0]].route.get(int(p[1]), {}), true)   # 有第二组就看第二组
 			for m in rt.get("mobs2", rt.mobs):
 				for k in 2:
 					b.pending.append(Waves._hover(m, 0.1 * i, 35.0 + (i % 4) * 43.0, 60.0 + (i / 4) * 40.0, 20.0))
