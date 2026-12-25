@@ -42,14 +42,14 @@ static func _section(sc: UI.Scroll, ov: UI.Overlay, title: String, items: Array,
 		var kind: String = items[i][0]
 		var id: String = items[i][1]
 		var cx := 6 + (i % 4) * 47
-		var cy := y + (i / 4) * 82
+		var cy := y + (i / 4) * 86
 		var c := UI.Card.new(kind, id, Vector2(36, 48))
 		c.position = Vector2(cx + 4, cy)
 		sc.content.add_child(c)
 		var nl := UI.label(sc.content, item_name(kind, id), cy + 50, 12, Color(0.92, 0.9, 1.0), cx - 1, 46)
 		UI.fit(nl, 14.0)
 		sc.add_tap(Rect2(cx, cy, 46, 78), func(): detail(ov, kind, id))
-	return y + ceilf(items.size() / 4.0) * 82 + 2
+	return y + ceilf(items.size() / 4.0) * 86 + 2
 
 static func item_name(kind: String, id: String) -> String:
 	if kind == "weapon":

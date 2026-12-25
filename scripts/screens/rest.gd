@@ -27,7 +27,57 @@ func _ready() -> void:
 	UI.set_disabled(b2, _used() or G.upgradable().is_empty())
 	var b3 := UI.button(self, "遗忘一张秘符（不占用休息）", 202, _pick_forget, 24.0)
 	UI.set_disabled(b3, G.run.skills.is_empty())
-	UI.button(self, "离开", 230, func(): G.main.node_done(), 24.0)
+	var price := _omikuji_price()
+	var b4 := UI.button(self, "投赛钱求签（%d 钱）" % price, 230, _omikuji, 24.0)
+	UI.set_disabled(b4, G.run.money < price)
+	UI.button(self, "离开", 258, func(): G.main.node_done(), 24.0)
+
+## 求签：每座神社从 50 钱起，每求一次翻倍；全是好签，不占用休息
+func _omikuji_price() -> int:
+	var om: Array = G.run.get("omikuji", [-1, 0])
+	return 50 * int(pow(2, om[1])) if int(om[0]) == _key() else 50
+
+func draw_lot() -> Array:   # [签, 签文, 效果, 图标]
+	var om: Array = G.run.get("omikuji", [-1, 0])
+	G.run.money -= _omikuji_price()
+	G.run["omikuji"] = [_key(), (int(om[1]) if int(om[0]) == _key() else 0) + 1]
+	var r := G.rng.randf()
+	if r < 0.15:
+		var rid := G.roll_relic()
+		if rid != "":
+			G.add_relic(rid)
+			return ["大吉", "失物会回来，等的人也会来。", "获得宝具「%s」：%s" % [Db.RELICS[rid].name, Db.RELICS[rid].desc], ["relic", rid]]
+	if r < 0.5:
+		G.run.shield += 2
+		return ["中吉", "远行无碍，夜路有灯。", "护身结界：抵挡接下来 2 次被弹", ["util", "盾"]]
+	if r < 0.75 and G.run.hearts < G.run.max_hearts:
+		G.heal(1)
+		return ["小吉", "喝口热茶，歇一歇再走。", "回复 1 心", ["util", "心"]]
+	if G.run.bomb < G.bomb_max():
+		G.fill_bomb()
+		return ["吉", "该出手时，不要犹豫。", "符卡槽充满", ["util", "符"]]
+	G.run.shield += 1
+	return ["末吉", "小心脚下，也小心头顶。", "护身结界：抵挡接下来 1 次被弹", ["util", "盾"]]
+
+func _omikuji() -> void:
+	if G.run.money < _omikuji_price():
+		return
+	var lot := draw_lot()
+	G.save_run("rest", {})   # 签已经抽了，中途退出也不能重抽
+	Au.sfx("coin")
+	var ov := UI.Overlay.new("", 100.0 + 24.0 + UI.text_h(lot[2], G.FIELD_W - 24.0) + 72.0)
+	add_child(ov)
+	var c := UI.Card.new(lot[3][0], lot[3][1], Vector2(66, 88))
+	c.position = Vector2((G.FIELD_W - 66) / 2.0, 8)
+	ov.panel.add_child(c)
+	ov.y = 100
+	UI.label(ov.panel, "御神签 · " + lot[0], ov.y, 12, Color(1, 0.8, 0.5))
+	ov.y += 18
+	ov.add_label("「%s」" % lot[1], Color(1, 0.75, 0.85))
+	ov.add_label(lot[2])
+	ov.add_button("收下", func():
+		ov.close()
+		G.main.goto("rest"), 24.0)
 
 func _pick_upgrade() -> void:
 	var ups := G.upgradable()
@@ -61,4 +111,6 @@ func bot_step() -> void:
 			G.heal(2)
 		elif not G.upgradable().is_empty():
 			G.upgradable()[0].lv += 1
+	while G.run.money >= _omikuji_price() and G.run.money >= 100:
+		draw_lot()
 	G.main.node_done()

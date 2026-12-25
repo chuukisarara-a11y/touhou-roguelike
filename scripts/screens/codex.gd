@@ -54,7 +54,7 @@ func _ach(sc: UI.Scroll) -> void:
 	for id in Db.ACH:
 		if G.meta.ach.get(id, false):
 			n += 1
-	var l := UI.label(sc.content, "已达成 %d / %d　　累计击破 %d　收取符卡 %d" % [n, Db.ACH.size(), G.meta.kills, G.meta.caps], 0, 10, Color(0.75, 0.72, 0.95))
+	var l := UI.label(sc.content, "达成 %d/%d　击破 %d　收取符卡 %d" % [n, Db.ACH.size(), G.meta.kills, G.meta.caps], 0, 10, Color(0.75, 0.72, 0.95))
 	var y := 16.0
 	for id in Db.ACH:
 		var done: bool = G.meta.ach.get(id, false)
@@ -74,7 +74,7 @@ func _cards(sc: UI.Scroll, groups: Array) -> void:
 			var id: String = ids[i]
 			var got: bool = G.meta.codex.get(id, false)
 			var cx := 8 + (i % 4) * 47
-			var cy := y + (i / 4) * 80
+			var cy := y + (i / 4) * 86
 			var c := UI.Card.new(kind, id, Vector2(36, 48))
 			c.position = Vector2(cx + 4, cy)
 			c.modulate = Color.WHITE if got else Color(0.12, 0.12, 0.16)
@@ -83,7 +83,7 @@ func _cards(sc: UI.Scroll, groups: Array) -> void:
 			UI.fit(nl, 26.0)
 			if got:
 				sc.add_tap(Rect2(cx, cy, 46, 78), func(): Bag.detail(self, kind, id))
-		y += ceilf(ids.size() / 4.0) * 80 + 6
+		y += ceilf(ids.size() / 4.0) * 86 + 4
 	sc.content_h = y
 
 func _spells(sc: UI.Scroll) -> void:
@@ -100,7 +100,7 @@ func _spells(sc: UI.Scroll) -> void:
 			if rec.get("cap", 0) > 0:
 				got += 1
 			rows.append([Db.BOSSES[kind].name, ph.name, rec, kind, Db.BOSSES[kind].phases.find(ph)])
-	UI.label(sc.content, "已收取 %d / %d　　点一张符卡可以单独练习" % [got, tot], 0, 10, Color(0.75, 0.72, 0.95))
+	UI.label(sc.content, "收取 %d/%d　点符卡可以单独练习" % [got, tot], 0, 10, Color(0.75, 0.72, 0.95))
 	y = 16.0
 	for r in rows:
 		var rec: Dictionary = r[2]

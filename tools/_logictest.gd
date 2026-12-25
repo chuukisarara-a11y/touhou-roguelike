@@ -48,6 +48,19 @@ func _run() -> void:
 	ok(G.run.max_weapons == 4, "魔力全开时买第五栏 %d" % G.run.max_weapons)
 	G.remove_skill("m_power")
 	ok(G.run.max_weapons == 5, "再遗忘 %d" % G.run.max_weapons)
+	# 神社求签：价格翻倍、钱扣对、每次都有好处、换神社价格重置
+	G.new_run("reimu")
+	G.main.goto("rest")
+	for i in 40:
+		G.run["omikuji"] = [-1, 0]
+		G.run.money = 150
+		G.run.bomb = 0.0
+		G.run.hearts = 3
+		var before := [G.run.shield, G.run.relics.size(), G.run.hearts, G.run.bomb]
+		var lot: Array = G.main.screen.draw_lot()
+		ok(G.run.money == 100, "求签扣 50 钱")
+		ok(G.main.screen._omikuji_price() == 100, "第二签 100 钱")
+		ok(before != [G.run.shield, G.run.relics.size(), G.run.hearts, G.run.bomb], "求签没有好处 %s" % lot[0])
 	# 精英：同一章连打两场不重复
 	for ch in Db.CHARS:
 		for c in [1, 2, 3]:

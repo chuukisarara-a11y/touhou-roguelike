@@ -46,6 +46,11 @@ func _ready() -> void:
 		[0.5, func(): snap("shop_up"); G.main.goto("rest")],
 		[0.7, func():
 			snap("rest")
+			G.run.money = 500
+			G.main.goto("rest")
+			G.main.screen._omikuji()],
+		[0.6, func():
+			snap("lot")
 			G.main.goto("reward", {"kind": "battle", "no_hit": false, "earned": 20})],
 		[0.8, func(): snap("reward"); G.main.goto("map")],
 		[0.5, func(): G.main.goto("battle", {"kind": "battle"})],
