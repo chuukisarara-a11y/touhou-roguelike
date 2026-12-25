@@ -247,6 +247,20 @@ static func backdrop(parent: Node) -> Background:
 	bg.show_behind_parent = true
 	return bg
 
+## 左上角的心、护身结界层数、妹红剩余重生次数；数量多时自动收窄，不压住中间的文字
+static func draw_life(ci: CanvasItem) -> void:
+	var run: Dictionary = G.run
+	var sh: int = run.get("shield", 0)
+	var reb: int = run.get("rebirth", 0)
+	var n: int = run.max_hearts + sh + reb
+	var step := minf(10.0, 70.0 / maxf(n, 1.0))
+	for i in run.max_hearts:
+		ci.draw_texture(G.tex("heart") if i < run.hearts else G.tex("heart_empty"), Vector2(4 + i * step, 4))
+	for i in sh:
+		ci.draw_arc(Vector2(9 + (run.max_hearts + i) * step, 8), 3.5, 0, TAU, 14, Color(0.55, 0.9, 1.0), 1.5)
+	for i in reb:
+		ci.draw_texture(G.tex("fire"), Vector2(6 + (run.max_hearts + sh + i) * step, 3))
+
 static func status(parent: Node) -> Status:
 	var s := Status.new()
 	parent.add_child(s)
@@ -259,12 +273,7 @@ class Status extends Node2D:
 	func _draw() -> void:
 		if G.run.is_empty():
 			return
-		var h := G.tex("heart")
-		var he := G.tex("heart_empty")
-		for i in G.run.max_hearts:
-			draw_texture(h if i < G.run.hearts else he, Vector2(4 + i * 10, 4))
-		for i in G.run.get("rebirth", 0):   # 妹红剩余的重生次数
-			draw_texture(G.tex("fire"), Vector2(7 + (G.run.max_hearts + i) * 10, 3))
+		UI.draw_life(self)
 		draw_texture(G.tex("coin"), Vector2(G.FIELD_W - 62, 6))
 		draw_string(G.font, Vector2(G.FIELD_W - 54, 15), str(G.run.money), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 0.9, 0.5))
 

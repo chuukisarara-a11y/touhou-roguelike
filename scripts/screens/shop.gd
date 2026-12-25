@@ -55,7 +55,7 @@ func _stock() -> void:
 			"up": price = 60 if G.weapon(c.id).lv == 1 else 90
 			"skill": price = [70, 110, 160][Db.SKILLS[c.id].rar]
 		_add(0, ["skill" if c.kind == "skill" else "weapon", c.id], txt[0], txt[1], int(price * disc), func(): G.apply_card(c))
-	var pool := Db.SKILLS.keys().filter(func(k): return not G.has(k) and not items.any(func(it): return it.card[1] == k))
+	var pool := Db.SKILLS.keys().filter(func(k): return not G.has(k) and G.skill_ok(k) and (not Db.SKILLS[k].has("fam") or G.has_fam(Db.SKILLS[k].fam)) and not items.any(func(it): return it.card[1] == k))   # 不卖别的角色的专属秘符，也不卖用不上的系列秘符
 	if not pool.is_empty():
 		var sid: String = pool[G._weighted(pool.map(func(k): return [6.0, 3.0, 1.2][Db.SKILLS[k].rar]))]
 		var sd: Dictionary = Db.SKILLS[sid]
@@ -82,8 +82,8 @@ func _stock() -> void:
 	_add(3, ["util", "晶"], "灵力结晶", "伤害永久 +10%（每买一次涨价 50）", int((150 + 50 * run.power) * disc), func(): run.power += 1)
 	if run.max_skills < 8:
 		_add(3, ["util", "秘"], "秘符栏位 +1", "可以多带一张秘符（最多 8 张）", int(160 * disc), func(): run.max_skills += 1)
-	if run.max_weapons < 5:
-		_add(3, ["util", "攻"], "第五个攻符栏位", "可以多带一张攻符", int(300 * disc), func(): run.max_weapons = 5)
+	if run.max_weapons + (1 if G.has("m_power") else 0) < 5:
+		_add(3, ["util", "攻"], "第五个攻符栏位", "可以多带一张攻符", int(300 * disc), func(): run.max_weapons += 1)
 
 func _why_not(it: Dictionary) -> String:
 	if it.sold:

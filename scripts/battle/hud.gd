@@ -31,15 +31,7 @@ func _draw() -> void:
 		var slide := pow(k, 3.0) * 60.0 - pow(1.0 - k, 6.0) * 40.0
 		draw_rect(Rect2(0, 78, G.FIELD_W, sz.y - 36), Color(0.1, 0.06, 0.2, 0.45 * a))
 		draw_texture_rect(cutin_tex, Rect2(G.FIELD_W - sz.x - 4 + slide, 50, sz.x, sz.y), false, Color(1, 1, 1, a))
-	var h := G.tex("heart")
-	var he := G.tex("heart_empty")
-	for i in run.max_hearts:
-		draw_texture(h if i < run.hearts else he, Vector2(4 + i * 10, 4))
-	for i in run.shield:   # 护身结界的层数
-		draw_arc(Vector2(10 + (run.max_hearts + i) * 10, 8), 3.5, 0, TAU, 14, Color(0.55, 0.9, 1.0), 1.5)
-	var reb: int = run.get("rebirth", 0)
-	for i in reb:   # 妹红剩余的重生次数
-		draw_texture(G.tex("fire"), Vector2(7 + (run.max_hearts + run.shield + i) * 10, 3))
+	UI.draw_life(self)
 	draw_texture(G.tex("coin"), Vector2(G.FIELD_W - 62, 6))
 	draw_string(f, Vector2(G.FIELD_W - 54, 15), str(run.money), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 0.9, 0.5))
 	# 暂停键

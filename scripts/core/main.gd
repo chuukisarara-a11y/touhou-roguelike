@@ -93,7 +93,7 @@ func _ready() -> void:
 	cl.add_child(_fade)
 	_cl = cl
 	goto("title")
-	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest"]:   # 开发用的自动测试脚本
+	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest", "_perftest", "_logictest"]:   # 开发用的自动测试脚本
 		if OS.get_cmdline_user_args().has("--" + tn.trim_prefix("_")):
 			add_child(load("res://tools/%s.gd" % tn).new())
 
@@ -231,7 +231,14 @@ func enter_node(i: int) -> void:
 				return
 			elif node.type == "elite":
 				var el: Array = G.chap(run.chapter).elites
-				goto("talk", {"boss": el[G.rng.randi_range(0, el.size() - 1)], "kind": "elite"})
+				var seen: Array = run.get("elites_seen", [])   # 同一章里先打没打过的精英
+				var left := el.filter(func(x): return not seen.has(x))
+				if left.is_empty():
+					left = el
+				var pick: String = left[G.rng.randi_range(0, left.size() - 1)]
+				seen.append(pick)
+				run["elites_seen"] = seen
+				goto("talk", {"boss": pick, "kind": "elite"})
 			else:
 				goto("battle", {"kind": node.type})
 		_:

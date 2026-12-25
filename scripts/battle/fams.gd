@@ -198,6 +198,7 @@ func _tick_orbs(dt: float, play: bool) -> void:
 					else:
 						o.pos = o.pos.move_toward(tg2.pos, 300.0 * dt)
 						if o.pos.distance_to(tg2.pos) < tg2.radius + o.r:
+							b.dmg_src = "yinyang_met"
 							tg2.hurt(o.dmg * m, b)
 							b.fx.burst(o.pos, Color(1, 0.5, 0.5), 12, 24.0)
 							b.shake = maxf(b.shake, 0.08)
@@ -543,7 +544,7 @@ func _tick_hole(dt: float) -> void:
 		var d: float = bl.pos.distance_to(c)
 		if d < rad:
 			bl.pos = bl.pos.move_toward(c, (90.0 + (rad - d) * 3.0) * dt)
-			bl.vel *= 0.9
+			bl.vel *= pow(0.9, dt * 60.0)   # 和帧率无关
 			if bl.pos.distance_to(c) < 7.0:
 				bl.dead = true
 				hole.absorbed += 1

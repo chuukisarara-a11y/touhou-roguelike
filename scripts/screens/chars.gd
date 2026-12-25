@@ -63,10 +63,8 @@ func _ready() -> void:
 	sc.content_h = y
 	UI.button(self, "返回", h - 30, func(): G.main.goto("title"), 24.0)
 
-static var asc_pick := {}
-
 func _asc(cid: String) -> int:
-	return mini(asc_pick.get(cid, 0), G.meta.asc.get(cid, 0))
+	return mini(G.meta.get("asc_pick", {}).get(cid, 0), G.meta.asc.get(cid, 0))   # 记住上次选的等级
 
 ## 出发；第一次玩先看一遍游戏说明
 func _go(cid: String) -> void:
@@ -97,7 +95,10 @@ func _pick_asc(cid: String) -> void:
 		var l := UI.label(sc.content, txt, y + 5, 10, Color.WHITE, 12, G.FIELD_W - 24)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		sc.add_tap(Rect2(8, y, G.FIELD_W - 16, 22), func():
-			asc_pick[cid] = lv
+			if not G.meta.has("asc_pick"):
+				G.meta["asc_pick"] = {}
+			G.meta.asc_pick[cid] = lv
+			G.save_meta()
 			ov.close()
 			G.main.goto("chars"))
 		y += 25.0

@@ -33,6 +33,7 @@ var shake := 0.0
 var banner := ""
 var banner_t := 0.0
 var move_finger := -1
+var btn_finger := -1     # 按在符卡 / 使魔按钮上的手指，拖动时不当成移动
 var slow_budget := SLOW_MAX
 var slowmo_active := false
 var graze_combo := 0
@@ -142,9 +143,7 @@ func _ready() -> void:
 	add_child(_dbf)
 	hud = Hud.new(); add_child(hud); hud.setup(self)
 	var hp_mult: float = (1.0 + (G.run.floor - 1) * 0.07) * pow(1.55, G.run.chapter - 1)
-	waves = Waves.build(G.run.chapter, G.run.floor, kind)
-	if boss_override != "":
-		waves = [[{"t": 0.0, "boss": boss_override}]]
+	waves = [[{"t": 0.0, "boss": boss_override}]] if boss_override != "" else Waves.build(G.run.chapter, G.run.floor, kind)
 	set_meta("hp_mult", hp_mult)
 	_next_wave()
 
@@ -163,13 +162,20 @@ func _input(ev: InputEvent) -> void:
 				pause()
 				return
 			if hud.bomb_rect.grow(6).has_point(ev.position):
+				btn_finger = ev.index
 				use_bomb()
 			elif G.familiar_count() > 0 and hud.fam_rect.grow(4).has_point(ev.position):
+				btn_finger = ev.index
 				fams.toggle_familiars()
 			elif move_finger == -1:
 				move_finger = ev.index
 		elif ev.index == move_finger:
 			move_finger = -1
+		elif ev.index == btn_finger:
+			btn_finger = -1
+	elif ev is InputEventScreenDrag and move_finger == -1 and ev.index != btn_finger:   # 换手指、暂停回来时手指没离开屏幕：接着用这根手指移动
+		move_finger = ev.index
+		player.touch_delta += ev.relative
 	elif ev is InputEventScreenDrag and ev.index == move_finger:
 		player.touch_delta += ev.relative
 	elif ev.is_action_pressed("bomb"):
@@ -957,6 +963,7 @@ func _apply_hit(after_window := false) -> void:
 		add_bomb(1.0)
 	_curse()
 	if G.has("thorn"):
+		dmg_src = "thorn"
 		for en in enemies.list:
 			if not en.dead:
 				en.hurt(100.0, self)
@@ -1069,6 +1076,7 @@ func use_bomb() -> void:
 	G.after_t = 5.0
 	var dmg: float = [0.0, 60.0, 75.0, 90.0][k] * G.dmg_mult() * (1.4 if G.has("bomb_big") else 1.0) * db_power
 	if G.has("bomb_shock"):
+		dmg_src = "bomb_shock"
 		for en in enemies.list:
 			if not en.dead:
 				en.hurt(45.0 * k * G.dmg_mult(), self)

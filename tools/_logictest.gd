@@ -1,0 +1,92 @@
+extends Node
+## 开发用：规则检查（--headless -- --logictest）。每条不通过就打印 FAIL。会备份并还原本机存档。
+var bad := 0
+var n := 0
+
+func ok(c: bool, msg: String) -> void:
+	n += 1
+	if not c:
+		bad += 1
+		print("FAIL ", msg)
+
+func _ready() -> void:
+	_run.call_deferred()
+
+func _run() -> void:
+	# 心上限：剃刀边缘 / 蓬莱人形遗忘后恢复，期间拿到的上限也算
+	G.new_run("reimu", 3)
+	var base: int = G.run.max_hearts
+	G.add_skill("razor")
+	ok(G.run.max_hearts == 2, "剃刀边缘上限")
+	G.add_relic("charm")
+	ok(G.run.max_hearts == 2, "剃刀边缘下拿护身符")
+	G.remove_skill("razor")
+	ok(G.run.max_hearts == base + 1, "遗忘剃刀边缘后恢复 %d" % G.run.max_hearts)
+	G.new_run("mokou")
+	G.add_skill("k_hourai"); G.add_skill("razor")
+	G.remove_skill("k_hourai")
+	ok(G.run.max_hearts == 2, "只剩剃刀边缘")
+	G.remove_skill("razor")
+	ok(G.run.max_hearts == 3, "两张都遗忘 %d" % G.run.max_hearts)
+	# 商店：不卖别的角色的秘符、不卖没有对应系列的秘符；第五栏
+	for ch in Db.CHARS:
+		for i in 60:
+			G.new_run(ch)
+			G.run.money = 9999
+			G.main.goto("shop")
+			for it in G.main.screen.items:
+				if it.card[0] == "skill":
+					var d: Dictionary = Db.SKILLS[it.card[1]]
+					ok(G.skill_ok(it.card[1]), "%s 商店卖了 %s" % [ch, d.name])
+					ok(not d.has("fam") or G.has_fam(d.fam), "%s 商店卖了用不上的 %s" % [ch, d.name])
+	G.new_run("marisa")
+	G.add_skill("m_power")
+	G.main.goto("shop")
+	for it in G.main.screen.items:
+		if it.name == "第五个攻符栏位":
+			it.buy.call()
+	ok(G.run.max_weapons == 4, "魔力全开时买第五栏 %d" % G.run.max_weapons)
+	G.remove_skill("m_power")
+	ok(G.run.max_weapons == 5, "再遗忘 %d" % G.run.max_weapons)
+	# 精英：同一章连打两场不重复
+	for ch in Db.CHARS:
+		for c in [1, 2, 3]:
+			G.new_run(ch)
+			while G.run.chapter < c:
+				G.next_chapter()
+			var got := []
+			for k in 2:
+				G.run.map[0].type = "elite"
+				G.main.enter_node(0)
+				got.append(G.main.screen.boss_id)
+			ok(got[0] != got[1] or G.chap(c).elites.size() < 2, "%s 第 %d 章精英重复 %s" % [ch, c, got])
+	# 存档：写坏了用备份恢复
+	var keep := FileAccess.get_file_as_bytes(G.META_PATH) if FileAccess.file_exists(G.META_PATH) else PackedByteArray()
+	G.meta["probe"] = 7
+	G.save_meta(); G.load_meta()
+	FileAccess.open(G.META_PATH, FileAccess.WRITE).store_string("xx")
+	G.meta.erase("probe")
+	G.load_meta()
+	ok(G.meta.get("probe", 0) == 7, "存档写坏后用备份恢复")
+	G.meta.erase("probe")
+	if not keep.is_empty():
+		FileAccess.open(G.META_PATH, FileAccess.WRITE).store_buffer(keep)
+	# 多点触控：换手指接着移动；按在符卡按钮上的手指不移动
+	G.new_run("reimu")
+	G.touch_mode = true
+	G.main.goto("battle", {"kind": "battle"})
+	var b = G.main.screen
+	var tch := func(i: int, down: bool, pos: Vector2):
+		var e := InputEventScreenTouch.new(); e.index = i; e.pressed = down; e.position = pos
+		b._input(e)
+	var drg := func(i: int, rel: Vector2):
+		var e := InputEventScreenDrag.new(); e.index = i; e.relative = rel; e.position = Vector2(60, 200)
+		b._input(e)
+	tch.call(0, true, Vector2(60, 200)); tch.call(1, true, Vector2(80, 220))
+	tch.call(0, false, Vector2(60, 200)); drg.call(1, Vector2(3, 0))
+	ok(b.move_finger == 1 and b.player.touch_delta.x == 3.0, "换手指接着移动")
+	tch.call(1, false, Vector2(60, 200))
+	tch.call(2, true, b.hud.bomb_rect.get_center()); drg.call(2, Vector2(5, 0))
+	ok(b.player.touch_delta.x == 3.0, "符卡按钮上的手指不移动")
+	print("LOGICTEST 共 %d 条，失败 %d 条" % [n, bad])
+	get_tree().quit()

@@ -87,6 +87,11 @@ func load_meta() -> void:
 	if f == null:
 		return
 	var d = f.get_var()
+	f.close()
+	if d is Dictionary:
+		DirAccess.copy_absolute(META_PATH, META_PATH + ".bak")   # 读得出来就留一份备份
+	elif FileAccess.file_exists(META_PATH + ".bak"):   # 存档写到一半被系统杀掉：用备份
+		d = FileAccess.open(META_PATH + ".bak", FileAccess.READ).get_var()
 	if d is Dictionary:
 		for k in d:
 			if meta.has(k) and meta[k] is Dictionary and d[k] is Dictionary:
@@ -101,9 +106,18 @@ func load_meta() -> void:
 		meta.chars["renko"] = true
 
 func save_meta() -> void:
-	var f := FileAccess.open(META_PATH, FileAccess.WRITE)
-	if f != null:
-		f.store_var(meta)
+	_write(META_PATH, meta)
+
+## 先写到临时文件再改名：中途断电、被系统杀掉也不会留下半个存档
+func _write(path: String, v) -> void:
+	var f := FileAccess.open(path + ".tmp", FileAccess.WRITE)
+	if f == null:
+		return
+	f.store_var(v)
+	var ok := f.get_error() == OK
+	f.close()
+	if ok:
+		DirAccess.rename_absolute(path + ".tmp", path)
 
 func see(id: String) -> void:
 	if not meta.seen.get(id, false):
@@ -118,9 +132,7 @@ func has_save() -> bool:
 func save_run(screen: String, arg: Dictionary) -> void:
 	if run.is_empty() or bot or not practice.is_empty():
 		return
-	var f := FileAccess.open(RUN_PATH, FileAccess.WRITE)
-	if f != null:
-		f.store_var({"run": run, "screen": screen, "arg": arg, "ver": 1})
+	_write(RUN_PATH, {"run": run, "screen": screen, "arg": arg, "ver": 1})
 
 func load_run() -> bool:
 	if not has_save():
@@ -179,13 +191,14 @@ func import_code(code: String) -> String:
 	if not (d is Dictionary) or not d.has("meta") or not (d.meta is Dictionary):
 		return "存档码已损坏"
 	for k in d.meta:
-		meta[k] = d.meta[k]
+		if k == "settings" and d.meta[k] is Dictionary:   # 旧存档码里可能没有新加的设置项
+			meta.settings.merge(d.meta[k], true)
+		else:
+			meta[k] = d.meta[k]
 	save_meta()
 	clear_run()
 	if d.has("run") and d.run is Dictionary:
-		var f := FileAccess.open(RUN_PATH, FileAccess.WRITE)
-		if f != null:
-			f.store_var(d.run)
+		_write(RUN_PATH, d.run)
 	return ""
 
 func clear_run() -> void:
@@ -287,16 +300,20 @@ func remove_skill(id: String) -> void:
 	run.skills.erase(id)
 	if id == "m_power":
 		run.max_weapons += 1
-	if id == "razor" or id == "k_hourai":   # 剃刀边缘、蓬莱人形被遗忘：心的上限恢复
-		run.max_hearts = maxi(1, cdef().hearts + (1 if has("charm") else 0) - (2 if has("greed") else 0))
+	if id == "razor" or id == "k_hourai":   # 剃刀边缘、蓬莱人形被遗忘：把被压掉的心上限还回来
+		if run.has("mh_lost"):
+			run.max_hearts += run.mh_lost
+		else:   # 旧存档没有记录，按角色重新算
+			run.max_hearts = maxi(1, cdef().hearts - (1 if asc() >= 3 else 0) + (1 if has("charm") else 0) - (2 if has("greed") else 0))
+		run["mh_lost"] = 0
 		cap_hearts()
 
 ## 剃刀边缘、蓬莱人形对心上限的限制；凡是改动心上限之后都要调用
 func cap_hearts() -> void:
-	if has("razor"):
-		run.max_hearts = mini(run.max_hearts, 2)
-	if has("k_hourai"):
-		run.max_hearts = 1
+	var lim := 1 if has("k_hourai") else (2 if has("razor") else 999)
+	if run.max_hearts > lim:
+		run["mh_lost"] = run.get("mh_lost", 0) + run.max_hearts - lim
+		run.max_hearts = lim
 	run.hearts = mini(run.hearts, run.max_hearts)
 
 func add_skill(id: String) -> void:
