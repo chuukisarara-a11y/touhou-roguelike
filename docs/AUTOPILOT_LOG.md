@@ -61,3 +61,4 @@
 - 打包 v0.36。
 - 映姬、觉、8 个事件（详见 DECISIONS.md 的 v0.37）。`--talktest --boss=eiki / satori`，`--evtest --from=43` 看新事件。验证：`--spelltest` 逐张截图、`--logictest` 2283 条、`--savetest` 40 次、`--dailytest`、`--rushtest` 全过；会死模式 100 局过 87 局（v0.35 同样跑法 95 局），0 脚本错误。
 - 打包 v0.37。下一步：盯一下通关率，继续打磨。
+- 查通关率：`bench.py` 加了 `--seed0=`（从第几个种子开始）。种子 101 起，v0.35 和 v0.37 都是 120 局过 102 局，没有变难。放软第一章的慧音和咲夜（详见 DECISIONS.md），随下一版打包。

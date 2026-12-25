@@ -416,7 +416,7 @@ const BOSSES := {
 		{"name": "", "hp": 600.0, "pat": "saku0"},
 		{"name": "幻象「月神之钟」", "hp": 1020.0, "pat": "saku1"},
 		{"name": "奇术「误导」", "hp": 1020.0, "pat": "saku4", "alt": 1}]},
-	"sakuya_r": {"name": "十六夜咲夜", "tex": "c_sakuya", "ach": "sakuya", "r": 9.0, "coins": 90, "phases": [
+	"sakuya_r": {"name": "十六夜咲夜", "tex": "c_sakuya", "ach": "sakuya", "r": 9.0, "coins": 90, "ease": 0.78, "phases": [
 		{"name": "奇术「误导」", "hp": 1400.0, "pat": "saku4"},
 		{"name": "幻世「The World」", "hp": 1500.0, "pat": "saku2"},
 		{"name": "幻符「杀人玩偶」", "hp": 1600.0, "pat": "saku3"},
@@ -439,7 +439,7 @@ const BOSSES := {
 		{"name": "", "hp": 480.0, "pat": "mys0"},
 		{"name": "声符「枭的夜鸣声」", "hp": 800.0, "pat": "mys1"},
 		{"name": "夜雀「深夜的合唱大师」", "hp": 800.0, "pat": "mys2", "alt": 1}]},
-	"keine": {"name": "上白泽慧音", "tex": "c_keine", "r": 9.0, "coins": 90, "phases": [
+	"keine": {"name": "上白泽慧音", "tex": "c_keine", "r": 9.0, "coins": 90, "ease": 0.78, "phases": [
 		{"name": "国符「三种神器」", "hp": 1400.0, "pat": "kei1"},
 		{"name": "旧史「旧秘境史」", "hp": 1500.0, "pat": "kei2"},
 		{"name": "虚史「幻想乡传说」", "hp": 1600.0, "pat": "kei3"},

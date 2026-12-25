@@ -8,7 +8,8 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 GODOT = os.environ.get("GODOT", "/home/claude/tools/godot")
 n = int(sys.argv[1]) if len(sys.argv) > 1 else 8
 chars = sys.argv[2].split(",") if len(sys.argv) > 2 else ["reimu", "marisa"]
-extra = sys.argv[3:]
+extra = [x for x in sys.argv[3:] if not x.startswith("--seed0=")]
+seed0 = next((int(x[8:]) for x in sys.argv if x.startswith("--seed0=")), 1)   # 从第几个种子开始
 
 def run(job):
     ch, seed = job
@@ -16,7 +17,7 @@ def run(job):
                        capture_output=True, text=True, timeout=400)
     return ch, seed, p.stdout + p.stderr
 
-jobs = [(c, s) for c in chars for s in range(1, n + 1)]
+jobs = [(c, s) for c in chars for s in range(seed0, seed0 + n)]
 dur = collections.defaultdict(list); hit = collections.defaultdict(list); ph = collections.defaultdict(list)
 pats = collections.defaultdict(lambda: [0.0, 0]); share = collections.defaultdict(list); lv3 = collections.Counter(); money = []; tot_hits = collections.defaultdict(list); errs = collections.Counter(); bad = []
 with ThreadPoolExecutor(4) as ex:

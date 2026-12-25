@@ -304,11 +304,12 @@ static func run(e, id: String, dt: float, b) -> void:
 				var k3: int = e.tm.get("placed", 0)
 				if k3 < 4 and every(e, "ring", 0.4, dt):
 					e.tm["placed"] = k3 + 1
-					var rad := 44.0 + k3 * 11.0
+					var easy: bool = e.def.has("ease")   # 蕾米莉亚第一章遇到的咲夜：刀阵离得远一点，缺口大一点
+					var rad := (54.0 if easy else 44.0) + k3 * 11.0
 					var gap := randi() % 10
 					var off2 := randf() * TAU
 					for i in 10:
-						if i == gap or i == (gap + 1) % 10:
+						if i == gap or i == (gap + 1) % 10 or (easy and i == (gap + 2) % 10):
 							continue
 						var a3 := off2 + TAU * i / 10.0
 						b.bullets.add(b.player.position + Vector2.from_angle(a3) * rad, Vector2.from_angle(a3 + PI) * 0.01, 3, 5, "tw")
