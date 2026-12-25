@@ -45,7 +45,7 @@ func _stock() -> void:
 	var disc := (0.7 if G.has("member") else 1.0) * (1.2 if G.asc() >= 4 else 1.0) * (1.6 if G.rule("d_shop") else 1.0)
 	var run: Dictionary = G.run
 	# 符札
-	for c in G.roll_cards(3):
+	for c in G.roll_cards(5 if G.has("rod") else 3):
 		if c.kind == "money":
 			continue
 		var txt: PackedStringArray = G.card_text(c).split("\n")
@@ -63,7 +63,7 @@ func _stock() -> void:
 		it.swap = sid
 	# 宝具
 	var picked := []
-	for i in 3:
+	for i in (4 if G.has("rod") else 3):
 		var rid := G.roll_relic(0, 2, picked)
 		if rid == "":
 			continue

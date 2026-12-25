@@ -63,6 +63,7 @@ class Enemy:
 			return
 		if armor:
 			d *= 0.35
+		d *= G.target_mult(self)
 		hp -= d
 		if battle.has_method("on_dealt"):
 			battle.on_dealt(d)

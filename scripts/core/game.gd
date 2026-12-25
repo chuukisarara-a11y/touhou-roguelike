@@ -364,7 +364,7 @@ func remove_skill(id: String) -> void:
 		if run.has("mh_lost"):
 			run.max_hearts += run.mh_lost
 		else:   # 旧存档没有记录，按角色重新算
-			run.max_hearts = maxi(1, cdef().hearts - (1 if asc() >= 3 else 0) + (1 if has("charm") else 0) - (2 if has("greed") else 0))
+			run.max_hearts = maxi(1, cdef().hearts - (1 if asc() >= 3 else 0) + (1 if has("charm") else 0) + (2 if has("peach") else 0) - (2 if has("greed") else 0))
 		run["mh_lost"] = 0
 		cap_hearts()
 
@@ -453,6 +453,16 @@ func dmg_mult() -> float:
 		m += 0.5
 	m += 0.1 * run.power
 	m += 0.05 * spirit_lv
+	if has("gourd"):   # 伊吹瓢
+		m += 0.05 * mini(6, int(battle_t / 10.0))
+	if has("pagoda"):
+		m += 0.04 * mini(6, run.money / 50)
+	if has("jewel"):
+		m += 0.04 * run.relics.size()
+	if has("geta") and not focus_on:
+		m += 0.2
+	if has("peach"):
+		m -= 0.1
 	if has("hold"):
 		m += 0.12 * floorf(run.bomb)
 	if has("sage"):
@@ -491,6 +501,15 @@ func dmg_mult() -> float:
 		m *= 0.6
 	return m
 
+## 对某个敌人的伤害倍率（银制小刀、绯想之剑）
+func target_mult(e) -> float:
+	var m := 1.0
+	if e.is_boss and has("dagger"):
+		m += 0.15
+	if e.hp < e.max_hp * 0.4 and has("hisou"):
+		m += 0.5
+	return m
+
 ## 移动速度倍率（键盘是速度，触屏是手指位移的放大倍数）
 func speed_mult() -> float:
 	var m: float = cdef().speed
@@ -512,7 +531,7 @@ func familiar_count() -> int:
 
 func familiar_dmg() -> float:
 	var fw = weapon("familiar")
-	return (1.3 if fw != null and fw.lv >= 2 else 1.0) * 5.0 * (1.3 if has("hourai") else 1.0) / (0.6 if has("puppeteer") else 1.0)   # 其余加成由 dmg_mult() 统一乘；人形师的 -40% 只针对自机，这里抵消
+	return (1.3 if fw != null and fw.lv >= 2 else 1.0) * 5.0 * (1.3 if has("hourai") else 1.0) * (1.35 if has("doll_box") else 1.0) / (0.6 if has("puppeteer") else 1.0)   # 其余加成由 dmg_mult() 统一乘；人形师的 -40% 只针对自机，这里抵消
 
 ## 符卡槽：以「格」为单位，默认最多存 2 格
 func bomb_max() -> int:
@@ -537,6 +556,10 @@ func add_relic(id: String) -> void:
 		run.max_hearts += 1
 		run.hearts += 1
 		cap_hearts()
+	elif id == "peach":
+		run.max_hearts += 2
+		run.hearts += 2
+		cap_hearts()
 	elif id == "greed":
 		run.max_hearts = maxi(1, run.max_hearts - 2)
 		run.hearts = mini(run.hearts, run.max_hearts)
@@ -548,6 +571,8 @@ func roll_relic(min_rar := 0, max_rar := 2, exclude := []) -> String:
 	for id in Db.RELICS:
 		var r: int = Db.RELICS[id].rar
 		if has(id) or exclude.has(id) or r < min_rar or r > max_rar:
+			continue
+		if Db.RELICS[id].get("need", "") == "familiar" and familiar_count() == 0:   # 没有使魔时不出使魔宝具
 			continue
 		pool.append(id)
 		weights.append([6.0, 3.0, 1.0][r])
@@ -656,6 +681,29 @@ func card_text(c: Dictionary) -> String:
 	if lv >= 3 and d.has("br"):
 		return "强化·%s Lv3\n二选一：%s / %s" % [d.name, d.br[0][0], d.br[1][0]]
 	return "强化·%s Lv%d\n%s" % [d.name, lv, d.desc[lv - 1]]
+
+## 这张卡和现有构筑怎么配合（奖励界面的金色小字）；没有就返回 ""
+func synergy(c: Dictionary) -> String:
+	if c.kind == "skill":
+		var sd: Dictionary = Db.SKILLS[c.id]
+		if sd.has("fam"):
+			var ns: Array = run.weapons.filter(func(w): return Db.WEAPONS[w.id].get("fam", "") == sd.fam).map(func(w): return Db.WEAPONS[w.id].name)
+			return "" if ns.is_empty() else "配合「%s」" % "」「".join(ns.slice(0, 2))
+		var ar: String = sd.get("arch", "")
+		if ar == "" or ar == "通用":
+			return ""
+		var n := 0
+		for id in run.skills + run.relics:
+			var d: Dictionary = Db.SKILLS.get(id, Db.RELICS.get(id, {}))
+			if d.get("arch", "") == ar:
+				n += 1
+		return "" if n == 0 else "已有 %d 张%s牌" % [n, ar]
+	if c.kind == "new":
+		var f: String = Db.WEAPONS[c.id].get("fam", "")
+		for w in run.weapons:
+			if Db.WEAPONS[w.id].get("fam", "") == f:
+				return "和「%s」同系列" % Db.WEAPONS[w.id].name
+	return ""
 
 func relic_text(id: String) -> String:
 	var d: Dictionary = Db.RELICS[id]

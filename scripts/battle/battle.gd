@@ -119,6 +119,8 @@ func _ready() -> void:
 			add_bomb(1.0)
 		banner = ["蘑菇：伤害提升", "蘑菇：速度提升", "蘑菇：符卡 +1"][G.mush]
 		banner_t = 1.6
+	if kind != "battle" and G.has("keystone") and G.run.shield <= 0:
+		G.run.shield = 1
 	if kind == "boss" and G.has("phoenix"):
 		G.heal(1)
 	spell_bg = SpellBg.new(); spell_bg.battle = self; add_child(spell_bg)
@@ -820,6 +822,12 @@ func on_dealt(d: float) -> void:
 ## 吃到 P 点：等于 3 次擦弹的充能
 func on_power() -> void:
 	add_bomb(graze_charge() * 3.0)
+	if G.has("ufo"):
+		G.run["ufo_n"] = G.run.get("ufo_n", 0) + 1
+		if G.run.ufo_n >= 12:
+			G.run.ufo_n = 0
+			G.heal(1)
+			fx.text(player.position + Vector2(0, -14), "+1 心", Color(1, 0.5, 0.6))
 	Au.sfx("graze", -2.0, 0.0, 1.5)
 
 ## 掉钱：整体掉率只有原来的 30%（按概率取整）
@@ -897,7 +905,7 @@ func on_enemy_killed(e) -> void:
 	drop_coins_scaled(e.pos, e.coins)
 	if e.is_boss:
 		items.drop_power(e.pos, 3)
-	elif randf() < 0.08:
+	elif randf() < (0.16 if G.has("snake") else 0.08):
 		items.drop_power(e.pos, 1)
 	add_bomb(0.015 * (2.0 if G.has("burst_cd") else 1.0))
 	if e.mech == "split" and e.split_lv > 0:
@@ -978,6 +986,9 @@ func _spell_result(ph: Dictionary) -> void:
 		G.meta.spells[key] = rec
 	if ph.name != "" and phase_clean:
 		var bonus: int = 12 * G.run.chapter
+		if G.has("news"):
+			bonus += 15
+			add_bomb(0.5)
 		G.run.money += bonus
 		earned += bonus
 		banner = "收取符卡　+%d钱" % bonus
@@ -1036,7 +1047,7 @@ func _apply_hit(after_window := false) -> void:
 	graze_combo = 0
 	if not after_window:   # 决死窗口结束时不再响第二次（被弹瞬间已经响过）
 		Au.sfx("phit")
-	bullets.clear_near(player.position, 64.0, fx)   # 只消掉身边的子弹
+	bullets.clear_near(player.position, 128.0 if G.has("karakasa") else 64.0, fx)   # 只消掉身边的子弹
 	fx.burst(player.position, Color(1, 0.3, 0.4), 24, 36.0)
 	shake = 0.3
 	G.buzz(70)
@@ -1045,6 +1056,8 @@ func _apply_hit(after_window := false) -> void:
 		G.run.bomb = 0.0
 	if G.has("lantern"):
 		add_bomb(1.0)
+	if G.has("karakasa"):
+		add_bomb(0.5)
 	_curse()
 	if G.has("thorn"):
 		dmg_src = "thorn"

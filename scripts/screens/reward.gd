@@ -4,6 +4,7 @@ extends Node2D
 var info := {}
 var _nodes := []
 var _choices := []
+var _rolls := 0        # 这次奖励已经重抽了几次
 
 func setup(arg: Dictionary) -> void:
 	info = arg
@@ -38,8 +39,7 @@ func _ready() -> void:
 		var rid := G.roll_relic(0, 1)
 		if rid != "":
 			G.add_relic(rid)
-			var l := UI.label(self, "获得宝具：" + G.relic_text(rid), y, 12, Color(0.7, 1.0, 0.8), 8)
-			y += l.size.y + 6
+			y += UI.card_row(self, y, ["relic", rid], "获得" + G.relic_text(rid)) + 5
 	if info.kind == "boss":
 		G.run.hearts = G.run.max_hearts
 		UI.label(self, "击破 Boss！心已回满", y, 12, Color(1, 0.6, 0.7))
@@ -54,10 +54,18 @@ func _clear() -> void:
 	_nodes.clear()
 	_choices.clear()
 
+## 可以上下拖动的选项列表，占满 y 到底部按钮之间
+func _list(y: float, bottom: float) -> UI.Scroll:
+	var sc := UI.Scroll.new(Vector2(0, y), Vector2(G.FIELD_W, maxf(60.0, G.field_h() - y - bottom)))
+	add_child(sc)
+	_nodes.append(sc)
+	return sc
+
 func _show_relics(y: float) -> void:
 	_nodes.append(UI.label(self, "选择一件宝具", y, 12, Color(0.85, 0.8, 1.0)))
-	y += 18
+	var sc := _list(y + 18.0, 6.0)
 	var picked := []
+	var cy := 0.0
 	for i in 3:
 		var rid := G.roll_relic(1, 2, picked)
 		if rid == "":
@@ -68,28 +76,53 @@ func _show_relics(y: float) -> void:
 		var cb := func():
 			G.add_relic(rid)
 			G.main.node_done()
-		var b := UI.button(self, G.relic_text(rid), y, cb, 36.0, true, G.relic_icon(rid))
-		_nodes.append(b)
+		var rh := UI.card_row(sc.content, cy, ["relic", rid], G.relic_text(rid))
+		sc.add_tap(Rect2(6, cy, G.FIELD_W - 12.0, rh), cb)
 		_choices.append(cb)
-		y += b.size.y + 4
+		cy += rh + 4.0
+	sc.content_h = cy
 	if picked.is_empty():
 		G.main.node_done()
 
+## 重抽的价格：15 → 30 → 45……（四叶草：第一次免费）
+func reroll_price() -> int:
+	var n := _rolls - (1 if G.has("clover") else 0)
+	return maxi(0, 15 * (n + 1))
+
 func _show_cards(y: float) -> void:
 	_nodes.append(UI.label(self, "选择一张符札", y, 12, Color(0.85, 0.8, 1.0)))
-	y += 18
+	var sc := _list(y + 18.0, 34.0)
+	var cy := 0.0
 	for c in G.roll_cards((4 if G.has("lucky") else 3) - (1 if G.asc() >= 8 else 0)):
 		var cb := func():
 			G.apply_card(c)
 			G.main.node_done()
-		var b := UI.button(self, G.card_text(c), y, cb, 30.0, true, G.card_icon(c))
-		_nodes.append(b)
+		var card: Array = ["skill" if c.kind == "skill" else "weapon", c.id] if c.kind != "money" else ["util", "钱"]
+		var rh := UI.card_row(sc.content, cy, card, G.card_text(c), G.synergy(c))
+		sc.add_tap(Rect2(6, cy, G.FIELD_W - 12.0, rh), cb)
 		_choices.append(cb)
-		y += b.size.y + 4
+		cy += rh + 4.0
+	sc.content_h = cy
+	var by := minf(y + 18.0 + cy + 4.0, G.field_h() - 30.0)   # 按钮紧跟在卡片下面，放不下就固定在屏幕底部
 	var skip := func():
 		G.run.money += 8
 		G.main.node_done()
-	_nodes.append(UI.button(self, "跳过（+8 钱）", y + 4, skip, 24.0))
+	var half := (G.FIELD_W - 20.0) / 2.0
+	_nodes.append(UI.button(self, "跳过（+8 钱）", by, skip, 24.0, false, {}, 8.0, half))
+	var cost := reroll_price()
+	var rb := UI.button(self, "重抽（免费）" if cost == 0 else "重抽（%d 钱）" % cost, by, func(): _reroll(y), 24.0, false, {}, 12.0 + half, half)
+	UI.set_disabled(rb, G.run.money < cost)
+	_nodes.append(rb)
+
+func _reroll(y0: float) -> void:
+	var cost := reroll_price()
+	if G.run.money < cost:
+		return
+	G.run.money -= cost
+	_rolls += 1
+	Au.sfx("coin")
+	_clear()
+	_show_cards(y0)
 
 func bot_step() -> void:
 	if not _choices.is_empty():

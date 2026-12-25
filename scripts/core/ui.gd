@@ -186,6 +186,51 @@ static func button(parent: Node, text: String, y: float, cb: Callable, h := 26.0
 		b.add_child(ic)
 	return b
 
+## 一行卡片：左边小卡面，右边名字、说明、配合提示。text 是「名字〔类型〕\n说明」。返回这一行的高度
+static func card_row(parent: Node, y: float, card: Array, text: String, hint := "") -> float:
+	var cut := text.find("\n")
+	var title := text.substr(0, cut)
+	var desc := text.substr(cut + 1)
+	var tag := ""
+	var k := title.rfind("〔")
+	if k > 0:
+		tag = title.substr(k + 1, title.length() - k - 2)
+		title = title.substr(0, k)
+	var w := G.FIELD_W - 52.0
+	var tw := G.font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+	var gw := G.font10.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+	if tag != "" and tw + gw + 6.0 > w:   # 名字那一行放不下类型，就写到说明前面
+		desc = "〔%s〕%s" % [tag, desc]
+		tag = ""
+	var dh := text_h(desc, w, 10)
+	var rh := maxf(43.0, 20.0 + dh + (14.0 if hint != "" else 0.0) + 4.0)
+	var col: Color = RAR_COL[(Db.SKILLS[card[1]] if card[0] == "skill" else Db.RELICS[card[1]]).rar] if card[0] in ["skill", "relic"] else Color(0.8, 0.6, 1.0)
+	var bg := ColorRect.new()
+	bg.color = Color(0.15, 0.11, 0.28, 0.95)
+	bg.position = Vector2(6, y)
+	bg.size = Vector2(G.FIELD_W - 12.0, rh)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(bg)
+	var bar := ColorRect.new()
+	bar.color = col
+	bar.size = Vector2(2, rh)
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bg.add_child(bar)
+	var cv := Card.new(card[0], card[1], Vector2(27, 36))
+	cv.position = Vector2(5, 3.5)
+	bg.add_child(cv)
+	var tl := label(bg, title, 3, 12, Color(0.97, 0.95, 1.0), 36, w)
+	tl.autowrap_mode = TextServer.AUTOWRAP_OFF
+	var ls := [tl, label(bg, desc, 19, 10, Color(0.8, 0.8, 0.94), 36, w)]
+	if hint != "":
+		ls.append(label(bg, "★ " + hint, 20.0 + dh, 10, Color(1.0, 0.85, 0.4), 36, w))
+	for l in ls:
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	if tag != "":
+		var gl := label(bg, tag, 5, 10, col, 36, w)
+		gl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	return rh
+
 ## 入场动效：按创建顺序依次淡入，按钮带一点横向滑入
 static func _appear(c: CanvasItem, parent: Node, slide: float) -> void:
 	var n: int = parent.get_meta("ui_n", 0)

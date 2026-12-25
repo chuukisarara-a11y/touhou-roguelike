@@ -1,0 +1,28 @@
+extends Node
+## 开发用：奖励界面截图和重抽检查（--rewardtest）。输出 /tmp/rw_*.png
+## 1 普通三选一；2 幸运兔脚四选一；3 重抽一次之后；4 四叶草第一次免费；5 精英奖励（四选一，要能拖动）；6 Boss 宝具
+func _ready() -> void:
+	await get_tree().create_timer(0.6).timeout
+	for i in 6:
+		seed(11 + i)
+		G.new_run("reimu")
+		G.next_chapter()
+		G.run.pos = 0
+		G.run.money = 120
+		G.run.weapons = [{"id": "amulet", "lv": 2, "cd": 0.0}, {"id": "needle", "lv": 1, "cd": 0.0}, {"id": "yinyang", "lv": 1, "cd": 0.0}]
+		G.add_skill("reflect")
+		G.add_relic("tea")
+		if i in [1, 3, 4]: G.add_relic("lucky")
+		if i == 3: G.add_relic("clover")
+		G.main.goto("reward", {"kind": ["battle", "battle", "battle", "battle", "elite", "boss"][i], "no_hit": true, "earned": 14, "shard": i == 4})
+		await get_tree().create_timer(0.5).timeout
+		var s = G.main.screen
+		if i in [2, 3]:
+			var m: int = G.run.money
+			var c: int = s.reroll_price()
+			s._reroll(80.0)
+			print("REWARDTEST 重抽 花 %d（标价 %d），下一次 %d" % [m - G.run.money, c, s.reroll_price()])
+		await get_tree().create_timer(1.0).timeout
+		get_viewport().get_texture().get_image().save_png("/tmp/rw_%d.png" % (i + 1))
+	print("REWARDTEST 完成")
+	get_tree().quit()
