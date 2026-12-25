@@ -172,7 +172,7 @@ func start_practice(boss_id: String, phase: int, who: String) -> void:
 			G.run.weapons.append({"id": id, "lv": mini(3, ch + (1 if id == ids[0] else 0)), "cd": 0.0})
 	G.run.power = ch - 1
 	G.run.floor = 8
-	var is_boss: bool = Db.BOSSES[boss_id].phases.size() >= 3
+	var is_boss: bool = Db.BOSSES[boss_id].phases[0].name != ""
 	goto("battle", {"kind": "boss" if is_boss else "elite", "boss": boss_id})
 
 func continue_run() -> void:

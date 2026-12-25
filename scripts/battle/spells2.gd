@@ -179,3 +179,215 @@ static func run(e, id: String, dt: float, b) -> void:
 				Spells.ring(b, P, 16, 44.0, t * 0.7, 5, 4)
 			if Spells.every(e, "c", 2.6, dt):
 				Spells.ring(b, P, 10, 30.0, randf() * TAU, 1, 6)
+		# ---------------------------------------------------------------- 精英的候补符卡（v0.28）
+		"rumia2":  # 暗符「境界线」：左右两排光弹交叉划下，像一条条合拢又分开的线
+			if Spells.every(e, "a", 0.95, dt):
+				var rk: int = e.tm.get("k", 0)
+				e.tm["k"] = rk + 1
+				for s in [-1.0, 1.0]:
+					for i in 11:
+						var bl = Spells.shot(b, P, PI / 2.0 + s * (0.12 + i * 0.13), 74.0 - i * 2.4, 2, [1, 2, 0][rk % 3])
+						bl.w = -s * 0.34
+			if Spells.every(e, "b", 1.9, dt):
+				Spells.fan(b, P, Spells.aim(b, P), 5, 0.7, 62.0, 1, 0)
+			if Spells.every(e, "c", 1.4, dt):
+				Spells.ring(b, P, 12, 34.0, randf() * TAU, 0, 4)
+		"dai2":  # 妖精「湖上的轮舞」：一圈圈花瓣先张开，再打着旋落到湖面上
+			if Spells.every(e, "a", 1.1, dt):
+				var do2 := randf() * TAU
+				var dk: int = e.tm.get("k", 0)
+				e.tm["k"] = dk + 1
+				for k in 6:
+					for i in 5:
+						var bl = Spells.shot(b, P, do2 + k * TAU / 6.0 + (i - 2) * 0.1, 58.0 - absf(i - 2) * 9.0, 2 if i != 2 else 4, 2 if dk % 2 else 5)
+						bl.w = 0.5 if dk % 2 else -0.5
+						bl.acc = Vector2(0, 14.0)
+			if Spells.every(e, "b", 0.34, dt):
+				Spells.jitter([Spells.shot(b, P, PI / 2.0 + sin(t * 1.7) * 1.1, 58.0, 0, 6)])
+			if Spells.every(e, "c", 1.8, dt):
+				Spells.fan(b, P, Spells.aim(b, P), 5, 0.7, 74.0, 2, 5)
+		"mei2":  # 彩符「极彩台风」：七色的雨点先被卷起来，再斜着刮下来
+			if Spells.every(e, "a", 0.065, dt):
+				var ca := t * 4.2
+				var cr := 16.0 + 10.0 * sin(t * 1.1)
+				for k in 2:
+					var cv := Vector2.from_angle(ca + k * PI)
+					var bl = b.bullets.add(P + cv * cr, cv.rotated(1.1) * randf_range(26.0, 44.0), 2, int(t * 5.0 + k * 3) % 7)
+					bl.acc = Vector2(sin(t * 0.7) * 14.0, 26.0)
+					bl.maxs = 74.0
+			if Spells.every(e, "b", 2.1, dt):
+				Spells.ring(b, P, 14, 44.0, randf() * TAU, 1, int(t) % 7)
+			if Spells.every(e, "c", 1.7, dt):
+				Spells.fan(b, P, Spells.aim(b, P), 5, 0.6, 76.0, 4, 5)
+		"pat2":  # 木符「风灵的角笛」：绿色的风从两边交替吹来，中间留着能钻过去的空隙
+			if Spells.every(e, "a", 1.05, dt):
+				var ws := 1.0 if int(e.tm.get("s", 0)) % 2 else -1.0
+				e.tm["s"] = int(e.tm.get("s", 0)) + 1
+				var hole := randi_range(3, 12)
+				for i in 16:
+					if absi(i - hole) <= 1:
+						continue
+					var bl = b.bullets.add(Vector2(-4.0 if ws > 0 else W + 4.0, 24.0 + i * (b.field_h - 60.0) / 16.0), Vector2(ws * randf_range(50, 58), randf_range(10, 20)), 2, 2)
+					bl.w = ws * 0.06
+			if Spells.every(e, "b", 1.5, dt):
+				Spells.fan(b, P, Spells.aim(b, P), 5, 0.9, 64.0, 2, 5)
+			if Spells.every(e, "c", 2.4, dt):
+				Spells.ring(b, P, 14, 38.0, randf() * TAU, 0, 2)
+		"tewi2":  # 兔符「开运大纹」：两组弧线正反交错，在中间织出吉祥的花纹
+			if Spells.every(e, "a", 0.16, dt):
+				for s in [-1.0, 1.0]:
+					for k in 3:
+						var bl = Spells.shot(b, P, s * t * 0.9 + k * TAU / 3.0, 56.0, 0, 3 if s > 0 else 6)
+						bl.w = s * 0.38
+			if Spells.every(e, "b", 1.6, dt):
+				for bl in Spells.fan(b, P, Spells.aim(b, P), 3, 0.7, 70.0, 1, 3):
+					bl.bounce = 1
+		"rei2":  # 散符「真实之月」：圆圆的弹幕飞到一半突然消失，过一会儿在前面重新出现
+			if Spells.every(e, "a", 1.05, dt):
+				var mo := randf() * TAU
+				var mk: int = e.tm.get("k", 0)
+				e.tm["k"] = mk + 1
+				for bl in Spells.ring(b, P, 24, 72.0, mo, 1 if mk % 2 else 0, 0 if mk % 2 else 4):
+					bl.life = 0.75
+				var moons: Array = e.tm.get_or_add("m", [])
+				moons.append([P, mo, 0.0, mk % 2])
+			var ms: Array = e.tm.get("m", [])
+			for m in ms:
+				m[2] += dt
+				if m[2] >= 1.45:   # 重新出现：错开半格，先停一下再走
+					for i in 24:
+						var mv := Vector2.from_angle(m[1] + (i + 0.5) * TAU / 24.0)
+						var mp: Vector2 = m[0] + mv * 92.0
+						if mp.distance_to(b.player.position) > 30.0:
+							Spells.hold(b.bullets.add(mp, mv * 52.0, 1 if m[3] else 0, 6), 0.35)
+			e.tm["m"] = ms.filter(func(m): return m[2] < 1.45)
+			if Spells.every(e, "b", 0.3, dt):
+				Spells.jitter([Spells.shot(b, P, Spells.aim(b, P) + randf_range(-0.5, 0.5), 66.0, 2, 0)])
+		"koa2":  # 魔符「恶作剧的代价」：扔出去的大玉在墙上弹来弹去，一路洒下小弹
+			if Spells.every(e, "a", 1.35, dt):
+				for s in [-1.0, 1.0]:
+					var bl = b.bullets.add(P, Vector2(s * randf_range(56, 74), randf_range(30, 40)), 1, 0)
+					bl.bounce = 4
+					bl.split = randf_range(2.2, 2.8)
+					bl.split_n = 8
+					bl.split_spread = TAU * 7.0 / 8.0
+			if Spells.every(e, "b", 0.95, dt):
+				Spells.ring(b, P, 16, 46.0, t * 0.8, 2, 4)
+			if Spells.every(e, "c", 1.9, dt):
+				Spells.fan(b, P, Spells.aim(b, P), 3, 0.4, 72.0, 6, 3)
+		"mys2":  # 夜雀「深夜的合唱大师」：左右两个声部轮流唱，音符排成波浪落下来
+			if Spells.every(e, "a", 0.55, dt):
+				var yk2: int = e.tm.get("k", 0)
+				e.tm["k"] = yk2 + 1
+				var hs := 1.0 if yk2 % 2 else -1.0
+				for i in 9:
+					var bl = b.bullets.add(Vector2(W / 2.0 + hs * (4.0 + i * 11.5), 10.0 + 9.0 * sin(i * 0.9 + t)), Vector2(-hs * 9.0, 56.0), 2 if i % 2 else 0, 3 if hs > 0 else 4)
+					Spells.hold(bl, i * 0.045)
+			if Spells.every(e, "b", 1.5, dt):
+				Spells.fan(b, P, Spells.aim(b, P), 5, 1.0, 66.0, 5, 1)
+		"chen2":  # 鬼符「青鬼赤鬼」：红蓝两团鬼火滚下来，到一半炸成花
+			if Spells.every(e, "a", 1.9, dt):
+				for s in [-1.0, 1.0]:
+					var cc: Vector2 = P + Vector2(s * 34.0, 6.0)
+					var gv := Vector2(s * randf_range(4, 20), randf_range(46, 58))
+					for i in 10:
+						var gb = b.bullets.add(cc + Vector2.from_angle(i * TAU / 10.0) * 13.0, gv, 1 if i % 2 == 0 else 0, 0 if s > 0 else 1)
+						gb.split = randf_range(1.9, 2.1)
+						gb.split_n = 2
+						gb.split_spread = 2.0 + 0.2 * i
+			if Spells.every(e, "b", 0.85, dt):
+				Spells.ring(b, P, 14, 48.0, -t * 0.9, 2, 4)
+		"you2":  # 剑伎「樱花闪闪」：妖梦横着一闪而过，刀痕变成樱花慢慢飘散
+			if Spells.every(e, "d", 1.75, dt):
+				var yx := W - 26.0 if P.x < W / 2.0 else 26.0
+				var np2 := Vector2(yx, randf_range(48, 110))
+				b.fx.burst(P, Color(1, 0.8, 0.9), 18, 30.0)
+				for i in 22:
+					var q := P.lerp(np2, i / 21.0)
+					for k in 2:
+						Spells.hold(b.bullets.add(q, Vector2.from_angle(PI / 2.0 + randf_range(-0.9, 0.9)) * randf_range(34, 66), 5 if k else 0, 3 if k else 6), 0.4 + i * 0.012)
+				e.pos = np2
+				e.target = np2
+				Au.sfx("select", -6.0)
+			if Spells.every(e, "b", 1.2, dt):
+				Spells.fan(b, P, Spells.aim(b, P), 5, 0.6, 76.0, 3, 5)
+		"kog2":  # 化符「忘却之伞的夜行列车」：一列列伞从两边穿过去，车与车之间留着站台
+			if Spells.every(e, "tr", 1.3, dt):
+				var ts := 1.0 if randf() < 0.5 else -1.0
+				var ty := randf_range(110.0, b.field_h - 40.0)
+				var tc: int = [1, 4, 5][randi() % 3]
+				b.fx.burst(Vector2(6.0 if ts > 0 else W - 6.0, ty), Color(0.6, 0.8, 1.0), 12, 20.0)
+				for i in 13:
+					for r2 in 2:
+						var tb = b.bullets.add(Vector2(-4.0 if ts > 0 else W + 4.0, ty + r2 * 13.0), Vector2(ts * 78.0, -4.0 if ts > 0 else 4.0), 6 if i % 4 else 1, tc)
+						Spells.hold(tb, 0.5 + i * 0.13)
+			if Spells.every(e, "a", 0.9, dt):
+				Spells.ring(b, P, 15, 46.0, t * 0.7, 2, 5)
+			if Spells.every(e, "b", 1.8, dt):
+				Spells.fan(b, P, Spells.aim(b, P), 3, 0.5, 64.0, 1, 1)
+		"kom2":  # 投钱「过夜的钱不留」：一把把铜钱抛上去，叮叮当当落下来
+			if Spells.every(e, "a", 0.8, dt):
+				var cx2 := randf_range(-0.5, 0.5)
+				for i in 13:
+					var cb = Spells.shot(b, P, -PI / 2.0 + cx2 + (i - 6) * 0.15, 56.0 + randf_range(-10, 10), 0 if i % 3 else 1, 2 if i % 2 else 6)
+					cb.acc = Vector2(0, 58.0)
+					cb.maxs = 92.0
+			if Spells.every(e, "b", 1.3, dt):
+				for i in 6:
+					Spells.hold(Spells.shot(b, P, Spells.aim(b, P), 82.0, 0, 0), i * 0.09)
+			if Spells.every(e, "c", 2.2, dt):
+				Spells.ring(b, P, 14, 40.0, randf() * TAU, 2, 4)
+		"aya2":  # 疾风「风神少女」：左右飞快地来回，身后留下一道道风刃
+			var ax := W / 2.0 + 74.0 * sin(t * 1.5)
+			e.pos = Vector2(move_toward(P.x, ax, 220.0 * dt), 58.0 + 12.0 * sin(t * 3.0))
+			e.target = e.pos
+			if Spells.every(e, "a", 0.13, dt):
+				var av := signf(cos(t * 1.5))
+				for k in 2:
+					var bl = Spells.shot(b, P, PI / 2.0 + av * (0.5 + k * 0.5), 60.0 + k * 10.0, 2, 2 if k else 5)
+					bl.w = -av * 0.22
+			if Spells.every(e, "b", 1.35, dt):
+				Spells.fan(b, P, Spells.aim(b, P), 7, 1.2, 70.0, 3, 6)
+		"nit2":  # 洪水「泥泞泛滥」：两股水流从两边涌下来，在中间交汇、漫开
+			if Spells.every(e, "a", 0.09, dt):
+				for s in [-1.0, 1.0]:
+					var wb = b.bullets.add(Vector2(W / 2.0 + s * 92.0, 20.0), Vector2(-s * (14.0 + 22.0 * absf(sin(t * 0.8))), 64.0).rotated(randf_range(-0.12, 0.12)), 0, 1 if s > 0 else 5)
+					wb.w = s * 0.1
+			if Spells.every(e, "b", 1.7, dt):
+				Spells.ring(b, P, 16, 42.0, randf() * TAU, 1, 1)
+			if Spells.every(e, "c", 1.2, dt):
+				Spells.jitter(Spells.fan(b, P, Spells.aim(b, P), 3, 0.5, 70.0, 2, 6))
+		"ran2":  # 幻神「饭纲权现降临」：四色的弹环一重接一重，方形的结界夹在中间
+			if Spells.every(e, "a", 0.65, dt):
+				var rk2: int = e.tm.get("k", 0)
+				e.tm["k"] = rk2 + 1
+				var rc: int = [0, 1, 6, 4][rk2 % 4]
+				if rk2 % 4 == 3:
+					Spells.square(b, P, 7, 34.0, t, 6, rc)
+				else:
+					for bl in Spells.ring(b, P, 20, 40.0 + 10.0 * (rk2 % 4), t * 0.5, [2, 1, 0][rk2 % 4], rc):
+						bl.w = 0.16 if rk2 % 2 else -0.16
+			if Spells.every(e, "b", 0.2, dt):
+				for k in 2:
+					Spells.shot(b, P, t * 1.9 + k * PI, 62.0, 2, 0 if k else 1)
+			if Spells.every(e, "c", 2.6, dt):
+				Spells.fan(b, P, Spells.aim(b, P), 7, 0.9, 72.0, 5, 3)
+		"sui2":  # 萃鬼「天手力男投」：把石头萃成一大块抡圆了扔过来，落地碎成一地
+			if Spells.every(e, "a", 2.3, dt):
+				var ra := Spells.aim(b, P) + randf_range(-0.25, 0.25)
+				b.fx.burst(P, Color(1, 0.7, 0.4), 26, 40.0)
+				b.shake = maxf(b.shake, 0.15)
+				for layer in 3:
+					var nl := [1, 7, 13][layer] as int
+					for i in nl:
+						var ro := Vector2.from_angle(i * TAU / nl) * layer * 11.0
+						var rb = b.bullets.add(P + ro, Vector2.from_angle(ra) * 84.0, 1, 0 if layer == 2 else 6)
+						Spells.hold(rb, 0.7)
+						rb.split = 2.6 + randf() * 0.25
+						rb.split_n = 3
+						rb.split_spread = TAU * 2.0 / 3.0
+			if Spells.every(e, "b", 0.11, dt):
+				Spells.shot(b, P, t * 2.3, 54.0, 2, 4)
+				Spells.shot(b, P, -t * 2.3 + PI, 54.0, 2, 3)
+			if Spells.every(e, "c", 1.5, dt):
+				Spells.ring(b, P, 14, 40.0, randf() * TAU, 0, 0)
