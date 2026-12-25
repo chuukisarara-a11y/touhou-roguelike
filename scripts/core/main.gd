@@ -314,6 +314,17 @@ func battle_done(info: Dictionary) -> void:
 			run.money += 40
 			info.earned += 40
 	run.chapter_first = false
+	if run.has("bet") and info.has("hits"):   # 天狗的悬赏
+		run.erase("bet")
+		var rid := G.roll_relic(1, 2) if info.hits <= 1 else ""
+		if rid != "":
+			G.add_relic(rid)
+			info["bet"] = "文的悬赏达成！" + G.relic_text(rid)
+		elif info.hits <= 1:
+			run.money += 60
+			info["bet"] = "文的悬赏达成！获得 60 钱"
+		else:
+			info["bet"] = "文的悬赏没有达成（被弹 %d 次）" % info.hits
 	if G.has("onigiri"):
 		run.onigiri += 1
 		if run.onigiri >= 2:

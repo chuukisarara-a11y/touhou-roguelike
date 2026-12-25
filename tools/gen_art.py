@@ -438,6 +438,15 @@ def f_thirdeye(d, fr):
     d.ell(24, 45.4, 5.2, 4.8, dark(c, 0.8)); d.ell(24, 45.2, 4.5, 4.1, c); d.ell(24, 45.4, 3.2, 2.4, WHITE); d.ell(24, 45.4, 1.5, 1.9, (150, 30, 70)); d.ell(23.5, 44.7, 0.5, 0.5, WHITE)
     for m in (1, -1): d.poly(mir([(11, 11), (8.8, 13.4), (11, 16.4), (13.4, 13.4)], m), c)
     d.line([(12, 9.4), (17, 6.2), (24, 5), (31, 6.2), (36, 9.4)], (52, 44, 60), 1.4)
+def f_mouse(d, fr):
+    """娜兹玲：圆圆的老鼠耳朵，手里两根寻龙尺"""
+    c = (120, 124, 140)
+    for m in (1, -1):
+        d.ell(mx(10.6, m), 4.6, 6.2, 6.2, c); d.ell(mx(10.6, m), 4.8, 4, 4, (246, 196, 200)); d.line(mir([(7, 48), (2, 43), (2, 30)], m), (150, 160, 180), 1.4); d.line(mir([(2, 31), (7, 31)], m), (150, 160, 180), 1.2)
+def f_seija(d, fr):
+    """正邪：小角，黑发里挑染着白和红"""
+    for m in (1, -1): d.poly(mir([(15, 4.4), (12.4, -3.4), (18.6, 2)], m), (236, 214, 180))
+    d.poly([(20, 2.6), (24, 1.8), (22.6, 14), (20.4, 12)], WHITE); d.poly([(25.4, 2), (28.4, 3), (28, 13), (26, 14)], (222, 50, 60))
 def f_umbrella(d, fr):
     """小伞：紫色的茄子伞，有一只眼睛和长舌头"""
     c = (120, 76, 170)
@@ -518,6 +527,8 @@ SPECS = {
     "suwako": dict(hair=(252, 224, 130), dress=(112, 92, 170), top=(112, 92, 170), sleeve=WHITE, trim=WHITE, eye=(110, 130, 80), mid=[f_collar(WHITE), f_dot(24, 47, 2.2, (150, 210, 120)), f_dot(18, 50, 1.4, WHITE), f_dot(30, 50, 1.4, WHITE)], front=[f_braids((252, 224, 130), RED), f_froghat], style="bob", bangs=2, shoe=(80, 60, 60)),
     "eiki": dict(hair=(94, 176, 122), dress=(54, 66, 128), top=(62, 78, 150), sleeve=WHITE, trim=(240, 206, 110), eye=(70, 110, 170), back=[f_judgerod], mid=[f_collar(WHITE), f_sash((240, 206, 110)), f_dot(18, 40, 1.2, (240, 206, 110)), f_dot(30, 40, 1.2, (240, 206, 110))], front=[f_judgehat], style="long", bangs=1, shoe=(60, 50, 60)),
     "satori": dict(hair=(222, 150, 196), dress=(246, 178, 200), top=(150, 200, 236), sleeve=(150, 200, 236), trim=(246, 178, 200), eye=(200, 70, 120), mid=[f_collar((246, 178, 200))], front=[f_thirdeye], style="bob", bangs=3, shoe=(240, 236, 246)),
+    "nazrin": dict(hair=(136, 140, 156), dress=(96, 100, 120), sleeve=WHITE, eye=(200, 60, 70), mid=[f_collar(WHITE), f_dot(24, 40, 1.8, (90, 150, 240))], front=[f_mouse], style="bob", bangs=2, shoe=(80, 60, 60)),
+    "seija": dict(hair=(50, 44, 58), dress=(244, 240, 236), top=(244, 240, 236), sleeve=(244, 240, 236), trim=RED, eye=(214, 50, 60), mid=[f_collar(RED), f_sash((90, 140, 220))], front=[f_seija], style="bob", bangs=1, shoe=(190, 60, 60)),
     "kogasa": dict(hair=(126, 202, 226), dress=(126, 196, 226), top=(236, 246, 252), sleeve=(236, 246, 252), eye=(210, 70, 84), back=[f_umbrella], mid=[f_collar((126, 196, 226))], style="bob", bangs=2, shoe=(150, 100, 80)),
     "komachi": dict(hair=(226, 92, 82), dress=(80, 116, 176), top=(80, 116, 176), sleeve=WHITE, eye=(206, 60, 70), back=[f_scythe, f_twin((226, 92, 82))], mid=[f_collar(WHITE), f_sash((226, 200, 130))], bangs=1, shoe=(130, 90, 70)),
     "aya": dict(hair=(58, 52, 66), dress=(54, 50, 64), top=WHITE, sleeve=WHITE, eye=(200, 60, 60), back=[f_batwings((60, 54, 72))], mid=[f_collar(WHITE), f_tie((54, 50, 64))], front=[f_tokin], style="bob", bangs=2, shoe=(190, 60, 60)),
@@ -1391,6 +1402,30 @@ def sc_nap(d):
         d.rect(x - 3, 25.4, x + 3, 30, (255, 226, 206)); d.line([(x - 2.2, 28), (x, 29.4), (x + 2.2, 28)], (70, 40, 40), 0.8)
     for i, (x, y) in enumerate(((114, 18), (122, 11), (132, 5))): k = 1 + i * 0.35; d.line([(x, y), (x + 4 * k, y), (x, y + 4 * k), (x + 4 * k, y + 4 * k)], (220, 210, 255), 0.9)
     d.ell(134, 52, 9, 7, (80, 140, 90)); d.poly([(130, 46), (138, 46), (142, 40), (134, 44), (126, 40)], (100, 170, 110)); d.ell(131, 52, 1, 1, WHITE); d.ell(137, 54, 1, 1, WHITE); d.ell(135, 49, 1, 1, WHITE)
+def sc_smith(d):   # 小伞的打铁铺
+    grad(d, (34, 22, 40), (96, 54, 50)); d.rect(0, 0, SW, 6, (70, 48, 44)); d.rect(8, 0, 12, 56, (84, 58, 48)); d.rect(172, 0, 176, 56, (84, 58, 48)); d.rect(0, 54, SW, SH, (74, 60, 62))
+    d.poly([(22, 54), (22, 28), (30, 20), (56, 20), (64, 28), (64, 54)], (110, 84, 84)); d.poly([(30, 54), (30, 38), (36, 32), (50, 32), (56, 38), (56, 54)], (60, 24, 24)); d.ell(43, 48, 11, 8, (240, 100, 40)); d.ell(43, 50, 7, 5, (255, 210, 100)); d.rect(38, 6, 48, 20, (96, 72, 72))
+    d.poly([(84, 42), (116, 42), (112, 46), (106, 47), (106, 52), (112, 56), (88, 56), (94, 52), (94, 47), (90, 46)], (90, 96, 116)); d.rect(84, 41, 116, 43, (150, 158, 180)); d.poly([(86, 40), (112, 38.6), (114, 40.4), (88, 42)], (255, 150, 70))
+    r = random.Random(171)
+    for i in range(16): a = r.uniform(-2.9, -0.3); q = r.uniform(6, 20); x, y = 100 + math.cos(a) * q, 40 + math.sin(a) * q; d.line([(x, y), (x + math.cos(a) * 2, y + math.sin(a) * 2)], (255, 226, 130), 0.7)
+    put_char(d, "kogasa", 122, -6, 1.6)
+def sc_dowser(d):   # 寻宝的老鼠
+    grad(d, (18, 22, 48), (84, 76, 96)); stars(d, 50, 34, 181); moon(d, 30, 15, 8); hills(d, 46, 5, (34, 40, 58), 182); d.rect(0, 54, SW, SH, (92, 78, 66)); put_char(d, "nazrin", 100, -6, 1.65)
+    d.ell(56, 57, 15, 4, (56, 44, 40)); d.poly([(48, 56), (52, 47), (62, 47), (66, 56)], (150, 100, 60)); d.rect(47.6, 50, 66, 52, (232, 196, 90)); d.poly([(49, 48), (53, 41), (65, 43), (62, 48)], (170, 116, 70)); d.ell(57, 47, 4, 1.6, (255, 236, 150))
+    for x, y in ((78, 57), (88, 58), (160, 57)): d.ell(x, y, 3.4, 2.4, (150, 152, 166)); d.ell(x - 2.6, y - 1.8, 1.3, 1.3, (150, 152, 166)); d.line([(x + 3, y), (x + 6, y - 2)], (220, 170, 170), 0.6); d.ell(x - 2.6, y, 0.4, 0.4, K)
+def sc_seija(d):   # 天邪鬼：景色是倒过来的
+    d.rect(0, 0, SW, SH, (60, 44, 90)); grad(d, (110, 70, 110), (22, 18, 50)); stars(d, 40, 60, 191); d.ell(40, 52, 8, 8, (255, 240, 190)); d.poly([(0, 0), (SW, 0), (SW, 8), (150, 14), (110, 9), (70, 15), (30, 10), (0, 14)], (44, 60, 62))
+    for x in (18, 60, 100, 164): d.rect(x - 1, 8, x + 1, 18, (90, 64, 50)); d.poly([(x - 8, 14), (x + 8, 14), (x, 30)], (30, 66, 56))
+    d.poly([(84, 60), (100, 60), (100, 44), (84, 44)], (236, 222, 180)); d.line([(88, 48), (96, 48)], RED, 0.9); d.line([(88, 52), (96, 52)], RED, 0.9); d.line([(88, 56), (94, 56)], RED, 0.9); put_char(d, "seija", 108, -6, 1.65)
+def sc_jizo(d):   # 路边的地藏
+    grad(d, (30, 40, 74), (110, 120, 150)); hills(d, 44, 5, (70, 84, 110), 201); trees(d, 52, 16, (70, 96, 104), 202); d.rect(0, 54, SW, SH, (226, 234, 246))
+    for i, x in enumerate((46, 78, 110, 142)):
+        c = (150, 156, 170); d.poly([(x - 9, 58), (x + 9, 58), (x + 7, 40), (x - 7, 40)], c); d.poly([(x + 2, 58), (x + 9, 58), (x + 7, 40), (x + 2, 40)], dark(c, 0.84)); d.ell(x, 33, 7.6, 8, c); d.line([(x - 4, 33), (x - 1.4, 33)], (60, 60, 76), 0.8); d.line([(x + 1.4, 33), (x + 4, 33)], (60, 60, 76), 0.8); d.line([(x - 1.4, 37), (x + 1.4, 37)], (60, 60, 76), 0.6); d.poly([(x - 7, 40.6), (x + 7, 40.6), (x, 50)], (210, 60, 70))
+        if i < 3: d.poly([(x - 13, 29), (x + 13, 29), (x, 19)], (222, 190, 120)); d.line([(x - 13, 29), (x + 13, 29)], (170, 134, 80), 0.9); d.ell(x, 20.4, 5, 1.8, WHITE)
+        else: d.ell(x, 25.4, 5.6, 1.8, WHITE)
+    r = random.Random(203)
+    for i in range(70): d.ell(r.uniform(0, SW), r.uniform(0, SH), 0.8, 0.8, WHITE)
+for n, f in (("smith", sc_smith), ("dowser", sc_dowser), ("seija", sc_seija), ("jizo", sc_jizo)): scene("ev_" + n, f)
 for n, f in (("tengu", sc_tengu), ("prism", sc_prism), ("umbrella", sc_umbrella), ("script", sc_script), ("clinic", sc_clinic), ("moonrabbit", sc_moonrabbit), ("lost", sc_lost), ("nap", sc_nap)):
     scene("ev_" + n, f)
 for n, f in (("village", sc_village), ("moriya", sc_moriya), ("haku", sc_haku), ("grave", sc_grave), ("cellar", sc_cellar), ("garden", sc_garden)):

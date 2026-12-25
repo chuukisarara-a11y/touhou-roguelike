@@ -38,6 +38,9 @@ func _ready() -> void:
 		if info.has("shard_say"):
 			var sl := UI.label(self, info.shard_say, y, 12, Color(0.8, 0.7, 1.0), 10)
 			y += sl.size.y + 6
+	if info.has("bet"):
+		var bl := UI.label(self, info.bet, y, 12, Color(1, 0.8, 0.5), 8)
+		y += bl.size.y + 4
 	if info.kind == "elite":
 		var rid := G.roll_relic(0, 1)
 		if rid != "":

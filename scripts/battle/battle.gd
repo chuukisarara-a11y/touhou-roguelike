@@ -303,7 +303,7 @@ func _process(real_dt: float) -> void:
 				at[0].note("%s%s hits=%d kills=%d t=%.0fs%s" % [kind, "" if boss == null else ":" + boss.kind, hits, kills, _bt, "" if _phase_log.is_empty() else " " + "/".join(_phase_log)])
 				at[0].add_dmg(_dmg)
 			if state == "won":
-				G.main.battle_done({"kind": kind, "no_hit": hits == 0, "earned": earned})
+				G.main.battle_done({"kind": kind, "no_hit": hits == 0, "hits": hits, "earned": earned})
 			else:
 				G.main.game_over()
 

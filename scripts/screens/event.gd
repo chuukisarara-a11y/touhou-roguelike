@@ -203,6 +203,48 @@ func _choose(ch: Dictionary) -> void:
 			"shard":
 				if G.give_shard(G.run.chapter):
 					lines.append("获得境界碎片（%d/3）" % G.run.shards)
+			"awake":   # 小伞：随机觉醒一张 Lv3 攻符
+				var aw: Array = G.run.weapons.filter(func(x): return x.lv >= 3 and not x.get("awake", false))
+				if aw.is_empty():
+					G.run.money += 120
+					lines.append("没有可以觉醒的 Lv3 攻符，钱退回来了")
+				else:
+					var a1: Dictionary = aw[G.rng.randi_range(0, aw.size() - 1)]
+					a1["awake"] = true
+					lines.append("%s 觉醒了，伤害 +60%%" % Db.WEAPONS[a1.id].name)
+			"reforge":   # 小伞：一张攻符换成别的，等级保留，改造和分支清掉
+				var pool := Db.WEAPONS.keys().filter(func(k): return G.weapon(k) == null and Db.WEAPONS[k].get("chars", [G.run.char]).has(G.run.char))
+				var rf: Array = G.run.weapons.filter(func(x): return not x.get("awake", false) and not Db.WEAPONS[x.id].has("chars"))
+				if pool.is_empty() or rf.is_empty():
+					G.run.money += 30
+					lines.append("没有可以重造的攻符，换成了 30 钱")
+				else:
+					var r1: Dictionary = rf[G.rng.randi_range(0, rf.size() - 1)]
+					var old: String = Db.WEAPONS[r1.id].name
+					var nid: String = pool[G.rng.randi_range(0, pool.size() - 1)]
+					var nlv: int = r1.lv
+					r1.clear()
+					r1.merge({"id": nid, "lv": nlv, "cd": 0.0})
+					G.codex(nid)
+					lines.append("%s 变成了 %s（Lv%d）" % [old, Db.WEAPONS[nid].name, nlv])
+			"trade":   # 正邪：一张秘符换成稀有度高一级的
+				var ts: Array = G.run.skills.filter(func(x): return Db.SKILLS[x].rar < 2)
+				var got := ""
+				if not ts.is_empty():
+					var give: String = ts[G.rng.randi_range(0, ts.size() - 1)]
+					var up := Db.SKILLS.keys().filter(func(k): return Db.SKILLS[k].rar == Db.SKILLS[give].rar + 1 and not G.has(k) and G.skill_ok(k) and (not Db.SKILLS[k].has("fam") or G.has_fam(Db.SKILLS[k].fam)))
+					if not up.is_empty():
+						got = up[G.rng.randi_range(0, up.size() - 1)]
+						G.remove_skill(give)
+						G.add_skill(got)
+						lines.append("失去秘符：%s" % Db.SKILLS[give].name)
+						lines.append("获得秘符：%s（%s）" % [Db.SKILLS[got].name, Db.SKILLS[got].desc])
+				if got == "":
+					G.run.money += 40
+					lines.append("没有可以交换的秘符，换成了 40 钱")
+			"bet":
+				G.run["bet"] = true
+				lines.append("下一场战斗被弹不超过 1 次，就能获得稀有宝具")
 			"upgrade":
 				var ups := G.upgradable()
 				if ups.is_empty():
