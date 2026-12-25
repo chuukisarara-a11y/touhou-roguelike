@@ -256,6 +256,8 @@ func _choose(ch: Dictionary) -> void:
 					lines.append("%s 强化到了 Lv%d" % [Db.WEAPONS[w.id].name, w.lv])
 	if lines.is_empty():
 		lines.append("什么也没有得到。" if ch.has("alt") else "……")
+	if not _free:
+		G.save_run("map", {})   # 结果已经定了：中途退出再进来，直接回到地图，不能重抽
 	UI.put(_line, _me(ch.get("say", "")))
 	UI.fit(_line, 20.0)
 	_res_y = maxf(_res_y, _line.position.y + UI.text_h(_line.text, _line.size.x, 10) + 6.0)

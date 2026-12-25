@@ -60,6 +60,7 @@ func _open(ids: Array, note: String) -> void:
 		y += 20.0
 	if one:
 		G.add_relic(ids[0])
+		G.save_run("map", {})   # 已经拿到手了，中途退出也不能重抽
 		y += UI.card_row(self, y, ["relic", ids[0]], G.relic_text(ids[0])) + 8.0
 		_choices.append(func(): G.main.node_done())
 		UI.button(self, "收下", y, _choices[0], 28.0)

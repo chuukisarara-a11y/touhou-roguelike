@@ -388,7 +388,7 @@ static func run(e, id: String, dt: float, b) -> void:
 								var ty: float = jy + (tooth - 2) * 44.0 + (22.0 if s > 0 else 0.0) + (c - (3 - r) / 2.0) * 6.5
 								if ty < 60.0 or ty > b.field_h - 4.0 or absf(ty - jy) < 21.0:   # 中间缺一颗牙，从那里钻出去
 									continue
-								var k1 = b.bullets.add(Vector2(W / 2.0 - s * (W / 2.0 + 14.0 - r * 7.0), ty), Vector2(s * 54.0, 0), 0, 6 if r else 0)
+								var k1 = b.bullets.add(Vector2(W / 2.0 - s * (W / 2.0 + 10.0 - r * 7.0), ty), Vector2(s * 54.0, 0), 0, 6 if r else 0)
 								Spells.hold(k1, 0.6)
 			if Spells.every(e, "a", 0.8, dt):
 				Spells.ring(b, P, 15, 50.0, t * 0.8, 2, 0)
@@ -468,7 +468,7 @@ static func run(e, id: String, dt: float, b) -> void:
 				for bl in Spells.ring(b, P, 12, 54.0, randf() * TAU, 0, 1):
 					bl.w = 0.3
 		"wak3":  # 鳞符「逆鳞的惊涛」：两边的大浪轮流涌过来，浪头高低不同；趁浪没到，从另一边绕过去
-			if Spells.every(e, "w", 2.0, dt):
+			if Spells.every(e, "w", 2.6, dt):
 				var ek3: int = e.tm.get("wk", 0)
 				e.tm["wk"] = ek3 + 1
 				var s3 := 1.0 if ek3 % 2 else -1.0
@@ -477,12 +477,13 @@ static func run(e, id: String, dt: float, b) -> void:
 				var ny := int((b.field_h - top) / 13.0)
 				for i in ny:
 					var y := top + i * 13.0
-					if absf(y - hole) < 25.0:
+					if absf(y - hole) < 32.0:
 						continue
 					for k in 2:
-						var bw = b.bullets.add(Vector2(W / 2.0 - s3 * (W / 2.0 + 4.0 + k * 10.0 + 12.0 * absf(sin(i * 0.6))), y), Vector2(s3 * 62.0, 0), 1 if (i + k) % 4 == 0 else 0, 1 if k else 5)
+						var bw = b.bullets.add(Vector2(W / 2.0 - s3 * (W / 2.0 + 4.0), y), Vector2(s3 * 62.0, 0), 1 if (i + k) % 4 == 0 else 0, 1 if k else 5)
+						Spells.hold(bw, 0.05 + k * 0.17 + 0.2 * absf(sin(i * 0.6)))   # 浪头高低不同：晚一点出发
 						bw.acc = Vector2(0, 2.0)
-			if Spells.every(e, "a", 0.8, dt):
+			if Spells.every(e, "a", 1.0, dt):
 				Spells.ring(b, P, 14, 50.0, t * 0.9, 2, 2)
 			if Spells.every(e, "f", 2.3, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 3, 0.5, 72.0, 1, 6)

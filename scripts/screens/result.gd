@@ -121,12 +121,15 @@ func _ready() -> void:
 	UI.button(self, "回到标题", h - 34, func(): G.main.goto("title"), 28.0)
 
 ## 伤害来源的显示名（攻符、秘符以外的来源在这里起名）
-const SRC := {"bomb": "符卡", "burn": "燃烧", "orb": "灵力光球", "meteor": "流星", "wall": "御柱", "yy_return": "阴阳玉·反击", "yy_skill": "阴阳玉·鸣动", "": "其他"}
+const SRC := {"bomb": "符卡", "burn": "燃烧", "orb": "灵力光球", "meteor": "流星", "wall": "御柱", "yy_return": "阴阳玉·反击", "yy_skill": "阴阳玉·鸣动", "gapshot": "黑洞·反射", "sl_six": "六根清净斩", "swave": "剑气", "coin": "铜钱", "weather": "天气「烈日」", "": "其他"}
 func _src_name(k: String) -> String:
+	k = {"yinyang_yy": "yinyang", "yinyang_met": "yinyang_meteor"}.get(k, k)
 	if Db.WEAPONS.has(k):
 		return Db.WEAPONS[k].name
 	if Db.SKILLS.has(k):
 		return Db.SKILLS[k].name
+	if Db.RELICS.has(k):
+		return Db.RELICS[k].name
 	return SRC.get(k, SRC[""])
 
 func _stats() -> void:

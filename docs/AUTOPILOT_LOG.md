@@ -66,3 +66,5 @@
 - 打包 v0.38。
 - 每章第三个精英（详见 DECISIONS.md 的 v0.39）。`--talktest --boss=` 现在也能看精英的对话。验证：`--logictest` 2291 条、`--savetest` 40 次、其余回归测试都没有脚本错误；会死模式带终章 70 局过 68 局。
 - 打包 v0.39。
+- 通读了 main、game、battle、enemies、bullets、fams、shots 前半和各界面的代码（详见 DECISIONS.md 的 v0.40）。没读的：weapons、bombs_b、slash、codex、chars、ui。
+- 打包 v0.40。

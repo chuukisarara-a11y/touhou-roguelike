@@ -95,7 +95,7 @@ func _ready() -> void:
 	cl.add_child(_fade)
 	_cl = cl
 	goto("title")
-	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest", "_perftest", "_logictest", "_dailytest", "_rewardtest", "_wxtest", "_talktest", "_playshots", "_rushtest"]:   # 开发用的自动测试脚本
+	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest", "_perftest", "_logictest", "_dailytest", "_rewardtest", "_wxtest", "_talktest", "_playshots", "_rushtest", "_devshot"]:   # 开发用的自动测试脚本
 		if OS.get_cmdline_user_args().has("--" + tn.trim_prefix("_")):
 			add_child(load("res://tools/%s.gd" % tn).new())
 
@@ -180,13 +180,14 @@ func start_daily() -> void:
 
 ## 符卡练习：临时开一局，只打一张符卡。不影响正在进行的那一局。
 func start_practice(boss_id: String, phase: int, who: String) -> void:
-	var ch := 1
-	for c in Db.CHAPTERS:   # 这个 Boss 出现在第几章：先看所选角色的路线，再看别人的
-		for cid in Db.CHARS.keys() + [who]:
+	var ch := 0
+	for cid in [who] + Db.CHARS.keys():   # 这个 Boss 出现在第几章：先看所选角色的路线，再看别人的
+		for c in Db.CHAPTERS:
 			var cd: Dictionary = Db.CHAPTERS[c].duplicate()
 			cd.merge(Db.CHARS[cid].route.get(c, {}), true)
-			if cd.boss == boss_id or cd.get("boss2", "") == boss_id or cd.elites.has(boss_id):
+			if ch == 0 and (cd.boss == boss_id or cd.get("boss2", "") == boss_id or cd.elites.has(boss_id)):
 				ch = c
+	ch = maxi(1, ch)
 	G.practice = {"boss": boss_id, "phase": phase, "char": who}
 	G.new_run(who)
 	for i in range(1, ch):

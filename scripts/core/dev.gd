@@ -46,8 +46,8 @@ static func _pick_route_boss(parent: Node, who: String) -> void:
 	for c in Db.CHAPTERS:
 		var cd: Dictionary = Db.CHAPTERS[c].duplicate()
 		cd.merge(Db.CHARS[who].route.get(c, {}), true)
-		rows.append([cd.name, cd.elites + [cd.boss] + ([cd.boss2] if cd.has("boss2") else [])])
-	var ov := UI.Overlay.new(Db.CHARS[who].name + "的路线", 60.0 + rows.size() * 44.0)
+		rows.append([cd.name, cd.elites, [cd.boss] + ([cd.boss2] if cd.has("boss2") else [])])
+	var ov := UI.Overlay.new(Db.CHARS[who].name + "的路线", 60.0 + rows.size() * 62.0)
 	parent.add_child(ov)
 	var row := Control.new()
 	row.position = Vector2(0, ov.y)
@@ -55,18 +55,20 @@ static func _pick_route_boss(parent: Node, who: String) -> void:
 	var y := 0.0
 	for r in rows:
 		UI.label(row, r[0], y, 12, Color(0.75, 0.72, 0.95))
-		var n: int = r[1].size()
-		var w := (184.0 - (n - 1) * 4.0) / n
-		for i in n:
-			var bid: String = r[1][i]
-			var nm: String = Db.BOSSES[bid].name
-			if nm.length() > 4:   # 按钮窄，只写名
-				nm = nm.right(nm.length() - 3)
-			UI.button(row, nm, y + 16, func():
-				ov.close()
-				G.meta["dev_char"] = who
-				G.main.dev_fight(bid), 22.0, false, {}, 8.0 + i * (w + 4.0), w)
-		y += 44.0
+		for k in 2:   # 上面一排精英，下面一排 Boss
+			var ids: Array = r[k + 1]
+			var n := ids.size()
+			var w := (184.0 - (n - 1) * 4.0) / n
+			for i in n:
+				var bid: String = ids[i]
+				var nm: String = Db.BOSSES[bid].name
+				if nm.length() > 4:   # 按钮窄，只写名
+					nm = nm.right(nm.length() - 3)
+				UI.button(row, nm, y + 16 + k * 22, func():
+					ov.close()
+					G.meta["dev_char"] = who
+					G.main.dev_fight(bid), 20.0, false, {}, 8.0 + i * (w + 4.0), w)
+		y += 62.0
 	ov.y += y
 	ov.add_button("返回", func(): ov.close())
 
