@@ -59,3 +59,5 @@
 ## 2026-12-26 第 5 轮
 - 第二组小怪、卡表核对（详见 DECISIONS.md 的 v0.36）。`--mobtest --set=角色:章` 可以看任何一张地图的第二组小怪。验证：`--cardtest` 全部、`--logictest` 2255 条、`--savetest` 40 次全过；新旧版本各 30 局对比难度持平，0 脚本错误。
 - 打包 v0.36。
+- 映姬、觉、8 个事件（详见 DECISIONS.md 的 v0.37）。`--talktest --boss=eiki / satori`，`--evtest --from=43` 看新事件。验证：`--spelltest` 逐张截图、`--logictest` 2283 条、`--savetest` 40 次、`--dailytest`、`--rushtest` 全过；会死模式 100 局过 87 局（v0.35 同样跑法 95 局），0 脚本错误。
+- 打包 v0.37。下一步：盯一下通关率，继续打磨。
