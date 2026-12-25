@@ -558,7 +558,7 @@ func _tick_walls(dt: float, play: bool) -> void:
 			var tg = b.shots.nearest(b.player.position, b.enemies.list)
 			if tg != null:
 				var y: float = tg.pos.y + 10.0
-				var dps: float = 20.0 * (1.6 if wr.lv >= 2 else 1.0) * (2.0 if G.br("shimenawa") == 0 else 1.0)
+				var dps: float = 28.0 * (1.6 if wr.lv >= 2 else 1.0) * (2.0 if G.br("shimenawa") == 0 else 1.0)
 				add_wall(Rect2(clampf(tg.pos.x - 36.0, 0, G.FIELD_W - 72.0), y - 2.0, 72.0, 5.0), "rope", 3.0, 3.0 if G.br("shimenawa") == 1 else 1.0, dps)
 	# 挡弹 + 注连绳的持续伤害
 	var charge := 0.004 * (2.0 if G.has("pl_yasaka") else 1.0)
@@ -575,7 +575,7 @@ func _tick_walls(dt: float, play: bool) -> void:
 		if w.dps > 0.0:
 			b.dmg_src = "shimenawa"
 			for en in b.enemies.list:
-				if not en.dead and r.grow(10.0).has_point(en.pos):
+				if not en.dead and r.grow(16.0).has_point(en.pos):
 					en.hurt(w.dps * m * dt, b)
 	walls = walls.filter(func(w): return w.life > 0.0)
 
@@ -725,7 +725,7 @@ func _tick_ice(dt: float, play: bool) -> void:
 	b.dmg_src = "ice_mist"
 	if not b.enemies.list.is_empty():   # 寒雾里凝出的冰晶，自己飞向敌人
 		for i in (2 if G.br("ice_mist") == 1 else 1):
-			b.shots.spawn("ice", pp + Vector2.from_angle(randf() * TAU) * r * 0.7, Vector2(0, -150.0), (8.0 if G.weapon("ice_mist").lv < 2 else 12.0) * mult(), {"homing": 6.0, "frost": 1, "slow": 1.0, "src": "ice_mist"})
+			b.shots.spawn("ice", pp + Vector2.from_angle(randf() * TAU) * r * 0.7, Vector2(0, -150.0), (8.0 if G.weapon("ice_mist").lv < 2 else 12.0) * (1.5 if G.br("ice_mist") == 0 else 1.0) * mult(), {"homing": 6.0, "frost": 1, "slow": 1.0, "src": "ice_mist"})
 	for en in b.enemies.list:
 		if not en.dead and en.pos.distance_to(pp) < r + en.radius:
 			en.hurt(6.0 * mult(), b)

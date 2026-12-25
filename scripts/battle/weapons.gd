@@ -72,7 +72,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			var n2b := 2 if br == 0 else 1
 			for i in n2b:
 				var off2 := 0.0 if n2b == 1 else (i * 2 - 1) * 5.0
-				s.spawn("needle", pos + Vector2(off2, -10), Vector2(0, -300.0), 14.0 * m * line * (1.5 if lv >= 2 else 1.0), {"pierce": 99, "radius": 5.0, "big": true, "pen": br == 1})
+				s.spawn("needle", pos + Vector2(off2, -10), Vector2(0, -300.0), 14.0 * m * line * (1.5 if lv >= 2 else 1.0) * (1.45 if br == 1 else 1.0), {"pierce": 99, "radius": 5.0, "big": true, "pen": br == 1})
 			return 0.45
 		"needle_side":
 			var angs := [0.5] if lv < 2 else [0.4, 0.7]
@@ -183,11 +183,11 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			var n5 := (1 if lv < 2 else 2) * ooz * (2 if b.fams.bat_frenzy > 0.0 else 1)
 			for i in n5:
 				var a5 := -PI / 2.0 + randf_range(-0.9, 0.9)
-				s.spawn("bat", pos + Vector2(0, -4), Vector2.from_angle(a5) * 150.0, (6.0 if lv < 2 else 4.6) * m * (1.5 if br == 1 else 1.0), {"homing": 7.0, "charge": 0.008 if br == 0 else 0.004, "big": br == 1})
+				s.spawn("bat", pos + Vector2(0, -4), Vector2.from_angle(a5) * 150.0, (6.0 if lv < 2 else 4.6) * m * (1.5 if br == 1 else (1.2 if br == 0 else 1.0)), {"homing": 7.0, "charge": 0.008 if br == 0 else 0.004, "big": br == 1})
 			return 0.3
 		"bat_vamp":
 			for i in (2 if b.fams.bat_frenzy > 0.0 else 1) * ooz:
-				s.spawn("bat", pos + Vector2(i * 8 - 4, -4), Vector2.from_angle(-PI / 2.0 + randf_range(-0.6, 0.6)) * 110.0, 15.0 * m * (1.5 if lv >= 2 else 1.0), {"homing": 4.0, "big": true, "radius": 6.0, "vamp": true, "burn": 6.0 * m if br == 1 else 0.0})
+				s.spawn("bat", pos + Vector2(i * 8 - 4, -4), Vector2.from_angle(-PI / 2.0 + randf_range(-0.6, 0.6)) * 110.0, 15.0 * m * (1.5 if lv >= 2 else 1.0) * (1.25 if br >= 0 else 1.0), {"homing": 4.0, "big": true, "radius": 6.0, "vamp": true, "burn": 6.0 * m if br == 1 else 0.0})
 			return 0.8
 		"bat_swarm":
 			var n9 := int(5 * (1.5 if lv >= 2 else 1.0) * (1.5 if br == 0 else 1.0)) * (2 if b.fams.bat_frenzy > 0.0 else 1) * ooz
@@ -195,7 +195,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 				s.spawn("bat", pos + Vector2(randf_range(-8, 8), -2), Vector2.from_angle(-PI / 2.0 + randf_range(-1.2, 1.2)) * 140.0, 2.2 * m * (1.3 if br == 1 else 1.0), {"homing": 11.0 if br == 1 else 7.0, "radius": 3.0})
 			return 0.5
 		"fire":
-			var n6: int = [0, 1, 2, 2][lv] + (1 if br == 1 else 0)
+			var n6: int = [0, 1, 2, 2][lv] + (2 if br == 1 else 0)
 			for i in n6:
 				var a6: float = -PI / 2.0 + randf_range(-0.12, 0.12) + (0.0 if n6 == 1 else (i - (n6 - 1) / 2.0) * 0.13)
 				s.spawn("fire", pos + Vector2(0, -6), Vector2.from_angle(a6) * 210.0, 6.0 * m, {"burn": (24.0 if br == 0 else 12.0) * m})
@@ -212,7 +212,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 				s.spawn("ice", pos + Vector2(off3, -6), Vector2(0, -220.0), 7.0 * m * (1.5 if br == 0 else 1.0), {"slow": 2.0, "frost": 1})
 			return 0.3
 		"ice_lance":
-			s.spawn("ice", pos + Vector2(0, -8), Vector2(0, -300.0), 11.0 * m * (1.5 if lv >= 2 else 1.0), {"slow": 1.5, "frost": 4 if br == 1 else 2, "pierce": 99 if br == 0 else 3, "rot": true, "big": true})
+			s.spawn("ice", pos + Vector2(0, -8), Vector2(0, -300.0), 11.0 * m * (1.5 if lv >= 2 else 1.0) * (1.7 if br == 0 else (1.25 if br == 1 else 1.0)), {"slow": 1.5, "frost": 4 if br == 1 else 2, "pierce": 99 if br == 0 else 3, "rot": true, "big": true})
 			return 0.4
 		"ice_mist":
 			return 0.5   # 由 FamSys 处理
@@ -263,7 +263,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 		"moon_wave":
 			var crit2: bool = randf() < 0.1 + 0.08 * b.fams.luck
 			b.fams.on_moon(crit2)
-			var ws2 := s.spawn("moon", pos + Vector2(0, -6), Vector2(0, -200.0), 7.5 * m * (1.4 if lv >= 2 else 1.0) * (1.7 if br == 0 else 1.0) * (3.0 if crit2 else 1.0), {"wave": 2.6 if br == 0 else 1.8, "crit": crit2, "radius": 6.0 if crit2 else 4.0})
+			var ws2 := s.spawn("moon", pos + Vector2(0, -6), Vector2(0, -200.0), 7.5 * m * (1.4 if lv >= 2 else 1.0) * (1.7 if br == 0 else (1.25 if br == 1 else 1.0)) * (3.0 if crit2 else 1.0), {"wave": 2.6 if br == 0 else 1.8, "crit": crit2, "radius": 6.0 if crit2 else 4.0})
 			if crit2 and br == 1:
 				ws2.split_mod = true
 			return 0.24
