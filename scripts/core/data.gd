@@ -482,23 +482,28 @@ const BOSSES := {
 	"wakasagi": {"name": "若鹭姬", "tex": "c_wakasagi", "r": 9.0, "coins": 90, "phases": [
 		{"name": "水符「尾鳍拍击」", "hp": 1400.0, "pat": "wak1"},
 		{"name": "鳞符「鳞之波」", "hp": 1500.0, "pat": "wak2"},
-		{"name": "鳞符「逆鳞的惊涛」", "hp": 1600.0, "pat": "wak3"}]},
+		{"name": "鳞符「逆鳞的惊涛」", "hp": 1600.0, "pat": "wak3"},
+		{"name": "潮符「湖之潮汐波」", "hp": 1500.0, "pat": "wak4", "alt": 1}]},
 	"narumi": {"name": "矢田寺成美", "tex": "c_narumi", "r": 9.0, "coins": 90, "phases": [
 		{"name": "魔符「瞬间菩提」", "hp": 1700.0, "pat": "nar1"},
 		{"name": "魔符「子弹魔像」", "hp": 1850.0, "pat": "nar2"},
-		{"name": "地藏「罪业救赎」", "hp": 1950.0, "pat": "nar3"}]},
+		{"name": "地藏「罪业救赎」", "hp": 1950.0, "pat": "nar3"},
+		{"name": "魔符「宠物巨大弹生命体」", "hp": 1850.0, "pat": "nar4", "alt": 1}]},
 	"yuuka": {"name": "风见幽香", "tex": "c_yuuka", "r": 9.0, "coins": 90, "phases": [
 		{"name": "花符「幻想乡的开花」", "hp": 1700.0, "pat": "yuu1"},
 		{"name": "幻想「花鸟风月、啸风弄月」", "hp": 1850.0, "pat": "yuu2"},
-		{"name": "起源「Master Spark」", "hp": 1950.0, "pat": "yuu3"}]},
+		{"name": "起源「Master Spark」", "hp": 1950.0, "pat": "yuu3"},
+		{"name": "花符「朝着你开的花田」", "hp": 1700.0, "pat": "yuu4", "alt": 0}]},
 	"sekibanki": {"name": "赤蛮奇", "tex": "c_sekibanki", "r": 9.0, "coins": 90, "phases": [
 		{"name": "飞符「飞头」", "hp": 1400.0, "pat": "sek1"},
 		{"name": "首符「闭目射击」", "hp": 1500.0, "pat": "sek2"},
-		{"name": "飞头「倍增之首」", "hp": 1600.0, "pat": "sek3"}]},
+		{"name": "飞头「倍增之首」", "hp": 1600.0, "pat": "sek3"},
+		{"name": "飞头「无头骑士之夜」", "hp": 1500.0, "pat": "sek4", "alt": 1}]},
 	"yoshika": {"name": "宫古芳香", "tex": "c_yoshika", "r": 9.0, "coins": 90, "phases": [
 		{"name": "毒爪「剧毒抹消」", "hp": 1400.0, "pat": "yos1"},
 		{"name": "回复「借由欲望的恢复」", "hp": 1500.0, "pat": "yos2"},
-		{"name": "欲灵「贪分欲吃」", "hp": 1600.0, "pat": "yos3"}]},
+		{"name": "欲灵「贪分欲吃」", "hp": 1600.0, "pat": "yos3"},
+		{"name": "毒爪「不死的杀人鬼」", "hp": 1500.0, "pat": "yos4", "alt": 1}]},
 	"eiki": {"name": "四季映姬", "tex": "c_eiki", "r": 9.0, "coins": 110, "phases": [
 		{"name": "罪符「彷徨的大罪」", "hp": 1400.0, "pat": "eik1"},
 		{"name": "审判「十王审判」", "hp": 1500.0, "pat": "eik2"},

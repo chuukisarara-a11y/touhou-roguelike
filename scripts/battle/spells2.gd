@@ -448,6 +448,86 @@ static func run(e, id: String, dt: float, b) -> void:
 				Spells.shot(b, P, PI / 2.0 - ym + randf_range(-0.1, 0.1), randf_range(56, 78), 0, 2)
 			if Spells.every(e, "r", 1.5, dt):
 				Spells.ring(b, P, 16, 48.0, randf() * TAU, 2, 0)
+		"wak4":  # 潮符「湖之潮汐波」：潮水涌下来，到底了又退回去；涨潮退潮走的是同一条缝
+			if Spells.every(e, "w", 2.1, dt):
+				var tg: float = clampf(b.player.position.x + randf_range(-70, 70), 26.0, W - 26.0)
+				var tv := randf_range(98.0, 114.0)
+				for lay in 2:
+					for i in 19:
+						var tx := 3.0 + i * 10.8
+						if absf(tx - tg) < 21.0:
+							continue
+						var tb = b.bullets.add(Vector2(tx, 6.0 - lay * 9.0 + 7.0 * sin(i * 0.8 + t)), Vector2(0, tv), 0 if lay else (1 if i % 4 == 0 else 0), 5 if lay else 1)
+						tb.acc = Vector2(0, -19.0)
+						tb.maxs = tv
+			if Spells.every(e, "a", 0.95, dt):
+				Spells.ring(b, P, 15, 48.0, t * 0.7, 2, 2)
+		"nar4":  # 魔符「宠物巨大弹生命体」：一大团子弹抱成球，扭来扭去地游过来，过一会儿才散开
+			if Spells.every(e, "p", 3.0, dt):
+				var pk: int = e.tm.get("pk", 0)
+				e.tm["pk"] = pk + 1
+				var pc := Vector2(clampf(P.x + (46.0 if pk % 2 else -46.0), 30.0, W - 30.0), P.y + 6.0)
+				var pa: float = (b.player.position - pc).angle() + (0.45 if pk % 2 else -0.45)
+				for lay in 3:
+					var pn: int = [5, 11, 17][lay]
+					for i in pn:
+						var pb4 = b.bullets.add(pc + Vector2.from_angle(TAU * i / pn) * (8.0 + lay * 9.0), Vector2.from_angle(pa) * 46.0, 1 if lay == 2 else 0, [6, 3, 4][lay])
+						pb4.w = -0.24 if pk % 2 else 0.24   # 每一颗都转得一样，所以整团保持形状
+						pb4.split = 4.4 + lay * 0.15
+						pb4.split_n = 2
+						pb4.split_spread = 2.2
+						Spells.hold(pb4, 0.5)
+				Au.sfx("phase", -12.0)
+			if Spells.every(e, "a", 0.9, dt):
+				for bl in Spells.ring(b, P, 14, 50.0, t * 0.8, 2, 0):
+					bl.w = 0.2
+		"yuu4":  # 花符「朝着你开的花田」：一排花一朵朵打开，全都转过头来看着你，然后整朵飞过来
+			if Spells.every(e, "f", 0.78, dt):
+				var yk: int = e.tm.get("yk", 0)
+				e.tm["yk"] = yk + 1
+				var yp := Vector2(20.0 + [0, 3, 1, 4, 2][yk % 5] * (W - 40.0) / 4.0, 34.0 + 16.0 * (yk % 2) + randf_range(-5, 5))
+				var yv := Vector2.from_angle((b.player.position - yp).angle() + randf_range(-0.12, 0.12)) * 62.0
+				for i in 12:
+					Spells.hold(b.bullets.add(yp + Vector2.from_angle(TAU * i / 12.0) * 13.0, yv, 0, 3 if yk % 2 else 6), 0.9)
+				Spells.hold(b.bullets.add(yp, yv, 1, 0), 0.9)
+				b.fx.burst(yp, Color(1, 0.85, 0.6), 10, 18.0)
+			if Spells.every(e, "a", 0.3, dt):
+				for k in 3:
+					Spells.shot(b, P, t * 0.9 + k * TAU / 3.0, 52.0, 2, 2)
+			if Spells.every(e, "r", 2.2, dt):
+				Spells.ring(b, P, 18, 46.0, randf() * TAU, 2, 3)
+		"sek4":  # 飞头「无头骑士之夜」：细线先照出马要跑的路，接着整队踏下来，蹄印向两边溅开
+			Spells._dolls(b, e, 2, 40.0, dt, "a_head")
+			if Spells.every(e, "h", 1.7, dt):
+				var hk: int = e.tm.get("hk", 0)
+				e.tm["hk"] = hk + 1
+				var hx: float = clampf(b.player.position.x + (0.0 if hk % 2 else randf_range(-60, 60)), 16.0, W - 16.0)
+				b.bullets.laser(Vector2(hx, 0), PI / 2.0, 560.0, 4.0, 0.85, 0.12, 4)
+				for i in 8:
+					var hb = b.bullets.add(Vector2(hx + (5.0 if i % 2 else -5.0), 4.0), Vector2(0, 112.0), 1, 4 if i % 2 else 0)
+					Spells.hold(hb, 0.85 + i * 0.11)
+					hb.split = 1.5 + i * 0.21
+					hb.split_n = 2
+					hb.split_spread = 2.6
+			if Spells.every(e, "a", 0.95, dt):
+				Spells.ring(b, P, 16, 50.0, -t * 0.6, 2, 1)
+		"yos4":  # 毒爪「不死的杀人鬼」：弹倒在地上一动不动，过一会儿又一颗颗爬起来往前走
+			if Spells.every(e, "d", 1.7, dt):
+				for i in 26:
+					var dq := Vector2(randf_range(4, W - 4), randf_range(P.y, b.field_h * 0.62))
+					if dq.distance_to(b.player.position) < 52.0:
+						continue
+					var db = b.bullets.add(dq, Vector2(randf_range(-26, 26), randf_range(38, 58)), 2 if i % 3 else 0, 4 if i % 3 else 2)
+					Spells.hold(db, 1.1 + i * 0.05)
+			if Spells.every(e, "c", 1.9, dt):
+				var xa: float = Spells.aim(b, P)
+				for s in [-1.0, 1.0]:
+					for f in 2:
+						for i in 8:
+							var xb = Spells.shot(b, P + Vector2(s * 16.0, 0), xa - s * (0.12 + f * 0.36), 46.0 + i * 5.5, 0, 4 if f else 0)
+							Spells.hold(xb, i * 0.035)
+			if Spells.every(e, "a", 1.3, dt):
+				Spells.ring(b, P, 14, 48.0, t, 2, 0)
 		"eik1":  # 罪符「彷徨的大罪」：写着罪状的纸片四处游荡，走过的地方落下小弹；停一停，又转过来找你
 			if Spells.every(e, "s", 1.5, dt):
 				var ek: int = e.tm.get("ek", 0)
