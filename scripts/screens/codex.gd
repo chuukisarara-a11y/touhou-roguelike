@@ -122,30 +122,53 @@ func _cards(sc: UI.Scroll, groups: Array) -> void:
 		y += ceilf(ids.size() / 4.0) * 86 + 4
 	sc.content_h = y
 
+## 符卡按对手分组：没遇到过的对手只占一行，遇到过的才列出每一张
 func _spells(sc: UI.Scroll) -> void:
-	var y := 0.0
 	var tot := 0
 	var got := 0
-	var rows := []
+	var met := []      # [对手, 收取数, 总数, [[阶段, 记录], …]]
+	var unmet := []
 	for kind in Db.BOSSES:
-		for ph in Db.BOSSES[kind].phases:
+		var rows := []
+		var cap := 0
+		var seen := false
+		for i in Db.BOSSES[kind].phases.size():
+			var ph: Dictionary = Db.BOSSES[kind].phases[i]
 			if ph.name == "":
 				continue
-			tot += 1
 			var rec: Dictionary = G.meta.spells.get(kind + ":" + ph.name, {})
+			seen = seen or not rec.is_empty()
 			if rec.get("cap", 0) > 0:
-				got += 1
-			rows.append([Db.BOSSES[kind].name, ph.name, rec, kind, Db.BOSSES[kind].phases.find(ph)])
+				cap += 1
+			rows.append([i, rec])
+		if rows.is_empty():
+			continue
+		tot += rows.size()
+		got += cap
+		(met if seen else unmet).append([kind, cap, rows.size(), rows])
 	UI.label(sc.content, "收取 %d/%d　点符卡可以单独练习" % [got, tot], 0, 10, Color(0.75, 0.72, 0.95))
-	y = 16.0
-	for r in rows:
-		var rec: Dictionary = r[2]
-		if rec.is_empty():
-			_row(sc, y, "？？？", "还没遇到过", false)
-		else:
-			_row(sc, y, r[1], "%s　收取 %d / 挑战 %d%s" % [r[0], rec.cap, rec.try, ("　练习 %d / %d" % [rec.get("pc", 0), rec.p]) if rec.has("p") else ""], rec.cap > 0)
-			sc.add_tap(Rect2(6, y, G.FIELD_W - 12, 28), func(): _practice(r[3], r[4]))
-		y += 30.0
+	var y := 18.0
+	for m in met:
+		var kind: String = m[0]
+		var full: bool = m[1] == m[2]
+		var hl := UI.label(sc.content, Db.BOSSES[kind].name, y, 12, Color(1, 0.85, 0.55) if full else Color(0.75, 0.9, 1.0), 10, 130)
+		hl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var cl := UI.label(sc.content, ("★ " if full else "") + "%d / %d" % [m[1], m[2]], y + 1, 10, Color(0.75, 0.72, 0.95), 140, 50)
+		cl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		y += 17.0
+		for r in m[3]:
+			var rec: Dictionary = r[1]
+			var pi: int = r[0]
+			if rec.is_empty():
+				_row(sc, y, "？？？", "还没遇到过", false)
+			else:
+				_row(sc, y, Db.BOSSES[kind].phases[pi].name, "收取 %d / 挑战 %d%s" % [rec.cap, rec.try, ("　练习 %d / %d" % [rec.get("pc", 0), rec.p]) if rec.has("p") else ""], rec.cap > 0)
+				sc.add_tap(Rect2(6, y, G.FIELD_W - 12, 28), func(): _practice(kind, pi))
+			y += 30.0
+		y += 5.0
+	if not unmet.is_empty():
+		_row(sc, y, "还有 %d 位对手没遇到过" % unmet.size(), "换条路线、换个角色去找找看", false)
+		y += 32.0
 	sc.content_h = y
 
 ## 选角色，开始练习

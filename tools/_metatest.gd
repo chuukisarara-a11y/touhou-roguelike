@@ -12,7 +12,12 @@ func _ready() -> void:
 	for id in ["amulet", "needle"] + Db.RELICS.keys():
 		G.meta.codex[id] = true
 	G.meta.ach = {"first_win": true, "combo50": true}
-	G.meta.spells = {"rumia:夜符「夜雀之歌」": {"try": 3, "cap": 1}}
+	G.meta.spells = {}
+	for i in 3:
+		var bk: String = ["rumia", "cirno", "wakasagi"][i]
+		for ph in Db.BOSSES[bk].phases:
+			if ph.name != "" and (i != 1 or randf() < 0.5):
+				G.meta.spells[bk + ":" + ph.name] = {"try": 3, "cap": 1 if i == 0 else randi() % 2, "p": 4, "pc": 1}
 	G.main.goto("title")
 func _process(dt: float) -> void:
 	t += dt

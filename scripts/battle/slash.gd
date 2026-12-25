@@ -52,15 +52,18 @@ func swing(o: Vector2, ang: float, r: float, half: float, dmg: float, cut: int, 
 			continue
 		_strike(e, dmg)
 		_gain(1)
+	var can := []   # 刀下的敌弹里，先砍离自机最近的（最危险的）
 	for bl in b.bullets.list:
-		if cut <= 0:
-			break
 		if bl.dead or bl.pos.distance_squared_to(o) > r * r:
 			continue
 		if half < PI and absf(wrapf((bl.pos - o).angle() - ang, -PI, PI)) > half + 0.15:
 			continue
-		_cut(bl)
-		cut -= 1
+		can.append(bl)
+	if can.size() > cut:
+		var me: Vector2 = b.player.position
+		can.sort_custom(func(x, y): return x.pos.distance_squared_to(me) < y.pos.distance_squared_to(me))
+	for i in mini(cut, can.size()):
+		_cut(can[i])
 	if again and G.has("sl_back"):
 		later.append([0.13, "swing", [o, ang, r, half, dmg * 0.6, maxi(1, cut / 2), src, follow]])
 

@@ -235,6 +235,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 					w.dash = 0
 					var tg = s.nearest(pos, b.enemies.list)
 					if tg != null:
+						b.dmg_src = w.id
 						tg.hurt(40.0 * m, b)
 						b.fx.burst(tg.pos, Color(1, 0.8, 0.9), 14, 26.0)
 						for dp2 in p.dolls:
