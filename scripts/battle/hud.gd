@@ -66,6 +66,9 @@ func _draw() -> void:
 		var ttl: String = boss.def.name + ("  " + boss.phase_name() if boss.phase_name() != "" else "")
 		if f.get_string_size(ttl, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x > G.FIELD_W - 4.0:   # 太长时只写符卡名
 			ttl = boss.phase_name()
+		for i in 5:   # 名字后面压暗一条，免得被弹幕盖住看不清
+			draw_rect(Rect2(0, 27 + i, G.FIELD_W, 18 - i * 2), Color(0.04, 0.02, 0.1, 0.16))
+		draw_string(f, Vector2(1, 41), ttl, HORIZONTAL_ALIGNMENT_CENTER, G.FIELD_W, 12, Color(0, 0, 0, 0.8))
 		draw_string(f, Vector2(0, 40), ttl, HORIZONTAL_ALIGNMENT_CENTER, G.FIELD_W, 12, Color(1, 0.95, 1, 0.9))
 	if boss != null and not boss.dead:
 		# 屏幕底部的敌机位置标记

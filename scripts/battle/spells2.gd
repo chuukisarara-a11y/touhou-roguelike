@@ -246,6 +246,157 @@ static func run(e, id: String, dt: float, b) -> void:
 					bl.w = 0.25
 			if Spells.every(e, "c", 1.0, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 5, 1.0, 70.0, 2, 6)
+		"eik1":  # 罪符「彷徨的大罪」：写着罪状的纸片四处游荡，走过的地方落下小弹；停一停，又转过来找你
+			if Spells.every(e, "s", 1.5, dt):
+				var ek: int = e.tm.get("ek", 0)
+				e.tm["ek"] = ek + 1
+				var ez := 1.0 if ek % 2 else -1.0
+				for bl in Spells.ring(b, P, 9, 60.0, randf() * TAU, 6, 6):
+					bl.w = ez * randf_range(0.35, 0.8)
+					bl.emit = 0.42
+			if Spells.every(e, "g", 2.6, dt):
+				for bl in Spells.ring(b, P, 10, 66.0, randf() * TAU, 1, 0):
+					bl.tag = "sa"
+					bl.go_spread = randf_range(-0.5, 0.5)
+			if Spells.every(e, "a", 0.16, dt):
+				for k in 3:
+					Spells.shot(b, P, -t * 1.1 + k * TAU / 3.0, 54.0, 2, 1 if k else 4)
+		"eik2":  # 审判「十王审判」：天上坐着十位王，每次有三位落下判决的光柱；没有被点名的地方是安全的
+			if Spells.every(e, "j", 2.3, dt):
+				var cols := range(10)
+				var n := 0
+				var pc := clampi(int(b.player.position.x / 20.0), 0, 9)
+				var pick := [pc]   # 有一道总是点你的名，不能站着不动
+				while pick.size() < 4 and n < 30:
+					n += 1
+					var c: int = cols[randi() % 10]
+					if not pick.has(c) and absi(c - pc) > 1:
+						pick.append(c)
+				for c in pick:
+					var lx: float = c * 20.0 + 10.0
+					b.bullets.laser(Vector2(lx, 0.0), PI / 2.0, 620.0, 11.0, 1.05, 0.55, 3 if c == pc else 1)
+				for c in 10:   # 每位王再扔下一叠判词
+					for k in 2:
+						var jb = b.bullets.add(Vector2(c * 20.0 + 10.0, 6.0), Vector2(randf_range(-7, 7), 52.0 + k * 16.0 + (c % 3) * 7.0), 6, 0 if pick.has(c) else 6)
+						Spells.hold(jb, 0.3 + 0.07 * c)
+			if Spells.every(e, "a", 0.72, dt):
+				Spells.ring(b, P, 17, 47.0, t * 0.8, 2, 4)
+		"eik3":  # 审判「最后审判」：黑白分明。画面从中间分成两半，一半下着判决的雨，另一半只有零星的弹；隔几秒对调
+			var iv := 3.6
+			var jk := int(t / iv)
+			var js := 1.0 if (jk + e.id) % 2 else -1.0   # 有罪的那一侧
+			var jf := fmod(t, iv)
+			if jk != e.tm.get("jk", -1):
+				e.tm["jk"] = jk
+				b.fx.text(Vector2(W / 2.0 + js * W * 0.25, 120.0), "有罪", Color(1, 0.4, 0.45))
+				b.fx.text(Vector2(W / 2.0 - js * W * 0.25, 120.0), "无罪", Color(0.75, 0.9, 1.0))
+				b.bullets.laser(Vector2(W / 2.0 + js * W * 0.25, 0.0), PI / 2.0, 620.0, 5.0, 0.95, 1.6, 0)
+				Au.sfx("warn", -6.0)
+			if jf > 0.9 and jf < 2.9 and Spells.every(e, "r", 0.075, dt):
+				var rx := W / 2.0 + js * randf_range(10.0, W / 2.0 - 2.0)
+				b.bullets.add(Vector2(rx, -4.0), Vector2(0, randf_range(92, 112)), 6 if randf() < 0.5 else 2, 0)
+			if Spells.every(e, "l", 0.3, dt):
+				b.bullets.add(Vector2(W / 2.0 - js * randf_range(6.0, W / 2.0 - 2.0), -4.0), Vector2(0, randf_range(48, 62)), 0, 6)
+			if Spells.every(e, "a", 1.15, dt):
+				for lay in 2:
+					Spells.ring(b, P, 15, 44.0 + lay * 13.0, t * 0.6 + lay * 0.2, 1 if lay else 2, 4 if lay else 1)
+		"eik4":  # 审判「净颇梨审判」：镜子里照出你自己。你往左它往右，它用你的打法来打你
+			var mir = null
+			for en in b.enemies.list:
+				if en.owner == e and not en.dead and not en.gone:
+					mir = en
+			if mir == null:
+				e.tm["mw"] = e.tm.get("mw", 5.0) + dt
+				if e.tm.mw >= 5.0:
+					e.tm["mw"] = 0.0
+					var me = b.enemies.spawn("a_mirror", {"type": "mirror", "tx": W - b.player.position.x, "ty": 108.0, "stay": 999.0}, b.get_meta("hp_mult"))
+					me.tex = "c_" + G.run.char
+					me.owner = e
+			elif mir.mphase == 1:
+				if Spells.every(e, "m", 0.34, dt):
+					for i in 3:
+						Spells.shot(b, mir.pos, PI / 2.0 + (i - 1) * 0.2, 86.0, 2, 3)
+				if Spells.every(e, "h", 1.6, dt):
+					for i in 8:
+						var hb = Spells.shot(b, mir.pos, TAU * i / 8.0 + t, 52.0, 1, 0)
+						hb.tag = "sa" if i % 2 else ""
+			if Spells.every(e, "a", 0.21, dt):
+				for k in 4:
+					var gl = Spells.shot(b, P, t * 0.9 + k * TAU / 4.0, 50.0, 4, 5 if k % 2 else 6)
+					gl.w = 0.2
+			if Spells.every(e, "b", 1.8, dt):
+				Spells.ring(b, P, 19, 60.0, randf() * TAU, 0, 1)
+		"sat1":  # 想起「恐怖的回忆」：几道红光钉在画面上，光一灭，沿着光的位置裂开两排弹
+			if Spells.every(e, "l", 2.4, dt):
+				var la := Spells.aim(b, P) + randf_range(-0.12, 0.12)
+				var gap := randf_range(0.42, 0.5)
+				var ls := []
+				for i in 5:
+					var a := la + (i - 2) * gap
+					ls.append(a)
+					b.bullets.laser(P, a, 520.0, 7.0, 0.85, 0.7, 0)
+				for a in ls:
+					var dir := Vector2.from_angle(a)
+					for k in 12:
+						var q: Vector2 = P + dir * (34.0 + k * 34.0)
+						if q.x < -6.0 or q.x > W + 6.0 or q.y > b.field_h + 6.0:
+							break
+						for s in [-1.0, 1.0]:
+							var sb = b.bullets.add(q, dir.rotated(s * PI / 2.0) * 30.0 + dir * 10.0, 2 if k % 2 else 0, 0 if k % 2 else 3)
+							Spells.hold(sb, 1.6)
+							sb.acc = dir * 12.0
+							sb.maxs = 60.0
+			if Spells.every(e, "a", 0.95, dt):
+				Spells.ring(b, P, 16, 48.0, randf() * TAU, 1, 4)
+		"sat2":  # 想起「夜雾的幻影杀人鬼」：从蕾米莉亚心里读出来的咲夜。刀阵飞出来，停在半空，再一齐转头
+			if Spells.every(e, "k", 2.2, dt):
+				var kk: int = e.tm.get("kk", 0)
+				e.tm["kk"] = kk + 1
+				for lay in 3:
+					for bl in Spells.ring(b, P, 12, 52.0 + lay * 34.0, kk * 0.13 + lay * 0.17, 3, [1, 6, 5][lay]):
+						bl.tag = "sa"
+						bl.go_spread = randf_range(-0.38, 0.38)
+				Au.sfx("phase", -9.0)
+			if Spells.every(e, "a", 0.12, dt):
+				var sw := sin(t * 0.8) * 1.1
+				for s in [-1.0, 1.0]:
+					Spells.shot(b, P, PI / 2.0 + s * (0.35 + absf(sw)), 74.0, 3, 1)
+			if Spells.every(e, "r", 1.3, dt):
+				Spells.ring(b, P, 17, 45.0, randf() * TAU, 0, 4)
+		"sat3":  # 想起「二重黑死蝶」：蝴蝶成双地飞出去，到了半路又折回来，从另一边再飞过一次
+			if Spells.every(e, "f", 1.0, dt):
+				var fk: int = e.tm.get("fk", 0)
+				e.tm["fk"] = fk + 1
+				var fz := 1.0 if fk % 2 else -1.0
+				for bl in Spells.ring(b, P, 18, 74.0, fz * t * 0.5, 5, 4 if fk % 2 else 0):
+					bl.w = fz * 0.42
+				for bl in Spells.ring(b, P, 12, 92.0, -fz * t * 0.4, 5, 1):   # 会折返的一层
+					bl.acc = -bl.vel * 0.36
+					bl.maxs = 92.0
+			if Spells.every(e, "a", 0.15, dt):
+				for s in [-1.0, 1.0]:
+					Spells.shot(b, P, PI / 2.0 + s * (t * 0.9), 54.0, 2, 3 if s > 0 else 4)
+			if Spells.every(e, "c", 2.4, dt):
+				Spells.jitter(Spells.fan(b, P, Spells.aim(b, P), 7, 0.9, 72.0, 1, 4))
+		"sat4":  # 心花「害怕相机的蔷薇」：蔷薇一朵朵打开，花瓣停住发抖，再散落
+			if Spells.every(e, "r", 1.5, dt):
+				var rk: int = e.tm.get("rk", 0)
+				e.tm["rk"] = rk + 1
+				var ro := randf() * TAU
+				for i in 40:
+					var a := TAU * i / 40.0
+					var pet := absf(sin(a * 2.5))
+					var rb = Spells.shot(b, P, ro + a, 30.0 + 34.0 * pet, 2, 0 if pet > 0.45 else 3)
+					rb.w = 0.16 * (1.0 if rk % 2 else -1.0)
+			if Spells.every(e, "g", 0.3, dt):   # 花茎和刺
+				for s in [-1.0, 1.0]:
+					var gb = Spells.shot(b, P, PI / 2.0 + s * (0.55 + 0.45 * sin(t * 0.7)), 66.0, 6, 2)
+					gb.w = -s * 0.25
+			if Spells.every(e, "f", 3.4, dt):   # 闪光灯：花瓣吓得停住，再朝你散开
+				b.fx.burst(P, Color(1, 1, 1), 24, 70.0)
+				for bl in Spells.ring(b, P, 16, 78.0, randf() * TAU, 4, 6):
+					bl.tag = "sa"
+					bl.go_spread = randf_range(-0.7, 0.7)
 		"eir1":  # 天丸「壶中的天地」：弹幕围成一只壶把你关在里面，壶壁再朝里收拢；弹道都偏开中心
 			if Spells.every(e, "pot", 4.0, dt):
 				var c0: Vector2 = b.player.position

@@ -417,8 +417,8 @@ func next_chapter() -> void:
 	run["elites_seen"] = []
 	daily_seed()
 	run.map = MapGen.generate(run.chapter)
-	if cdef().route.get(run.chapter, {}).has("boss2") or Db.CHAPTERS[run.chapter].has("boss2"):   # 一半机会换成另一个 Boss；妹红总是去找辉夜（--eirin：测试时必定换）
-		run["alt_boss"] = (run.char != "mokou" and rng.randf() < 0.5) or OS.get_cmdline_user_args().has("--eirin")
+	if cdef().route.get(run.chapter, {}).has("boss2") or Db.CHAPTERS[run.chapter].has("boss2"):   # 一半机会换成另一个 Boss；妹红第三章总是去找辉夜（--eirin：测试时必定换）
+		run["alt_boss"] = (not (run.char == "mokou" and run.chapter == 3) and rng.randf() < 0.5) or OS.get_cmdline_user_args().has("--eirin")
 	if run.has("daily"):
 		rng.randomize()
 

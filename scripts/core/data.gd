@@ -382,6 +382,7 @@ const ENEMIES := {
 	"momiji": {"tex": "mob_momiji", "hp": 22.0, "r": 6.0, "coins": 1, "atk": "glow", "cd": 1.3},
 	# 机制小怪（tex 写 "@0/@1/@2" 表示借用本章第几种杂鱼的外观）
 	"a_doll": {"tex": "doll", "hp": 70.0, "r": 5.0, "coins": 1, "atk": "fan3", "cd": 1.9},
+	"a_mirror": {"tex": "c_reimu", "hp": 170.0, "r": 7.0, "coins": 2, "atk": "", "cd": 9.0, "tint": Color(0.6, 0.75, 1.0)},
 	"a_flan": {"tex": "c_flandre", "hp": 170.0, "r": 7.0, "coins": 2, "atk": "", "cd": 9.0},
 	"familiar": {"tex": "familiar", "hp": 26.0, "r": 5.0, "coins": 1, "atk": "aim1", "cd": 2.4},
 	"m_shield": {"tex": "@2", "hp": 150.0, "r": 9.0, "coins": 6, "atk": "ring", "cd": 2.0, "mech": "shield", "name": "使魔护盾"},
@@ -477,6 +478,16 @@ const BOSSES := {
 		{"name": "", "hp": 480.0, "pat": "nit0"},
 		{"name": "光学「光学迷彩」", "hp": 820.0, "pat": "nit1"},
 		{"name": "洪水「泥泞泛滥」", "hp": 820.0, "pat": "nit2", "alt": 1}]},
+	"eiki": {"name": "四季映姬", "tex": "c_eiki", "r": 9.0, "coins": 110, "phases": [
+		{"name": "罪符「彷徨的大罪」", "hp": 1400.0, "pat": "eik1"},
+		{"name": "审判「十王审判」", "hp": 1500.0, "pat": "eik2"},
+		{"name": "审判「最后审判」", "hp": 1600.0, "pat": "eik3"},
+		{"name": "审判「净颇梨审判」", "hp": 1500.0, "pat": "eik4", "alt": 1}]},
+	"satori": {"name": "古明地觉", "tex": "c_satori", "r": 9.0, "coins": 110, "phases": [
+		{"name": "想起「恐怖的回忆」", "hp": 1400.0, "pat": "sat1"},
+		{"name": "想起「夜雾的幻影杀人鬼」", "hp": 1500.0, "pat": "sat2"},
+		{"name": "想起「二重黑死蝶」", "hp": 1600.0, "pat": "sat3"},
+		{"name": "心花「害怕相机的蔷薇」", "hp": 1500.0, "pat": "sat4", "alt": 1}]},
 	"suwako": {"name": "洩矢诹访子", "tex": "c_suwako", "r": 9.0, "coins": 110, "phases": [
 		{"name": "开宴「二拜二拍一拜」", "hp": 1400.0, "pat": "suw1"},
 		{"name": "神具「洩矢的铁轮」", "hp": 1500.0, "pat": "suw2"},
@@ -616,6 +627,8 @@ const ACH := {
 	"boss_sakuya": ["完美潇洒的从者", "击败十六夜咲夜"],
 	"boss_patchouli": ["不动的大图书馆", "击败帕秋莉（Boss）"],
 	"rush": ["连战连胜", "在符卡连战里打赢全部 7 个对手"],
+	"boss_eiki": ["无罪释放", "击败四季映姬"],
+	"boss_satori": ["心事被看穿", "击败古明地觉"],
 	"boss_suwako": ["池子里的神明", "击败洩矢诹访子"],
 	"boss_remilia": ["绯红的命运", "用灵梦击败蕾米莉亚"],
 	"boss_eirin": ["月之头脑", "击败八意永琳"],
@@ -682,7 +695,7 @@ const CHARS := {
 		"bombs": ["", "红符「不夜城红」", "红魔「绯红恶魔」", "「红色的幻想乡」"],
 		"route": {
 			1: {"name": "第一章 蔷薇庭院", "bg": "garden", "elites": ["meiling", "rumia"], "boss": "sakuya_r", "mobs": ["fairy", "rose", "bigfairy", "bat"], "mobs2": ["wcan", "tulip", "hedge", "bee"]},
-			2: {"name": "第二章 地下密室", "bg": "cellar", "elites": ["patchouli", "koakuma"], "boss": "flandre", "mobs": ["plush", "book", "bigplush", "bat"], "mobs2": ["block", "key", "jackbox", "tcard"]}},
+			2: {"name": "第二章 地下密室", "bg": "cellar", "elites": ["patchouli", "koakuma"], "boss": "flandre", "boss2": "satori", "mobs": ["plush", "book", "bigplush", "bat"], "mobs2": ["block", "key", "jackbox", "tcard"]}},
 		"intro": "夜晚长一点本来是好事。可月亮停着不动，命运也看不清了——这可不行。大小姐决定亲自出门问个明白。",
 		"end": "天终于要亮了。蕾米莉亚撑开阳伞，慢悠悠地往家走：「夜晚还是有尽头的好，这样才会期待下一个。」",
 		"end_normal": "辉夜认输了，月亮却还是停在那里。真正动手的人，藏在命运的缝隙后面。"},
@@ -693,7 +706,7 @@ const CHARS := {
 		"bombs": ["", "不死「凤翼天翔」", "蓬莱「凯风快晴」", "「不死鸟再诞」"],
 		"route": {
 			1: {"name": "第一章 人间之里", "bg": "village", "elites": ["mystia", "rumia"], "boss": "keine", "mobs": ["lantern", "fairy_red", "biglantern", "kedama"], "mobs2": ["daruma", "dango", "tanuki", "sparrow"]},
-			2: {"name": "第二章 白玉楼", "bg": "hakugyoku", "elites": ["youmu", "chen"], "boss": "yuyuko", "mobs": ["ghost", "flutter", "bigghost", "wisp"], "mobs2": ["sensu", "ghostsword", "toro", "sakura"]}},
+			2: {"name": "第二章 白玉楼", "bg": "hakugyoku", "elites": ["youmu", "chen"], "boss": "yuyuko", "boss2": "eiki", "mobs": ["ghost", "flutter", "bigghost", "wisp"], "mobs2": ["sensu", "ghostsword", "toro", "sakura"]}},
 		"intro": "满月不肯落下，慧音就一直变不回来。活了一千多年的人，对漫长的夜晚早就习惯了——可这一晚，得有人去结束它。",
 		"end": "月亮落下去了。慧音头上的角不见了，正趴在桌上打瞌睡。妹红往炉子里添了一把火，等天亮。",
 		"end_normal": "把辉夜揍了一顿，心情是好了不少，月亮却还是没动。看来这次真不是她干的。"},
@@ -858,6 +871,16 @@ const TALKS_BY := {"marisa": {
 	 "choices": [
 		{"text": "「那就连你一起收拾。」", "op": "bomb", "reply": "诶诶诶？！我、我也是恶魔，不会轻易认输的！"},
 		{"text": "「掉在地上的零钱是谁的？」", "op": "money", "n": 25, "reply": "是借书的逾期费……大小姐请收好，别告诉帕秋莉大人是我弄丢的。"}]},
+	"satori": {"lines": [
+		["me", "……我家的地下室里，什么时候多了个客人？"],
+		["boss", "「谁放进来的，咲夜在干什么」。打扰了，斯卡蕾特小姐。是这里的墙和地底通了。"],
+		["me", "读别人的心可不礼貌。芙兰呢？"],
+		["boss", "在和我家的猫玩。她心里很高兴，请放心。……我来是因为夜晚停了，宠物们都睡不着。"],
+		["me", "真巧，我也正要去解决这件事。"],
+		["boss", "「让她见识一下谁才是夜晚的主人」。……好的，那就请吧。"]],
+	 "choices": [
+		{"text": "「那你也该读到结局了。」", "op": "bomb", "reply": "读到了。不过，心里想的和实际发生的，常常不一样。"},
+		{"text": "（在心里想着：红茶要加几块糖）", "op": "heal", "reply": "……两块，谢谢。您比传闻中体贴呢。"}]},
 	"flandre": {"lines": [
 		["boss", "姐姐！你终于来了。夜晚好长好长，我都玩坏三个房间了。"],
 		["me", "看得出来。芙兰，回去睡觉。"],
@@ -959,6 +982,15 @@ const TALKS_BY := {"marisa": {
 	 "choices": [
 		{"text": "「眼光不错。」", "op": "bomb", "reply": "哼哼，那我就把你赶出去！"},
 		{"text": "「火堆边暖和，要不要过来坐？」", "op": "money", "n": 25, "reply": "……就、就坐一下下。这个给你，不许告诉蓝大人。"}]},
+	"eiki": {"lines": [
+		["boss", "藤原妹红。你终于到这里来了。"],
+		["me", "阎魔大人？你不在彼岸坐着，跑来别人家院子里干什么。"],
+		["boss", "夜晚停住以后，死者不再过河，法庭空了。所以我来找平时不会上法庭的人。"],
+		["me", "……我这辈子都不会上你的法庭。"],
+		["boss", "正因为如此，才要在活着的时候审。你，活得太久，又活得太随便了。"]],
+	 "choices": [
+		{"text": "「说教等天亮了再听。」", "op": "bomb", "reply": "果然没有悔改之心。那么，现在开庭！"},
+		{"text": "「我最近有在给迷路的人带路。」", "op": "heal", "reply": "嗯，这一条已经记在功德里了。……但是，该审的还是要审。"}]},
 	"yuyuko": {"lines": [
 		["boss", "哎呀，稀客。永远不会来这里的人，居然自己走上来了。"],
 		["me", "放心，不是来住的。月亮停住了，你这儿的死人倒是挺精神。"],
@@ -1288,6 +1320,8 @@ const DEFEAT := {
 	"keine": "……是我太急躁了。去吧，妹红。历史会记住今晚的。",
 	"chen": "喵呜……我要去告诉蓝大人……",
 	"youmu": "是我修行不够……请进吧。幽幽子大人在等您。",
+	"eiki": "……判决延期。但你要记住：活着的时间越长，该做的好事就越多。",
+	"satori": "……输了呢。你心里那句「承让」，我听见了。请上去吧，夜晚的事就拜托了。",
 	"yuyuko": "哎呀，真是温暖的火。下次带点烤的东西来吧。",
 	"kogasa": "呜……结果被吓到的是我……",
 	"komachi": "哎呀输了输了，正好当作休息。别告诉四季大人啊。",
