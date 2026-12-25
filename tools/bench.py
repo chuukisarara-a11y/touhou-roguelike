@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """批量机器人测试：并行跑很多局，汇总每场时长、被弹、攻符伤害占比。
-用法: python3 tools/bench.py [局数=8] [角色,角色=reimu,marisa] [其他参数，如 --asc=5 --fam=ice]
+用法: python3 tools/bench.py [局数=8] [角色,角色=reimu,marisa] [其他参数，如 --asc=5 --mortal --pats --ch4 --alt --rules=d_money,d_fast --give=id,id]
 一局约 10 秒（--fixed-fps 全速模拟），4 个并行。"""
 import collections, os, re, statistics as st, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
