@@ -36,7 +36,7 @@ func tick(dt: float, battle) -> void:
 		it[3] += dt
 		var d: float = it[0].distance_to(pp)
 		# 一旦开始被吸（灵点、收取线、靠近、战斗结束），就锁定为被吸取：之后走远也照样追过来，越飞越快
-		if it[4] < 0.0 and ((it[2] == "point" and it[3] > 0.3) or magnet_all or poc or d < (85.0 if G.has("magnet") else 34.0)):
+		if it[4] < 0.0 and ((it[2] == "point" and it[3] > 0.3) or magnet_all or poc or (G.wx("fuuu") and it[3] > 0.5) or d < (85.0 if G.has("magnet") else 34.0)):
 			it[4] = 0.0
 		if it[4] >= 0.0:
 			it[4] += dt
@@ -50,7 +50,7 @@ func tick(dt: float, battle) -> void:
 			if it[0].y > h + 8:
 				it[2] = "lost"
 		if it[2] == "got_coin":
-			var v := (2 if (G.has("saisen") and randf() < 0.25) else 1) * (2 if G.has("greed") else 1) * (2 if G.rule("d_money") else 1)
+			var v := (2 if (G.has("saisen") and randf() < 0.25) else 1) * (2 if G.wx("taifuu") else 1) * (2 if G.has("greed") else 1) * (2 if G.rule("d_money") else 1)
 			G.run.money += v
 			Au.sfx("coin", -4.0)
 			battle.earned += v

@@ -132,6 +132,7 @@ func tick(dt: float, battle) -> void:
 	var alive: bool = battle.state == "play"
 	var inv: bool = battle.player.invuln > 0.0
 	var phr: float = battle.player.hit_r()
+	var wind: float = battle.weather.wind   # 台风的横风
 	for v in vanish:
 		v[3] += dt
 	vanish = vanish.filter(func(v): return v[3] < 0.25)
@@ -166,6 +167,7 @@ func tick(dt: float, battle) -> void:
 		if b.vel.length_squared() > 0.000001:
 			b.face = b.vel.angle()
 		b.pos += b.vel * dt
+		b.pos.x += wind * dt
 		if b.bounce > 0 and ((b.pos.x < 2 and b.vel.x < 0) or (b.pos.x > G.FIELD_W - 2 and b.vel.x > 0)):
 			b.vel.x = -b.vel.x
 			b.bounce -= 1

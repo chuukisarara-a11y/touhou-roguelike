@@ -587,6 +587,7 @@ spr("n_battle", ["......WW.", ".....WWW.", "....WWW..", "...WWW...", "o.WWW...."
 spr("n_elite", [".R.....R.", ".RR...RR.", ".RRRRRRR.", "RRWRRRWRR", "RRKRRRKRR", "RRRRRRRRR", ".RWRWRWR.", "..RRRRR.."])
 spr("n_event", ["..GGGG...", ".GG..GG..", ".....GG..", "....GG...", "...GG....", "...GG....", ".........", "...GG...."])
 spr("n_shop", ["..oooo...", "...oo....", "..YYYY...", ".YYYYYY..", "YYYDDYYY.", "YYYDDYYY.", ".YYYYYY..", "..YYYY..."])
+spr("n_chest", ["..ooooo..", ".ooooooo.", "ooooooooo", "DDDDYDDDD", "oooYYYooo", "oooYDYooo", "ooooYoooo", "ooooooooo"])
 spr("n_rest", ["RRRRRRRRR", ".RRRRRRR.", "..R...R..", ".RRRRRRR.", "..R...R..", "..R...R..", "..R...R..", "..R...R.."])
 spr("n_boss", ["Y...Y...Y", "YY.YYY.YY", "YYYYYYYYY", "YYRYYYRYY", "YYYYYYYYY", ".YYYYYYY.", ".ooooooo.", "........."])
 
@@ -951,6 +952,24 @@ def sc_forest(d):
     d.rect(0, 56, SW, SH, (30, 60, 46))
     d.poly([(20, 56), (20, 34), (36, 22), (52, 34), (52, 56)], (120, 96, 80)); d.poly([(16, 35), (36, 19), (56, 35)], (70, 50, 70)); d.rect(32, 44, 40, 56, (60, 44, 40)); d.rect(26, 38, 31, 43, (255, 224, 126))
     put_char(d, "marisa", 100, -12)
+def sc_chest(d):   # 隙间里漏出来的三个箱子
+    grad(d, (22, 10, 44), (70, 36, 110)); stars(d, 40, 40, 31)
+    d.poly([(8, 9), (60, 4), (128, 6), (176, 11), (126, 17), (56, 16)], (30, 6, 50)); d.line([(8, 9), (56, 16), (126, 17), (176, 11)], (210, 150, 255), 1); d.line([(8, 9), (60, 4), (128, 6), (176, 11)], (210, 150, 255), 1)
+    for x, y in ((46, 10), (82, 11), (118, 10.5), (150, 11)):
+        d.ell(x, y, 4, 2.4, (255, 236, 240)); d.ell(x, y, 1.7, 1.9, (200, 30, 70))
+    d.rect(0, 50, SW, SH, (50, 40, 74)); d.rect(0, 50, SW, 51, (104, 84, 142))
+    def chest(x, w, top, body, dark, metal):
+        d.ell(x + w / 2, 60, w * 0.62, 2.6, (34, 24, 54))
+        d.poly([(x, 42), (x + 3, 34), (x + w - 3, 34), (x + w, 42)], top); d.rect(x, 42, x + w, 59, body); d.rect(x, 42, x + w, 43.6, dark)
+        for k in range(1, 4): d.rect(x, 43.6 + k * 4, x + w, 44.1 + k * 4, dark)
+        for a in (x, x + w - 3): d.rect(a, 40, a + 3, 59, metal)
+    chest(18, 36, (186, 128, 78), (156, 100, 60), (104, 64, 42), (134, 92, 62)); d.rect(34, 41, 38, 46, (214, 184, 120))
+    chest(73, 38, (120, 132, 170), (90, 100, 140), (56, 62, 96), (232, 196, 96)); d.rect(88, 40, 96, 48, (246, 214, 110)); d.ell(92, 43, 1.3, 1.3, (60, 44, 40)); d.rect(91.5, 43.5, 92.5, 46.5, (60, 44, 40))
+    chest(130, 36, (150, 40, 70), (112, 24, 56), (70, 12, 40), (210, 160, 80))
+    for q in ([(136, 36), (141, 35), (160, 57), (155, 58)], [(155, 35), (160, 36), (141, 58), (136, 57)]):
+        d.poly(q, (252, 246, 226))
+    d.rect(145, 43, 151, 50, (222, 50, 60)); d.rect(147, 44.5, 149, 48.5, (252, 246, 226))
+scene("ev_chest", sc_chest)
 scene("ev_forest", sc_forest)
 scene("ev_gap", sc_gap); scene("ev_clue", sc_clue)
 def sc_gap(d):

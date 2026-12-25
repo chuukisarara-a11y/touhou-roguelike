@@ -285,14 +285,28 @@ func daily_text(sc: int) -> String:
 func asc() -> int:
 	return run.get("asc", 0)
 
+## 这场战斗的天气（空 = 没有）；极光时会中途变化
+var weather := ""
+func wx(id: String) -> bool:
+	return weather == id
+
+func wx_dmg() -> float:
+	match weather:
+		"kirisame", "hanagumori": return 1.25
+		"hyou": return 0.85
+		"noumu": return 0.88
+		"hizakari": return 0.9
+		"hisouten": return 1.5
+	return 1.0
+
 func asc_speed() -> float:
-	return (1.08 if asc() >= 1 else 1.0) * (1.08 if asc() >= 9 else 1.0) * (1.15 if rule("d_fast") else 1.0)
+	return {"kaisei": 1.08, "hyou": 0.85, "fuuu": 1.1, "hisouten": 1.1}.get(weather, 1.0) * (1.08 if asc() >= 1 else 1.0) * (1.08 if asc() >= 9 else 1.0) * (1.15 if rule("d_fast") else 1.0)
 
 func asc_hp() -> float:
 	return 1.15 if asc() >= 2 else 1.0
 
 func asc_rate() -> float:
-	return (1.15 if asc() >= 5 else 1.0) * (1.2 if rule("d_rate") else 1.0)
+	return (1.15 if weather in ["kirisame", "hisouten"] else 1.0) * (1.15 if asc() >= 5 else 1.0) * (1.2 if rule("d_rate") else 1.0)
 
 ## 达成成就（已达成过的不会重复提示）
 func ach(id: String) -> void:
@@ -501,7 +515,7 @@ func dmg_mult() -> float:
 		m += 0.15
 	if mush == 0:
 		m += 0.3
-	m *= cdef().dmg
+	m *= cdef().dmg * wx_dmg()
 	if has("m_power"):
 		m *= 1.5
 	if has("sniper"):

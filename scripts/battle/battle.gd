@@ -44,6 +44,8 @@ var afterglow_t := 0.0
 var counter_cd := 0.0
 var phase_clean := true
 var defeat_line := ""
+var weather: WeatherLayer
+var aurora := false     # 天气是极光（每 9 秒换一种）
 var bomb_b: BombB        # 第二套装备的符卡
 var spark_t := 0.0      # 极限火花剩余秒数
 var spark_w := 0.0
@@ -108,6 +110,13 @@ func _ready() -> void:
 	G.battle_t = 0.0
 	G.moon_on = false
 	G.place_on = false
+	G.weather = ""
+	if kind == "battle" and G.practice.is_empty() and G.run.pos >= 0 and G.run.pos < G.run.map.size():
+		G.weather = G.run.map[G.run.pos].get("wx", "")
+	for a in OS.get_cmdline_user_args():   # 测试：--wx=taifuu
+		if a.begins_with("--wx=") and kind == "battle":
+			G.weather = a.trim_prefix("--wx=")
+	aurora = G.weather == "kyokkou"
 	if G.has("h_dream") and not G.run.get("dreamed", false):
 		dream_snap = G.run.duplicate(true)
 	slow_budget = slow_max()
@@ -126,6 +135,7 @@ func _ready() -> void:
 		G.heal(1)
 	spell_bg = SpellBg.new(); spell_bg.battle = self; add_child(spell_bg)
 	bg.mode = G.chap(G.run.chapter).bg
+	weather = WeatherLayer.new(); add_child(weather); weather.setup(self)
 	enemies = EnemyLayer.new(); add_child(enemies)
 	items = ItemLayer.new(); add_child(items)
 	shots = ShotLayer.new(); add_child(shots)
@@ -155,6 +165,9 @@ func _ready() -> void:
 	var hp_mult: float = (1.0 + (G.run.floor - 1) * 0.07) * pow(1.55, G.run.chapter - 1)
 	waves = [[{"t": 0.0, "boss": boss_override}]] if boss_override != "" else Waves.build(G.run.chapter, G.run.floor, kind)
 	set_meta("hp_mult", hp_mult)
+	if G.weather != "":
+		banner = "天气「%s」" % Db.WEATHER[G.weather][0]
+		banner_t = 2.4
 	_next_wave()
 
 func _next_wave() -> void:
@@ -233,6 +246,7 @@ func _process(real_dt: float) -> void:
 	G.combo = graze_combo
 	counter_cd -= dt
 	spell_bg.tick(dt)
+	weather.tick(dt)
 	player.tick(dt, real_dt, self)
 	fams.tick(dt)
 	if spark_t > 0.0:
@@ -321,7 +335,9 @@ func pause() -> void:
 			get_tree().paused = false
 			G.main.goto("codex"))
 		return
-	var ov := UI.Overlay.new("暂停", 178.0)
+	var wid := "kyokkou" if aurora else G.weather
+	var wt: String = "" if wid == "" else "天气「%s」：%s" % [Db.WEATHER[wid][0], Db.WEATHER[wid][1]]
+	var ov := UI.Overlay.new("暂停", 178.0 + (UI.text_h(wt, G.FIELD_W - 24.0) + 6.0 if wid != "" else 0.0))
 	add_child(ov)
 	_paused_ov = ov
 	ov.add_button("继续", unpause, 28.0)
@@ -330,6 +346,8 @@ func pause() -> void:
 	ov.add_button("保存并退出", func():
 		get_tree().paused = false
 		G.main.goto("title"))
+	if wid != "":
+		ov.add_label(wt, Color(0.7, 0.95, 1.0))
 	ov.add_label("※ 下次从这场战斗的开头继续", Color(0.65, 0.65, 0.8))
 
 func unpause() -> void:
@@ -803,6 +821,10 @@ func slow_max() -> float:
 	return SLOW_MAX * (2.0 if G.has("bullet_time") else 1.0)
 
 func add_bomb(v: float) -> void:
+	if G.wx("hanagumori") and v > 0.0 and v < 1.0:
+		return
+	if G.wx("souten") and v > 0.0 and v < 1.0:
+		v *= 1.6
 	if G.asc() >= 10 and v > 0.0 and v < 1.0:
 		v *= 0.75
 	if G.rule("d_charge") and v > 0.0 and v < 1.0:
@@ -810,12 +832,12 @@ func add_bomb(v: float) -> void:
 	G.run.bomb = minf(float(G.bomb_max()), G.run.bomb + v)
 
 func graze_radius() -> float:
-	return player.graze_radius() * (1.0 + 0.08 * G.spirit_lv) * (1.5 if afterglow_t > 0.0 else 1.0) * (1.5 if (G.nd_full and G.has("nd_mirror")) else 1.0) * (1.4 if G.rule("d_graze") else 1.0)
+	return player.graze_radius() * (1.0 + 0.08 * G.spirit_lv) * (1.5 if afterglow_t > 0.0 else 1.0) * (1.5 if (G.nd_full and G.has("nd_mirror")) else 1.0) * (1.4 if G.rule("d_graze") else 1.0) * (1.4 if G.wx("kaisei") else 1.0)
 
 ## 一次擦弹的符卡充能（随连击倍率，最多 ×3；吃剃刀边缘、红茶、余韵等加成）
 func graze_charge() -> float:
 	var mult := 1.0 + 0.08 * mini(graze_combo, 25)
-	return 0.02 * mult * (1.15 if (G.run.char == "reimu" and G.has_fam("amulet")) else 1.0) * (2.0 if G.has("razor") else 1.0) * (1.4 if G.has("tea") else 1.0) * (2.0 if afterglow_t > 0.0 else 1.0)
+	return 0.02 * mult * (2.0 if G.wx("tenkiame") else 1.0) * (1.15 if (G.run.char == "reimu" and G.has_fam("amulet")) else 1.0) * (2.0 if G.has("razor") else 1.0) * (1.4 if G.has("tea") else 1.0) * (2.0 if afterglow_t > 0.0 else 1.0)
 
 ## 敌人受到的伤害（星图按伤害计数）
 func on_dealt(d: float) -> void:
@@ -910,7 +932,9 @@ func on_enemy_killed(e) -> void:
 		items.drop_power(e.pos, 3)
 	elif randf() < (0.16 if G.has("snake") else 0.08):
 		items.drop_power(e.pos, 1)
-	add_bomb(0.015 * (2.0 if G.has("burst_cd") else 1.0))
+	if not G.wx("tenkiame"):
+		add_bomb(0.015 * (2.0 if G.has("burst_cd") else 1.0))
+	weather.on_kill()
 	if e.mech == "split" and e.split_lv > 0:
 		for sg in [-1.0, 1.0]:
 			enemies.spawn("m_split", {"type": "drift", "pos": e.pos + Vector2(sg * 6.0, 0), "vel": Vector2(sg * 45.0, -30.0)}, get_meta("hp_mult"), {"split_lv": e.split_lv - 1, "scale": e.scale * 0.68, "hp_k": 0.45 if e.split_lv == 2 else 0.2})

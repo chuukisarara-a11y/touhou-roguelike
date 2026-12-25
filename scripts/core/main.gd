@@ -8,6 +8,7 @@ const SCREENS := {
 	"reward": "res://scripts/screens/reward.gd",
 	"shop": "res://scripts/screens/shop.gd",
 	"event": "res://scripts/screens/event.gd",
+	"chest": "res://scripts/screens/chest.gd",
 	"rest": "res://scripts/screens/rest.gd",
 	"result": "res://scripts/screens/result.gd",
 	"talk": "res://scripts/screens/talk.gd",
@@ -93,7 +94,7 @@ func _ready() -> void:
 	cl.add_child(_fade)
 	_cl = cl
 	goto("title")
-	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest", "_perftest", "_logictest", "_dailytest", "_rewardtest"]:   # 开发用的自动测试脚本
+	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest", "_perftest", "_logictest", "_dailytest", "_rewardtest", "_wxtest"]:   # 开发用的自动测试脚本
 		if OS.get_cmdline_user_args().has("--" + tn.trim_prefix("_")):
 			add_child(load("res://tools/%s.gd" % tn).new())
 
@@ -103,7 +104,7 @@ func goto(name: String, arg := {}) -> void:
 	screen = Node2D.new()
 	screen.set_script(load(SCREENS[name]))
 	screen_name = name
-	if name in ["map", "battle", "reward", "shop", "event", "rest", "talk"]:
+	if name in ["map", "battle", "reward", "shop", "event", "rest", "chest", "talk"]:
 		G.save_run(name, arg)
 	elif name == "result":
 		G.clear_run()

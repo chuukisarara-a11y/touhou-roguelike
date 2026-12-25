@@ -129,3 +129,6 @@ func _draw() -> void:
 			bt = bt.substr(cut)
 		var fs := 24 if f.get_string_size(bt, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x <= G.FIELD_W else 18
 		draw_string(f, Vector2(0, by), bt, HORIZONTAL_ALIGNMENT_CENTER, G.FIELD_W, fs, c)
+		if bt.begins_with("天气"):   # 开场说明天气的效果
+			var wd: String = Db.WEATHER["kyokkou" if battle.aurora else G.weather][1]
+			draw_multiline_string(G.font10, Vector2(12, by + 18), wd.replace("；", "\n"), HORIZONTAL_ALIGNMENT_CENTER, G.FIELD_W - 24, 10, 3, Color(0.85, 0.95, 1.0, c.a))

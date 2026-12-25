@@ -35,6 +35,11 @@ static func generate(chapter: int) -> Array:
 			n.type = types[G._weighted(weights)]
 	_ensure(nodes, "shop", 2, 4)
 	_ensure(nodes, "elite", 3, 5)
+	_ensure(nodes, "chest", 2, 5)
+	for n in nodes:   # 道中天气：第 2 层起，约四成普通战斗有天气
+		if n.type == "battle" and n.f > 0 and rng.randf() < 0.4:
+			var ids := Db.WEATHER.keys()
+			n["wx"] = ids[G._weighted(ids.map(func(x): return Db.WEATHER[x][2]))]
 	if chapter == 2:   # 第二章的碎片要打赢 2 场精英：保证至少有一条路线经过 2 个精英
 		_ensure_elite_path(nodes, 2)
 	var boss := nodes.size()

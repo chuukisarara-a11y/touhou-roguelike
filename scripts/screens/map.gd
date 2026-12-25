@@ -1,12 +1,12 @@
 extends Node2D
 ## 地图界面：显示本章节点，点击可到达的节点前进。
 
-const GLYPH := {"battle": "战", "elite": "精", "event": "？", "shop": "店", "rest": "社", "boss": "王"}
+const GLYPH := {"battle": "战", "elite": "精", "event": "？", "shop": "店", "rest": "社", "chest": "箱", "boss": "王"}
 const COLOR := {
 	"battle": Color(0.55, 0.6, 0.9), "elite": Color(0.95, 0.45, 0.5), "event": Color(0.6, 0.85, 0.6),
-	"shop": Color(0.95, 0.8, 0.4), "rest": Color(0.95, 0.6, 0.75), "boss": Color(1.0, 0.3, 0.4),
+	"shop": Color(0.95, 0.8, 0.4), "rest": Color(0.95, 0.6, 0.75), "chest": Color(1.0, 0.7, 0.3), "boss": Color(1.0, 0.3, 0.4),
 }
-const NAME := {"battle": "战斗", "elite": "精英", "event": "事件", "shop": "商店", "rest": "神社", "boss": "Boss"}
+const NAME := {"battle": "战斗", "elite": "精英", "event": "事件", "shop": "商店", "rest": "神社", "chest": "宝箱", "boss": "Boss"}
 
 var h := 356.0
 const GAP_NEED := 120
@@ -40,6 +40,10 @@ func _ready() -> void:
 		ex = "碎片 %d/3" % G.run.shards
 		if not G.run.sh[G.run.chapter - 1]:
 			ex += "　" + shard_hint(G.run.chapter)
+	var wxs := weathers()
+	if not wxs.is_empty():
+		ex += ("　" if ex != "" else "") + "天气"
+	if ex != "":
 		ex += "　ⓘ"
 	_info = UI.label(self, ex, h - 18, 12, Color(0.75, 0.68, 0.92), 4, G.FIELD_W - 8)
 	_info.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -57,6 +61,15 @@ func _ready() -> void:
 		Dev.map_tools(self, h - 46 - 22)
 		_bottom -= 22.0
 
+## 前面还能遇到的天气（不重复）
+func weathers() -> Array:
+	var out := []
+	for n in G.run.map:
+		var w: String = n.get("wx", "")
+		if w != "" and n.type == "battle" and n.f >= G.run.floor and not out.has(w):
+			out.append(w)
+	return out
+
 static func shard_hint(ch: int) -> String:
 	match ch:
 		1: return "无伤打赢一场精英"
@@ -69,11 +82,26 @@ func _shard_info() -> void:
 	var conds := ["第一章：被弹 0 次打赢一场精英战（失败了可以等下一场精英）", "第二章：在这一章里打赢 2 场精英（地图上必定有一条经过两个精英的路线）", "第三章：竹林事件里，纸人会问一个关于紫的问题，答对就能拿到"]
 	for i in 3:
 		lines.append(("★ " if G.run.sh[i] else "☆ ") + conds[i])
+	if G.run.chapter > 3:
+		lines.clear()
+	var wxs := weathers()
+	if not wxs.is_empty():
+		if not lines.is_empty():
+			lines.append("")
+		lines.append("这一章的天气（写在战斗节点下面）：")
+		for w in wxs:
+			lines.append("「%s」%s" % [Db.WEATHER[w][0], Db.WEATHER[w][1]])
 	var txt := "\n".join(lines)
-	var ov := UI.Overlay.new("境界碎片 %d/3" % G.run.shards, UI.text_h(txt, G.FIELD_W - 24.0, 12) + 74.0)
+	var th := UI.text_h(txt, G.FIELD_W - 24.0, 10)
+	var box := minf(th + 6.0, G.field_h() - 110.0)   # 太长时正文可以上下拖
+	var ov := UI.Overlay.new("境界碎片 %d/3" % G.run.shards if G.run.chapter <= 3 else "天气", box + 74.0)
 	add_child(ov)
-	var l := ov.add_label(txt)
+	var sc := UI.Scroll.new(Vector2(0, ov.y), Vector2(G.FIELD_W, box))
+	ov.panel.add_child(sc)
+	var l := UI.label(sc.content, txt, 0, 10, Color(0.92, 0.92, 1.0), 12, G.FIELD_W - 24.0)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	sc.content_h = th
+	ov.y += box + 4.0
 	ov.add_button("知道了", func(): ov.close())
 
 ## 攻符升到 Lv3：二选一的分支
@@ -194,6 +222,12 @@ func _draw() -> void:
 		draw_arc(p, r, 0, TAU, 24, c if not passed else c.darkened(0.5), 1.0)
 		var it := G.tex("n_" + n2.type)
 		draw_texture(it, (p - it.get_size() / 2.0).round(), Color.WHITE if not passed else Color(0.55, 0.55, 0.6))
+		if n2.get("wx", "") != "" and n2.type == "battle" and not passed:   # 天气名写在节点下面
+			var wn: String = Db.WEATHER[n2.wx][0]
+			var ww := G.font10.get_string_size(wn, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+			var wp := (p + Vector2(-ww / 2.0, r + 9.0)).round()
+			draw_rect(Rect2(wp + Vector2(-2, -9), Vector2(ww + 4, 11)), Color(0.05, 0.04, 0.12, 0.75))
+			draw_string(G.font10, wp, wn, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(1.0, 0.45, 0.45) if n2.wx == "hisouten" else Color(0.65, 0.92, 1.0))
 
 func bot_step() -> void:
 	var pw = G.pending_branch()
