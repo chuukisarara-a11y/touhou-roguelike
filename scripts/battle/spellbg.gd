@@ -8,7 +8,7 @@ const THEME := {
 	"tewi": Color(1.0, 0.6, 0.8), "reisen": Color(1.0, 0.3, 0.4), "kaguya": Color(0.9, 0.5, 1.0), "eirin": Color(0.55, 0.6, 1.0),
 	"sakuya_r": Color(0.55, 0.65, 1.0), "sakuya_e": Color(0.55, 0.65, 1.0), "koakuma": Color(0.9, 0.3, 0.5), "flandre": Color(1.0, 0.25, 0.3), "remilia": Color(1.0, 0.2, 0.3), "alice": Color(0.5, 0.7, 1.0), "patchouli_b": Color(0.75, 0.45, 1.0),
 	"keine": Color(0.45, 0.9, 0.6), "mystia": Color(0.95, 0.6, 0.7), "chen": Color(1.0, 0.5, 0.35), "youmu": Color(0.55, 0.9, 0.75), "yuyuko": Color(1.0, 0.6, 0.85),
-	"sumireko": Color(0.8, 0.5, 1.0), "sanae": Color(0.45, 0.95, 0.65), "eiki": Color(0.45, 0.6, 1.0), "satori": Color(1.0, 0.45, 0.75), "suwako": Color(0.55, 0.9, 0.45), "kogasa": Color(0.45, 0.75, 1.0), "komachi": Color(1.0, 0.45, 0.4), "aya": Color(1.0, 0.65, 0.35), "nitori": Color(0.4, 0.8, 1.0),
+	"sumireko": Color(0.8, 0.5, 1.0), "sanae": Color(0.45, 0.95, 0.65), "wakasagi": Color(0.35, 0.75, 1.0), "narumi": Color(0.85, 0.65, 0.45), "yuuka": Color(1.0, 0.7, 0.3), "sekibanki": Color(1.0, 0.3, 0.3), "yoshika": Color(0.65, 0.5, 1.0), "eiki": Color(0.45, 0.6, 1.0), "satori": Color(1.0, 0.45, 0.75), "suwako": Color(0.55, 0.9, 0.45), "kogasa": Color(0.45, 0.75, 1.0), "komachi": Color(1.0, 0.45, 0.4), "aya": Color(1.0, 0.65, 0.35), "nitori": Color(0.4, 0.8, 1.0),
 	"ran": Color(1.0, 0.8, 0.35), "suika": Color(1.0, 0.55, 0.35), "yukari": Color(0.7, 0.35, 0.95),
 }
 var battle

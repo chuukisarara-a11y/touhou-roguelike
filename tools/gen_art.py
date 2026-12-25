@@ -447,6 +447,55 @@ def f_seija(d, fr):
     """正邪：小角，黑发里挑染着白和红"""
     for m in (1, -1): d.poly(mir([(15, 4.4), (12.4, -3.4), (18.6, 2)], m), (236, 214, 180))
     d.poly([(20, 2.6), (24, 1.8), (22.6, 14), (20.4, 12)], WHITE); d.poly([(25.4, 2), (28.4, 3), (28, 13), (26, 14)], (222, 50, 60))
+def f_finears(d, fr):
+    """若鹭姬：鱼鳍一样的耳朵"""
+    for m in (1, -1):
+        d.poly(mir([(10, 19), (1.6, 13), (3.4, 19), (0.8, 23), (4, 26), (10, 27)], m), (150, 214, 236)); d.line(mir([(9, 21), (2.6, 15)], m), (96, 160, 206), 0.6); d.line(mir([(9, 23), (2.4, 23)], m), (96, 160, 206), 0.6)
+def f_drills(H):
+    def f(d, fr):   # 两侧的卷发
+        for m in (1, -1):
+            for i in range(5): d.ell(mx(8.4 - (i % 2) * 1.2, m), 31 + i * 3.4, 3.6 - i * 0.4, 2.3, H if i % 2 else dark(H, 0.84))
+    return f
+def f_fishtail(d, fr):
+    """若鹭姬：裙子下面是鱼尾"""
+    c = (110, 170, 226)
+    d.poly([(17, 52), (31, 52), (28, 59), (20, 59)], c); d.poly([(20, 58), (28, 58), (36, 63), (26, 61), (24, 62.6), (22, 61), (12, 63)], light(c, 0.3))
+    for x, y in ((20, 54), (24, 54), (28, 54), (22, 56.6), (26, 56.6)): d.ell(x, y, 1.6, 1, light(c, 0.25))
+def f_kasa(d, fr):
+    """成美：地藏的斗笠"""
+    c = (206, 174, 110)
+    d.poly([(1, 11.4), (47, 11.4), (24, -6)], c); d.poly([(24, 11.4), (47, 11.4), (24, -6)], dark(c, 0.86)); d.poly([(1, 11.4), (47, 11.4), (42, 13.4), (6, 13.4)], dark(c, 0.66))
+    for x in (10, 17, 31, 38): d.line([(24, -5), (x, 11)], dark(c, 0.76), 0.5)
+def f_bow2(c):
+    def f(d, fr):   # 头顶偏一边的蝴蝶结
+        for m in (-1, 1): d.poly([(31, 9.4), (31 + 7.6 * m, 4.4), (31 + 7.6 * m, 13.4)], c)
+        d.ell(31, 9.2, 2, 2, dark(c, 0.75))
+    return f
+def f_scarf(c):
+    def f(d, fr):
+        d.poly([(14, 33.6), (34, 33.6), (35, 38.4), (13, 38.4)], c); d.poly([(28, 37), (33, 37), (34, 50), (29.6, 50)], dark(c, 0.86)); d.line([(15, 36), (33, 36)], light(c, 0.3), 0.6)
+    return f
+def f_parasol(d, fr):
+    """幽香：粉色阳伞，像一朵不会谢的花"""
+    c = (246, 170, 190)
+    d.line([(41, 52), (37, 0)], (150, 110, 80), 1.4); d.poly([(12, 0), (20, -9), (34, -12.6), (45, -7), (48, 3), (43, 0.6), (38, 3.6), (32, 0), (26, 3), (19, -1)], c); d.poly([(34, -12.6), (45, -7), (48, 3), (43, 0.6), (38, 3.6)], dark(c, 0.86)); d.line([(34, -12), (32, 0)], WHITE, 0.6); d.line([(34, -12), (22, -1)], WHITE, 0.6)
+def f_plaid(d, fr):
+    """幽香：红色格子背心"""
+    c = (200, 56, 66)
+    d.poly([(17, 35.4), (31, 35.4), (32.4, 44.6), (15.6, 44.6)], c)
+    for x in (19.6, 23, 26.4, 29.8): d.line([(x, 35.6), (x, 44.4)], light(c, 0.35), 0.4)
+    for y in (38, 41): d.line([(16.4, y), (31.8, y)], light(c, 0.35), 0.4)
+    d.poly([(22, 35), (26, 35), (24, 39)], WHITE); d.ell(24, 39.4, 1.8, 1.4, (250, 214, 90))
+def f_highcape(d, fr):
+    """赤蛮奇：高领红斗篷，遮住下巴"""
+    c = (206, 44, 56)
+    d.poly([(14, 29.6), (20, 33.6), (28, 33.6), (34, 29.6), (37, 40), (34, 47), (14, 47), (11, 40)], c); d.poly([(24, 33.6), (28, 33.6), (34, 29.6), (37, 40), (34, 47), (24, 47)], dark(c, 0.84)); d.line([(24, 34), (24, 47)], dark(c, 0.6), 0.6)
+def f_starhat(d, fr):
+    """芳香：带星星的帽子，额头上贴着符"""
+    c = (70, 82, 140)
+    d.ell(24, 5.6, 13.6, 5.8, c); d.poly([(9.6, 7), (38.4, 7), (37.4, 10.4), (10.6, 10.4)], dark(c, 0.8))
+    d.poly([(24 + math.cos(-math.pi / 2 + i * math.pi / 5) * (4 if i % 2 == 0 else 1.7), 3.6 + math.sin(-math.pi / 2 + i * math.pi / 5) * (4 if i % 2 == 0 else 1.7)) for i in range(10)], (240, 200, 90))
+    d.poly([(20.6, 9.6), (27.4, 9.6), (27, 26.6), (21, 26.6)], (250, 238, 190)); d.line([(24, 11.6), (24, 24.6)], (200, 50, 60), 0.9); d.line([(22, 14), (26, 14)], (200, 50, 60), 0.8); d.line([(22, 18.6), (26, 18.6)], (200, 50, 60), 0.8); d.line([(22.4, 22), (25.6, 22)], (200, 50, 60), 0.8)
 def f_umbrella(d, fr):
     """小伞：紫色的茄子伞，有一只眼睛和长舌头"""
     c = (120, 76, 170)
@@ -527,6 +576,11 @@ SPECS = {
     "suwako": dict(hair=(252, 224, 130), dress=(112, 92, 170), top=(112, 92, 170), sleeve=WHITE, trim=WHITE, eye=(110, 130, 80), mid=[f_collar(WHITE), f_dot(24, 47, 2.2, (150, 210, 120)), f_dot(18, 50, 1.4, WHITE), f_dot(30, 50, 1.4, WHITE)], front=[f_braids((252, 224, 130), RED), f_froghat], style="bob", bangs=2, shoe=(80, 60, 60)),
     "eiki": dict(hair=(94, 176, 122), dress=(54, 66, 128), top=(62, 78, 150), sleeve=WHITE, trim=(240, 206, 110), eye=(70, 110, 170), back=[f_judgerod], mid=[f_collar(WHITE), f_sash((240, 206, 110)), f_dot(18, 40, 1.2, (240, 206, 110)), f_dot(30, 40, 1.2, (240, 206, 110))], front=[f_judgehat], style="long", bangs=1, shoe=(60, 50, 60)),
     "satori": dict(hair=(222, 150, 196), dress=(246, 178, 200), top=(150, 200, 236), sleeve=(150, 200, 236), trim=(246, 178, 200), eye=(200, 70, 120), mid=[f_collar((246, 178, 200))], front=[f_thirdeye], style="bob", bangs=3, shoe=(240, 236, 246)),
+    "wakasagi": dict(hair=(96, 150, 226), dress=(110, 178, 132), top=(110, 178, 132), sleeve=(130, 196, 150), trim=(240, 250, 244), eye=(70, 110, 200), back=[f_finears], mid=[f_collar(WHITE), f_sash((250, 236, 240)), f_fishtail], front=[f_drills((96, 150, 226)), f_dot(11, 14, 1.8, (246, 200, 110))], style="bob", bangs=2, shoe=(110, 170, 226)),
+    "narumi": dict(hair=(62, 54, 66), dress=(126, 124, 138), top=(140, 138, 150), sleeve=WHITE, trim=(200, 60, 66), eye=(170, 80, 70), mid=[f_scarf((206, 52, 60))], front=[f_braids((62, 54, 66), (206, 52, 60)), f_kasa], style="long", bangs=1, shoe=(80, 72, 84)),
+    "yuuka": dict(hair=(110, 190, 104), dress=(200, 56, 66), top=WHITE, sleeve=WHITE, trim=WHITE, eye=(206, 50, 56), back=[f_parasol], mid=[f_plaid], style="bob", bangs=3, shoe=(110, 60, 56)),
+    "sekibanki": dict(hair=(214, 58, 62), dress=(178, 44, 54), top=(50, 44, 58), sleeve=(50, 44, 58), eye=(214, 50, 56), front=[f_highcape, f_bow2((70, 104, 190))], style="bob", bangs=3, shoe=(60, 50, 60)),
+    "yoshika": dict(hair=(116, 106, 170), dress=(56, 60, 92), top=(196, 52, 60), sleeve=(196, 52, 60), trim=(200, 60, 66), arms_out=True, eye=(120, 130, 170), mid=[f_collar(WHITE), f_dot(24, 41, 1.2, YEL)], front=[f_starhat], style="bob", bangs=1, shoe=(60, 54, 70)),
     "nazrin": dict(hair=(136, 140, 156), dress=(96, 100, 120), sleeve=WHITE, eye=(200, 60, 70), mid=[f_collar(WHITE), f_dot(24, 40, 1.8, (90, 150, 240))], front=[f_mouse], style="bob", bangs=2, shoe=(80, 60, 60)),
     "seija": dict(hair=(50, 44, 58), dress=(244, 240, 236), top=(244, 240, 236), sleeve=(244, 240, 236), trim=RED, eye=(214, 50, 60), mid=[f_collar(RED), f_sash((90, 140, 220))], front=[f_seija], style="bob", bangs=1, shoe=(190, 60, 60)),
     "kogasa": dict(hair=(126, 202, 226), dress=(126, 196, 226), top=(236, 246, 252), sleeve=(236, 246, 252), eye=(210, 70, 84), back=[f_umbrella], mid=[f_collar((126, 196, 226))], style="bob", bangs=2, shoe=(150, 100, 80)),
@@ -538,7 +592,7 @@ SPECS = {
     "starf": dict(hair=(70, 60, 92), dress=BLUE, eye=(130, 96, 70), back=[f_wings((214, 228, 255))], mid=[f_collar(WHITE)], front=[f_bow(BLUE)], style="long", bangs=3),
 }
 ANIM = {"fairy", "fairy_red", "bigfairy", "daiyousei", "cirno", "maid", "bamboo"}
-PORTRAITS = ["eiki", "satori", "suwako", "reimu", "rumia", "daiyousei", "cirno", "nitori", "rinnosuke", "meiling", "patchouli", "tewi", "reisen", "sakuya", "kaguya", "eirin", "ran", "yukari", "marisa", "alice", "remilia", "flandre", "koakuma", "mokou", "keine", "mystia", "chen", "youmu", "yuyuko", "renko", "merry", "sumireko", "sanae", "kogasa", "komachi", "aya", "suika"]
+PORTRAITS = ["wakasagi", "narumi", "yuuka", "sekibanki", "yoshika", "eiki", "satori", "suwako", "reimu", "rumia", "daiyousei", "cirno", "nitori", "rinnosuke", "meiling", "patchouli", "tewi", "reisen", "sakuya", "kaguya", "eirin", "ran", "yukari", "marisa", "alice", "remilia", "flandre", "koakuma", "mokou", "keine", "mystia", "chen", "youmu", "yuyuko", "renko", "merry", "sumireko", "sanae", "kogasa", "komachi", "aya", "suika"]
 
 def char_img(name, k, frame=0):
     return draw_char(SPECS[name], k, frame)
@@ -551,6 +605,7 @@ for name in SPECS:
             char_img(name, S, f).save(os.path.join(OUT, "c_%s_%d.png" % (name, f)))
     else:
         char_img(name, S).save(os.path.join(OUT, "c_" + name + ".png"))
+char_img("sekibanki", S).crop((0, 0, 48 * S, 47 * S)).save(os.path.join(OUT, "c_sekihead.png"))   # 赤蛮奇飞出去的头
 for name in PORTRAITS:   # 立绘：4 倍放大的半身像
     im = char_img(name, 4)
     im.crop((0, 0, 192, 240)).save(os.path.join(OUT, "p_%s.png" % name))

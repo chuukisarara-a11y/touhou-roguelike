@@ -228,6 +228,7 @@ func new_run(ch := "reimu", asc_lv := 0, kit := 0) -> void:
 		"grazes_ch": 0, "seen_ev": [], "skills": [], "max_skills": 6,
 	}
 	run.map = MapGen.generate(1)
+	roll_alt()
 	codex(st)
 
 # ---------- 符卡连战 ----------
@@ -304,6 +305,7 @@ func new_daily(info: Dictionary) -> void:
 	run["daily"] = info
 	daily_seed()
 	run.map = MapGen.generate(1)
+	roll_alt()
 	if rule("d_frail"):
 		run.max_hearts -= 1
 		run.hearts -= 1
@@ -407,6 +409,16 @@ func unlock_char(id: String) -> bool:
 	save_meta()
 	return true
 
+## 这一章的 Boss 要不要换成另一个：一半机会。妹红第三章总是去找辉夜；第一次玩遇到的一定是原来的（--eirin：测试时必定换）
+func roll_alt() -> void:
+	run["alt_boss"] = false
+	if not chap(run.chapter).has("boss2"):
+		return
+	var on := rng.randf() < 0.5
+	if (run.char == "mokou" and run.chapter == 3) or (run.chapter == 1 and meta.runs <= 1 and not bot):
+		on = false
+	run.alt_boss = on or OS.get_cmdline_user_args().has("--eirin")
+
 func next_chapter() -> void:
 	run.chapter += 1
 	run.floor = 0
@@ -417,8 +429,7 @@ func next_chapter() -> void:
 	run["elites_seen"] = []
 	daily_seed()
 	run.map = MapGen.generate(run.chapter)
-	if cdef().route.get(run.chapter, {}).has("boss2") or Db.CHAPTERS[run.chapter].has("boss2"):   # 一半机会换成另一个 Boss；妹红第三章总是去找辉夜（--eirin：测试时必定换）
-		run["alt_boss"] = (not (run.char == "mokou" and run.chapter == 3) and rng.randf() < 0.5) or OS.get_cmdline_user_args().has("--eirin")
+	roll_alt()
 	if run.has("daily"):
 		rng.randomize()
 

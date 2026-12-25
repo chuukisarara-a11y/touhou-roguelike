@@ -382,6 +382,7 @@ const ENEMIES := {
 	"momiji": {"tex": "mob_momiji", "hp": 22.0, "r": 6.0, "coins": 1, "atk": "glow", "cd": 1.3},
 	# 机制小怪（tex 写 "@0/@1/@2" 表示借用本章第几种杂鱼的外观）
 	"a_doll": {"tex": "doll", "hp": 70.0, "r": 5.0, "coins": 1, "atk": "fan3", "cd": 1.9},
+	"a_head": {"tex": "c_sekihead", "hp": 90.0, "r": 7.0, "coins": 1, "atk": "aim1", "cd": 1.7},
 	"a_mirror": {"tex": "c_reimu", "hp": 170.0, "r": 7.0, "coins": 2, "atk": "", "cd": 9.0, "tint": Color(0.6, 0.75, 1.0)},
 	"a_flan": {"tex": "c_flandre", "hp": 170.0, "r": 7.0, "coins": 2, "atk": "", "cd": 9.0},
 	"familiar": {"tex": "familiar", "hp": 26.0, "r": 5.0, "coins": 1, "atk": "aim1", "cd": 2.4},
@@ -478,6 +479,26 @@ const BOSSES := {
 		{"name": "", "hp": 480.0, "pat": "nit0"},
 		{"name": "光学「光学迷彩」", "hp": 820.0, "pat": "nit1"},
 		{"name": "洪水「泥泞泛滥」", "hp": 820.0, "pat": "nit2", "alt": 1}]},
+	"wakasagi": {"name": "若鹭姬", "tex": "c_wakasagi", "r": 9.0, "coins": 90, "phases": [
+		{"name": "水符「尾鳍拍击」", "hp": 1400.0, "pat": "wak1"},
+		{"name": "鳞符「鳞之波」", "hp": 1500.0, "pat": "wak2"},
+		{"name": "鳞符「逆鳞的惊涛」", "hp": 1600.0, "pat": "wak3"}]},
+	"narumi": {"name": "矢田寺成美", "tex": "c_narumi", "r": 9.0, "coins": 90, "phases": [
+		{"name": "魔符「瞬间菩提」", "hp": 1700.0, "pat": "nar1"},
+		{"name": "魔符「子弹魔像」", "hp": 1850.0, "pat": "nar2"},
+		{"name": "地藏「罪业救赎」", "hp": 1950.0, "pat": "nar3"}]},
+	"yuuka": {"name": "风见幽香", "tex": "c_yuuka", "r": 9.0, "coins": 90, "phases": [
+		{"name": "花符「幻想乡的开花」", "hp": 1700.0, "pat": "yuu1"},
+		{"name": "幻想「花鸟风月、啸风弄月」", "hp": 1850.0, "pat": "yuu2"},
+		{"name": "起源「Master Spark」", "hp": 1950.0, "pat": "yuu3"}]},
+	"sekibanki": {"name": "赤蛮奇", "tex": "c_sekibanki", "r": 9.0, "coins": 90, "phases": [
+		{"name": "飞符「飞头」", "hp": 1400.0, "pat": "sek1"},
+		{"name": "首符「闭目射击」", "hp": 1500.0, "pat": "sek2"},
+		{"name": "飞头「倍增之首」", "hp": 1600.0, "pat": "sek3"}]},
+	"yoshika": {"name": "宫古芳香", "tex": "c_yoshika", "r": 9.0, "coins": 90, "phases": [
+		{"name": "毒爪「剧毒抹消」", "hp": 1400.0, "pat": "yos1"},
+		{"name": "回复「借由欲望的恢复」", "hp": 1500.0, "pat": "yos2"},
+		{"name": "欲灵「贪分欲吃」", "hp": 1600.0, "pat": "yos3"}]},
 	"eiki": {"name": "四季映姬", "tex": "c_eiki", "r": 9.0, "coins": 110, "phases": [
 		{"name": "罪符「彷徨的大罪」", "hp": 1400.0, "pat": "eik1"},
 		{"name": "审判「十王审判」", "hp": 1500.0, "pat": "eik2"},
@@ -627,6 +648,11 @@ const ACH := {
 	"boss_sakuya": ["完美潇洒的从者", "击败十六夜咲夜"],
 	"boss_patchouli": ["不动的大图书馆", "击败帕秋莉（Boss）"],
 	"rush": ["连战连胜", "在符卡连战里打赢全部 7 个对手"],
+	"boss_wakasagi": ["水面下的歌声", "击败若鹭姬"],
+	"boss_narumi": ["石头脑袋", "击败矢田寺成美"],
+	"boss_yuuka": ["四季鲜花之主", "击败风见幽香"],
+	"boss_sekibanki": ["数清楚了吗", "击败赤蛮奇"],
+	"boss_yoshika": ["你是谁来着", "击败宫古芳香"],
 	"boss_eiki": ["无罪释放", "击败四季映姬"],
 	"boss_satori": ["心事被看穿", "击败古明地觉"],
 	"boss_suwako": ["池子里的神明", "击败洩矢诹访子"],
@@ -673,7 +699,7 @@ const CHARS := {
 		"traits": "5 心 · 判定小 · 追踪符札\n符卡：梦想封印（追踪光球）", "unlock": "",
 		"kit": {"start": "needle", "traits": "5 心 · 判定小 · 封魔针\n初始：封魔针（正前方高伤害）\n符卡：封魔阵（跟着自己的方阵和光柱）",
 			"bombs": ["", "梦符「封魔阵」", "神技「八方龙杀阵」", "大结界「博丽弹幕结界」"]},
-		"bombs": ["", "灵符「梦想封印」", "神灵「梦想封印·瞬」", "「梦想天生」"], "route": {2: {"boss2": "remilia"}},
+		"bombs": ["", "灵符「梦想封印」", "神灵「梦想封印·瞬」", "「梦想天生」"], "route": {1: {"boss2": "wakasagi"}, 2: {"boss2": "remilia"}},
 		"intro": "夜已经很深了，月亮却一动不动。妖精们吵得人睡不着——又是哪里的异变吧。",
 		"end": "境界被拨回了原位，漫长的夜晚终于结束。\n紫打着哈欠缩回了隙间里。",
 		"end_normal": "辉夜认输了，可月亮还是有点不对劲。"},
@@ -683,7 +709,7 @@ const CHARS := {
 			"bombs": ["", "魔符「星尘幻想」", "魔符「银河」", "星符「龙陨流星」"]},
 		"bombs": ["", "恋符「极限火花」", "恋心「二重火花」", "魔炮「终极火花」"],
 		"route": {
-			1: {"name": "第一章 魔法森林", "bg": "forest", "elites": ["rumia", "daiyousei"], "boss": "alice", "mobs": ["fairy", "shroom", "bigshroom", "kedama"], "mobs2": ["potion", "beetle", "owl", "moth"]},
+			1: {"name": "第一章 魔法森林", "bg": "forest", "elites": ["rumia", "daiyousei"], "boss": "alice", "boss2": "narumi", "mobs": ["fairy", "shroom", "bigshroom", "kedama"], "mobs2": ["potion", "beetle", "owl", "moth"]},
 			2: {"name": "第二章 大图书馆", "bg": "mansion", "elites": ["meiling", "sakuya_e"], "boss": "patchouli_b", "boss2": "flandre"}},
 		"intro": "天一直不亮。这么长的夜晚，正适合去红魔馆「借」几本书——顺便看看是谁干的好事。",
 		"end": "境界拨回去了。魔理沙抱着一摞「借来」的书，在天亮前溜回了森林。",
@@ -694,7 +720,7 @@ const CHARS := {
 			"bombs": ["", "红蝙蝠「吸血鬼之夜」", "蝙蝠「吸血鬼横扫」", "红魔符「血腥灾厄」"]},
 		"bombs": ["", "红符「不夜城红」", "红魔「绯红恶魔」", "「红色的幻想乡」"],
 		"route": {
-			1: {"name": "第一章 蔷薇庭院", "bg": "garden", "elites": ["meiling", "rumia"], "boss": "sakuya_r", "mobs": ["fairy", "rose", "bigfairy", "bat"], "mobs2": ["wcan", "tulip", "hedge", "bee"]},
+			1: {"name": "第一章 蔷薇庭院", "bg": "garden", "elites": ["meiling", "rumia"], "boss": "sakuya_r", "boss2": "yuuka", "mobs": ["fairy", "rose", "bigfairy", "bat"], "mobs2": ["wcan", "tulip", "hedge", "bee"]},
 			2: {"name": "第二章 地下密室", "bg": "cellar", "elites": ["patchouli", "koakuma"], "boss": "flandre", "boss2": "satori", "mobs": ["plush", "book", "bigplush", "bat"], "mobs2": ["block", "key", "jackbox", "tcard"]}},
 		"intro": "夜晚长一点本来是好事。可月亮停着不动，命运也看不清了——这可不行。大小姐决定亲自出门问个明白。",
 		"end": "天终于要亮了。蕾米莉亚撑开阳伞，慢悠悠地往家走：「夜晚还是有尽头的好，这样才会期待下一个。」",
@@ -705,7 +731,7 @@ const CHARS := {
 			"bombs": ["", "焰符「自灭火焰大旋风」", "不灭「不死鸟之尾」", "「凤凰附体」"]},
 		"bombs": ["", "不死「凤翼天翔」", "蓬莱「凯风快晴」", "「不死鸟再诞」"],
 		"route": {
-			1: {"name": "第一章 人间之里", "bg": "village", "elites": ["mystia", "rumia"], "boss": "keine", "mobs": ["lantern", "fairy_red", "biglantern", "kedama"], "mobs2": ["daruma", "dango", "tanuki", "sparrow"]},
+			1: {"name": "第一章 人间之里", "bg": "village", "elites": ["mystia", "rumia"], "boss": "keine", "boss2": "sekibanki", "mobs": ["lantern", "fairy_red", "biglantern", "kedama"], "mobs2": ["daruma", "dango", "tanuki", "sparrow"]},
 			2: {"name": "第二章 白玉楼", "bg": "hakugyoku", "elites": ["youmu", "chen"], "boss": "yuyuko", "boss2": "eiki", "mobs": ["ghost", "flutter", "bigghost", "wisp"], "mobs2": ["sensu", "ghostsword", "toro", "sakura"]}},
 		"intro": "满月不肯落下，慧音就一直变不回来。活了一千多年的人，对漫长的夜晚早就习惯了——可这一晚，得有人去结束它。",
 		"end": "月亮落下去了。慧音头上的角不见了，正趴在桌上打瞌睡。妹红往炉子里添了一把火，等天亮。",
@@ -716,7 +742,7 @@ const CHARS := {
 			"bombs": ["", "秘封「梦违科学世纪」", "秘封「鸟船遗迹」", "秘封「伊奘诺物质」"]},
 		"bombs": ["", "秘封「广重36号」", "秘封「卯酉东海道」", "「科学世纪的少年少女」"],
 		"route": {
-			1: {"name": "第一章 莲台野", "bg": "rendaino", "elites": ["kogasa", "komachi"], "boss": "sumireko", "mobs": ["wisp", "skull", "jizo", "ghost"], "mobs2": ["sotoba", "higan", "tomb", "moth"]},
+			1: {"name": "第一章 莲台野", "bg": "rendaino", "elites": ["kogasa", "komachi"], "boss": "sumireko", "boss2": "yoshika", "mobs": ["wisp", "skull", "jizo", "ghost"], "mobs2": ["sotoba", "higan", "tomb", "moth"]},
 			2: {"name": "第二章 守矢神社", "bg": "moriya", "elites": ["aya", "nitori"], "boss": "sanae", "boss2": "suwako", "mobs": ["frog", "fairy_red", "bigfrog", "crow"], "mobs2": ["wsnake", "gohei", "cog", "momiji"]}},
 		"intro": "莲台野的墓前，梅莉看见了境界的裂缝。再睁开眼时，天上的星星都停在同一个时刻——凌晨两点三十分，一秒也不走。",
 		"end": "两人在京都的咖啡馆里醒来，表针又开始走了。「呐，梅莉，刚才那个梦……」「我也梦到了哦。」桌上多了一枚没见过的旧铜钱。",
@@ -757,6 +783,15 @@ const TALKS_BY := {"marisa": {
 	 "choices": [
 		{"text": "「是借，不是偷。」", "op": "bomb", "reply": "借了不还就是偷呀——！"},
 		{"text": "「你这小妖精还挺正直。」", "op": "heal", "reply": "诶、被夸奖了……不、不对！我还是要拦住您！"}]},
+	"narumi": {"lines": [
+		["boss", "魔理沙。今晚的森林不太对劲，蘑菇只长不谢。"],
+		["me", "那不是好事吗？"],
+		["boss", "时间停住的东西，不叫活着。我是地藏，这种事一眼就看得出来。"],
+		["me", "所以我正要去让它动起来啊。让个路？"],
+		["boss", "夜路危险。先让我看看你的魔力够不够走到头。"]],
+	 "choices": [
+		{"text": "「石头脑袋，接招！」", "op": "bomb", "reply": "石头脑袋可是夸奖。来吧。"},
+		{"text": "「回来给你换条新围巾。」", "op": "heal", "reply": "……那就红色的。这个给你，路上保平安。"}]},
 	"alice": {"lines": [
 		["boss", "大半夜的吵吵闹闹，果然是你。"],
 		["me", "哟，爱丽丝。你家人偶满森林乱飞，不管管吗？"],
@@ -848,6 +883,15 @@ const TALKS_BY := {"marisa": {
 	 "choices": [
 		{"text": "「没空，下次吧。」", "op": "bomb", "reply": "下次的话，我现在就饿了～！"},
 		{"text": "「给你红茶，自己玩去。」", "op": "heal", "reply": "好苦——！……不过暖暖的。"}]},
+	"yuuka": {"lines": [
+		["me", "谁允许你站在我家的蔷薇中间的？"],
+		["boss", "花允许的。它们说，已经很多个晚上没见到太阳了。"],
+		["me", "太阳不出来正好。这里是吸血鬼的庭院。"],
+		["boss", "可是，花会枯的哦。让花枯掉的家伙，不管是谁，我都会好好欺负一顿。"],
+		["me", "哼。夜晚又不是我弄停的，我正要去抓那个家伙。"]],
+	 "choices": [
+		{"text": "「先教教你做客的规矩。」", "op": "bomb", "reply": "好呀。我也教教你，花是怎么开的。"},
+		{"text": "「事情办完，允许你来赏花。」", "op": "heal", "reply": "真是大方的小姑娘。这朵送你，别在帽子上吧。"}]},
 	"sakuya_r": {"lines": [
 		["boss", "大小姐，夜深了。请回房间。"],
 		["me", "夜已经深了好几个晚上了，咲夜。你不觉得奇怪吗？"],
@@ -959,6 +1003,16 @@ const TALKS_BY := {"marisa": {
 	 "choices": [
 		{"text": "「让开，烫伤我不负责。」", "op": "bomb", "reply": "那就先把火吹灭～！"},
 		{"text": "「给你烤个红薯，去一边吃。」", "op": "money", "n": 15, "reply": "红薯！……这个亮晶晶的跟你换～"}]},
+	"sekibanki": {"lines": [
+		["me", "喂，那边披斗篷的。这么晚了，村里人都关门了。"],
+		["boss", "我、我就是村里人。普通的、路过的村里人。"],
+		["me", "你的头，刚才比身体先转过来。"],
+		["boss", "……你看见了？你看见了吧？"],
+		["me", "我什么没见过。你混你的，我走我的。"],
+		["boss", "不行。被看见了，就得让你忘掉！"]],
+	 "choices": [
+		{"text": "「你那几颗头，数得过来吗？」", "op": "bomb", "reply": "少、少瞧不起人！九颗我都数得过来！"},
+		{"text": "「我不会说出去的。我也不算人。」", "op": "money", "n": 30, "reply": "……真的？那，这个算封口费。但是架还是要打，做给别人看。"}]},
 	"keine": {"lines": [
 		["boss", "妹红……别过来。今晚的满月，太久了。"],
 		["me", "角都长出来好几个晚上了吧。头疼吗？"],
@@ -1071,6 +1125,15 @@ const TALKS_BY := {"marisa": {
 	 "choices": [
 		{"text": "「死神也会好奇？」", "op": "bomb", "reply": "会啊，好奇的时候就不用上班了。来，陪我打一场。"},
 		{"text": "「渡河要多少钱？只是调查。」", "op": "money", "n": 20, "reply": "哈哈，活人不收。这几文算我请你们的。"}]},
+	"yoshika": {"lines": [
+		["boss", "站——住——！前面是……是什么来着？"],
+		["me", "墓地。你在看守墓地吧。"],
+		["boss", "对！墓地！我是守墓的！……你是谁来着？"],
+		["me", "僵尸。关节僵硬，短期记忆缺失，体温等于室温。梅莉，快记下来！"],
+		["boss", "梅莉……好吃吗？"]],
+	 "choices": [
+		{"text": "「不好吃！离她远点！」", "op": "bomb", "reply": "那就先吃你——！"},
+		{"text": "「给，合成饭团。」", "op": "heal", "reply": "没有味道！但是好吃！……这个给你！是、是谁给我的来着？"}]},
 	"sumireko": {"lines": [
 		["boss", "站住！这一带的秘密，是我秘封俱乐部先发现的！"],
 		["me", "……秘封俱乐部？"],
@@ -1344,6 +1407,11 @@ const DEFEAT := {
 	"keine": "……是我太急躁了。去吧，妹红。历史会记住今晚的。",
 	"chen": "喵呜……我要去告诉蓝大人……",
 	"youmu": "是我修行不够……请进吧。幽幽子大人在等您。",
+	"wakasagi": "呜……不过，打完一架心情好多了。月亮的事，就拜托你啦。",
+	"narumi": "够结实了。去吧，走夜路记得看脚下。",
+	"yuuka": "呵呵，开得不错。花就先交给你照看，天亮了我再来。",
+	"sekibanki": "……头好晕。每一颗都晕。今天的事，不许说出去。",
+	"yoshika": "输了……咦？刚才在做什么来着？",
 	"eiki": "……判决延期。但你要记住：活着的时间越长，该做的好事就越多。",
 	"satori": "……输了呢。你心里那句「承让」，我听见了。请上去吧，夜晚的事就拜托了。",
 	"yuyuko": "哎呀，真是温暖的火。下次带点烤的东西来吧。",
@@ -1446,6 +1514,15 @@ const TALKS := {
 	 "choices": [
 		{"text": "「做不到的话，我就不会来了。」", "op": "bomb", "reply": "呵呵，这才像话。来吧，让我看看这一夜你长进了多少。"},
 		{"text": "「打完请我喝酒，就当没发生过。」", "op": "heal", "reply": "成交。不过酒钱嘛，就从你的赛钱箱里出好了。"}]},
+	"wakasagi": {"lines": [
+		["boss", "别、别过来！今晚的水面一直不动，月亮掉在湖里，怎么捞都捞不走……"],
+		["me", "那是倒影。"],
+		["boss", "可是它一直盯着我看！盯了好几个晚上！我都睡不好觉了！"],
+		["me", "睡不好就拿我撒气？"],
+		["boss", "……对不起！但是我现在真的很烦躁！"]],
+	 "choices": [
+		{"text": "「知道了，陪你活动一下。」", "op": "bomb", "reply": "谢、谢谢你！我会轻一点的……大概！"},
+		{"text": "「给我唱首歌，我就绕路。」", "op": "heal", "reply": "（歌声很好听。）……但是，还是不能绕路！"}]},
 	"cirno": {"lines": [
 		["boss", "站住！这片湖是本大爷的地盘！"],
 		["reimu", "又是你啊。今晚雾这么大，是你搞的鬼？"],
