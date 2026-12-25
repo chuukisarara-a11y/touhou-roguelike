@@ -100,6 +100,152 @@ static func run(e, id: String, dt: float, b) -> void:
 					so.w = randf_range(-0.12, 0.12)
 			if Spells.every(e, "c", 2.4, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 7, 1.1, 70.0, 2, 4)
+		"rem1":  # 天罚「大卫之星」：两个三角的光线叠成六芒星，六个角上各开出一圈蓝弹，圈与圈之间就是路
+			if Spells.every(e, "star", 3.0, dt):
+				var so := randf() * TAU / 6.0
+				var c1 := Vector2(clampf(P.x + randf_range(-24, 24), 70.0, W - 70.0), P.y + 62.0)
+				for tri in 2:
+					for k in 3:
+						var a0 := so + tri * PI / 3.0 + k * TAU / 3.0
+						var p1 := c1 + Vector2.from_angle(a0) * 74.0
+						var p2 := c1 + Vector2.from_angle(a0 + TAU / 3.0) * 74.0
+						b.bullets.laser(p1, (p2 - p1).angle(), p1.distance_to(p2), 5.0, 0.9, 1.1, 0 if tri else 3)
+						for bl in Spells.ring(b, p1, 12, 40.0, randf() * TAU, 4 if tri else 0, 1):
+							Spells.hold(bl, 1.0 + tri * 0.25)
+				b.fx.burst(c1, Color(1, 0.4, 0.5), 20, 74.0)
+			if Spells.every(e, "a", 0.42, dt):
+				Spells.ring(b, P, 11, 54.0, t * 0.9, 2, 5)
+			if Spells.every(e, "b", 1.8, dt):
+				Spells.jitter(Spells.fan(b, P, Spells.aim(b, P), 5, 0.9, 66.0, 1, 0))
+		"rem2":  # 红符「绯红射击」：大中小三种红弹一股脑喷过来，先慢后快；喷的方向轮流偏左偏右
+			if Spells.every(e, "a", 1.25, dt):
+				var rk: int = e.tm.get("k", 0)
+				e.tm["k"] = rk + 1
+				var base := Spells.aim(b, P) + (0.34 if rk % 2 else -0.34) + randf_range(-0.1, 0.1)
+				b.fx.burst(P, Color(1, 0.25, 0.35), 18, 34.0)
+				for way in 5:
+					var wa := base + (way - 2) * 0.62
+					Spells.shot(b, P, wa, 92.0, 1, 0)
+					for k in 3:
+						Spells.jitter([Spells.shot(b, P, wa + randf_range(-0.1, 0.1), 80.0 - k * 7.0, 4, 3)], 0.05)
+					for k in 5:
+						Spells.jitter([Spells.shot(b, P, wa + randf_range(-0.17, 0.17), 72.0 - k * 7.0, 0, 0 if k % 2 else 6)], 0.08)
+			if Spells.every(e, "b", 0.75, dt):
+				Spells.ring(b, P, 16, 42.0, -t * 0.8, 2, 4)
+		"rem3":  # 「红色的幻想乡」：大红弹慢慢飞过，沿路洒下一排排停住的小弹；过一会儿小弹一起漂起来
+			if Spells.every(e, "a", 1.9, dt):
+				var sk: int = e.tm.get("sk", 0)
+				e.tm["sk"] = sk + 1
+				var so2 := randf() * TAU
+				for k in 11:
+					var an := so2 + k * TAU / 11.0
+					Spells.shot(b, P, an, 88.0, 1, 0)
+					for i in 9:
+						var q := P + Vector2.from_angle(an) * (26.0 + i * 25.0)
+						if q.x < 0.0 or q.x > W or q.y > b.field_h or q.y < 0.0:
+							continue
+						var sb = b.bullets.add(P + Vector2.from_angle(an) * 6.0, Vector2.from_angle(an + (PI / 2.0 if (i + sk) % 2 else -PI / 2.0) + randf_range(-0.5, 0.5)) * 27.0, 0, 0 if i % 3 else 3)
+						Spells.hold(sb, 1.0 + i * 0.28)
+						Spells2.lay(e, sb, q, 0.12 + i * 0.28)
+			Spells2.lay_tick(e, dt)
+			if Spells.every(e, "b", 1.55, dt):
+				Spells.jitter(Spells.fan(b, P, Spells.aim(b, P), 3, 0.42, 74.0, 1, 0))
+			if Spells.every(e, "c", 0.24, dt):
+				Spells.shot(b, P, t * 1.7, 58.0, 2, 4)
+				Spells.shot(b, P, t * 1.7 + PI, 58.0, 2, 4)
+		"rem4":  # 神枪「冈格尼尔之枪」：先亮出瞄准线，一杆红枪沿着线掷过来，枪过之处红弹向两边绽开
+			if Spells.every(e, "s", 1.7, dt):
+				var ga := Spells.aim(b, P)
+				b.bullets.laser(P, ga, 520.0, 9.0, 0.75, 0.3, 0)
+				b.fx.burst(P, Color(1, 0.2, 0.3), 24, 30.0)
+				Au.sfx("warn", -8.0)
+				var nrm := Vector2.from_angle(ga + PI / 2.0)
+				for i in 13:
+					var gp := P + Vector2.from_angle(ga) * (24.0 + i * 27.0)
+					if not Rect2(-6, -6, W + 12, b.field_h + 12).has_point(gp):
+						continue
+					for s in [-1.0, 1.0]:
+						var gb = b.bullets.add(gp + nrm * s * 5.0, (nrm * s).rotated(randf_range(-0.3, 0.3)) * (24.0 + (i % 3) * 9.0), 5 if i % 3 == 0 else 0, 0 if i % 2 else 3)
+						Spells.hold(gb, 0.95 + i * 0.02)
+			if Spells.every(e, "a", 0.6, dt):
+				Spells.ring(b, P, 18, 46.0, t * 0.55, 2, 4)
+			if Spells.every(e, "b", 0.19, dt):
+				Spells.shot(b, P, -t * 1.5, 60.0, 0, 6)
+		"suw1":  # 开宴「二拜二拍一拜」：两次鞠躬从上面压下来，两次拍手从两边合过来，最后一拜炸开；节拍是固定的
+			if Spells.every(e, "beat", 0.7, dt):
+				var bk: int = e.tm.get("bk", 0) % 8
+				e.tm["bk"] = bk + 1
+				if bk == 0 or bk == 1:   # 拜：一整排压下来，中间留门
+					var gate: float = randf_range(46.0, W - 46.0) if bk == 0 else clampf(e.tm.gate + randf_range(-32.0, 32.0), 34.0, W - 34.0)   # 第二拜的门离第一拜不远，来得及走
+					e.tm["gate"] = gate
+					for i in 25:
+						var x := 4.0 + i * 8.0
+						if absf(x - gate) > 27.0:
+							b.bullets.add(Vector2(x, -4.0), Vector2(0, 74.0), 6, 0 if bk else 6)
+				elif bk == 3 or bk == 4:   # 拍手：两边各一只弹做的手掌，合到中线前散开
+					var cy: float = clampf(b.player.position.y + randf_range(-46, 26), 130.0, b.field_h - 40.0) if bk == 3 else e.tm.cy - 74.0   # 第二拍拍在上面，往下躲就好
+					e.tm["cy"] = cy
+					for s in [-1.0, 1.0]:
+						for i in 9:
+							for k in 2:
+								var hb = b.bullets.add(Vector2(W / 2.0 + s * (102.0 + k * 9.0), cy + (i - 4) * 11.0), Vector2(-s * 66.0, (i - 4) * 5.0), 1 if i % 4 == 0 else 0, 4 if bk == 3 else 3)
+								Spells.hold(hb, 0.35)
+					Au.sfx("hit", -4.0)
+				elif bk == 6:   # 最后一拜
+					b.fx.burst(P, Color(1, 0.9, 0.6), 30, 60.0)
+					for lay in 3:
+						Spells.ring(b, P, 18, 44.0 + lay * 15.0, randf() * TAU, [1, 4, 2][lay], [2, 6, 2][lay])
+			if Spells.every(e, "a", 0.21, dt):
+				Spells.shot(b, P, t * 1.6, 56.0, 2, 2)
+				Spells.shot(b, P, t * 1.6 + PI, 56.0, 2, 2)
+		"suw2":  # 神具「洩矢的铁轮」：一只只铁轮滚出来，撞到墙会弹回来；从轮子之间穿过去
+			if Spells.every(e, "w", 0.95, dt):
+				var wk: int = e.tm.get("wk", 0)
+				e.tm["wk"] = wk + 1
+				var wa := PI / 2.0 + (1.0 if wk % 2 else -1.0) * randf_range(0.35, 1.05)
+				var wv := Vector2.from_angle(wa) * 62.0
+				var rr: float = [15.0, 21.0][wk % 2]
+				for i in int(rr * 0.9):
+					var wb = b.bullets.add(P + Vector2.from_angle(TAU * i / int(rr * 0.9)) * rr, wv, 0, 6 if i % 2 else 5)
+					wb.bounce = 2
+				for i in 5:
+					var ib = b.bullets.add(P + Vector2.from_angle(TAU * i / 5.0 + t) * rr * 0.45, wv, 3, 1)
+					ib.bounce = 2
+			if Spells.every(e, "a", 0.7, dt):
+				Spells.ring(b, P, 15, 48.0, t * 0.7, 2, 2)
+			if Spells.every(e, "b", 1.9, dt):
+				Spells.jitter(Spells.fan(b, P, Spells.aim(b, P), 3, 0.5, 72.0, 1, 2))
+		"suw3":  # 土著神「小小青蛙不输风雨」：斜着的雨一阵左一阵右，雨点落到半空溅起水花；三只大青蛙弹跳着跟过来
+			var wind := sin(t * 0.55) * 26.0
+			if Spells.every(e, "r", 0.055, dt):
+				var rb = b.bullets.add(Vector2(randf_range(-20, W + 20), -4.0), Vector2(wind, randf_range(82, 104)), 2, 5 if randf() < 0.6 else 1)
+				if randf() < 0.3:
+					rb.split = randf_range(1.6, 2.9)
+					rb.split_n = 4
+					rb.split_spread = 3.6
+			if Spells.every(e, "f", 1.6, dt):
+				for k in 3:
+					var fb = Spells.shot(b, P, -PI / 2.0 + (k - 1) * 0.75 + randf_range(-0.15, 0.15), 72.0, 1, 2)
+					fb.acc = Vector2(0, 64.0)
+					fb.maxs = 92.0
+					for i in 6:
+						var sb = b.bullets.add(P + Vector2.from_angle(TAU * i / 6.0) * 9.0, fb.vel, 0, 2)
+						sb.acc = fb.acc
+						sb.maxs = 92.0
+			if Spells.every(e, "a", 1.15, dt):
+				Spells.ring(b, P, 16, 44.0, randf() * TAU, 4, 6)
+		"suw4":  # 源符「厌川的翡翠」：两条翡翠色的河从两边流进来，河面起伏，河与河之间是浅滩
+			if Spells.every(e, "a", 0.085, dt):
+				for s in [-1.0, 1.0]:
+					var ry: float = b.field_h * (0.36 if s < 0 else 0.66) + 34.0 * sin(t * 0.9 + (0.0 if s < 0 else 2.0))
+					var jb = b.bullets.add(Vector2(W / 2.0 - s * 104.0, ry + randf_range(-13, 13)), Vector2(s * 74.0, 0), 4 if randf() < 0.25 else 0, 2 if randf() < 0.7 else 5)
+					jb.w = 0.12 * sin(t * 1.4)
+			if Spells.every(e, "g", 1.5, dt):
+				b.fx.burst(P, Color(0.4, 1.0, 0.6), 16, 34.0)
+				for bl in Spells.ring(b, P, 13, 58.0, randf() * TAU, 1, 2):
+					bl.w = 0.25
+			if Spells.every(e, "c", 1.0, dt):
+				Spells.fan(b, P, Spells.aim(b, P), 5, 1.0, 70.0, 2, 6)
 		"eir1":  # 天丸「壶中的天地」：弹幕围成一只壶把你关在里面，壶壁再朝里收拢；弹道都偏开中心
 			if Spells.every(e, "pot", 4.0, dt):
 				var c0: Vector2 = b.player.position
@@ -480,3 +626,18 @@ static func run(e, id: String, dt: float, b) -> void:
 				Spells.shot(b, P, -t * 2.3 + PI, 54.0, 2, 3)
 			if Spells.every(e, "c", 1.5, dt):
 				Spells.ring(b, P, 14, 40.0, randf() * TAU, 0, 0)
+
+## 让一颗弹在 at 秒后出现在 q（「红色的幻想乡」：大弹经过时才洒下来）
+static func lay(e, bl, q: Vector2, at: float) -> void:
+	if not e.tm.has("lay"):
+		e.tm["lay"] = []
+	e.tm["lay"].append([bl, q, at])
+
+static func lay_tick(e, dt: float) -> void:
+	if not e.tm.has("lay"):
+		return
+	for x in e.tm["lay"]:
+		x[2] -= dt
+		if x[2] <= 0.0 and x[0] != null:
+			x[0].pos = x[1]
+	e.tm["lay"] = e.tm["lay"].filter(func(x): return x[2] > 0.0)

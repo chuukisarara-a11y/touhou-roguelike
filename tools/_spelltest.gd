@@ -25,7 +25,7 @@ func _next() -> void:
 	for c in Db.CHAPTERS:
 		if Db.CHAPTERS[c].boss == cur[0] or Db.CHAPTERS[c].get("boss2", "") == cur[0] or Db.CHAPTERS[c].elites.has(cur[0]):
 			ch = c
-	G.new_run("marisa")
+	G.new_run("reimu")
 	for i in range(1, ch):
 		G.next_chapter()
 	G.run.floor = 8

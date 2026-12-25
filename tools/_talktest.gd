@@ -8,8 +8,10 @@ func _ready() -> void:
 	await get_tree().create_timer(0.6).timeout
 	for ch in Db.CHARS:
 		G.new_run(ch)
-		G.run.chapter = 3
-		G.run["alt_boss"] = boss == "eirin"
+		G.run.chapter = 3 if boss == "eirin" else 2
+		G.run["alt_boss"] = true
+		if G.chap(G.run.chapter).boss != boss:
+			continue
 		G.main.goto("talk", {"boss": boss, "kind": "boss"})
 		await get_tree().create_timer(1.6).timeout
 		get_viewport().get_texture().get_image().save_png("/tmp/tk_%s.png" % ch)

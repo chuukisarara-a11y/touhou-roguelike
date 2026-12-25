@@ -79,8 +79,8 @@ func spawn(kind: String, pos: Vector2, vel: Vector2, dmg: float, opts := {}) -> 
 			s.big = true
 		if ctx.has("leech"):
 			s.charge += 0.003
-		if ctx.has("homing") and s.homing == 0.0:
-			s.homing = 3.5
+		if ctx.has("homing"):   # 本来只会微微转弯的也照样变成追踪
+			s.homing = maxf(s.homing, 3.5)
 	_new.append(s)
 	return s
 

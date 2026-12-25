@@ -78,6 +78,13 @@ const MODS := {
 	"homing": {"name": "追尾", "desc": "子弹会缓缓转向敌人", "shot": true},
 }
 const SHOT_WEAPONS := ["twin_star", "gungnir", "flame_claw", "amulet", "amulet_fan", "amulet_seal", "needle", "needle_wide", "needle_side", "star", "knife", "bat", "fire", "ice", "doll", "moon", "rift", "rift_gate", "bat_vamp", "bat_swarm", "ice_lance", "fire_bird", "moon_wave", "slash"]
+## 装了也没有效果的搭配，不会出现在奖励和商店里（本来就穿透一切、本来就点火、飞不到边缘等等）
+const MOD_SKIP := {
+	"pierce": ["needle_wide", "gungnir", "rift_gate", "fire_bird", "slash"],
+	"burn": ["fire", "fire_bird", "flame_claw"],
+	"frost": ["ice", "ice_lance"],
+	"bounce": ["amulet", "amulet_seal", "bat", "bat_vamp", "bat_swarm", "rift", "rift_gate", "flame_claw"],
+}
 ## 「使魔·复制」可以复制的攻符（会射出子弹的那些）
 const COPYABLE := ["amulet", "amulet_fan", "amulet_seal", "needle", "needle_wide", "needle_side", "star", "knife", "bat", "bat_swarm", "fire", "ice", "ice_lance", "moon", "moon_wave"]
 
@@ -382,6 +389,11 @@ const BOSSES := {
 		{"name": "", "hp": 480.0, "pat": "koa0"},
 		{"name": "书架「整理不完的藏书」", "hp": 820.0, "pat": "koa1"},
 		{"name": "魔符「恶作剧的代价」", "hp": 820.0, "pat": "koa2", "alt": 1}]},
+	"remilia": {"name": "蕾米莉亚", "tex": "c_remilia", "r": 9.0, "coins": 110, "phases": [
+		{"name": "天罚「大卫之星」", "hp": 1400.0, "pat": "rem1"},
+		{"name": "红符「绯红射击」", "hp": 1500.0, "pat": "rem2"},
+		{"name": "「红色的幻想乡」", "hp": 1600.0, "pat": "rem3"},
+		{"name": "神枪「冈格尼尔之枪」", "hp": 1500.0, "pat": "rem4", "alt": 1}]},
 	"flandre": {"name": "芙兰朵露", "tex": "c_flandre", "r": 9.0, "coins": 110, "phases": [
 		{"name": "禁忌「莱瓦汀」", "hp": 1400.0, "pat": "fla1"},
 		{"name": "禁忌「四重存在」", "hp": 1500.0, "pat": "fla2"},
@@ -430,6 +442,11 @@ const BOSSES := {
 		{"name": "", "hp": 480.0, "pat": "nit0"},
 		{"name": "光学「光学迷彩」", "hp": 820.0, "pat": "nit1"},
 		{"name": "洪水「泥泞泛滥」", "hp": 820.0, "pat": "nit2", "alt": 1}]},
+	"suwako": {"name": "洩矢诹访子", "tex": "c_suwako", "r": 9.0, "coins": 110, "phases": [
+		{"name": "开宴「二拜二拍一拜」", "hp": 1400.0, "pat": "suw1"},
+		{"name": "神具「洩矢的铁轮」", "hp": 1500.0, "pat": "suw2"},
+		{"name": "土著神「小小青蛙不输风雨」", "hp": 1600.0, "pat": "suw3"},
+		{"name": "源符「厌川的翡翠」", "hp": 1500.0, "pat": "suw4", "alt": 1}]},
 	"sanae": {"name": "东风谷早苗", "tex": "c_sanae", "r": 9.0, "coins": 110, "phases": [
 		{"name": "秘术「灰色奇术」", "hp": 1400.0, "pat": "san1"},
 		{"name": "奇迹「白昼的客星」", "hp": 1500.0, "pat": "san2"},
@@ -563,6 +580,8 @@ const ACH := {
 	"boss_alice": ["七色的人偶使", "击败爱丽丝"],
 	"boss_sakuya": ["完美潇洒的从者", "击败十六夜咲夜"],
 	"boss_patchouli": ["不动的大图书馆", "击败帕秋莉（Boss）"],
+	"boss_suwako": ["池子里的神明", "击败洩矢诹访子"],
+	"boss_remilia": ["绯红的命运", "用灵梦击败蕾米莉亚"],
 	"boss_eirin": ["月之头脑", "击败八意永琳"],
 	"boss_kaguya": ["永远与须臾的罪人", "击败蓬莱山辉夜"],
 	"boss_yukari": ["境界的妖怪", "击败八云紫"],
@@ -605,7 +624,7 @@ const CHARS := {
 		"traits": "5 心 · 判定小 · 追踪符札\n符卡：梦想封印（追踪光球）", "unlock": "",
 		"kit": {"start": "needle", "traits": "5 心 · 判定小 · 封魔针\n初始：封魔针（正前方高伤害）\n符卡：封魔阵（跟着自己的方阵和光柱）",
 			"bombs": ["", "梦符「封魔阵」", "神技「八方龙杀阵」", "大结界「博丽弹幕结界」"]},
-		"bombs": ["", "灵符「梦想封印」", "神灵「梦想封印·瞬」", "「梦想天生」"], "route": {},
+		"bombs": ["", "灵符「梦想封印」", "神灵「梦想封印·瞬」", "「梦想天生」"], "route": {2: {"boss2": "remilia"}},
 		"intro": "夜已经很深了，月亮却一动不动。妖精们吵得人睡不着——又是哪里的异变吧。",
 		"end": "境界被拨回了原位，漫长的夜晚终于结束。\n紫打着哈欠缩回了隙间里。",
 		"end_normal": "辉夜认输了，可月亮还是有点不对劲。"},
@@ -616,7 +635,7 @@ const CHARS := {
 		"bombs": ["", "恋符「极限火花」", "恋心「二重火花」", "魔炮「终极火花」"],
 		"route": {
 			1: {"name": "第一章 魔法森林", "bg": "forest", "elites": ["rumia", "daiyousei"], "boss": "alice", "mobs": ["fairy", "shroom", "bigshroom", "kedama"]},
-			2: {"name": "第二章 大图书馆", "bg": "mansion", "elites": ["meiling", "sakuya_e"], "boss": "patchouli_b"}},
+			2: {"name": "第二章 大图书馆", "bg": "mansion", "elites": ["meiling", "sakuya_e"], "boss": "patchouli_b", "boss2": "flandre"}},
 		"intro": "天一直不亮。这么长的夜晚，正适合去红魔馆「借」几本书——顺便看看是谁干的好事。",
 		"end": "境界拨回去了。魔理沙抱着一摞「借来」的书，在天亮前溜回了森林。",
 		"end_normal": "辉夜的难题解完了，可天还是没亮。好像还有个更大的家伙躲在后面。"},
@@ -649,7 +668,7 @@ const CHARS := {
 		"bombs": ["", "秘封「广重36号」", "秘封「卯酉东海道」", "「科学世纪的少年少女」"],
 		"route": {
 			1: {"name": "第一章 莲台野", "bg": "rendaino", "elites": ["kogasa", "komachi"], "boss": "sumireko", "mobs": ["wisp", "skull", "jizo", "ghost"]},
-			2: {"name": "第二章 守矢神社", "bg": "moriya", "elites": ["aya", "nitori"], "boss": "sanae", "mobs": ["frog", "fairy_red", "bigfrog", "crow"]}},
+			2: {"name": "第二章 守矢神社", "bg": "moriya", "elites": ["aya", "nitori"], "boss": "sanae", "boss2": "suwako", "mobs": ["frog", "fairy_red", "bigfrog", "crow"]}},
 		"intro": "莲台野的墓前，梅莉看见了境界的裂缝。再睁开眼时，天上的星星都停在同一个时刻——凌晨两点三十分，一秒也不走。",
 		"end": "两人在京都的咖啡馆里醒来，表针又开始走了。「呐，梅莉，刚才那个梦……」「我也梦到了哦。」桌上多了一枚没见过的旧铜钱。",
 		"end_normal": "竹林里的公主也不知道时间停住的原因。莲子抬头看星星，还是两点三十分。「梅莉，你说谁能动得了境界？」"},
@@ -657,6 +676,15 @@ const CHARS := {
 
 ## 其他角色的 Boss 战前对话（没写的沿用灵梦的）。说话人 "me" = 自机
 const TALKS_BY := {"marisa": {
+	"flandre": {"lines": [
+		["boss", "啊，是魔理沙！又来借书吗？"],
+		["me", "被你抢先说了。帕秋莉呢？"],
+		["boss", "哮喘犯了，在睡觉。所以今晚图书馆由我来看门！"],
+		["me", "……谁想出来的主意啊。书架还好吗？"],
+		["boss", "还剩一半！来玩吧，我可是带了硬币的。"]],
+	 "choices": [
+		{"text": "「一枚可不够陪你玩哦。」", "op": "bomb", "reply": "那就两枚！不够的话，我再去敲存钱罐。"},
+		{"text": "「剩下那一半书，我帮你保管。」", "op": "money", "n": 40, "reply": "好呀。这袋硬币也给你，本来就是要付玩耍费的。"}]},
 	"eirin": {"lines": [
 		["boss", "药柜的锁，换过了哦。"],
 		["me", "我还什么都没说！"],
@@ -999,6 +1027,15 @@ const TALKS_BY := {"marisa": {
 	 "choices": [
 		{"text": "「在我们那儿，这是旧技术了。」", "op": "bomb", "reply": "旧、旧的？！河童的尊严不允许！"},
 		{"text": "「能把图纸给我看看吗？」", "op": "heal", "reply": "盟友之间可以交换！你先尝尝这根黄瓜。"}]},
+	"suwako": {"lines": [
+		["boss", "哦？这股气味，是外面世界的。而且，是很后面很后面的外面。"],
+		["me", "很后面……您是说，未来？"],
+		["boss", "嗯。告诉我，湖边的那座神社，到了你们那时候还在吗？"],
+		["me", "变成湖滨公园了。……不过，青蛙还是很多。"],
+		["boss", "那就好。来玩一局吧，我好久没和外面的人类玩过了。"]],
+	 "choices": [
+		{"text": "「规则是什么？」", "op": "bomb", "reply": "很简单，别被作祟到就行。"},
+		{"text": "「先拜一拜。二拜，二拍……」", "op": "heal", "reply": "哎呀，还记得呀。真是有礼貌的孩子，给你一点好处。"}]},
 	"sanae": {"lines": [
 		["boss", "欢迎来到守矢神社！……咦，那条裙子的布料，是外面世界的？"],
 		["me", "你能看出来？"],
@@ -1081,7 +1118,7 @@ const TALK_FAM := {
 	"pillar": {"meiling": [["boss", "好家伙，满地都是柱子……你要在大门口盖房子吗？"], ["me", "挡子弹用的。"]], "sanae": [["boss", "御、御柱？！那是神奈子大人的！"], ["me", "看着很结实，就借来了。"]], "suika": [["boss", "哦，柱子！正好拿来当酒桌。"], ["me", "你先把它举起来再说。"]]},
 	"rift": {"yukari": [["boss", "哎呀，用的全是我的隙间呢。要付租金的哦？"], ["me", "记在你式神的账上。"]], "ran": [["boss", "那是紫大人的隙间……你是从哪里学来的？"], ["me", "看多了就会了。"]], "komachi": [["boss", "从那道缝里过河？那可是逃票哦。"], ["me", "学生票有优惠吗？"]], "chen": [["boss", "这个隙间……紫大人来了吗？！"], ["me", "没来。你可以接着玩。"]]},
 	"ice": {"cirno": [["boss", "全是冰！你、你是来拜师的吗？！"], ["me", "……算是吧。"]], "daiyousei": [["boss", "这股寒气……是琪露诺酱的朋友吗？"], ["me", "不，只是借用一下。"]], "flandre": [["boss", "姐姐怎么在丢冰块？夏天到了吗？"], ["me", "……偶尔换换口味。"]], "keine": [["boss", "妹红，你……在用冰？"], ["me", "别说出去。"]], "suika": [["boss", "冰块！太好了，正缺下酒的冰。"], ["me", "这是拿来打你的。"]]},
-	"bat": {"sakuya": [["boss", "这些蝙蝠……有大小姐的味道。你和红魔馆是什么关系？"], ["me", "路上跟过来的。"]], "flandre": [["boss", "姐姐的蝙蝠，一只、两只……可以捏坏几只吗？"], ["me", "不可以。"]], "kogasa": [["boss", "哇啊！蝙蝠！……咦，被吓到的怎么是我？"], ["me", "数据已记录：反向惊吓。"]]},
+	"bat": {"remilia": [["boss", "我的蝙蝠？怪不得今晚点名少了几只。"], ["me", "自己跟来的，还挺能吃。"]], "sakuya": [["boss", "这些蝙蝠……有大小姐的味道。你和红魔馆是什么关系？"], ["me", "路上跟过来的。"]], "flandre": [["boss", "姐姐的蝙蝠，一只、两只……可以捏坏几只吗？"], ["me", "不可以。"]], "kogasa": [["boss", "哇啊！蝙蝠！……咦，被吓到的怎么是我？"], ["me", "数据已记录：反向惊吓。"]]},
 	"moon": {"eirin": [["boss", "月之弹……配方错了三处，居然还能用。"], ["me", "能用就行。"]], "reisen": [["boss", "月之弹？你的波长……乱得很呢。"], ["me", "乱才打不中嘛。"]], "kaguya": [["boss", "月的力量，在地上被用得这么随便——真让人怀念。"]], "yuyuko": [["boss", "月亮的弹幕。你还在望着月亮吗？"], ["me", "看了一千年，习惯了。"]], "suika": [["boss", "月见酒！你还自己带了月亮来，真懂事。"], ["me", "先打完再喝。"]]},
 	"knife": {"sakuya": [["boss", "全是我的刀……你该不会是来还的吧？"], ["me", "用完就还。"]], "youmu": [["boss", "把刀丢着用……刀是会哭的。"], ["me", "那你替我跟它们道个歉。"]]},
 	"fire": {"eirin": [["boss", "请不要在药房附近用火。这里有些东西，炸了我也救不回来。"]], "kaguya": [["boss", "这火……让我想起一个讨厌的家伙。"], ["me", "谁？"], ["boss", "不重要。"]], "flandre": [["boss", "火！姐姐也想要莱瓦汀吗？"], ["me", "那是你的。我只是觉得冷。"]], "suika": [["boss", "好旺的火！来来，烤点东西下酒。"], ["me", "……要烤的就是你。"]]},   # 妹红自己不会触发（见 talk.gd）
@@ -1203,8 +1240,11 @@ const EVENT_SKIP := {"marisa": ["魔法使的箩筐"], "remilia": ["红魔馆的
 
 ## Boss 战前对话。choices 的 op: bomb 符卡槽充满 / heal 回1心 / money 得 n 钱
 ## 精英 / Boss 被击破时说的一句话
+const DEFEAT_BY := {   # 某个角色专用的台词，没写的用 DEFEAT
+	"marisa": {"flandre": "哈哈，又输了！下次我要带一整袋硬币来。"},
+}
 const DEFEAT := {
-	"alice": "……人偶们今晚不太听话。算了，路让给你。",
+	"remilia": "……果然和命运说的一样。去吧，记得替我看看月亮那头是什么样子。",	"alice": "……人偶们今晚不太听话。算了，路让给你。",
 	"sakuya_r": "……是我失礼了。请带上阳伞，大小姐。早些回来。",
 	"koakuma": "呜……书架又全倒了……今晚别想睡了……",
 	"flandre": "哈哈，好开心！姐姐，下次也要陪我玩哦。……说好了的。",
@@ -1218,6 +1258,7 @@ const DEFEAT := {
 	"sumireko": "不愧是……秘封俱乐部的后辈？咦，我为什么会这么说？",
 	"aya": "号外号外！「外来人大破天狗」！……这篇还是不登了吧。",
 	"nitori": "技术上没有输！下次改进一下续航！",
+	"suwako": "玩得真开心。回到外面以后，路过湖边的时候，跟青蛙们打声招呼吧。",
 	"sanae": "外面的世界……现在是什么样子呢？下次请讲给我听吧。",
 	"patchouli_b": "咳……书可以借。但是要登记，要还。听到没有。",
 	"sakuya_e": "……大小姐问起来，我就说没看见你。",
@@ -1237,7 +1278,15 @@ const DEFEAT := {
 }
 
 const TALKS := {
-	"rumia": {"lines": [
+	"remilia": {"lines": [
+		["boss", "哎呀，是红白。夜这么长，正适合来喝杯茶。"],
+		["reimu", "上次是放雾，这次是停月亮？你还真闲。"],
+		["boss", "夜晚变长，对我来说只有好处。可惜，不是我干的。"],
+		["reimu", "那你拦着我做什么。"],
+		["boss", "命运说，今晚的你会走到很远的地方。我想亲眼看看，是不是真的。"]],
+	 "choices": [
+		{"text": "「看完就把路让开。」", "op": "bomb", "reply": "口气不小。那就别让我失望。"},
+		{"text": "「先喝茶，再打。」", "op": "heal", "reply": "咲夜，上茶。……放心，今天的是红茶，不是别的。"}]},	"rumia": {"lines": [
 		["boss", "是那样吗～？今晚的月亮好像格外好吃呢。"],
 		["reimu", "月亮不能吃。还有，挡路的家伙也不能吃。"],
 		["boss", "那，巫女能吃吗？"]],

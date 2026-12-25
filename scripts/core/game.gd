@@ -332,7 +332,7 @@ func cdef() -> Dictionary:
 func chap(n: int) -> Dictionary:
 	var d: Dictionary = Db.CHAPTERS[n].duplicate()
 	d.merge(cdef().route.get(n, {}), true)
-	if d.has("boss2") and run.get("alt_boss", false):   # 第三章：这一局的 Boss 是永琳
+	if d.has("boss2") and run.get("alt_boss", false):   # 这一局这一章换成另一个 Boss
 		d["boss"] = d.boss2
 	return d
 
@@ -366,7 +366,7 @@ func next_chapter() -> void:
 	run["elites_seen"] = []
 	daily_seed()
 	run.map = MapGen.generate(run.chapter)
-	if Db.CHAPTERS[run.chapter].has("boss2"):   # 第三章：一半机会遇到永琳；妹红总是去找辉夜（--eirin：测试时必定是永琳）
+	if cdef().route.get(run.chapter, {}).has("boss2") or Db.CHAPTERS[run.chapter].has("boss2"):   # 一半机会换成另一个 Boss；妹红总是去找辉夜（--eirin：测试时必定换）
 		run["alt_boss"] = (run.char != "mokou" and rng.randf() < 0.5) or OS.get_cmdline_user_args().has("--eirin")
 	if run.has("daily"):
 		rng.randomize()
@@ -642,6 +642,8 @@ func card_pool() -> Array:
 			if have.has(mid) or (Db.MODS[mid].shot and not Db.SHOT_WEAPONS.has(w.id)):
 				continue
 			if (mid == "rapid" and have.has("heavy")) or (mid == "heavy" and have.has("rapid")):
+				continue
+			if Db.MOD_SKIP.get(mid, []).has(w.id):
 				continue
 			if mid == "homing" and Db.WEAPONS[w.id].tag == "追踪":
 				continue
