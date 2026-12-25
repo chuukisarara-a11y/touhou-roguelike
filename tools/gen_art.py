@@ -1130,6 +1130,76 @@ for n, f in (("village", sc_village), ("moriya", sc_moriya), ("haku", sc_haku), 
 scene("ev_shrine", sc_shrine); scene("ev_kappa", sc_kappa); scene("ev_fairies", sc_fairies)
 scene("ev_tea", sc_tea); scene("ev_kedama", sc_kedama); scene("ev_kourin", sc_kourin); scene("ev_rest", sc_rest)
 
+# 结局插图（v0.29）：真结局一人一张，天都亮了；普通结局月亮还停在天上；失败是散落一地的符札
+def dawn(d, seed, sx=140, sy=40, y1=SH):
+    grad(d, (70, 74, 140), (255, 196, 150), 0, y1); stars(d, 14, 14, seed)
+    for rr, c in ((17, (255, 206, 150)), (13, (255, 222, 160)), (9, (255, 244, 206))): d.ell(sx, sy, rr, rr, c)
+def shut_eyes(d, xs, y):
+    for x in xs:
+        d.rect(x - 3, y, x + 3, y + 4.6, (255, 226, 206)); d.line([(x - 2.2, y + 2.6), (x, y + 4), (x + 2.2, y + 2.6)], (70, 40, 40), 0.8)
+def end_reimu(d):
+    dawn(d, 301, 44, 42); hills(d, 44, 4, (96, 84, 130), 302); trees(d, 52, 12, (62, 74, 96), 303)
+    d.rect(0, 54, SW, SH, (124, 112, 112)); torii(d, 44, 58, 1.0)
+    d.rect(140, 34, SW, 56, (126, 86, 60)); d.poly([(130, 34), (SW, 34), (SW, 20), (142, 20)], (84, 62, 78)); d.rect(136, 54, SW, 58, (150, 108, 74))
+    put_char(d, "reimu", 84, -8, 1.7); d.line([(122, 20), (118, 56)], (150, 108, 66), 1.3); d.poly([(114, 52), (122, 52), (125, 61), (112, 61)], (214, 178, 96))
+    r = random.Random(304)
+    for i in range(14): x = r.uniform(60, 134); d.ell(x, r.uniform(57, 62), 1.6, 0.9, r.choice([(240, 150, 170), (230, 120, 100), (250, 190, 180)]))
+def end_marisa(d):
+    dawn(d, 311, 150, 34); hills(d, 48, 4, (90, 86, 130), 312); trees(d, 58, 26, (48, 70, 84), 313); trees(d, 64, 16, (34, 52, 66), 314)
+    d.line([(44, 53), (124, 47)], (150, 104, 62), 2.0); d.poly([(26, 49), (46, 50), (46, 56), (28, 62)], (224, 184, 92))
+    put_char(d, "marisa", 72, -4, 1.55)
+    for i, c in enumerate(((176, 60, 70), (70, 100, 180), (90, 150, 96), (150, 90, 170))): d.rect(50 + (i % 2) * 1.5, 46 - i * 5, 68 + (i % 2) * 1.5, 50.4 - i * 5, c); d.rect(50 + (i % 2) * 1.5, 47.4 - i * 5, 52 + (i % 2) * 1.5, 49 - i * 5, (250, 240, 210))
+def end_remilia(d):
+    dawn(d, 321, 24, 44); hills(d, 46, 3, (104, 88, 134), 322)
+    d.rect(112, 26, SW, 56, (150, 44, 56)); d.poly([(136, 26), (150, 26), (143, 6)], (100, 34, 52)); d.rect(138, 26, 148, 40, (130, 38, 50)); d.ell(143, 32, 3.4, 3.4, (250, 240, 210)); d.line([(143, 32), (143, 29.6)], K, 0.7); d.line([(143, 32), (145, 33)], K, 0.7)
+    for i in range(4): d.rect(116 + i * 18, 44, 122 + i * 18, 52, (250, 210, 130))
+    d.rect(0, 55, SW, SH, (92, 108, 92))
+    put_char(d, "sakuya", 82, -5, 1.55); put_char(d, "remilia", 46, 0, 1.45)
+    d.line([(78, 12), (77, 42)], (90, 60, 70), 1.0); d.poly([(46, 14), (57, 3), (78, -2), (99, 3), (110, 14)], (246, 176, 200)); d.poly([(66, 14), (72, 0), (78, -2), (84, 0), (90, 14)], (255, 206, 222)); d.line([(46, 14), (110, 14)], WHITE, 1.0)
+def end_mokou(d):
+    dawn(d, 331, 96, 36); hills(d, 46, 3, (104, 90, 130), 332)
+    for i in range(16):
+        x = i * 12 + (i % 3) * 2; d.rect(x, 0, x + 2.4, 56, (84, 116, 104) if i % 2 else (68, 98, 96))
+    d.rect(0, 54, SW, SH, (108, 92, 84))
+    put_char(d, "mokou", 18, -6, 1.65)
+    human = dict(SPECS["keine"], hair=(206, 216, 240), dress=(70, 88, 160), top=(70, 88, 160), mid=[f_collar(RED)], front=[f_keine_hat])   # 变回人类的慧音，正在打瞌睡
+    d.paste(draw_char(human, 1.65), 122, -1); shut_eyes(d, (136.9, 146.7), 27.3)
+    for x, y, k in ((164, 16, 0.8), (170, 9, 1.1)): d.line([(x, y), (x + 4 * k, y), (x, y + 4 * k), (x + 4 * k, y + 4 * k)], (240, 236, 255), 0.8)
+    d.rect(76, 42, 108, 58, (94, 84, 92)); d.rect(74, 40, 110, 43, (126, 116, 122)); d.rect(86, 47, 98, 55, (50, 34, 40))
+    for x, h in ((88, 5), (92, 8), (96, 5)): d.poly([(x - 2.4, 55), (x, 55 - h), (x + 2.4, 55)], (255, 170, 70))
+    for x in (82, 92, 101): d.ell(x, 38.6, 4, 2.3, (156, 74, 92)); d.ell(x - 1, 38, 1.6, 0.7, (196, 110, 120))
+    for i, (x, y) in enumerate(((84, 30), (93, 26), (101, 31))): d.ell(x, y, 1.2, 1.2, (250, 230, 224)); d.ell(x + 1.6, y - 4, 0.9, 0.9, (250, 230, 224))
+def end_renko(d):
+    d.rect(0, 0, SW, SH, (96, 70, 76)); grad(d, (120, 180, 236), (246, 226, 200), 4, 44)
+    r = random.Random(341)
+    for i in range(15): x = i * 13; hh = r.uniform(10, 28); d.rect(x, 44 - hh, x + 11, 44, r.choice([(150, 170, 206), (134, 156, 198), (170, 182, 210)]))
+    for x in (0, 60, 122, 181): d.rect(x, 4, x + 3, 44, (70, 50, 60))
+    d.rect(0, 0, SW, 4, (70, 50, 60)); d.rect(0, 44, SW, 47, (70, 50, 60))
+    put_char(d, "renko", 22, -4, 1.65); put_char(d, "merry", 118, -4, 1.65)
+    d.rect(62, 48, 124, 52, (190, 140, 96)); d.rect(90, 52, 96, SH, (130, 92, 66))
+    for x in (74, 110): d.rect(x - 4, 42, x + 4, 48, WHITE); d.rect(x + 4, 43.4, x + 6, 46, WHITE); d.rect(x - 3, 42.6, x + 3, 43.8, (110, 70, 50)); d.ell(x, 38, 0.9, 0.9, WHITE); d.ell(x + 1.6, 35, 0.8, 0.8, WHITE)
+    d.ell(92, 46.6, 3.4, 1.8, (196, 150, 60)); d.rect(91.2, 46, 92.8, 47.2, (110, 76, 30))
+def end_normal(d):
+    grad(d, (10, 10, 34), (56, 44, 96)); stars(d, 70, 44, 351); moon(d, 92, 30, 24); hills(d, 56, 3, (26, 30, 54), 352)
+    for i in range(12):
+        x = i * 17 + (i % 3) * 3
+        if 56 < x < 128: continue
+        d.rect(x, 0, x + 2.6, SH, (30, 58, 54))
+        for y in (12, 30, 48): d.line([(x, y), (x + 2.6, y)], (18, 38, 40), 0.8)
+        d.poly([(x + 2, 20 + i % 4 * 6), (x + 12, 16 + i % 4 * 6), (x + 3, 23 + i % 4 * 6)], (42, 78, 66))
+    d.line([(118, 8), (112, 18), (119, 24), (113, 36)], (190, 90, 200), 1.0)
+def end_lose(d):
+    grad(d, (22, 16, 38), (60, 34, 60)); hills(d, 44, 4, (36, 26, 50), 361); d.rect(0, 52, SW, SH, (46, 34, 50))
+    r = random.Random(362)
+    for i in range(9):
+        x = 20 + i * 17 + r.uniform(-4, 4); y = r.uniform(50, 60); a = r.uniform(-0.6, 0.6); ca, sa = math.cos(a), math.sin(a)
+        pts = [(x + px * ca - py * sa, y + (px * sa + py * ca) * 0.6) for px, py in ((-7, -4), (7, -4), (7, 4), (-7, 4))]
+        d.poly(pts, (226, 214, 206)); d.line([(x - 4 * ca, y - 4 * sa * 0.6), (x + 4 * ca, y + 4 * sa * 0.6)], (190, 50, 60), 1.4)
+    moon(d, 150, 14, 7)
+    for i in range(10): x = r.uniform(10, 174); y = r.uniform(8, 44); d.rect(x, y, x + 2.4, y + 1.4, (200, 70, 80))
+for n, f in (("reimu", end_reimu), ("marisa", end_marisa), ("remilia", end_remilia), ("mokou", end_mokou), ("renko", end_renko), ("normal", end_normal), ("lose", end_lose)):
+    scene("end_" + n, f)
+
 # 标题画面背景（立绘由游戏叠加）
 d = Dr(200, 150, S)
 grad(d, (10, 8, 32), (76, 44, 106), bands=14); stars(d, 130, 112, 31); moon(d, 152, 36, 21)

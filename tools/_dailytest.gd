@@ -47,6 +47,24 @@ func _ready() -> void:
 	G.main.goto("result", {"win": true, "true_end": false})
 	await get_tree().create_timer(0.8).timeout
 	snap("result")
+	for te in Db.CHARS:   # 各角色的真结局
+		G.run.char = te
+		G.main.goto("result", {"win": true, "true_end": true})
+		await get_tree().create_timer(0.7).timeout
+		snap("end_" + te)
+	G.main.goto("result", {"win": false})
+	await get_tree().create_timer(0.7).timeout
+	snap("lose")
+	G.bot = false
+	for x in [[false, false], [true, true], [true, false]]:   # 战绩
+		G.main.goto("result", {"win": x[0], "true_end": x[1]})
+		await get_tree().create_timer(0.5).timeout
+	G.bot = true
+	ok(G.meta.hist.size() >= 3 and G.meta.hist.size() <= 30, "战绩条数")
+	load("res://scripts/screens/codex.gd").tab = 4
+	G.main.goto("codex")
+	await get_tree().create_timer(0.7).timeout
+	snap("hist")
 	G.meta = keep
 	G.save_meta()
 	print("DAILY 完成")

@@ -1,7 +1,7 @@
 extends Node2D
-## 图鉴与成就：成就 / 符札 / 宝具 / 符卡 四个分页。只做记录，不影响数值。
+## 图鉴与成就：成就 / 符札 / 宝具 / 符卡 / 战绩 五个分页。只做记录，不影响数值。
 
-const TABS := ["成就", "符札", "宝具", "符卡"]
+const TABS := ["成就", "符札", "宝具", "符卡", "战绩"]
 static var tab := 0
 static var prac_char := ""   # 上次练习用的角色
 var _res := {}
@@ -19,7 +19,7 @@ func _ready() -> void:
 		var ti := i
 		var b := UI.button(self, TABS[i], 24, func():
 			tab = ti
-			G.main.goto("codex"), 20.0, false, {}, 6.0 + i * 47.5, 45.0)
+			G.main.goto("codex"), 20.0, false, {}, 5.0 + i * 38.2, 37.0)
 		if i == tab:
 			b.modulate = Color(1.3, 1.1, 0.8)
 	var sc := UI.Scroll.new(Vector2(0, 50), Vector2(G.FIELD_W, h - 50 - 34))
@@ -29,6 +29,7 @@ func _ready() -> void:
 		1: _cards(sc, [["weapon", Db.WEAPONS], ["skill", Db.SKILLS]])
 		2: _cards(sc, [["relic", Db.RELICS]])
 		3: _spells(sc)
+		4: _hist(sc)
 	UI.button(self, "返回", h - 30, func(): G.main.goto("title"), 24.0)
 	if not _res.is_empty():
 		_practice_result()
@@ -48,6 +49,38 @@ func _row(sc: UI.Scroll, y: float, title: String, sub: String, done: bool, hh :=
 	b.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.autowrap_mode = TextServer.AUTOWRAP_OFF
 	b.clip_text = true
+
+func _hist(sc: UI.Scroll) -> void:
+	var hist: Array = G.meta.get("hist", [])
+	var l := UI.label(sc.content, "通关 %d 次 / 出发 %d 次　最近 %d 局" % [G.meta.wins, G.meta.runs, hist.size()], 0, 10, Color(0.75, 0.72, 0.95))
+	var y := 16.0
+	if hist.is_empty():
+		UI.label(sc.content, "打完一局之后，这里会记下角色、构筑和结果。", y + 10, 12, Color(0.6, 0.6, 0.75), 10)
+	for h in hist:
+		var win: bool = h.score >= 1000
+		var mode := "每日" if h.daily else ("异变%d" % h.asc if h.asc > 0 else "")
+		var ws := []
+		for w in h.weapons:
+			if Db.WEAPONS.has(w[0]):
+				ws.append("%s%d" % [Db.WEAPONS[w[0]].name, w[1]])
+		for s in h.skills:
+			if Db.SKILLS.has(s):
+				ws.append(Db.SKILLS[s].name)
+		var sub := "%s　被弹 %d　用时 %d 分　宝具 %d\n%s" % [str(h.date).substr(5), h.hits, int(h.time) / 60, h.relics, "、".join(ws)]
+		var hh := 22.0 + UI.text_h(sub, G.FIELD_W - 24.0, 10)
+		var bg := ColorRect.new()
+		bg.color = Color(0.30, 0.18, 0.34, 0.95) if win else Color(0.15, 0.13, 0.26, 0.95)
+		bg.position = Vector2(6, y)
+		bg.size = Vector2(G.FIELD_W - 12, hh)
+		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		sc.content.add_child(bg)
+		var who: String = Db.CHARS[h.char].short if Db.CHARS.has(h.char) else "？"
+		var a := UI.label(sc.content, "%s　%s　%s" % [who, G.daily_text(int(h.score)), mode], y + 3, 12, Color(1, 0.9, 0.6) if win else Color(0.8, 0.8, 0.9), 12, G.FIELD_W - 24)
+		a.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var b := UI.label(sc.content, sub, y + 18, 10, Color(0.8, 0.8, 0.95), 12, G.FIELD_W - 24)
+		b.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		y += hh + 4.0
+	sc.content_h = y
 
 func _ach(sc: UI.Scroll) -> void:
 	var n := 0

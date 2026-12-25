@@ -7,6 +7,8 @@ var true_end := false
 func setup(arg: Dictionary) -> void:
 	win = arg.get("win", false)
 	true_end = arg.get("true_end", false)
+	if not G.bot:
+		_history()
 	if G.run.has("daily") and not G.bot:
 		var sc := G.daily_score(win, true_end)
 		var rec: Dictionary = G.meta.get("daily", {})
@@ -46,24 +48,44 @@ func setup(arg: Dictionary) -> void:
 			G.ach("asc10")
 		G.save_meta()
 
+## 战绩：只留最近 30 局（图鉴里看）
+func _history() -> void:
+	var run: Dictionary = G.run
+	var ws := []
+	for w in run.weapons:
+		ws.append([w.id, w.lv])
+	var hist: Array = G.meta.get("hist", [])
+	hist.push_front({
+		"date": G.today(), "char": run.char, "asc": G.asc(), "daily": run.has("daily"),
+		"score": G.daily_score(win, true_end), "weapons": ws, "skills": run.skills.duplicate(), "relics": run.relics.size(),
+		"kills": run.kills, "hits": run.get("stats", {}).get("hits", 0), "time": run.get("stats", {}).get("time", 0.0),
+	})
+	G.meta["hist"] = hist.slice(0, 30)
+	G.save_meta()
+
 func _ready() -> void:
 	var h := G.field_h()
 	UI.backdrop(self)
 	var run: Dictionary = G.run
-	var y := h * 0.07
+	var y := h * 0.04
 	var foot := 68.0 if run.has("stats") else 38.0
 	var sc := UI.Scroll.new(Vector2(0, y + 32), Vector2(G.FIELD_W, h - y - 32 - foot))   # 文字太长时可以上下拖
 	add_child(sc)
 	var body: Label
+	var pic := "end_lose"
+	if win:
+		pic = "end_" + (run.char if true_end else "normal")
+	UI.picture(sc.content, pic, 0)   # 结局插图
+	const PIC_H := 70.0
 	if win:
 		UI.label(self, "真·异变解决" if true_end else "异变解决", y, 24, Color(1, 0.9, 0.6))
 		var msg: String = G.cdef().end
 		if not true_end:
 			msg = G.cdef().end_normal + "\n（前三章各藏着一片境界碎片，获得方法都不一样。一局集齐 3 片，就能追到幕后的人。本局 %d/3）" % G.run.shards
-		body = UI.label(sc.content, msg, 0, 12, Color(0.9, 0.9, 1.0), 10)
+		body = UI.label(sc.content, msg, PIC_H, 12, Color(0.9, 0.9, 1.0), 10)
 	else:
 		UI.label(self, "满身疮痍", y, 24, Color(1, 0.45, 0.55))
-		body = UI.label(sc.content, "在%s的第 %d 层倒下了。\n下次会更顺利的。" % [G.chap(run.chapter).name, run.floor], 0, 12, Color(0.9, 0.9, 1.0), 10)
+		body = UI.label(sc.content, "在%s的第 %d 层倒下了。\n下次会更顺利的。" % [G.chap(run.chapter).name, run.floor], PIC_H, 12, Color(0.9, 0.9, 1.0), 10)
 	y = body.position.y + body.size.y + 10
 	var ws := []
 	for w in run.weapons:
