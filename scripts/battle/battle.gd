@@ -181,9 +181,9 @@ func _input(ev: InputEvent) -> void:
 			btn_finger = -1
 	elif ev is InputEventScreenDrag and move_finger == -1 and ev.index != btn_finger:   # 换手指、暂停回来时手指没离开屏幕：接着用这根手指移动
 		move_finger = ev.index
-		player.touch_delta += ev.relative
+		player.touch_delta += ev.relative * touch_k()
 	elif ev is InputEventScreenDrag and ev.index == move_finger:
-		player.touch_delta += ev.relative
+		player.touch_delta += ev.relative * touch_k()
 	elif ev.is_action_pressed("bomb"):
 		use_bomb()
 	elif ev is InputEventKey and ev.pressed and ev.keycode == KEY_C and G.familiar_count() > 0:
@@ -931,6 +931,7 @@ func on_enemy_killed(e) -> void:
 			defeat_line = "%s：「%s」" % [e.def.name, Db.DEFEAT[e.kind]]
 		_clear_to_points()
 		shake = 0.4
+		G.buzz(45)
 	if G.has("redtea"):
 		G.run.tea_kills += 1
 		if G.run.tea_kills >= 40:
@@ -1036,6 +1037,7 @@ func _apply_hit(after_window := false) -> void:
 	bullets.clear_near(player.position, 64.0, fx)   # 只消掉身边的子弹
 	fx.burst(player.position, Color(1, 0.3, 0.4), 24, 36.0)
 	shake = 0.3
+	G.buzz(70)
 	player.invuln = 2.0 + (1.0 if G.has("camo") else 0.0)
 	if G.has("overload"):
 		G.run.bomb = 0.0
@@ -1178,11 +1180,16 @@ func use_bomb() -> void:
 		bullet_slow_t = maxf(bullet_slow_t, 2.5)
 	fx.burst(player.position, Color(1, 0.5, 0.6), 20 + 15 * k, 40.0 + 25.0 * k)
 	shake = 0.15 + 0.1 * k
+	G.buzz(25 + 15 * k)
 	banner = G.cdef().bombs[k]
 	banner_t = 1.0 + 0.3 * k
 
 func bot_step() -> void:
 	pass
+
+## 手指灵敏度（设置里 5～20，10 = 手指移动多少角色就移动多少）
+func touch_k() -> float:
+	return G.meta.settings.get("touch", 10) / 10.0
 
 ## 有旋转激光时，离 tx 最近、从现在到激光消失都不会被扫到的横坐标；没有旋转激光返回 -1
 func _bot_sweep_x(tx: float, y: float) -> float:

@@ -202,6 +202,11 @@ func import_code(code: String) -> String:
 		_write(RUN_PATH, d.run)
 	return ""
 
+## 手机振动（设置里可关）
+func buzz(ms: int) -> void:
+	if meta.settings.get("vib", true) and not bot:
+		Input.vibrate_handheld(ms)
+
 func clear_run() -> void:
 	if has_save():
 		DirAccess.remove_absolute(RUN_PATH)

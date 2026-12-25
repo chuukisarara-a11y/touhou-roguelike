@@ -8,6 +8,8 @@ func _ready() -> void:
 	var ch := "reimu"
 	var ws := []
 	var ss := []
+	if OS.get_cmdline_user_args().has("--left"):   # 看左手布局
+		G.meta.settings["left"] = true
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--char="): ch = a.trim_prefix("--char=")
 		if a.begins_with("--w="): ws = Array(a.trim_prefix("--w=").split(","))
@@ -32,6 +34,8 @@ func _process(dt: float) -> void:
 		b.fams.yy_cnt = maxi(b.fams.yy_cnt, 0)
 		if t > 2.0 and t < 2.1 and OS.get_cmdline_user_args().has("--skill"):
 			b.fams.yy_cnt = 999; b.fams.rf_hits = 999
+		if t > 1.0 and OS.get_cmdline_user_args().has("--low"):   # 看只剩 1 心的红光
+			G.run.hearts = 1
 		if t > 3.0 and t < 3.05 and OS.get_cmdline_user_args().has("--toggle"):
 			b.fams.toggle_familiars()
 		if t > 3.2 and G.dev_god and OS.get_cmdline_user_args().has("--die"):   # 试复活类效果

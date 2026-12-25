@@ -870,7 +870,7 @@ func _draw() -> void:
 		draw_arc(c2, rad, 0, TAU, 48, Color(0.7, 0.4, 1.0, 0.25), 1.0)
 	# 系列计量（左下角）
 	var f := G.font
-	var y: float = b.field_h - 50.0
+	var y: float = b.field_h - (76.0 if G.meta.settings.get("left", false) else 50.0)
 	var lines := []
 	if not _orb_specs().is_empty():
 		lines.append(["阴阳 %d/%d" % [yy_cnt, yy_need()], Color(1, 0.7, 0.7)])

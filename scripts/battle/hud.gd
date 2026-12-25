@@ -14,16 +14,30 @@ func cutin(tex_name: String) -> void:
 
 func setup(b) -> void:
 	battle = b
-	bomb_rect = Rect2(G.FIELD_W - 42, b.field_h - 42, 36, 36)
-	fam_rect = Rect2(G.FIELD_W - 76, b.field_h - 34, 28, 28)
+	layout()
+
+## 按钮位置：设置里可以换到左边
+func layout() -> void:
+	var left: bool = G.meta.settings.get("left", false)
+	bomb_rect = Rect2(6.0 if left else G.FIELD_W - 42.0, battle.field_h - 42, 36, 36)
+	fam_rect = Rect2(48.0 if left else G.FIELD_W - 76.0, battle.field_h - 34, 28, 28)
 
 func tick() -> void:
+	layout()
 	cutin_t -= get_process_delta_time()
 	queue_redraw()
 
 func _draw() -> void:
 	var f := G.font
 	var run: Dictionary = G.run
+	if run.hearts == 1 and run.max_hearts > 1 and run.shield <= 0 and battle.state == "play":   # 只剩 1 心：屏幕边缘的红光像心跳一样闪
+		var beat := pow(maxf(0.0, sin(Time.get_ticks_msec() / 1000.0 * 5.0)), 4.0)
+		for i in 6:
+			var ec := Color(1, 0.12, 0.2, (0.10 + 0.16 * beat) * (1.0 - i / 6.0))
+			var ew := 3.0
+			draw_rect(Rect2(i * ew, 0, ew, battle.field_h), ec)
+			draw_rect(Rect2(G.FIELD_W - (i + 1) * ew, 0, ew, battle.field_h), ec)
+			draw_rect(Rect2(0, battle.field_h - (i + 1) * ew, G.FIELD_W, ew), ec)
 	if cutin_t > 0.0 and cutin_tex != null:
 		var k := clampf(cutin_t / 1.8, 0, 1)
 		var a := minf(1.0, minf(k * 5.0, (1.0 - k) * 7.0)) * 0.92

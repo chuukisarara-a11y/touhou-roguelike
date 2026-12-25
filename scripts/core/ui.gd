@@ -391,19 +391,26 @@ static func stepper(ov: Overlay, label: String, get_v: Callable, set_v: Callable
 
 ## 设置界面（标题、暂停菜单共用）
 static func open_settings(parent: Node) -> Overlay:
-	var ov := Overlay.new("设置", 252.0)
+	var ov := Overlay.new("设置", 340.0)
 	parent.add_child(ov)
 	var st: Dictionary = G.meta.settings
 	stepper(ov, "音乐音量", func(): return st.bgm, func(v):
 		st.bgm = v; Au.apply_volume(), 0, 10)
 	stepper(ov, "音效音量", func(): return st.sfx, func(v):
 		st.sfx = v; Au.apply_volume(); Au.sfx("coin"), 0, 10)
-	var onoff := func(k): return "开" if st[k] else "关"
+	stepper(ov, "手指灵敏度", func(): return int(st.get("touch", 10)), func(v):
+		st["touch"] = v, 5, 20)
+	var onoff := func(k): return "开" if st.get(k, true) else "关"
 	var box := []   # lambda 按值捕获局部变量，用数组装按钮以便回调里改文字
 	box.append(ov.add_button("画面震动：" + onoff.call("shake"), func():
 		st.shake = not st.shake; UI.set_text(box[0], "画面震动：" + onoff.call("shake"))))
 	box.append(ov.add_button("松手慢动作：" + onoff.call("slowmo"), func():
 		st.slowmo = not st.slowmo; UI.set_text(box[1], "松手慢动作：" + onoff.call("slowmo"))))
+	box.append(ov.add_button("手机振动：" + onoff.call("vib"), func():
+		st["vib"] = not st.get("vib", true); G.buzz(40); UI.set_text(box[2], "手机振动：" + onoff.call("vib"))))
+	var side := func(): return "符卡按钮：" + ("左边" if st.get("left", false) else "右边")
+	box.append(ov.add_button(side.call(), func():
+		st["left"] = not st.get("left", false); UI.set_text(box[3], side.call())))
 	ov.add_button("导出存档码（复制）", func(): _export_save(ov))
 	ov.add_button("导入存档码（粘贴）", func(): _import_save(ov))
 	ov.add_button("返回", func():
