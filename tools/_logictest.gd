@@ -82,6 +82,23 @@ func _run() -> void:
 			for id in Db.SKILLS:
 				if Db.SKILLS[id].has("kit") and Db.SKILLS[id].chars.has(ch):
 					ok(G.skill_ok(id) == (Db.SKILLS[id].kit == k), "%s 装备 %d 秘符 %s" % [ch, k, id])
+	# 地图：每章有宝箱，第二章有两个精英的路线，天气只在普通战斗上
+	for i in 60:
+		for c in [1, 2, 3, 4]:
+			var mp := MapGen.generate(c)
+			ok(mp.any(func(x): return x.type == "chest"), "第 %d 章有宝箱" % c)
+			ok(mp.any(func(x): return x.type == "shop") and mp.any(func(x): return x.type == "elite"), "第 %d 章有商店和精英" % c)
+			ok(c != 2 or MapGen._max_elites(mp) >= 2, "第二章有两个精英的路线")
+	# 天气：只影响那一场战斗
+	G.new_run("reimu")
+	G.next_chapter()
+	var plain := G.dmg_mult()
+	G.run.pos = 0
+	G.run.map[0]["wx"] = "kirisame"
+	G.main.goto("battle", {"kind": "battle"})
+	ok(is_equal_approx(G.wx_dmg(), 1.25), "雾雨伤害 +25%")
+	G.main.goto("battle", {"kind": "elite", "boss": "rumia"})
+	ok(is_equal_approx(G.dmg_mult(), plain) and G.weather == "", "精英战没有天气")
 	# v0.30 宝具
 	G.new_run("reimu")
 	var d0 := G.dmg_mult()

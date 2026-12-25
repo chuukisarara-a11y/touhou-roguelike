@@ -43,3 +43,5 @@
 ## 2026-12-25 第 3 轮
 - 宝具、奖励界面、第二套装备（详见 DECISIONS.md 的 v0.30）。新测试：`--rewardtest`（奖励界面截图）、`--famtest --boss --kit --bomb=N`（符卡伤害）、机器人加 `--kit`。验证：`--logictest` 1531 条、`--savetest` 35 次、`--cardtest` 185 张全过；装备乙带终章会死模式 37 局全过，异变 10 18 局过 7 局，0 脚本错误。
 - 打包 v0.30。
+- 天气、宝箱（详见 DECISIONS.md 的 v0.31）。新测试 `--wxtest`（截图），`--wx=天气id` 强制天气。验证：`--logictest` 2303 条、`--savetest` 40 次（加了宝箱界面）、`--dailytest`、`--perftest` 全过；50 局整局 0 脚本错误。
+- 打包 v0.31。

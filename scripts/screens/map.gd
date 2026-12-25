@@ -85,16 +85,15 @@ func _shard_info() -> void:
 	if G.run.chapter > 3:
 		lines.clear()
 	var wxs := weathers()
-	if not wxs.is_empty():
-		if not lines.is_empty():
-			lines.append("")
-		lines.append("这一章的天气（写在战斗节点下面）：")
+	if not wxs.is_empty():   # 天气写在最前面，碎片条件写在后面
+		var head := ["这一章的天气（写在战斗节点下面）"]
 		for w in wxs:
-			lines.append("「%s」%s" % [Db.WEATHER[w][0], Db.WEATHER[w][1]])
+			head.append("「%s」%s" % [Db.WEATHER[w][0], Db.WEATHER[w][1]])
+		lines = head + ([""] if not lines.is_empty() else []) + lines
 	var txt := "\n".join(lines)
 	var th := UI.text_h(txt, G.FIELD_W - 24.0, 10)
 	var box := minf(th + 6.0, G.field_h() - 110.0)   # 太长时正文可以上下拖
-	var ov := UI.Overlay.new("境界碎片 %d/3" % G.run.shards if G.run.chapter <= 3 else "天气", box + 74.0)
+	var ov := UI.Overlay.new(("天气与碎片 %d/3" % G.run.shards) if G.run.chapter <= 3 else "天气", box + 74.0)
 	add_child(ov)
 	var sc := UI.Scroll.new(Vector2(0, ov.y), Vector2(G.FIELD_W, box))
 	ov.panel.add_child(sc)
