@@ -452,7 +452,7 @@ func familiar_count() -> int:
 
 func familiar_dmg() -> float:
 	var fw = weapon("familiar")
-	return (1.3 if fw != null and fw.lv >= 2 else 1.0) * 5.0 * (1.3 if has("hourai") else 1.0)   # 威力等加成由 dmg_mult() 统一乘
+	return (1.3 if fw != null and fw.lv >= 2 else 1.0) * 5.0 * (1.3 if has("hourai") else 1.0) / (0.6 if has("puppeteer") else 1.0)   # 其余加成由 dmg_mult() 统一乘；人形师的 -40% 只针对自机，这里抵消
 
 ## 符卡槽：以「格」为单位，默认最多存 2 格
 func bomb_max() -> int:

@@ -34,14 +34,16 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 		m *= b.fams.heat_mult()
 	elif fam == "pillar" and G.has("pl_yasaka"):
 		m *= 1.4
-	var track := 1.3 if G.tag_count("追踪") >= 2 else 1.0
+	if Db.WEAPONS[w.id].tag == "追踪" and G.tag_count("追踪") >= 2:
+		m *= 1.3
+	var ooz := 2 if G.has("oozora") else 1   # 大空魔术：追踪类弹数翻倍
 	var line := 1.25 if G.has_tags("直线", "穿透") else 1.0
 	# 符札系：擦弹连击越高，每轮多射出符札（每 20 连击 +1，最多 +3；连击护符再 +3）
 	var am_extra := mini(G.combo / 20, 6 if G.has("am_combo") else 3) if fam == "amulet" else 0
 	match w.id:
 		"amulet":
-			var n := ((2 if lv < 2 else 4) + am_extra) * (2 if G.has("oozora") else 1)
-			var d := (3.5 if lv < 2 else 2.9) * m * track * (1.35 if br == 0 else 1.0)
+			var n := ((2 if lv < 2 else 4) + am_extra) * ooz
+			var d := (3.5 if lv < 2 else 2.9) * m * (1.35 if br == 0 else 1.0)
 			for i in n:
 				var side := (i % 2) * 2 - 1
 				var k := i / 2
@@ -178,17 +180,17 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 				s.spawn("bat", pos + Vector2(randf_range(-8, 8), -2), Vector2.from_angle(-PI / 2.0 + randf_range(-1.2, 1.2)) * 140.0, 2.6 * m, {"homing": 7.0, "radius": 3.0})
 			return 0.8
 		"bat":
-			var n5 := (1 if lv < 2 else 2) * (2 if G.has("oozora") else 1) * (2 if b.fams.bat_frenzy > 0.0 else 1)
+			var n5 := (1 if lv < 2 else 2) * ooz * (2 if b.fams.bat_frenzy > 0.0 else 1)
 			for i in n5:
 				var a5 := -PI / 2.0 + randf_range(-0.9, 0.9)
-				s.spawn("bat", pos + Vector2(0, -4), Vector2.from_angle(a5) * 150.0, (6.0 if lv < 2 else 4.6) * m * track * (1.5 if br == 1 else 1.0), {"homing": 7.0, "charge": 0.008 if br == 0 else 0.004, "big": br == 1})
+				s.spawn("bat", pos + Vector2(0, -4), Vector2.from_angle(a5) * 150.0, (6.0 if lv < 2 else 4.6) * m * (1.5 if br == 1 else 1.0), {"homing": 7.0, "charge": 0.008 if br == 0 else 0.004, "big": br == 1})
 			return 0.3
 		"bat_vamp":
-			for i in (2 if b.fams.bat_frenzy > 0.0 else 1):
+			for i in (2 if b.fams.bat_frenzy > 0.0 else 1) * ooz:
 				s.spawn("bat", pos + Vector2(i * 8 - 4, -4), Vector2.from_angle(-PI / 2.0 + randf_range(-0.6, 0.6)) * 110.0, 15.0 * m * (1.5 if lv >= 2 else 1.0), {"homing": 4.0, "big": true, "radius": 6.0, "vamp": true, "burn": 6.0 * m if br == 1 else 0.0})
 			return 0.8
 		"bat_swarm":
-			var n9 := int(5 * (1.5 if lv >= 2 else 1.0) * (1.5 if br == 0 else 1.0)) * (2 if b.fams.bat_frenzy > 0.0 else 1)
+			var n9 := int(5 * (1.5 if lv >= 2 else 1.0) * (1.5 if br == 0 else 1.0)) * (2 if b.fams.bat_frenzy > 0.0 else 1) * ooz
 			for i in n9:
 				s.spawn("bat", pos + Vector2(randf_range(-8, 8), -2), Vector2.from_angle(-PI / 2.0 + randf_range(-1.2, 1.2)) * 140.0, 2.2 * m * (1.3 if br == 1 else 1.0), {"homing": 11.0 if br == 1 else 7.0, "radius": 3.0})
 			return 0.5

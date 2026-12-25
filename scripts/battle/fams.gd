@@ -63,6 +63,10 @@ var patch_cd := 0.0
 # 月
 var luck := 0
 
+## 持续输出的攻符没有「射速」可以减半，一击必杀改为伤害减半（和其他攻符一样净 +20%）
+func mult() -> float:
+	return G.dmg_mult() * (0.5 if G.has("sniper") else 1.0)
+
 func setup(battle) -> void:
 	b = battle
 	_last_pos = b.player.position
@@ -103,7 +107,7 @@ func tick(dt: float) -> void:
 			if nd_mount_cd <= 0.0:
 				nd_mount_cd = 2.0
 				for i in 12:
-					b.shots.spawn("needle", p.position, Vector2.from_angle(TAU * i / 12.0) * 260.0, 5.0 * G.dmg_mult(), {"rot": true})
+					b.shots.spawn("needle", p.position, Vector2.from_angle(TAU * i / 12.0) * 260.0, 5.0 * mult(), {"rot": true})
 	else:
 		G.nd_full = false
 	# 镭射：过热
@@ -117,7 +121,7 @@ func tick(dt: float) -> void:
 		vent_cd = 6.0
 		b.spark_t = 1.0
 		b.spark_w = 12.0
-		b.spark_dps = 70.0 * G.dmg_mult()
+		b.spark_dps = 70.0 * mult()
 	# 星屑：移动距离 → 流星雨
 	var moved := p.position.distance_to(_last_pos)
 	_last_pos = p.position
@@ -133,7 +137,7 @@ func tick(dt: float) -> void:
 		if p.speed_s > 50.0 and tail_cd <= 0.0:
 			tail_cd = 0.07
 			var big: bool = tw.lv >= 2
-			b.shots.spawn("star", p.position + Vector2(0, 6), Vector2(0, -95.0), (7.5 if big else 5.0) * G.dmg_mult(),
+			b.shots.spawn("star", p.position + Vector2(0, 6), Vector2(0, -95.0), (7.5 if big else 5.0) * mult(),
 				{"pierce": 99 if G.br("star_tail") == 0 else 2, "life": 5.0 if G.br("star_tail") == 0 else 2.6, "homing": 0.9 if G.br("star_tail") == 1 else 0.0, "radius": 5.0 if big else 4.0, "src": "star_tail"})
 	# 使魔
 	_tick_familiars(dt, play)
@@ -174,7 +178,7 @@ func _tick_orbs(dt: float, play: bool) -> void:
 	var spin := 2.0 if (G.has("yy_spin") and yy_after > 0.0) else 1.0
 	orb_ang += dt * spin
 	var pp: Vector2 = b.player.position
-	var m: float = G.dmg_mult()
+	var m: float = mult()
 	for i in orbs.size():
 		var o: Dictionary = orbs[i]
 		var sp: Dictionary = specs[i]
@@ -241,7 +245,7 @@ func _on_orb_clear(pos: Vector2) -> void:
 	b.fx.burst(pos, Color(1, 1, 1), 4, 10.0)
 	Au.sfx("graze", -8.0, 0.0, 1.0 + minf(1.0, yy_cnt / float(yy_need())) * 0.8)   # 越接近门槛音越高
 	if b.state == "play":   # 消掉的弹化成小阴阳弹飞向敌人
-		b.shots.spawn("orb", pos, Vector2.from_angle(-PI / 2.0 + randf_range(-0.8, 0.8)) * 170.0, 14.0 * G.dmg_mult(), {"homing": 9.0, "radius": 3.0, "life": 2.0, "src": "yy_return"})
+		b.shots.spawn("orb", pos, Vector2.from_angle(-PI / 2.0 + randf_range(-0.8, 0.8)) * 170.0, 14.0 * mult(), {"homing": 9.0, "radius": 3.0, "life": 2.0, "src": "yy_return"})
 	if G.has("yy_p") and randf() < 0.06:
 		b.items.drop_power(pos, 1)
 	if G.has("yy_epic") and yy_after > 0.0:
@@ -256,7 +260,7 @@ func _on_orb_clear(pos: Vector2) -> void:
 ## 三段子技能：① 身边消弹 + 冲击波 → ② 大球横扫一圈 → ③ 炸开成小阴阳玉弹向敌人
 func _tick_yy_skill(dt: float) -> void:
 	var pp: Vector2 = b.player.position
-	var m: float = G.dmg_mult()
+	var m: float = mult()
 	b.dmg_src = "yy_skill"
 	yy_seq += dt
 	if yy_stage == 0:
@@ -344,7 +348,7 @@ func meteor(n: int, pierce_all := false) -> void:
 		var mx := randf_range(10, G.FIELD_W - 10)
 		if not alive.is_empty() and i % 3 != 2:   # 三分之二砸向敌人头顶，其余随机
 			mx = clampf(alive[randi() % alive.size()].pos.x + randf_range(-16, 16), 6.0, G.FIELD_W - 6.0)
-		var s = b.shots.spawn("star", Vector2(mx, -10 - i * 8.0), Vector2(randf_range(-8, 8), 240.0), 14.0 * G.dmg_mult(), {"src": "meteor", "pierce": 99 if pierce_all else 3, "radius": 6.0})
+		var s = b.shots.spawn("star", Vector2(mx, -10 - i * 8.0), Vector2(randf_range(-8, 8), 240.0), 14.0 * mult(), {"src": "meteor", "pierce": 99 if pierce_all else 3, "radius": 6.0})
 		if G.br("starmap") == 1:
 			s.split_mod = true
 
@@ -416,7 +420,7 @@ func _tick_familiars(dt: float, play: bool) -> void:
 	if not play:
 		return
 	var base: float = G.familiar_dmg() * (1.5 if (fam_stay and G.has("fm_array")) else 1.0)
-	var m: float = base * G.dmg_mult()
+	var m: float = base * mult()
 	var fw = G.weapon("familiar")
 	var copy_id: String = fw.get("copy", "") if (fw != null and G.br("familiar") == 1) else ""
 	for i in mini(n, p.fams.size()):
@@ -429,10 +433,10 @@ func _tick_familiars(dt: float, play: bool) -> void:
 			continue
 		if copy_id != "" and G.weapon(copy_id) != null:
 			var cw: Dictionary = G.weapon(copy_id).duplicate()
-			fam_cds[i] = Weapons.fire_at(cw, p, b, fp, 0.4 * base / 5.0) * 1.2
+			fam_cds[i] = Weapons.fire_at(cw, p, b, fp, 0.4 * base / 5.0) * 1.2 / (2.0 if G.has("puppeteer") else 1.0) / (2.0 if G.has("sniper") else 1.0)
 		elif G.run.char == "marisa":   # 初始攻击的削弱版：细镭射
 			beam(fp, -PI / 2.0, 2.0, m * 0.45, Color(1, 0.95, 0.8), false, false)
-			fam_cds[i] = 0.1
+			fam_cds[i] = 0.1 / (2.0 if G.has("puppeteer") else 1.0)
 		else:   # 灵梦：小追踪符札
 			var tg = b.shots.nearest(fp, b.enemies.list)
 			var dir: Vector2 = Vector2.UP if tg == null else (tg.pos - fp).normalized()
@@ -447,7 +451,7 @@ func on_bomb(k: int) -> void:
 	if G.run.char == "marisa":
 		fam_bomb_t = 0.8 + 0.4 * k
 	else:
-		var m: float = G.familiar_dmg() * 4.0 * G.dmg_mult()
+		var m: float = G.familiar_dmg() * 4.0 * mult()
 		for i in n:
 			for j in 3:
 				b.shots.spawn("orb", p.fams[i][0], Vector2.from_angle(TAU * j / 3.0 + i) * 160.0, m, {"homing": 7.0, "pierce": 1, "radius": 4.0, "life": 2.5})
@@ -463,12 +467,12 @@ func pillar_land(x: float, y: float, hw: float) -> void:
 		var c := Vector2(x, y + 15.0)
 		for en in b.enemies.list:
 			if not en.dead and en.pos.distance_to(c) < 50.0:
-				en.hurt(20.0 * G.dmg_mult(), b)
+				en.hurt(20.0 * mult(), b)
 		b.bullets.clear_near(c, 36.0, b.fx)
 		b.fx.burst(c, Color(1, 0.85, 0.5), 16, 40.0)
 
 func _tick_walls(dt: float, play: bool) -> void:
-	var m: float = G.dmg_mult() * (1.4 if G.has("pl_yasaka") else 1.0)
+	var m: float = mult() * (1.4 if G.has("pl_yasaka") else 1.0)
 	b.dmg_src = "pillar_side" if G.weapon("pillar_side") != null else "wall"
 	# 横扫御柱
 	var ws = G.weapon("pillar_side")
@@ -511,7 +515,7 @@ func _tick_walls(dt: float, play: bool) -> void:
 				b.bullets._van(bl)
 				b.add_bomb(charge * w.mult)
 				if G.has("pl_epic"):
-					b.shots.spawn("orb", bl.pos, Vector2(0, -150.0), 4.0 * G.dmg_mult(), {"homing": 9.0, "radius": 3.0, "life": 2.0})
+					b.shots.spawn("orb", bl.pos, Vector2(0, -150.0), 4.0 * mult(), {"homing": 9.0, "radius": 3.0, "life": 2.0})
 		if w.dps > 0.0:
 			b.dmg_src = "shimenawa"
 			for en in b.enemies.list:
@@ -551,7 +555,7 @@ func _tick_hole(dt: float) -> void:
 	if hole.t <= 0.0:
 		var n := clampi(hole.absorbed / 2, 6, 30) * (2 if G.has("rf_quad") else 1)
 		for i in n:
-			b.shots.spawn("gapshot", c, Vector2.from_angle(TAU * i / n) * 180.0, 6.0 * G.dmg_mult(), {"homing": 9.0, "rot": true, "life": 2.5})
+			b.shots.spawn("gapshot", c, Vector2.from_angle(TAU * i / n) * 180.0, 6.0 * mult(), {"homing": 9.0, "rot": true, "life": 2.5})
 		b.bullets.clear_near(c, rad, b.fx)   # 还没吸进去的弹已经被拖得几乎停住，不清掉会一直留在场上
 		b.fx.burst(c, Color(0.8, 0.5, 1.0), 30, 50.0)
 		Au.sfx("bomb", -6.0)
@@ -642,7 +646,7 @@ func add_frost(e, n: int) -> void:
 				if n2 < 10 and not bl.dead and bl.pos.distance_squared_to(e.pos) < 60.0 * 60.0:
 					n2 += 1
 					bl.dead = true
-					b.shots.spawn("ice", bl.pos, bl.vel.normalized() * 120.0, 8.0 * G.dmg_mult(), {"homing": 7.0, "rot": true, "src": "ic_epic"})
+					b.shots.spawn("ice", bl.pos, bl.vel.normalized() * 120.0, 8.0 * mult(), {"homing": 7.0, "rot": true, "src": "ic_epic"})
 
 func mist_radius() -> float:
 	var w = G.weapon("ice_mist")
@@ -665,10 +669,10 @@ func _tick_ice(dt: float, play: bool) -> void:
 	b.dmg_src = "ice_mist"
 	if not b.enemies.list.is_empty():   # 寒雾里凝出的冰晶，自己飞向敌人
 		for i in (2 if G.br("ice_mist") == 1 else 1):
-			b.shots.spawn("ice", pp + Vector2.from_angle(randf() * TAU) * r * 0.7, Vector2(0, -150.0), (8.0 if G.weapon("ice_mist").lv < 2 else 12.0) * G.dmg_mult(), {"homing": 6.0, "frost": 1, "slow": 1.0, "src": "ice_mist"})
+			b.shots.spawn("ice", pp + Vector2.from_angle(randf() * TAU) * r * 0.7, Vector2(0, -150.0), (8.0 if G.weapon("ice_mist").lv < 2 else 12.0) * mult(), {"homing": 6.0, "frost": 1, "slow": 1.0, "src": "ice_mist"})
 	for en in b.enemies.list:
 		if not en.dead and en.pos.distance_to(pp) < r + en.radius:
-			en.hurt(6.0 * G.dmg_mult(), b)
+			en.hurt(6.0 * mult(), b)
 			add_frost(en, 2 if G.br("ice_mist") == 1 else 1)
 
 # ---------------------------------------------------------------- 火
@@ -677,7 +681,7 @@ func fire_burst(pos: Vector2) -> void:
 	var k := 1.5 if G.has("fr_phoenix") else 1.0
 	if G.run.char == "mokou":   # 妹红与火系亲和：爆炸范围 +25%
 		k *= 1.25
-	var m: float = G.dmg_mult()
+	var m: float = mult()
 	b.dmg_src = "burn"
 	for en in b.enemies.list:
 		if not en.dead and en.pos.distance_to(pos) < 36.0 * k + en.radius:
@@ -700,7 +704,7 @@ func fujiwara() -> void:
 	for en in b.enemies.list:
 		if not en.dead and en.pos.distance_to(pp) < 64.0:
 			en.burn_t = 3.0
-			en.burn_dps = maxf(en.burn_dps, 10.0 * G.dmg_mult())
+			en.burn_dps = maxf(en.burn_dps, 10.0 * mult())
 	b.bullets.clear_near(pp, 50.0, b.fx)
 	b.fx.burst(pp, Color(1, 0.5, 0.2), 24, 50.0)
 
@@ -711,7 +715,7 @@ func _tick_fire(dt: float) -> void:
 	var hit := patch_cd <= 0.0
 	if hit:
 		patch_cd = 0.2
-	var m: float = G.dmg_mult()
+	var m: float = mult()
 	for pt in patches:
 		pt[1] -= dt
 		if hit:

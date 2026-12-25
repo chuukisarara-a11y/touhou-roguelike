@@ -127,7 +127,7 @@ func _choose(ch: Dictionary) -> void:
 				lines.append("%s %d 钱" % ["获得" if op[1] > 0 else "失去", absi(op[1])])
 			"heal":
 				G.heal(op[1])
-				lines.append("回复了 %d 心" % op[1])
+				lines.append("回复了 %d 心" % op[1] if op[1] < 9 else "心回满了")
 			"hurt":
 				G.run.hearts = maxi(1, G.run.hearts - op[1])
 				lines.append("失去了 %d 心" % op[1])
@@ -180,6 +180,23 @@ func _choose(ch: Dictionary) -> void:
 					var sk: String = sp[G.rng.randi_range(0, sp.size() - 1)]
 					G.add_skill(sk)
 					lines.append("获得秘符：%s（%s）" % [Db.SKILLS[sk].name, Db.SKILLS[sk].desc])
+			"rebranch":   # 去掉分支，回到地图时会重新弹出二选一
+				var rb: Array = G.run.weapons.filter(func(x): return x.lv >= 3 and x.has("br"))
+				if rb.is_empty():
+					G.run.money += 30
+					lines.append("还没有 Lv3 的符札可以重写，换成了 30 钱")
+				else:
+					var rw: Dictionary = rb[G.rng.randi_range(0, rb.size() - 1)]
+					rw.erase("br")
+					rw.erase("copy")
+					lines.append("%s 可以重新选择分支了" % Db.WEAPONS[rw.id].name)
+			"slot":
+				if G.run.max_skills < 8:
+					G.run.max_skills += 1
+					lines.append("秘符栏位 +1")
+				else:
+					G.run.money += 60
+					lines.append("秘符栏位已经最多，换成了 60 钱")
 			"doll":
 				G.run.dolls += 1
 				lines.append("获得 1 个替身人偶")
