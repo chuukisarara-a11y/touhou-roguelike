@@ -45,3 +45,5 @@
 - 打包 v0.30。
 - 天气、宝箱（详见 DECISIONS.md 的 v0.31）。新测试 `--wxtest`（截图），`--wx=天气id` 强制天气。验证：`--logictest` 2303 条、`--savetest` 40 次（加了宝箱界面）、`--dailytest`、`--perftest` 全过；50 局整局 0 脚本错误。
 - 打包 v0.31。
+- 永琳（详见 DECISIONS.md 的 v0.32）。新测试 `--talktest --boss=`（对话截图），`--eirin` 让第三章必定是永琳。验证：`--spelltest --only=eirin` 逐张截图；49 局带终章会死模式过 48 局，永琳平均被弹 0.5 次、中位 75～128 秒；`--logictest`、`--savetest` 全过，0 脚本错误。
+- 打包 v0.32。下一步：继续打磨。
