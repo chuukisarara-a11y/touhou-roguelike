@@ -47,3 +47,7 @@
 - 打包 v0.31。
 - 永琳（详见 DECISIONS.md 的 v0.32）。新测试 `--talktest --boss=`（对话截图），`--eirin` 让第三章必定是永琳。验证：`--spelltest --only=eirin` 逐张截图；49 局带终章会死模式过 48 局，永琳平均被弹 0.5 次、中位 75～128 秒；`--logictest`、`--savetest` 全过，0 脚本错误。
 - 打包 v0.32。下一步：继续打磨。
+
+## 2026-12-25 第 4 轮
+- 斩系、商店换货、改造和觉醒失效的 bug（详见 DECISIONS.md 的 v0.33）。新测试：`--playshots --char=`（四章各种战斗截图）、`--famtest --strip`（连拍看动作）、`--dpstest --awake / --mod=heavy`。验证：`--cardtest` 195 张、`--logictest` 全过，带终章会死模式两轮 20 局分别过 20 局和 17 局，0 脚本错误。
+- 打包 v0.33。

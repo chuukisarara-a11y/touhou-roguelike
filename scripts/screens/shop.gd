@@ -1,6 +1,6 @@
 extends Node2D
 ## 香霖堂：四个分页（符札 / 宝具 / 道具 / 强化）。点商品看大图和说明，在详情里购买。
-## 每次进店有一次「秘符交换」：买一张新秘符，栏位满了就挑一张旧的换掉。
+## 每批货有一次「秘符交换」：买一张新秘符，栏位满了就挑一张旧的换掉。右下角可以花钱换一批货。
 
 const TABS := ["符札", "宝具", "道具", "强化"]
 const GREET := ["欢迎。今天进了些来历不明的好东西。", "又是你。别光看不买。", "这些可都是无缘冢的珍品。", "要赊账的话，门在那边。"]
@@ -9,6 +9,8 @@ var tab := 0
 var sc: UI.Scroll
 var _tabs := []
 var h := 356.0
+var restock := 0    # 这次进店已经换过几批货
+var _rb: Button
 
 func _ready() -> void:
 	h = G.field_h()
@@ -28,7 +30,8 @@ func _ready() -> void:
 		_tabs.append(UI.button(self, TABS[i], 62, func(): tab = ti; _show(), 22.0, false, {}, 6 + i * 47.5, 45))
 	sc = UI.Scroll.new(Vector2(0, 88), Vector2(G.FIELD_W, h - 88 - 34))
 	add_child(sc)
-	UI.button(self, "离开", h - 30, func(): G.main.node_done(), 24.0)
+	UI.button(self, "离开", h - 30, func(): G.main.node_done(), 24.0, false, {}, 6, 90)
+	_rb = UI.button(self, "", h - 30, _restock, 24.0, false, {}, 104, 90)
 	_show()
 
 func _add(t: int, card: Array, name: String, desc: String, price: int, buy: Callable, repeat := false) -> Dictionary:
@@ -41,9 +44,31 @@ func _add(t: int, card: Array, name: String, desc: String, price: int, buy: Call
 	items.append(it)
 	return it
 
+func _disc() -> float:
+	return (0.7 if G.has("member") else 1.0) * (1.2 if G.asc() >= 4 else 1.0) * (1.6 if G.rule("d_shop") else 1.0)
+
+## 换货：符札和宝具两页全部换成新的，每换一次涨价 30
+func _restock_price() -> int:
+	return int((40 + 30 * restock) * _disc())
+
+func _restock() -> void:
+	if G.run.money < _restock_price():
+		return
+	G.run.money -= _restock_price()
+	restock += 1
+	items = items.filter(func(it): return it.tab >= 2)
+	_stock_goods()
+	Au.sfx("coin")
+	if tab >= 2:
+		tab = 0
+	_show()
+
 func _stock() -> void:
-	var disc := (0.7 if G.has("member") else 1.0) * (1.2 if G.asc() >= 4 else 1.0) * (1.6 if G.rule("d_shop") else 1.0)
-	var run: Dictionary = G.run
+	_stock_goods()
+	_stock_util()
+
+func _stock_goods() -> void:
+	var disc := _disc()
 	# 符札
 	for c in G.roll_cards(5 if G.has("rod") else 3):
 		if c.kind == "money":
@@ -59,7 +84,7 @@ func _stock() -> void:
 	if not pool.is_empty():
 		var sid: String = pool[G._weighted(pool.map(func(k): return [6.0, 3.0, 1.2][Db.SKILLS[k].rar]))]
 		var sd: Dictionary = Db.SKILLS[sid]
-		var it := _add(0, ["skill", sid], "交换·%s〔%s〕" % [sd.name, ["普通", "稀有", "史诗"][sd.rar]], sd.desc + "（秘符栏满了也能买：挑一张旧秘符换掉。每次进店仅此一张）", int([70, 110, 160][sd.rar] * 0.8 * disc), func(): G.add_skill(sid))
+		var it := _add(0, ["skill", sid], "交换·%s〔%s〕" % [sd.name, ["普通", "稀有", "史诗"][sd.rar]], sd.desc + "（秘符栏满了也能买：挑一张旧秘符换掉。每批货仅此一张）", int([70, 110, 160][sd.rar] * 0.8 * disc), func(): G.add_skill(sid))
 		it.swap = sid
 	# 宝具
 	var picked := []
@@ -70,6 +95,10 @@ func _stock() -> void:
 		picked.append(rid)
 		var rd: Dictionary = Db.RELICS[rid]
 		_add(1, ["relic", rid], "%s〔%s〕" % [rd.name, ["普通", "稀有", "史诗"][rd.rar]], rd.desc, int([80, 130, 180][rd.rar] * disc), func(): G.add_relic(rid))
+
+func _stock_util() -> void:
+	var disc := _disc()
+	var run: Dictionary = G.run
 	# 道具
 	_add(2, ["util", "心"], "团子", "回复 1 心", int(30 * disc), func(): G.heal(1), true)
 	_add(2, ["util", "偶"], "替身人偶", "心归零时复活一次并回 2 心（可叠加）", int(120 * disc), func(): run.dolls += 1, true)
@@ -102,6 +131,8 @@ func _show() -> void:
 	for i in _tabs.size():
 		UI.set_text(_tabs[i], TABS[i])
 		_tabs[i].self_modulate = Color(1.5, 1.3, 1.0) if i == tab else Color.WHITE
+	UI.set_text(_rb, "换货 %d钱" % _restock_price())
+	UI.set_disabled(_rb, G.run.money < _restock_price())
 	for c in sc.content.get_children():
 		c.queue_free()
 	sc.taps.clear()
@@ -200,4 +231,7 @@ func bot_step() -> void:
 				G.remove_skill(G.run.skills[0])
 			_pay(it)
 			return
+	if restock < 2 and G.run.money >= _restock_price() + 60:
+		_restock()
+		return
 	G.main.node_done()

@@ -30,6 +30,11 @@ func _next() -> void:
 	cur = queue.pop_front()
 	G.new_run("reimu")
 	G.run.weapons = [{"id": cur.id, "lv": cur.lv, "cd": 0.0}]
+	if OS.get_cmdline_user_args().has("--awake"):
+		G.run.weapons[0]["awake"] = true
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--mod="):
+			G.run.weapons[0]["mods"] = [a.substr(6)]
 	if cur.br >= 0:
 		G.run.weapons[0]["br"] = cur.br
 		if cur.id == "familiar" and cur.br == 1:
