@@ -55,6 +55,59 @@ static func enemy_attack(e, b) -> void:
 			ring(b, e.pos, 4, 66.0, e.t * 0.9, 0, 2)
 		"slowbig":
 			aimed(b, e.pos, 1, 0, 46.0, 1, 5)
+		"spore":   # 蘑菇：喷出一小团孢子，飘一会儿停住再散掉
+			for i in 5:
+				var sp1 = b.bullets.add(e.pos, Vector2.from_angle(PI / 2.0 + randf_range(-1.0, 1.0)) * randf_range(30, 58), 0, 3 if i % 2 else 2)
+				sp1.drag = 0.5
+				sp1.life = 5.0
+		"sporering":
+			for i in 14:
+				var sp2 = b.bullets.add(e.pos, Vector2.from_angle(TAU * i / 14.0 + e.t) * (62.0 if i % 2 else 44.0), 1 if i % 2 else 0, 4 if i % 2 else 3)
+				sp2.drag = 0.35
+				sp2.life = 6.5
+		"petal":   # 玫瑰：五片打着旋的花瓣
+			for i in 5:
+				var pt = b.bullets.add(e.pos, Vector2.from_angle(e.t + TAU * i / 5.0) * 58.0, 2, 0)
+				pt.w = 0.55
+		"cotton":   # 玩偶：慢吞吞的棉花，过一会儿裂开
+			for bl in [b.bullets.add(e.pos, (b.player.position - e.pos).normalized() * 50.0, 1, 6)]:
+				bl.split = 1.1
+				bl.split_n = 4
+				bl.split_spread = 1.2
+		"rainbow":   # 大玩偶：七色碎弹转圈
+			for i in 7:
+				b.bullets.add(e.pos, Vector2.from_angle(e.t * 1.2 + TAU * i / 7.0) * 58.0, 4, i)
+		"ember":   # 灯笼：一前一后两点火星
+			for sp3 in [58.0, 78.0]:
+				aimed(b, e.pos, 1, 0, sp3, 0, 0 if sp3 < 60.0 else 3)
+		"emberring":
+			ring(b, e.pos, 9, 46.0, e.t, 1, 0)
+			ring(b, e.pos, 9, 64.0, e.t + 0.35, 0, 3)
+		"flutter":   # 幽蝶：左右各两只弯着飞的蝴蝶弹
+			for s1 in [-1.0, 1.0]:
+				for k in 2:
+					var fb = b.bullets.add(e.pos, Vector2.from_angle(PI / 2.0 + s1 * (0.5 + k * 0.5)) * 60.0, 5, 3 if s1 > 0 else 4)
+					fb.w = -s1 * 0.4
+		"wisp":   # 鬼火：会慢慢拐向自机的火
+			var wp = b.bullets.add(e.pos, Vector2(randf_range(-30, 30), 50.0), 1, 1)
+			wp.w = clampf(wrapf((b.player.position - e.pos).angle() - wp.vel.angle(), -PI, PI), -0.8, 0.8) * 0.6
+		"bone":   # 骷髅：旋转的十字骨头
+			for k in 4:
+				for sp4 in [52.0, 66.0]:
+					b.bullets.add(e.pos, Vector2.from_angle(e.t * 0.7 + k * PI / 2.0) * sp4, 2, 6)
+		"stone":   # 地藏：向下摊开的厚重石墙，中间留门
+			var dr := randi_range(2, 6)
+			for i in 9:
+				if absi(i - dr) >= 1:
+					b.bullets.add(e.pos, Vector2.from_angle(PI / 2.0 - 1.3 + i * 0.325) * 48.0, 1, 6 if i % 2 else 5)
+		"hop":   # 青蛙：三颗高低错开的水泡
+			for k in 3:
+				aimed(b, e.pos + Vector2((k - 1) * 8.0, 0), 1, 0, 56.0 + k * 12.0, 0, 5)
+		"ripple":   # 大青蛙：两层水波
+			ring(b, e.pos, 12, 40.0, e.t, 0, 1)
+			ring(b, e.pos, 12, 54.0, e.t + 0.26, 2, 5)
+		"feather":   # 乌鸦：两片黑羽
+			aimed(b, e.pos, 2, 22, 84.0, 2, 4)
 		"ringaim":
 			ring(b, e.pos, 14, 50.0, randf() * TAU, 0, 6)
 			aimed(b, e.pos, 3, 30, 84.0, 2, 1)

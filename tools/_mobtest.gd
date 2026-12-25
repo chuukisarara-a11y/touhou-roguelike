@@ -2,6 +2,7 @@ extends Node
 ## 开发用：把 8 种机制小怪一次放出来截图（--mobtest）
 var t := 0.0
 var n := 0
+var tag := ""
 func _ready() -> void:
 	G.dev_god = true
 	G.new_run()
@@ -22,6 +23,17 @@ func _ready() -> void:
 		for s in Waves._special(id, tt):
 			b.pending.append(s)
 		tt += 0.3
+	for a in OS.get_cmdline_user_args():   # --set=renko:1：改放某条路线的普通小怪
+		if a.begins_with("--set="):
+			var p := a.trim_prefix("--set=").split(":")
+			tag = p[0] + p[1]
+			b.pending.clear()
+			var i := 0
+			for m in Db.CHARS[p[0]].route[int(p[1])].mobs:
+				for k in 2:
+					b.pending.append(Waves._hover(m, 0.1 * i, 35.0 + (i % 4) * 43.0, 60.0 + (i / 4) * 40.0, 20.0))
+					i += 1
+			b.bg.mode = Db.CHARS[p[0]].route[int(p[1])].bg
 	b.pending.sort_custom(func(a, c): return a.t < c.t)
 func _process(dt: float) -> void:
 	t += dt
@@ -29,7 +41,7 @@ func _process(dt: float) -> void:
 	for k in ks:
 		if n == ks.find(k) and t > k:
 			n += 1
-			get_viewport().get_texture().get_image().save_png("/tmp/mob_%d.png" % n)
+			get_viewport().get_texture().get_image().save_png("/tmp/mob_%s%d.png" % [tag, n])
 			print("MOB enemies=", G.main.screen.enemies.list.size(), " bullets=", G.main.screen.bullets.list.size(), " lasers=", G.main.screen.bullets.lasers.size())
 	if t > 7.3:
 		get_tree().quit()
