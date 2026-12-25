@@ -302,6 +302,28 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 				for k in (8 if br == 1 else 4):
 					s.spawn("gapshot", gp2 + Vector2(0, -k * 7.0), Vector2(0, 260.0), d5, {"rot": true, "life": 1.0, "pierce": 99, "rift": true})
 			return 0.6
+		"slash":   # 楼观剑：身前一刀 + 飞出去的剑气
+			var r1 := 58.0 * (1.3 if br == 1 else 1.0)
+			b.fams.slash.swing(pos, -PI / 2.0, r1, 1.25, (24.0 if lv < 2 else 34.0) * m, (3 if lv < 2 else 5) * (2 if br == 1 else 1), "slash", true)
+			s.spawn("swave", pos + Vector2(0, -14), Vector2(0, -250.0), (11.0 if lv < 2 else 17.0) * m * (1.7 if br == 0 else 1.0), {"pierce": 99, "rot": true, "radius": 15.0 if br == 0 else 9.0, "big": br == 0})
+			return 0.42
+		"slash_iai":   # 白楼剑：斩过最近敌人的一条直线
+			var t1 = s.nearest(pos, b.enemies.list)
+			if t1 == null or t1.pos.y < 0.0:
+				return 0.2
+			var a1: float = (t1.pos - pos).angle()
+			var di: float = 56.0 * m * (2.0 if br == 1 and t1.hp < t1.max_hp * 0.35 else 1.0)
+			b.fams.slash.iai(pos, a1, 12.0, di, "slash_iai")
+			if br == 0:   # 十字：以敌人为中心再横着斩一刀
+				b.fams.slash.iai(t1.pos, a1 + PI / 2.0, 12.0, di * 0.6, "slash_iai", 0.0, false)
+			return 2.0 if lv < 2 else 1.35
+		"slash_ghost":   # 半灵：飞到敌人身边转圈斩
+			var gs: SlashSys = b.fams.slash
+			for i in gs.ghosts.size():
+				var tg1 = gs.ghost_target(i)
+				if tg1 != null and gs.ghosts[i].distance_to(tg1.pos) < tg1.radius + 34.0:
+					gs.swing(gs.ghosts[i], 0.0, 26.0 * (1.6 if br == 1 else 1.0), PI, (13.0 if lv < 2 else 19.5) * m * (0.75 if br == 0 else 1.0), (2 if lv < 2 else 3) * (2 if br == 1 else 1), "slash_ghost")
+			return 0.55
 	return 1.0
 
 ## 星图改为按造成的伤害计数（见 FamSys.on_dealt），这里保留接口

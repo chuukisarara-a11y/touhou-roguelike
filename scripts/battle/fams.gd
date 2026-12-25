@@ -10,6 +10,7 @@ extends Node2D
 ##  境界裂隙：命中计数 → 黑洞吸弹再射回去
 ##  飞刀：幻象飞刀攒一轮齐射；蝙蝠：伤害累计 → 增殖；冰：叠层冻住、碎裂消弹
 ##  火：燃烧中击破 → 爆炸传火；月：暴击叠「月运」
+##  斩：砍掉敌弹攒「剑意」→ 六根清净斩（见 slash.gd）
 
 var b   # 所在的战斗
 var t := 0.0
@@ -66,6 +67,7 @@ var beam_cd := 0.0    # 月光柱
 # 符札：护身灵符环绕的张数
 var am_ring := 0
 var guard_cds := []   # 使魔挡弹冷却
+var slash: SlashSys   # 斩系
 
 ## 持续输出的攻符没有「射速」可以减半，一击必杀改为伤害减半（和其他攻符一样净 +20%）
 func mult() -> float:
@@ -74,6 +76,9 @@ func mult() -> float:
 func setup(battle) -> void:
 	b = battle
 	_last_pos = b.player.position
+	slash = SlashSys.new()
+	add_child(slash)
+	slash.setup(b)
 
 func yy_need() -> int:
 	var n := 28 if G.has("yy_gate") else 40
@@ -156,6 +161,7 @@ func tick(dt: float) -> void:
 	_tick_bats(dt)
 	_tick_ice(dt, play)
 	_tick_fire(dt)
+	slash.tick(dt, play)
 	queue_redraw()
 
 # ---------------------------------------------------------------- 阴阳玉
@@ -888,6 +894,8 @@ func _draw() -> void:
 		lines.append(["增殖 %ds" % ceili(bat_frenzy) if bat_frenzy > 0.0 else "增殖 %d%%" % int(bat_acc / bat_need() * 100.0), Color(1, 0.5, 0.6)])
 	if G.has_fam("moon") and luck > 0:
 		lines.append(["月运 %d" % luck, Color(1, 0.6, 0.65)])
+	if G.has_fam("slash"):
+		lines.append(["剑意 %d/%d" % [slash.intent, SlashSys.NEED], Color(0.75, 1.0, 0.9)])
 	for ln in lines:
 		draw_string(f, Vector2(4, y), ln[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(ln[1], 0.85))
 		y -= 11.0

@@ -53,12 +53,16 @@ const WEAPONS := {
 	# —— 月系（赌运流）：打出暴击后「月运」+1，下一发更容易暴击；没暴击就清零
 	"moon": {"name": "月之弹", "fam": "moon", "tag": "随机", "desc": ["弹道弯曲，伤害在0.5~2.5倍间浮动（2倍以上算暴击）", "同时发射2颗"], "br": [["满月", "15%概率造成5倍伤害"], ["双月", "增加到3颗"]]},
 	"moon_wave": {"name": "波长弹", "fam": "moon", "tag": "随机", "desc": ["左右摇摆前进的波长弹，覆盖面大；有概率暴击（3倍）", "伤害+40%"], "br": [["大波", "摆动幅度更大、伤害再+70%"], ["共振", "暴击时分裂出2颗，伤害+25%"]]},
+	# —— 斩系（近身流）：砍掉敌弹、砍中敌人都攒「剑意」，满了自动放出六根清净斩
+	"slash": {"name": "楼观剑", "fam": "slash", "tag": "斩击", "desc": ["向身前挥刀，砍掉刀下的敌弹（一刀最多3发），并飞出一道贯穿的剑气；贴近敌人时刀和剑气一起命中", "伤害+40%，一刀最多砍掉5发"], "br": [["大剑气", "剑气变大，伤害+70%"], ["长刀", "刀的范围+30%，砍掉的敌弹数量×2"]]},
+	"slash_iai": {"name": "白楼剑", "fam": "slash", "tag": "斩击", "desc": ["每2秒拔刀一次：斩过最近敌人所在的整条直线，线上的敌人和敌弹一起斩断", "间隔缩短到1.35秒"], "br": [["十字", "再以那个敌人为中心横斩一刀（60%伤害）"], ["断念", "目标体力低于35%时，伤害×2"]]},
+	"slash_ghost": {"name": "半灵", "fam": "slash", "tag": "斩击", "desc": ["半灵飞到最近的敌人身边转圈挥刀，每刀最多砍掉2发敌弹", "伤害+50%，每刀最多砍掉3发"], "br": [["双灵", "变成2个半灵，各找一个敌人（每个75%伤害）"], ["幽明", "刀的范围+60%，砍掉的敌弹数量×2"]]},
 }
 
 ## 系列的显示名
-const FAMS := {"amulet": "符札", "yinyang": "阴阳玉", "needle": "封魔针", "laser": "镭射", "star": "星屑", "familiar": "使魔", "pillar": "御柱", "rift": "境界裂隙", "knife": "飞刀", "bat": "蝙蝠", "fire": "火", "ice": "冰", "moon": "月"}
+const FAMS := {"amulet": "符札", "yinyang": "阴阳玉", "needle": "封魔针", "laser": "镭射", "star": "星屑", "familiar": "使魔", "pillar": "御柱", "rift": "境界裂隙", "knife": "飞刀", "bat": "蝙蝠", "fire": "火", "ice": "冰", "moon": "月", "slash": "斩"}
 
-const WEAPON_ICON := {"twin_star": "star", "flame_claw": "fire", "laser": "ic_laser", "pillar": "ic_pillar", "starmap": "ic_starmap", "rift": "gap", "amulet_fan": "amulet", "amulet_seal": "amulet", "yinyang_big": "yinyang", "yinyang_meteor": "yinyang", "needle_wide": "needle", "needle_side": "needle", "laser_diag": "ic_laser", "laser_sweep": "ic_laser", "star_tail": "star", "familiar": "doll", "pillar_side": "ic_pillar", "shimenawa": "ic_pillar", "rift_gate": "gap", "knife_phantom": "knife", "bat_vamp": "bat", "bat_swarm": "bat", "ice_lance": "ice", "ice_mist": "ice", "fire_bird": "fire", "moon_wave": "moon"}
+const WEAPON_ICON := {"twin_star": "star", "flame_claw": "fire", "laser": "ic_laser", "pillar": "ic_pillar", "starmap": "ic_starmap", "rift": "gap", "amulet_fan": "amulet", "amulet_seal": "amulet", "yinyang_big": "yinyang", "yinyang_meteor": "yinyang", "needle_wide": "needle", "needle_side": "needle", "laser_diag": "ic_laser", "laser_sweep": "ic_laser", "star_tail": "star", "familiar": "doll", "pillar_side": "ic_pillar", "shimenawa": "ic_pillar", "rift_gate": "gap", "knife_phantom": "knife", "bat_vamp": "bat", "bat_swarm": "bat", "ice_lance": "ice", "ice_mist": "ice", "fire_bird": "fire", "moon_wave": "moon", "slash": "ic_katana", "slash_iai": "ic_katana", "slash_ghost": "halfghost"}
 
 ## 符札改造：装在某一张符札上，每张最多 2 个。shot=true 表示只能装在发射子弹的符札上
 const MODS := {
@@ -73,7 +77,7 @@ const MODS := {
 	"leech": {"name": "吸灵", "desc": "命中时为符卡槽充能", "shot": true},
 	"homing": {"name": "追尾", "desc": "子弹会缓缓转向敌人", "shot": true},
 }
-const SHOT_WEAPONS := ["twin_star", "gungnir", "flame_claw", "amulet", "amulet_fan", "amulet_seal", "needle", "needle_wide", "needle_side", "star", "knife", "bat", "fire", "ice", "doll", "moon", "rift", "rift_gate", "bat_vamp", "bat_swarm", "ice_lance", "fire_bird", "moon_wave"]
+const SHOT_WEAPONS := ["twin_star", "gungnir", "flame_claw", "amulet", "amulet_fan", "amulet_seal", "needle", "needle_wide", "needle_side", "star", "knife", "bat", "fire", "ice", "doll", "moon", "rift", "rift_gate", "bat_vamp", "bat_swarm", "ice_lance", "fire_bird", "moon_wave", "slash"]
 ## 「使魔·复制」可以复制的攻符（会射出子弹的那些）
 const COPYABLE := ["amulet", "amulet_fan", "amulet_seal", "needle", "needle_wide", "needle_side", "star", "knife", "bat", "bat_swarm", "fire", "ice", "ice_lance", "moon", "moon_wave"]
 
@@ -281,6 +285,12 @@ const SKILLS := {
 	"fr_phoenix": {"fam": "fire", "arch": "火", "g": "凤", "name": "不死鸟", "rar": 1, "desc": "燃烧爆炸的范围和伤害 +50%，爆炸可以继续连锁"},
 	"fr_fujiwara": {"fam": "fire", "arch": "火", "g": "藤", "name": "藤原之火", "rar": 0, "desc": "被弹（或决死）时，身边爆发火焰：点燃附近敌人并消除身边的敌弹"},
 	"fr_epic": {"fam": "fire", "arch": "火", "g": "生", "name": "浴火重生", "rar": 2, "desc": "每章一次，心归零时在火中复活：回 1 心，清空敌弹并点燃所有敌人"},
+	"sl_see": {"fam": "slash", "arch": "斩", "g": "见", "name": "见切", "rar": 0, "desc": "擦弹之后，下一刀的范围和伤害都 ×1.5"},
+	"sl_bolt": {"fam": "slash", "arch": "斩", "g": "断", "name": "断迷", "rar": 0, "desc": "每砍掉 1 发敌弹，就从那里飞出一道剑气，追向敌人"},
+	"sl_back": {"fam": "slash", "arch": "斩", "g": "燕", "name": "燕返", "rar": 1, "desc": "每次斩击之后立刻反手再斩一次（60% 伤害）"},
+	"sl_exec": {"fam": "slash", "arch": "斩", "g": "命", "name": "生死流转斩", "rar": 1, "desc": "斩击命中体力低于 20% 的小怪时直接斩杀；对 Boss 和精英的伤害 +20%"},
+	"sl_mark": {"fam": "slash", "arch": "斩", "g": "津", "name": "迷津慈航斩", "rar": 1, "desc": "六根清净斩的斩痕在场上留 2.5 秒，持续伤害敌人，并斩断碰到的敌弹"},
+	"sl_epic": {"fam": "slash", "arch": "斩", "g": "劫", "name": "一念无量劫", "rar": 2, "desc": "六根清净斩变成 12 刀；释放时敌弹几乎停住 1.4 秒"},
 	"mn_eye": {"fam": "moon", "arch": "月", "g": "波", "name": "波长扰乱", "rar": 1, "desc": "暴击时，附近的敌弹被波长扰乱、向两侧偏开"},
 	"mn_tide": {"fam": "moon", "arch": "月", "g": "潮", "name": "潮汐", "rar": 0, "desc": "没打出暴击时，月运只减 1 层，不再清零"},
 	"mn_full": {"fam": "moon", "arch": "月", "g": "满", "name": "月光柱", "rar": 1, "desc": "月运叠满后打出暴击时，月光从天上照下来，贯穿那个敌人所在的整列（1.5 秒冷却）"},
@@ -1061,6 +1071,7 @@ const TALKS_BY := {"marisa": {
 ## 特定构筑遇到特定 Boss 的额外对话（插在选项之前）。need: 持有的攻符或秘符的 id
 ## 构筑彩蛋：某一系列的卡占全部攻符+秘符 60% 以上时，遇到这些角色会多几句
 const TALK_FAM := {
+	"slash": {"youmu": [["boss", "那、那是我家的剑路！你从哪里学来的？！"], ["me", "看你练剑，看会的。"]], "yuyuko": [["boss", "哎呀，妖梦也没有你这么会切呢。要不要来帮厨？"], ["me", "……包饭吗？"]], "sakuya": [["boss", "近身挥刀？女仆的飞刀可不会等你走过来。"], ["me", "那就连飞刀一起斩。"]], "suika": [["boss", "哦哦，剑客！鬼最喜欢正面对决了！"], ["me", "那就别变成雾躲。"]], "keine": [["boss", "你什么时候学的剑？历史书上可没有这一段。"], ["me", "今天开始补上。"]]},
 	"amulet": {"rumia": [["boss", "那些纸片……一直追着人家跑，好烦哦——"], ["me", "符札就是干这个的。"]], "keine": [["boss", "你从前最讨厌的，不就是符札吗。"], ["me", "……用着用着，就习惯了。"]], "mystia": [["boss", "别往我的摊子上贴符！客人会跑光的！"], ["me", "那就把路让开。"]]},
 	"yinyang": {"yukari": [["boss", "满身都是阴阳玉呢。博丽的秘宝，可不是拿来当护盾转圈圈的哦。"], ["me", "好用就行。"]], "suika": [["boss", "呜……那颗珠子，以前砸得我好疼。"], ["me", "这次有好几颗。"]]},
 	"needle": {"sakuya": [["boss", "针对刀吗。论精准，我可不会输。"], ["me", "那就看谁先失手。"]], "youmu": [["boss", "一根针，也能斩断迷惘吗。"], ["me", "扎一下就知道了。"]]},

@@ -864,8 +864,13 @@ func drop_coins_scaled(pos: Vector2, n: int) -> void:
 
 ## 擦弹：连击越高充能越快；「灵札回敬」会顺手反击
 ## real = false：只涨连击（博丽结界），不充能、不算擦弹次数
+## 让敌弹几乎停住一会儿
+func freeze_bullets(sec: float) -> void:
+	bullet_slow_t = maxf(bullet_slow_t, sec)
+
 func on_graze(pos: Vector2, real := true) -> void:
 	graze_combo += 1
+	fams.slash.on_graze()
 	if graze_combo == 50:
 		G.ach("combo50")
 	elif graze_combo == 100:

@@ -2,6 +2,7 @@ extends Node
 ## 开发用：指定攻符/秘符直接开打并截图（--famtest --w=yinyang:3:0,pillar:2 --s=pl_quake --char=reimu）
 var t := 0.0
 var n := 0
+var n2 := 0
 var tag := "fam"
 func _ready() -> void:
 	G.dev_god = true
@@ -52,6 +53,9 @@ func _process(dt: float) -> void:
 			G.run.hearts = 1
 			b._apply_hit()
 			print("HEARTS ", G.run.hearts, " state ", b.state)
+	if OS.get_cmdline_user_args().has("--strip") and t > 2.0 and Engine.get_process_frames() % 7 == 0 and n2 < 12:   # 连拍，看动作
+		n2 += 1
+		get_viewport().get_texture().get_image().save_png("/tmp/st_%s_%02d.png" % [tag, n2])
 	for k in [3.4, 5.5]:
 		if n == [3.4, 5.5].find(k) and t > k:
 			n += 1

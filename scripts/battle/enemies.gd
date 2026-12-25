@@ -186,6 +186,7 @@ func tick(dt: float, battle) -> void:
 			for o in list:
 				if o != e and not o.dead and not o.is_boss and o.pos.distance_squared_to(e.pos) < 56.0 * 56.0:
 					o.armor = true
+	_spread(dt, h)
 	for e in list:
 		if e.dead:
 			continue
@@ -241,6 +242,23 @@ func tick(dt: float, battle) -> void:
 				battle.bullets.add(Vector2(e.tm.wx, h - 6.0), Vector2.from_angle(PI + k * PI / 9.0) * 46.0, 0, 5)
 	diving = diving.filter(func(e): return e.mphase == 3)
 	queue_redraw()
+
+## 停在上方的小怪挤在一起时，慢慢互相让开，免得叠成一团看不清
+func _spread(dt: float, h: float) -> void:
+	var hv: Array = list.filter(func(e): return not e.dead and not e.is_boss and e.move.type == "hover" and e.mphase < 2)
+	for i in hv.size():
+		var a: Enemy = hv[i]
+		for j in range(i + 1, hv.size()):
+			var o: Enemy = hv[j]
+			var d := Vector2(a.move.tx - o.move.tx, a.move.ty - o.move.ty)
+			var want: float = a.radius + o.radius + 7.0
+			var ln := d.length()
+			if ln >= want:
+				continue
+			var push := (Vector2.from_angle(i * 2.4) if ln < 0.5 else d / ln) * minf(26.0 * dt, want - ln)
+			for x in [[a, push], [o, -push]]:
+				x[0].move.tx = clampf(x[0].move.tx + x[1].x, 14.0, G.FIELD_W - 14.0)
+				x[0].move.ty = clampf(x[0].move.ty + x[1].y, 34.0, h * 0.42)
 
 func _tick_mob(e: Enemy, dt: float, h: float, battle) -> void:
 	var can_shoot := false
