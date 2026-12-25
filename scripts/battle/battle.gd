@@ -971,6 +971,8 @@ func _spell_result(ph: Dictionary) -> void:
 			G.ach("capture1")
 			if G.meta.caps >= 20:
 				G.ach("capture20")
+			if G.meta.caps >= 50:
+				G.ach("capture50")
 			if ph.name.contains("The World"):
 				G.ach("timestop")
 		G.meta.spells[key] = rec

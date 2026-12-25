@@ -8,6 +8,9 @@ func run() -> void:
 	for ch in Db.CHARS:
 		for sc in [["map", {}], ["battle", {"kind": "battle"}], ["battle", {"kind": "boss", "boss": Db.CHARS[ch].route.get(1, Db.CHAPTERS[1]).boss}], ["talk", {"boss": Db.CHARS[ch].route.get(1, Db.CHAPTERS[1]).boss, "kind": "boss"}], ["rest", {}], ["shop", {}], ["event", {}]]:
 			G.new_run(ch, 3)
+			if n % 2 == 1:   # 一半的存档是每日异变
+				G.new_daily({"date": G.today(), "char": ch, "rules": ["d_charge", "d_norest"]})
+				G.run["omikuji"] = [100, 2]
 			G.run.pos = 0
 			G.run.money = 123
 			for k in Db.SKILLS:   # 带上全部专属秘符
@@ -17,11 +20,12 @@ func run() -> void:
 			G.main.goto(sc[0], sc[1])
 			await get_tree().create_timer(0.25).timeout
 			var code := G.export_code()
+			var daily: bool = G.run.has("daily")
 			var hearts: int = G.run.hearts
 			var skills: Array = G.run.skills.duplicate()
 			G.run = {}
 			var err := G.import_code(code)
-			var ok: bool = err == "" and G.load_run() and G.run.char == ch and G.run.hearts == hearts and G.run.skills == skills and G.resume.screen == sc[0]
+			var ok: bool = err == "" and G.load_run() and G.run.char == ch and G.run.hearts == hearts and G.run.skills == skills and G.resume.screen == sc[0] and G.run.has("daily") == daily and G.rule("d_norest") == daily
 			n += 1
 			if not ok:
 				bad += 1

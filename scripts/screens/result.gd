@@ -19,6 +19,10 @@ func setup(arg: Dictionary) -> void:
 			rec["days"] = rec.get("days", 0) + 1
 		rec["best"] = maxi(rec.best, sc)
 		G.meta["daily"] = rec
+		if win:
+			G.ach("daily1")
+			if rec.days >= 7:
+				G.ach("daily7")
 		G.save_meta()
 	if win and not G.bot:
 		G.meta.wins += 1
