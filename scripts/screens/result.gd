@@ -30,6 +30,8 @@ func setup(arg: Dictionary) -> void:
 		if G.asc() >= G.meta.asc.get(ch, 0):   # 解锁下一级异变
 			G.meta.asc[ch] = mini(10, G.asc() + 1)
 		G.ach("first_win")
+		if G.run.get("kit", 0) == 1:
+			G.ach("kit_win")
 		if true_end:
 			G.ach("true_end")
 		if ch == "marisa":
@@ -85,7 +87,7 @@ func _ready() -> void:
 		UI.label(self, "真·异变解决" if true_end else "异变解决", y, 24, Color(1, 0.9, 0.6))
 		var msg: String = G.cdef().end
 		if not true_end:
-			msg = G.cdef().end_normal + "\n（前三章各藏着一片境界碎片，获得方法都不一样。一局集齐 3 片，就能追到幕后的人。本局 %d/3）" % G.run.shards
+			msg = (Db.END_EIRIN[run.char] if run.get("alt_boss", false) else G.cdef().end_normal) + "\n（前三章各藏着一片境界碎片，获得方法都不一样。一局集齐 3 片，就能追到幕后的人。本局 %d/3）" % G.run.shards
 		body = UI.label(sc.content, msg, PIC_H, 12, Color(0.9, 0.9, 1.0), 10)
 	else:
 		UI.label(self, "满身疮痍", y, 24, Color(1, 0.45, 0.55))

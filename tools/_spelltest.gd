@@ -23,7 +23,7 @@ func _next() -> void:
 	cur = queue.pop_front()
 	var ch := 1
 	for c in Db.CHAPTERS:
-		if Db.CHAPTERS[c].boss == cur[0] or Db.CHAPTERS[c].elites.has(cur[0]):
+		if Db.CHAPTERS[c].boss == cur[0] or Db.CHAPTERS[c].get("boss2", "") == cur[0] or Db.CHAPTERS[c].elites.has(cur[0]):
 			ch = c
 	G.new_run("marisa")
 	for i in range(1, ch):

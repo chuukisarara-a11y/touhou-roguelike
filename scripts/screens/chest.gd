@@ -22,6 +22,7 @@ func _ready() -> void:
 		_open(ids, ""))
 	y = _opt("贴着封条的箱子\n一件史诗宝具，但是心的上限 -1", y, G.run.max_hearts >= 3 and G.roll_relic(2, 2) != "", func():
 		G.run.max_hearts -= 1
+		G.ach("seal")
 		G.run.hearts = mini(G.run.hearts, G.run.max_hearts)
 		_open([_roll(2, 2)], "封条碎了，胸口一阵发凉。"))
 	_opt("不打开，直接离开", y, true, func(): G.main.node_done())

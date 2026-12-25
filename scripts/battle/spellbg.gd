@@ -5,7 +5,7 @@ extends Node2D
 const THEME := {
 	"rumia": Color(0.5, 0.3, 0.9), "daiyousei": Color(0.35, 0.9, 0.5), "cirno": Color(0.45, 0.85, 1.0),
 	"meiling": Color(1.0, 0.55, 0.35), "patchouli": Color(0.75, 0.45, 1.0), "sakuya": Color(0.55, 0.65, 1.0),
-	"tewi": Color(1.0, 0.6, 0.8), "reisen": Color(1.0, 0.3, 0.4), "kaguya": Color(0.9, 0.5, 1.0),
+	"tewi": Color(1.0, 0.6, 0.8), "reisen": Color(1.0, 0.3, 0.4), "kaguya": Color(0.9, 0.5, 1.0), "eirin": Color(0.55, 0.6, 1.0),
 	"sakuya_r": Color(0.55, 0.65, 1.0), "sakuya_e": Color(0.55, 0.65, 1.0), "koakuma": Color(0.9, 0.3, 0.5), "flandre": Color(1.0, 0.25, 0.3), "alice": Color(0.5, 0.7, 1.0), "patchouli_b": Color(0.75, 0.45, 1.0),
 	"keine": Color(0.45, 0.9, 0.6), "mystia": Color(0.95, 0.6, 0.7), "chen": Color(1.0, 0.5, 0.35), "youmu": Color(0.55, 0.9, 0.75), "yuyuko": Color(1.0, 0.6, 0.85),
 	"sumireko": Color(0.8, 0.5, 1.0), "sanae": Color(0.45, 0.95, 0.65), "kogasa": Color(0.45, 0.75, 1.0), "komachi": Color(1.0, 0.45, 0.4), "aya": Color(1.0, 0.65, 0.35), "nitori": Color(0.4, 0.8, 1.0),

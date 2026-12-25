@@ -100,6 +100,95 @@ static func run(e, id: String, dt: float, b) -> void:
 					so.w = randf_range(-0.12, 0.12)
 			if Spells.every(e, "c", 2.4, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 7, 1.1, 70.0, 2, 4)
+		"eir1":  # 天丸「壶中的天地」：弹幕围成一只壶把你关在里面，壶壁再朝里收拢；弹道都偏开中心
+			if Spells.every(e, "pot", 4.0, dt):
+				var c0: Vector2 = b.player.position
+				c0 = Vector2(clampf(c0.x, 70.0, W - 70.0), clampf(c0.y, 150.0, b.field_h - 78.0))
+				var z := -1.0 if randf() < 0.5 else 1.0
+				for lay in 2:
+					var rr := 88.0 + lay * 15.0
+					for i in 26:
+						var a := TAU * (i + lay * 0.5) / 26.0
+						var p0 := c0 + Vector2.from_angle(a) * rr
+						if p0.distance_to(b.player.position) < 34.0:   # 不贴着自机冒出来
+							continue
+						var bl = b.bullets.add(p0, Vector2.from_angle(a + PI + z * (0.42 if lay == 0 else -0.42)) * 30.0, 4 if lay == 0 else 2, 1 if lay == 0 else 0)
+						Spells.hold(bl, 0.95 + lay * 0.75)
+				b.fx.burst(c0, Color(0.6, 0.7, 1.0), 20, 90.0)
+			if Spells.every(e, "a", 0.17, dt):
+				for k in 4:
+					Spells.shot(b, P, t * 1.15 + k * TAU / 4.0, 56.0, 2, 6 if k % 2 else 3)
+			if Spells.every(e, "b", 1.9, dt):
+				Spells.jitter(Spells.fan(b, P, Spells.aim(b, P), 3, 0.5, 62.0, 1, 4))
+		"eir2":  # 天咒「阿波罗13」：火箭一枚枚升空，到了半路点燃下一级，炸成一圈；背后是红蓝两色的轨道
+			if Spells.every(e, "r", 1.35, dt):
+				for s in [-1.0, 1.0]:
+					var rk = Spells.shot(b, P, PI / 2.0 + s * randf_range(0.25, 0.95), 74.0, 1, 0 if s < 0 else 1)
+					rk.split = randf_range(0.9, 1.7)
+					rk.split_n = 15
+					rk.split_spread = TAU * 14.0 / 15.0
+					rk.emit = 0.24
+			if Spells.every(e, "a", 0.8, dt):
+				var ek: int = e.tm.get("ek", 0)
+				e.tm["ek"] = ek + 1
+				var ez := 1.0 if ek % 2 else -1.0
+				for bl in Spells.ring(b, P, 27, 48.0, ez * t * 0.45, 2, 0 if ek % 2 else 1):
+					bl.w = ez * 0.16
+			if Spells.every(e, "b", 2.2, dt):
+				Spells.fan(b, P, Spells.aim(b, P), 4, 0.36, 84.0, 4, 6)
+		"eir3":  # 秘术「天文密葬法」：一条条旋臂画出星图，停一下，整张星图一起散开
+			if Spells.every(e, "g", 2.9, dt):
+				var gk: int = e.tm.get("gk", 0)
+				e.tm["gk"] = gk + 1
+				var gz := 1.0 if gk % 2 else -1.0
+				var go := randf() * TAU
+				for arm in 9:
+					for i in 10:
+						var ga := go + arm * TAU / 9.0 + gz * i * 0.21
+						var gp := P + Vector2.from_angle(ga) * (20.0 + i * 16.0)
+						if gp.x < 2.0 or gp.x > W - 2.0 or gp.distance_to(b.player.position) < 34.0:
+							continue
+						var gb = b.bullets.add(gp, Vector2.from_angle(ga + gz * (1.15 - i * 0.05)) * (30.0 + i * 1.6), 4 if i % 3 == 0 else 0, [1, 5, 6, 4][gk % 4] if i % 3 else 6)
+						Spells.hold(gb, 1.35 - i * 0.05)
+				b.fx.burst(P, Color(0.6, 0.75, 1.0), 26, 70.0)
+			if Spells.every(e, "a", 0.13, dt):
+				Spells.shot(b, P, -t * 1.9, 60.0, 2, 0)
+				Spells.shot(b, P, -t * 1.9 + PI, 60.0, 2, 0)
+			if Spells.every(e, "b", 2.1, dt):
+				Spells.jitter(Spells.fan(b, P, Spells.aim(b, P), 5, 0.75, 72.0, 5, 3))
+		"eir4":  # 觉神「神代的记忆」：光柱从永琳身上往下分叉，长成一棵倒过来的树
+			if Spells.every(e, "tree", 3.3, dt):
+				var tips := [[P, PI / 2.0 + randf_range(-0.12, 0.12)]]
+				for lv in 4:
+					var nx := []
+					var ln: float = [46.0, 58.0, 66.0, 260.0][lv]
+					for q in tips:
+						var tb: Vector2 = q[0] + Vector2.from_angle(q[1]) * ln
+						b.bullets.laser(q[0], q[1], ln + 2.0, 6.0 - lv, 0.95 + lv * 0.16, 1.0, [1, 5, 2, 2][lv])
+						if lv < 3:
+							for s in [-1.0, 1.0]:
+								nx.append([tb, q[1] + s * randf_range(0.26, 0.5) * (1.0 if lv < 2 else 0.7)])
+							for bl in Spells.ring(b, tb, 7, 40.0, randf() * TAU, 0, [1, 5, 2][lv]):
+								Spells.hold(bl, 1.1 + lv * 0.16)
+					tips = nx
+			if Spells.every(e, "a", 0.55, dt):
+				Spells.ring(b, P, 14, 46.0, t * 0.8, 2, 2)
+			if Spells.every(e, "b", 2.4, dt):
+				Spells.fan(b, P, Spells.aim(b, P), 3, 0.4, 66.0, 1, 3)
+		"eir5":  # 禁药「蓬莱之药」：药瓶里冒出一层层彩色的泡泡，越飞越大圈，一圈正转一圈反转
+			if Spells.every(e, "a", 0.5, dt):
+				var hk: int = e.tm.get("hk", 0)
+				e.tm["hk"] = hk + 1
+				var hz := 1.0 if hk % 2 else -1.0
+				for bl in Spells.ring(b, P, 25, 50.0, hk * 0.37, [0, 4, 2][hk % 3], [0, 3, 4, 1, 5, 2][hk % 6]):
+					bl.w = hz * 0.24
+			if Spells.every(e, "big", 2.6, dt):
+				for bl in Spells.ring(b, P, 12, 34.0, randf() * TAU, 1, 6):
+					bl.split = 1.9
+					bl.split_n = 3
+					bl.split_spread = 0.9
+			if Spells.every(e, "b", 1.2, dt):
+				Spells.jitter(Spells.fan(b, P, Spells.aim(b, P), 3, 0.5, 80.0, 6, 0))
 		"kagu4":  # 难题「龙颈之玉」：五色的宝玉一字排开，光柱落下之前宝玉先炸开
 			if Spells.every(e, "a", 2.7, dt):
 				var shift := randf_range(-16.0, 16.0)

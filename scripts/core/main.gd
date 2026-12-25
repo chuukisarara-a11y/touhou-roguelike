@@ -94,7 +94,7 @@ func _ready() -> void:
 	cl.add_child(_fade)
 	_cl = cl
 	goto("title")
-	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest", "_perftest", "_logictest", "_dailytest", "_rewardtest", "_wxtest"]:   # 开发用的自动测试脚本
+	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest", "_perftest", "_logictest", "_dailytest", "_rewardtest", "_wxtest", "_talktest"]:   # 开发用的自动测试脚本
 		if OS.get_cmdline_user_args().has("--" + tn.trim_prefix("_")):
 			add_child(load("res://tools/%s.gd" % tn).new())
 
@@ -160,7 +160,7 @@ func start_practice(boss_id: String, phase: int, who: String) -> void:
 		for cid in Db.CHARS.keys() + [who]:
 			var cd: Dictionary = Db.CHAPTERS[c].duplicate()
 			cd.merge(Db.CHARS[cid].route.get(c, {}), true)
-			if cd.boss == boss_id or cd.elites.has(boss_id):
+			if cd.boss == boss_id or cd.get("boss2", "") == boss_id or cd.elites.has(boss_id):
 				ch = c
 	G.practice = {"boss": boss_id, "phase": phase, "char": who}
 	G.new_run(who)
@@ -204,7 +204,7 @@ func dev_fight(boss_id: String) -> void:
 		for c in Db.CHAPTERS:
 			var cd: Dictionary = Db.CHAPTERS[c].duplicate()
 			cd.merge(Db.CHARS[who].route.get(c, {}), true)
-			if cd.boss == boss_id or cd.elites.has(boss_id):
+			if cd.boss == boss_id or cd.get("boss2", "") == boss_id or cd.elites.has(boss_id):
 				found = true
 		if found:
 			G.meta["dev_char"] = who
@@ -212,9 +212,10 @@ func dev_fight(boss_id: String) -> void:
 			break
 	var ch := 1
 	for c in Db.CHAPTERS:
-		if G.chap(c).boss == boss_id or G.chap(c).elites.has(boss_id):
+		if G.chap(c).boss == boss_id or G.chap(c).get("boss2", "") == boss_id or G.chap(c).elites.has(boss_id):
 			ch = c
 	dev_start_chapter(ch)
+	G.run["alt_boss"] = G.chap(ch).get("boss2", "") == boss_id
 	G.run.floor = 8
 	G.run.pos = G.run.map.size() - 1
 	if true:
@@ -256,6 +257,8 @@ func enter_node(i: int) -> void:
 func battle_done(info: Dictionary) -> void:
 	var run: Dictionary = G.run
 	run.battles += 1
+	if G.weather == "hisouten" and info.kind == "battle" and info.no_hit and not info.get("skipped", false):
+		G.ach("hisouten")
 	if info.kind == "boss" and run.chapter == 1 and G.unlock_char("marisa"):
 		info["unlock"] = "雾雨魔理沙"
 	if info.kind == "boss" and run.chapter == 3 and G.unlock_char("remilia"):

@@ -46,7 +46,7 @@ static func _pick_route_boss(parent: Node, who: String) -> void:
 	for c in Db.CHAPTERS:
 		var cd: Dictionary = Db.CHAPTERS[c].duplicate()
 		cd.merge(Db.CHARS[who].route.get(c, {}), true)
-		rows.append([cd.name, cd.elites + [cd.boss]])
+		rows.append([cd.name, cd.elites + [cd.boss] + ([cd.boss2] if cd.has("boss2") else [])])
 	var ov := UI.Overlay.new(Db.CHARS[who].name + "的路线", 60.0 + rows.size() * 44.0)
 	parent.add_child(ov)
 	var row := Control.new()
