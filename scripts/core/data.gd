@@ -365,8 +365,11 @@ const BOSSES := {
 		{"name": "奇迹「白昼的客星」", "hp": 1500.0, "pat": "san2"},
 		{"name": "准备「召请建御名方神」", "hp": 1600.0, "pat": "san3"}]},
 	"ran": {"name": "八云蓝", "tex": "c_ran", "r": 9.0, "coins": 60, "phases": [
-		{"name": "", "hp": 500.0, "pat": "ran0"},
-		{"name": "式神「十二神将之宴」", "hp": 860.0, "pat": "ran1"}]},
+		{"name": "", "hp": 700.0, "pat": "ran0"},
+		{"name": "式神「十二神将之宴」", "hp": 1200.0, "pat": "ran1"}]},
+	"suika": {"name": "伊吹萃香", "tex": "c_suika", "r": 9.0, "coins": 60, "phases": [
+		{"name": "", "hp": 700.0, "pat": "sui0"},
+		{"name": "「百万鬼夜行」", "hp": 1200.0, "pat": "sui1"}]},
 	"yukari": {"name": "八云紫", "tex": "c_yukari", "r": 9.0, "coins": 150, "phases": [
 		{"name": "境符「四重结界」", "hp": 1500.0, "pat": "yuk1"},
 		{"name": "结界「光与暗的网目」", "hp": 1600.0, "pat": "yuk2"},
@@ -408,7 +411,7 @@ const CHAPTERS := {
 	1: {"name": "第一章 雾之湖", "bg": "lake", "elites": ["rumia", "daiyousei"], "boss": "cirno", "mobs": ["fairy", "fairy_red", "bigfairy", "kedama"], "specials": ["m_split", "m_bomber", "m_runner", "m_shield"]},
 	2: {"name": "第二章 红魔馆", "bg": "mansion", "elites": ["meiling", "patchouli"], "boss": "sakuya", "mobs": ["maid", "book", "bigbook", "bat"], "specials": ["m_shield", "m_mine", "m_sniper", "m_runner", "m_bomber"]},
 	3: {"name": "第三章 迷途竹林", "bg": "bamboo", "elites": ["tewi", "reisen"], "boss": "kaguya", "mobs": ["rabbit", "bamboo", "bigghost", "ghost"], "mobs2": ["mochi", "shoot", "bigmochi", "firefly"], "specials": ["m_mirror", "m_sniper", "m_guard", "m_split", "m_mine"]},
-	4: {"name": "终章 境界的缝隙", "bg": "gap", "elites": ["ran"], "boss": "yukari", "mobs": ["eye", "shiki", "bigeye", "ghost"], "mobs2": ["sign", "lamp", "bigclock", "gapfly"], "specials": ["m_gap", "m_gap", "m_shield", "m_mirror", "m_mine", "m_bomber", "m_guard", "m_sniper"]},
+	4: {"name": "终章 境界的缝隙", "bg": "gap", "elites": ["ran", "suika"], "boss": "yukari", "mobs": ["eye", "shiki", "bigeye", "ghost"], "mobs2": ["sign", "lamp", "bigclock", "gapfly"], "specials": ["m_gap", "m_gap", "m_shield", "m_mirror", "m_mine", "m_bomber", "m_guard", "m_sniper"]},
 }
 
 ## 异变等级：通关后解锁下一级，每级在之前的基础上再加一条（按角色分别记录）
@@ -582,6 +585,13 @@ const TALKS_BY := {"marisa": {
 	 "choices": [
 		{"text": "「出题吧，公主殿下。」", "op": "bomb", "reply": "呵呵，可别把我的宝物烧坏了。"},
 		{"text": "「解开了，宝物归我？」", "op": "money", "n": 40, "reply": "真贪心。这点零花钱先拿着。"}]},
+	"suika": {"lines": [
+		["boss", "哦，黑白的！来得正好，陪我喝一杯！"],
+		["me", "你怎么在这种地方喝酒？"],
+		["boss", "紫的地方，月亮近嘛。想过去？先赢过鬼再说。"]],
+	 "choices": [
+		{"text": "「一杯哪够，整壶拿来！」", "op": "heal", "reply": "哈哈哈！痛快！那就边喝边打！"},
+		{"text": "「比力气？我可是靠火力的。」", "op": "bomb", "reply": "火力也是力气！来！"}]},
 	"ran": {"lines": [
 		["boss", "魔法使。这里不是你该来的地方。"],
 		["me", "我找你主人。她把夜晚弄得这么长，害我……呃，多借了好多书。"],
@@ -667,6 +677,13 @@ const TALKS_BY := {"marisa": {
 	 "choices": [
 		{"text": "「答案就是我赢。」", "op": "bomb", "reply": "真是任性的解法。我喜欢。"},
 		{"text": "「宝物我要带回去给妹妹玩。」", "op": "money", "n": 40, "reply": "那孩子会玩坏的吧？先拿这个去哄她。"}]},
+	"suika": {"lines": [
+		["boss", "咦，是红魔馆的小鬼。"],
+		["me", "「鬼」这个字，请加上「吸血」两个字再说。"],
+		["boss", "那可不行，真正的鬼就在你眼前呢！"]],
+	 "choices": [
+		{"text": "「让你见识谁才配叫鬼。」", "op": "bomb", "reply": "好！就是要这股劲头！"},
+		{"text": "「……酒里有没有红酒？」", "op": "heal", "reply": "葫芦里只有清酒哦。喏，尝尝！"}]},
 	"ran": {"lines": [
 		["boss", "红魔馆的主人。这里不接待吸血鬼。"],
 		["me", "没有邀请就进不来，是人类编的故事。我想进就进。"],
@@ -755,6 +772,13 @@ const TALKS_BY := {"marisa": {
 	 "choices": [
 		{"text": "「今晚也杀到天亮。」", "op": "bomb", "reply": "天要是会亮就好了。来吧，妹红。"},
 		{"text": "「赢了你就告诉我是谁干的。」", "op": "money", "n": 40, "reply": "可以呀。零花钱也先给你，免得你哭着回去。"}]},
+	"suika": {"lines": [
+		["boss", "喔，不会死的那位！你最适合陪我喝到天亮了。"],
+		["me", "天就是不亮，我才来的。"],
+		["boss", "唔……那可伤脑筋。我还没喝够呢。"]],
+	 "choices": [
+		{"text": "「喝完这壶，就让路。」", "op": "heal", "reply": "一言为定！鬼是不会说谎的！"},
+		{"text": "「烧酒，会着火哦。」", "op": "bomb", "reply": "那才叫好酒！来吧！"}]},
 	"ran": {"lines": [
 		["boss", "藤原妹红。紫大人交代过，对你不必留手。"],
 		["me", "因为留手也没用？"],
@@ -842,6 +866,13 @@ const TALKS_BY := {"marisa": {
 	 "choices": [
 		{"text": "「那这道难题，我来解。」", "op": "bomb", "reply": "五个男人都没解开哦。来试试吧。"},
 		{"text": "「您就是辉夜姬本人？能签名吗？」", "op": "money", "n": 40, "reply": "千年来头一个要签名的。零花钱也拿去。"}]},
+	"suika": {"lines": [
+		["boss", "两个人，却只有一个影子。有意思！"],
+		["me", "有角。真正的角。梅莉，那个葫芦里的酒一直倒不完。"],
+		["boss", "外面的世界，大家都说鬼不存在了吧？"]],
+	 "choices": [
+		{"text": "「现在开始，我可以作证了。」", "op": "bomb", "reply": "哈哈！那就记清楚一点，别漏了！"},
+		{"text": "「请问，可以采访一杯吗？」", "op": "heal", "reply": "爽快！这一杯敬不存在的鬼！"}]},
 	"ran": {"lines": [
 		["boss", "外来人请止步。前面不是人类该看的地方。"],
 		["me", "「不该看的地方」，正是我们的活动内容。"],
@@ -1020,6 +1051,7 @@ const DEFEAT := {
 	"reisen": "波长……被看穿了？怎么可能……",
 	"kaguya": "呵呵，难题全解开了呢。那么，月亮的事——去问问隙间里的那位吧。",
 	"ran": "……紫大人在里面等你。",
+	"suika": "哈哈哈，输了输了！痛快！回去的路上，记得来喝酒啊。",
 	"yukari": "好啦好啦，境界拨回去就是了。真是个不懂风雅的巫女呢。",
 }
 
@@ -1066,6 +1098,14 @@ const TALKS := {
 	 "choices": [
 		{"text": "「我只看子弹。」", "op": "bomb", "reply": "……有意思。那就别眨眼。"},
 		{"text": "「你也没睡好吧？眼睛好红。」", "op": "heal", "reply": "这是天生的！……真是失礼的巫女。"}]},
+	"suika": {"lines": [
+		["boss", "唷，灵梦。这么晚还在干活？来，喝！"],
+		["reimu", "你在别人的缝隙里开宴会？"],
+		["boss", "人是我一点点「萃」过来的。可惜只来了妖怪。"],
+		["reimu", "……所以路上才这么挤啊。"]],
+	 "choices": [
+		{"text": "「散场了，都给我回去。」", "op": "bomb", "reply": "想让鬼散场，得用力气说话！"},
+		{"text": "「就喝一口。」", "op": "heal", "reply": "这才对嘛！喝完再打！"}]},
 	"ran": {"lines": [
 		["boss", "在这里止步吧，博丽的巫女。"],
 		["reimu", "又是式神。你家主人呢？"],

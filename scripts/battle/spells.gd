@@ -797,6 +797,42 @@ static func run(e, id: String, dt: float, b) -> void:
 					jitter([shot(b, P + Vector2.from_angle(a6) * 28.0, a6 + 0.5, 58.0, 6, i % 6)])
 			if every(e, "b", 1.8, dt):
 				jitter(ring(b, P, 72, 34.0, randf() * TAU, 0, 6))
+		"sui0":  # 萃香的热身：甩出去的酒葫芦炸成一圈，中间夹着锁链一样的长串
+			if every(e, "a", 2.3, dt):
+				for i in 3:
+					var gq = shot(b, P, aim(b, P) + (i - 1) * 0.75, 62.0, 1, 3)
+					gq.split = 0.95
+					gq.split_n = 13
+					gq.split_spread = TAU * 12.0 / 13.0
+			if every(e, "b", 1.15, dt):
+				e.tm["z"] = -e.tm.get("z", 1.0)
+				for i in 7:
+					for k in 5:
+						shot(b, P, t * 0.35 * e.tm["z"] + i * TAU / 7.0 + k * 0.05 * e.tm["z"], 44.0 + k * 8.0, 0, 4 if k % 2 else 6)
+		"sui1":  # 「百万鬼夜行」：萃（四面八方聚拢到一点）→ 疏（穿过中心散向全场），小鬼们排队从两边走过
+			if every(e, "a", 2.1, dt):
+				var tw: float = -e.tm.get("tw", 0.32)
+				e.tm["tw"] = tw
+				var off := randf() * TAU
+				for r9 in 3:
+					var n9 := 30 + r9 * 6
+					for i in n9:
+						var a9 := off + r9 * 0.1 + TAU * i / n9
+						var gb = shot(b, P + Vector2.from_angle(a9) * (76.0 + r9 * 20.0), a9 + PI + tw, 47.0 + r9 * 10.0, [2, 0, 5][r9], [3, 4, 0][r9])
+						gb.hold = gb.vel
+						gb.vel = Vector2.ZERO
+						gb.delay = 0.55
+				b.fx.burst(P, Color(1.0, 0.7, 0.4), 24, 110.0)
+				Au.sfx("phase", -12.0)
+			if every(e, "b", 0.55, dt):   # 鬼火的队伍：一排排从左右两侧横着走过
+				var row: int = e.tm.get("row", 0)
+				e.tm["row"] = row + 1
+				var sd := 1.0 if (row / 5) % 2 == 0 else -1.0
+				var y9: float = b.field_h * (0.52 + 0.1 * ((row / 5) % 4))
+				var og = b.bullets.add(Vector2(-6.0 if sd > 0 else G.FIELD_W + 6.0, y9), Vector2(sd * 38.0, 0), 1, 0 if row % 2 else 3)
+				og.w = sd * 0.05
+			if every(e, "c", 1.6, dt):
+				fan(b, P, aim(b, P), 5, 0.7, 82.0, 4, 6)
 		"yuk1":  # 境符「四重结界」：四面八方推来的弹墙，每面墙留一个缺口；中心不断放蝴蝶
 			if every(e, "wall", 1.1, dt):
 				var side2: int = e.tm.get("side", 0)

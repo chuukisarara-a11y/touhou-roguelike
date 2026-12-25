@@ -342,6 +342,19 @@ def f_horns(c):
             d.poly(mir([(9.5, 4), (7.8, -4), (9.6, -1.6), (11, 3)], m), dark(c, 0.84))
         d.ell(9.2, -1.4, 1.7, 1.4, RED)
     return f
+def f_suika_horns(d, fr):
+    """萃香：头两侧又长又弯的角，左边系着紫色蝴蝶结，头顶一个小红结"""
+    c = (206, 164, 124)
+    for m in (1, -1):
+        d.poly(mir([(15, 9), (8, 8), (3, 3), (1.6, -7), (5.4, -1), (10, 3), (17, 5)], m), c); d.poly(mir([(8, 8), (3, 3), (1.6, -7), (3.6, 0), (9, 5.6)], m), dark(c, 0.82))
+        for (x0, y0, x1, y1) in ((10.6, 8, 12, 4), (6.4, 6.4, 8.6, 2), (3.6, 2.6, 6, -0.4)): d.line(mir([(x0, y0), (x1, y1)], m), dark(c, 0.7), 0.7)
+    d.poly([(7, 4.6), (2, 1.4), (1.4, 7.4)], (150, 90, 200)); d.poly([(7, 4.6), (12, 1.4), (12.4, 7.4)], (150, 90, 200)); d.ell(7, 4.6, 1.4, 1.4, (200, 150, 240))
+    d.poly([(24, 3.4), (17.4, -0.6), (17, 6.4)], RED); d.poly([(24, 3.4), (30.6, -0.6), (31, 6.4)], RED); d.ell(24, 3.4, 1.7, 1.7, dark(RED, 0.75))
+def f_gourd(d, fr):
+    """腰间的伊吹瓢和锁链"""
+    c = (150, 84, 170)
+    for i in range(5): d.ell(33 + i * 1.7, 44 + i * 0.7, 1.1, 0.9, (190, 196, 210))
+    d.ell(42, 52, 5.2, 5.4, c); d.ell(42, 44.4, 3.4, 3.4, c); d.ell(40.4, 50, 1.6, 2, light(c, 0.4)); d.rect(41, 39.6, 43, 41.8, (224, 190, 120)); d.line([(38.8, 47.4), (45.2, 47.4)], RED, 1.3)
 def f_feather_ears(c):
     def f(d, fr):
         for m in (1, -1):
@@ -453,12 +466,13 @@ SPECS = {
     "kogasa": dict(hair=(126, 202, 226), dress=(126, 196, 226), top=(236, 246, 252), sleeve=(236, 246, 252), eye=(210, 70, 84), back=[f_umbrella], mid=[f_collar((126, 196, 226))], style="bob", bangs=2, shoe=(150, 100, 80)),
     "komachi": dict(hair=(226, 92, 82), dress=(80, 116, 176), top=(80, 116, 176), sleeve=WHITE, eye=(206, 60, 70), back=[f_scythe, f_twin((226, 92, 82))], mid=[f_collar(WHITE), f_sash((226, 200, 130))], bangs=1, shoe=(130, 90, 70)),
     "aya": dict(hair=(58, 52, 66), dress=(54, 50, 64), top=WHITE, sleeve=WHITE, eye=(200, 60, 60), back=[f_batwings((60, 54, 72))], mid=[f_collar(WHITE), f_tie((54, 50, 64))], front=[f_tokin], style="bob", bangs=2, shoe=(190, 60, 60)),
+    "suika": dict(hair=(240, 156, 78), dress=(116, 74, 164), top=(250, 248, 244), sleeve=SKIN, trim=(222, 80, 96), eye=(196, 70, 60), mid=[f_collar(RED), f_sash((222, 60, 70)), f_gourd], front=[f_suika_horns], style="verylong", bangs=2, shoe=(110, 66, 56)),
     "sunny": dict(hair=(252, 198, 104), dress=RED, eye=(70, 130, 206), back=[f_wings((255, 242, 206)), f_twin((252, 198, 104))], mid=[f_collar(WHITE)]),
     "luna": dict(hair=(252, 238, 160), dress=WHITE, trim=(200, 200, 220), eye=(200, 70, 70), back=[f_wings((232, 232, 255))], mid=[f_collar((60, 54, 70))], front=[f_bow((60, 54, 70))], style="long", bangs=2),
     "starf": dict(hair=(70, 60, 92), dress=BLUE, eye=(130, 96, 70), back=[f_wings((214, 228, 255))], mid=[f_collar(WHITE)], front=[f_bow(BLUE)], style="long", bangs=3),
 }
 ANIM = {"fairy", "fairy_red", "bigfairy", "daiyousei", "cirno", "maid", "bamboo"}
-PORTRAITS = ["reimu", "rumia", "daiyousei", "cirno", "nitori", "rinnosuke", "meiling", "patchouli", "tewi", "reisen", "sakuya", "kaguya", "ran", "yukari", "marisa", "alice", "remilia", "flandre", "koakuma", "mokou", "keine", "mystia", "chen", "youmu", "yuyuko", "renko", "merry", "sumireko", "sanae", "kogasa", "komachi", "aya"]
+PORTRAITS = ["reimu", "rumia", "daiyousei", "cirno", "nitori", "rinnosuke", "meiling", "patchouli", "tewi", "reisen", "sakuya", "kaguya", "ran", "yukari", "marisa", "alice", "remilia", "flandre", "koakuma", "mokou", "keine", "mystia", "chen", "youmu", "yuyuko", "renko", "merry", "sumireko", "sanae", "kogasa", "komachi", "aya", "suika"]
 
 def char_img(name, k, frame=0):
     return draw_char(SPECS[name], k, frame)
