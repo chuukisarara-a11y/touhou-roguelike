@@ -34,7 +34,7 @@
 - 签名：`/home/claude/tools/release.keystore`（别名 `touhourogue`）。**不在公开仓库里**，用户手里有一份；
   工作区被重置的话要让用户重新传上来，否则新包无法覆盖安装旧包。
 - 打包：`tools/build.sh Android` → `build/touhou-yakou.apk`，复制成 `东方夜行符-vX.Y.apk` 发给用户。
-- 每次发版要改三处：`export_presets.cfg` 的 `version/code`、`version/name`，`scripts/screens/title.gd` 里的版本号。
+- 每次发版要改三处：`export_presets.cfg` 的 `version/code`、`version/name`，`scripts/core/game.gd` 里的 `VER`。
 
 ## 3. 测试
 改完代码先跑：`godot --headless --path . --import 2>&1 | grep -E "Parse|SCRIPT"`

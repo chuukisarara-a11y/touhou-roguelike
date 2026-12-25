@@ -54,6 +54,12 @@ func _hist(sc: UI.Scroll) -> void:
 	var hist: Array = G.meta.get("hist", [])
 	var l := UI.label(sc.content, "通关 %d 次 / 出发 %d 次　最近 %d 局" % [G.meta.wins, G.meta.runs, hist.size()], 0, 10, Color(0.75, 0.72, 0.95))
 	var y := 16.0
+	if not G.meta.get("log", []).is_empty():   # 每场战斗的详细记录，复制出来方便反馈难度
+		var cb := UI.label(sc.content, "点这里复制最近 %d 场战斗的详细记录" % G.meta.log.size(), y + 4, 10, Color(0.7, 0.95, 1.0), 6, G.FIELD_W - 12)
+		sc.add_tap(Rect2(6, y, G.FIELD_W - 12, 20), func():
+			DisplayServer.clipboard_set("东方夜行符 %s　屏幕高 %d\n%s" % [G.VER, G.field_h(), "\n".join(G.meta.log)])
+			UI.put(cb, "已复制，粘贴发给开发者就行"))
+		y += 22.0
 	if hist.is_empty():
 		UI.label(sc.content, "打完一局之后，这里会记下角色、构筑和结果。", y + 10, 12, Color(0.6, 0.6, 0.75), 10)
 	for h in hist:

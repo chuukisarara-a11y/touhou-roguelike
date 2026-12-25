@@ -1,5 +1,5 @@
 extends Node
-## 开发用：每章每种战斗用一套合理的构筑打几秒，截图看画面（--playshots --char=reimu [--kit]）→ /tmp/ps_<角色>_<章>_<类型>.png
+## 开发用：每章每种战斗用一套合理的构筑打几秒，截图看画面（--playshots --char=reimu [--ch=章] [--kit]）→ /tmp/ps_<角色>_<章>_<类型>.png
 const SETS := [["amulet", "needle"], ["yinyang", "laser", "star"], ["knife", "ice", "pillar"], ["moon", "rift", "bat", "fire"]]
 func _ready() -> void:
 	var ch := "reimu"
@@ -9,7 +9,7 @@ func _ready() -> void:
 	G.bot = true
 	G.dev_god = true
 	await get_tree().create_timer(0.5).timeout
-	for c in [1, 2, 3, 4]:
+	for c in ([1, 2, 3, 4] if OS.get_cmdline_user_args().size() < 3 else [int(OS.get_cmdline_user_args()[2].trim_prefix("--ch="))]):
 		for kd in ["battle", "elite", "boss"]:
 			seed(c * 10 + 3)
 			G.new_run(ch, 0, 1 if OS.get_cmdline_user_args().has("--kit") else 0)

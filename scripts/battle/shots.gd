@@ -295,14 +295,15 @@ func nearest(pos: Vector2, enemies: Array):
 func _draw() -> void:
 	var battle = get_parent()
 	var p: Player = battle.player
+	var vis: float = G.meta.settings.get("shot", 7) / 10.0   # 设置里的「己方子弹」浓淡，免得跟敌弹混在一起
 	if battle.state != "lost":   # 镭射类射线
 		for bm in p.beams:
 			var o: Vector2 = (p.position + bm[0]) if bm.size() > 5 and bm[5] else bm[0]
 			var e: Vector2 = o + Vector2.from_angle(bm[1]) * (bm[6] if bm.size() > 6 else 420.0)
 			var bw: float = bm[2]
 			var c: Color = bm[4]
-			draw_line(o, e, Color(c.r * 0.5, c.g * 0.85, 1.0, 0.45), bw + 2.0)
-			draw_line(o, e, Color(c, 0.85), maxf(bw - 2.0, 1.0))
+			draw_line(o, e, Color(c.r * 0.5, c.g * 0.85, 1.0, 0.45 * vis), bw + 2.0)
+			draw_line(o, e, Color(c, 0.85 * vis), maxf(bw - 2.0, 1.0))
 	for z in zones:
 		if z[2] > 0.0:
 			draw_rect(Rect2(z[0] - z[1], 0, z[1] * 2, battle.field_h), Color(1, 0.8, 0.4, 0.12))
@@ -378,9 +379,10 @@ func _draw() -> void:
 	var gt := G.tex("gap")
 	for g in gaps:
 		draw_texture(gt, (g[0] - gt.get_size() / 2.0), Color(1, 1, 1, minf(1.0, g[1] * 4.0)))
+	var col := Color(1, 1, 1, vis)
 	for s in list:
 		var t: Texture2D = G.tex(s.kind)
 		var sz := t.get_size()
 		draw_set_transform(s.pos, (s.vel.angle() + PI / 2.0) if s.rot else 0.0, Vector2(1.7, 1.7) if s.big else Vector2.ONE)
-		draw_texture(t, -sz / 2.0)
+		draw_texture(t, -sz / 2.0, col)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

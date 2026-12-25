@@ -434,14 +434,14 @@ static func tutorial(parent: Node, page := 0, done := Callable()) -> void:
 				done.call(), 20.0)
 
 ## 「◀ 数值 ▶」式的调节行
-static func stepper(ov: Overlay, label: String, get_v: Callable, set_v: Callable, lo: int, hi: int) -> void:
+static func stepper(ov: Overlay, label: String, get_v: Callable, set_v: Callable, lo: int, hi: int, fmt := "%s") -> void:
 	var row := Control.new()
 	row.position = Vector2(0, ov.y)
 	row.size = Vector2(G.FIELD_W, 24)
 	ov.panel.add_child(row)
 	var l := UI.label(row, "", 4, 12, Color(0.92, 0.92, 1.0), 14, 100)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	var refresh := func(): l.text = "%s　%s" % [label, str(get_v.call())]
+	var refresh := func(): l.text = "%s　%s" % [label, fmt % str(get_v.call())]
 	refresh.call()
 	UI.button(row, "◀", 0, func():
 		set_v.call(clampi(get_v.call() - 1, lo, hi)); refresh.call(), 22.0, false, {}, G.FIELD_W - 80, 32)
@@ -460,6 +460,8 @@ static func open_settings(parent: Node) -> Overlay:
 		st.sfx = v; Au.apply_volume(); Au.sfx("coin"), 0, 10)
 	stepper(ov, "手指灵敏度", func(): return int(st.get("touch", 10)), func(v):
 		st["touch"] = v, 5, 20)
+	stepper(ov, "己方子弹浓淡", func(): return int(st.get("shot", 7)), func(v):
+		st["shot"] = v, 2, 10)
 	var onoff := func(k): return "开" if st.get(k, true) else "关"
 	var box := []   # lambda 按值捕获局部变量，用数组装按钮以便回调里改文字
 	box.append(ov.add_button("画面震动：" + onoff.call("shake"), func():
@@ -471,8 +473,10 @@ static func open_settings(parent: Node) -> Overlay:
 	var side := func(): return "符卡按钮：" + ("左边" if st.get("left", false) else "右边")
 	box.append(ov.add_button(side.call(), func():
 		st["left"] = not st.get("left", false); UI.set_text(box[3], side.call())))
-	ov.add_button("导出存档码（复制）", func(): _export_save(ov))
-	ov.add_button("导入存档码（粘贴）", func(): _import_save(ov))
+	var hw := (G.FIELD_W - 20.0) / 2.0
+	UI.button(ov.panel, "导出存档码", ov.y, func(): _export_save(ov), 24.0, false, {}, 8.0, hw)
+	UI.button(ov.panel, "导入存档码", ov.y, func(): _import_save(ov), 24.0, false, {}, 12.0 + hw, hw)
+	ov.y += 28.0
 	ov.add_button("返回", func():
 		G.save_meta(); ov.close())
 	return ov

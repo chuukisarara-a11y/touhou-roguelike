@@ -424,7 +424,7 @@ func _draw() -> void:
 		if e.mech == "gap" and e.mphase == 2:
 			c.a = clampf(e.tm.sink / 0.5, 0.0, 1.0)
 		if e.flash > 0.0:
-			c = Color(4, 4, 4)
+			c = Color(1.5, 1.45, 1.45) if e.is_boss else Color(2.4, 2.4, 2.4)   # 一直被打的时候也要看得清是谁
 		elif e.burn_t > 0.0:
 			c = Color(1.6, 1.0, 0.7)
 		elif e.frozen_t > 0.0:

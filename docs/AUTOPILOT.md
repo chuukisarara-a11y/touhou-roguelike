@@ -55,7 +55,7 @@
 ## 4. 存档规则（重要）
 - 每完成 2～3 项，或每过约 40 分钟：跑一局机器人确认没坏 → `git commit` → `git push`。
 - 每次 push 前在 `docs/AUTOPILOT_LOG.md` 追加：时间、做了什么、验证结果、下一步打算、需要用户确认的设计疑问。
-- 每次任务结束前：改版本号（`export_presets.cfg` 的 version/code +1、version/name +0.01，`title.gd` 里的版本号），
+- 每次任务结束前：改版本号（`export_presets.cfg` 的 version/code +1、version/name +0.01，`game.gd` 里的 `VER`），
   打 APK（`tools/build.sh Android`），复制成 `东方夜行符-vX.YZ.apk` 用 SendUserFile 发出，最后再 push 一次。
 - 打不出包（比如没有钥匙）也照样 push 代码，并在日志里写明。
 

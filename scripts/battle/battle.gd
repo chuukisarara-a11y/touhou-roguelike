@@ -39,6 +39,7 @@ var slowmo_active := false
 var graze_combo := 0
 var combo_t := 0.0
 var grazes := 0
+var wall_layer: Node2D   # 御柱、注连绳
 var bombs := 0         # 这一场放了几次符卡、收取了几张、最高连击、一次符卡最多抹掉几发（委托用）
 var caps := 0
 var top_combo := 0
@@ -99,6 +100,9 @@ var david := []         # 大卫之星：[中心, 起始角, 剩余次数, 间�
 var _bot_v := Vector2.ZERO
 var _bot_cd := 0.0
 var _phase_log := []
+var _rec := []          # 试玩记录：每张符卡 [名字, 秒数, 被弹]
+var _rec_t := 0.0
+var _rec_h := 0
 var _prac_clean := false  # 练习的这张符卡是不是无伤、没放符卡、没超时
 
 func setup(arg: Dictionary) -> void:
@@ -140,6 +144,8 @@ func _ready() -> void:
 	spell_bg = SpellBg.new(); spell_bg.battle = self; add_child(spell_bg)
 	bg.mode = G.chap(G.run.chapter).bg
 	weather = WeatherLayer.new(); add_child(weather); weather.setup(self)
+	wall_layer = Node2D.new(); add_child(wall_layer)
+	wall_layer.draw.connect(func(): fams.draw_walls(wall_layer))
 	enemies = EnemyLayer.new(); add_child(enemies)
 	items = ItemLayer.new(); add_child(items)
 	shots = ShotLayer.new(); add_child(shots)
@@ -170,7 +176,7 @@ func _ready() -> void:
 	if G.run.has("rush"):   # 连战里拿到的奖励比走地图少，对手的体力也相应降低
 		hp_mult *= [0.85, 0.78, 0.72, 0.65][G.run.chapter - 1]
 	waves = [[{"t": 0.0, "boss": boss_override}]] if boss_override != "" else Waves.build(G.run.chapter, G.run.floor, kind)
-	set_meta("hp_mult", hp_mult)
+	set_meta("hp_mult", hp_mult * G.tune("hp"))
 	if G.weather != "":
 		banner = "天气「%s」" % Db.WEATHER[G.weather][0]
 		banner_t = 2.4
@@ -281,7 +287,7 @@ func _process(real_dt: float) -> void:
 	enemies.tick(dt, self)
 	shots.tick(dt, self)
 	bullet_slow_t -= dt
-	bullets.tick(dt * (0.35 if bullet_slow_t > 0.0 else 1.0), self)
+	bullets.tick(dt * (0.35 if bullet_slow_t > 0.0 else 1.0) * G.tune("spd"), self)
 	items.tick(dt, self)
 	fx.tick(dt)
 	banner_t -= real_dt
@@ -298,6 +304,7 @@ func _process(real_dt: float) -> void:
 				return
 			_merge_stats()
 			if not G.bot:
+				_play_log()
 				G.meta.kills += kills
 				if G.meta.kills >= 1000:
 					G.ach("kills1000")
@@ -311,6 +318,31 @@ func _process(real_dt: float) -> void:
 				G.main.battle_done({"kind": kind, "no_hit": hits == 0, "hits": hits, "earned": earned})
 			else:
 				G.main.game_over()
+
+func _rec_phase(nm: String) -> void:
+	_rec.append([nm if nm != "" else "通常", G.battle_t - _rec_t, hits - _rec_h])
+	_rec_t = G.battle_t
+	_rec_h = hits
+
+## 试玩记录：每场战斗一行，留最近 80 场（图鉴的战绩页可以整个复制出来）
+func _play_log() -> void:
+	var run: Dictionary = G.run
+	if boss != null and state == "lost":
+		_rec_phase("倒在 " + boss.phase_name())
+	var s := "%s %s%s%s %s 第%d层 %s %s %d秒 被弹%d 擦弹%d 符卡%d 剩%d心" % [
+		G.today().substr(5), G.cdef().short, "乙" if run.get("kit", 0) == 1 else "", (" 异变%d" % G.asc()) if G.asc() > 0 else "",
+		"连战" if run.has("rush") else "第%d章" % run.chapter, run.floor, "战斗" if boss == null else boss.def.name,
+		"胜" if state == "won" else "败", int(G.battle_t), hits, grazes, bombs, maxi(0, run.hearts)]
+	if G.weather != "":
+		s += " 天气" + Db.WEATHER[G.weather][0]
+	if G.tune("spd") != 1.0 or G.tune("hp") != 1.0:
+		s += " 弹速%d%% 体力%d%%" % [roundi(G.tune("spd") * 100), roundi(G.tune("hp") * 100)]
+	if not _rec.is_empty():
+		s += "\n  " + "，".join(_rec.map(func(r): return "%s %d秒 中%d" % [r[0], int(r[1]), r[2]]))
+	s += "\n  " + "、".join(run.weapons.map(func(w): return "%s%d" % [Db.WEAPONS[w.id].name, w.lv]))
+	var lg: Array = G.meta.get("log", [])
+	lg.push_front(s)
+	G.meta["log"] = lg.slice(0, 80)
 
 ## 把这一场的伤害来源、被弹、擦弹记进整局统计（结算页用）
 func _merge_stats() -> void:
@@ -330,7 +362,7 @@ func pause() -> void:
 	get_tree().paused = true
 	move_finger = -1
 	if not G.practice.is_empty():
-		var pv := UI.Overlay.new("练习暂停", 166.0)
+		var pv := UI.Overlay.new("练习暂停", 166.0 + (28.0 if G.meta.dev else 0.0))
 		add_child(pv)
 		_paused_ov = pv
 		pv.add_button("继续", unpause, 28.0)
@@ -338,6 +370,8 @@ func pause() -> void:
 			get_tree().paused = false
 			G.main.start_practice(G.practice.boss, G.practice.phase, G.practice.char))
 		pv.add_button("设置", func(): UI.open_settings(pv))
+		if G.meta.dev:
+			pv.add_button("试玩调参", func(): Dev.tune(pv))
 		pv.add_button("结束练习", func():
 			get_tree().paused = false
 			G.main.goto("codex"))
@@ -346,12 +380,14 @@ func pause() -> void:
 	var wt: String = "" if wid == "" else "天气「%s」：%s" % [Db.WEATHER[wid][0], Db.WEATHER[wid][1]]
 	var q: Dictionary = G.run.get("quest", {})
 	var qt := "" if q.is_empty() else "委托：%s（%s）" % [Quest.cond(q.id, q.need), Quest.progress()]
-	var ov := UI.Overlay.new("暂停", 178.0 + (UI.text_h(qt, G.FIELD_W - 24.0) + 6.0 if qt != "" else 0.0) + (UI.text_h(wt, G.FIELD_W - 24.0) + 6.0 if wid != "" else 0.0))
+	var ov := UI.Overlay.new("暂停", 178.0 + (28.0 if G.meta.dev else 0.0) + (UI.text_h(qt, G.FIELD_W - 24.0) + 6.0 if qt != "" else 0.0) + (UI.text_h(wt, G.FIELD_W - 24.0) + 6.0 if wid != "" else 0.0))
 	add_child(ov)
 	_paused_ov = ov
 	ov.add_button("继续", unpause, 28.0)
 	ov.add_button("查看行囊", func(): Bag.open(ov))
 	ov.add_button("设置", func(): UI.open_settings(ov))
+	if G.meta.dev:
+		ov.add_button("试玩调参", func(): Dev.tune(ov))
 	ov.add_button("保存并退出", func():
 		get_tree().paused = false
 		G.main.goto("title"))
@@ -972,6 +1008,7 @@ func on_enemy_killed(e) -> void:
 	if e.burn_t > 0.0 and G.has_fam("fire") and (not e.fire_chain or G.has("fr_phoenix")):
 		fams.fire_burst(e.pos)
 	if e.is_boss:
+		_rec_phase(e.phases[e.phase_i].name)
 		_spell_result(e.phases[e.phase_i])
 		var aid: String = "boss_" + e.def.get("ach", e.kind.trim_suffix("_b"))
 		if kind == "boss":
@@ -994,6 +1031,7 @@ func on_enemy_killed(e) -> void:
 func on_boss_phase(e) -> void:
 	if G.bot:
 		_phase_log.append("%.0f" % (_bt - (_phase_log.reduce(func(a, x): return a + float(x), 0.0) if not _phase_log.is_empty() else 0.0)))
+	_rec_phase(e.phases[e.phase_i - 1].name)
 	_spell_result(e.phases[e.phase_i - 1])
 	hud.cutin("p_" + e.def.tex.trim_prefix("c_"))
 	Au.sfx("phase")

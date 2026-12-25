@@ -182,6 +182,7 @@ func tick(dt: float) -> void:
 	_tick_fire(dt)
 	slash.tick(dt, play)
 	queue_redraw()
+	b.wall_layer.queue_redraw()
 
 # ---------------------------------------------------------------- 阴阳玉
 func _orb_specs() -> Array:
@@ -839,6 +840,27 @@ func moon_eye(pos: Vector2) -> void:
 	b.fx.burst(pos, Color(1, 0.4, 0.5), 8, 30.0)
 
 # ---------------------------------------------------------------- 绘制
+## 御柱和注连绳画在敌人下面一层（由 battle 的 wall_layer 调用），不会把 Boss 整个盖住
+func draw_walls(ci: Node2D) -> void:
+	for w in walls:
+		var r: Rect2 = w.rect
+		var a2: float = clampf(w.life / 0.4, 0.0, 1.0)
+		match w.kind:
+			"pillar":
+				ci.draw_rect(r, Color(0.62, 0.38, 0.2, 0.85 * a2))
+				ci.draw_rect(Rect2(r.position.x, r.position.y + 8, r.size.x, 3), Color(0.95, 0.9, 0.75, 0.9 * a2))
+				ci.draw_rect(Rect2(r.position.x + 1, r.position.y, 2, r.size.y), Color(0.85, 0.6, 0.35, 0.8 * a2))
+			"beam":
+				ci.draw_rect(r, Color(0.62, 0.38, 0.2, 0.85 * a2))
+				ci.draw_rect(Rect2(r.position.x + r.size.x / 2 - 2, r.position.y, 4, r.size.y), Color(0.95, 0.9, 0.75, 0.9 * a2))
+			"rope":
+				ci.draw_rect(Rect2(r.position.x - 3, r.position.y - 10, 5, 16), Color(0.62, 0.38, 0.2, 0.9 * a2))
+				ci.draw_rect(Rect2(r.end.x - 2, r.position.y - 10, 5, 16), Color(0.62, 0.38, 0.2, 0.9 * a2))
+				ci.draw_line(Vector2(r.position.x, r.position.y + 2), Vector2(r.end.x, r.position.y + 2), Color(0.95, 0.9, 0.75, a2), 2.0)
+				for k in 4:
+					var x: float = r.position.x + r.size.x * (k + 1) / 5.0
+					ci.draw_rect(Rect2(x - 1, r.position.y + 3, 3, 6), Color(1, 1, 1, 0.9 * a2))
+
 func _draw() -> void:
 	var yt := G.tex("yinyang")
 	for o in orbs:
@@ -851,24 +873,6 @@ func _draw() -> void:
 		var sz2 := yt.get_size() * 3.0
 		draw_texture_rect(yt, Rect2(c - sz2 / 2.0, sz2), false, Color(1, 1, 1, 0.9))
 		draw_arc(b.player.position, 58.0, 0, TAU, 40, Color(1, 0.7, 0.7, 0.5), 2.0)
-	for w in walls:
-		var r: Rect2 = w.rect
-		var a2: float = clampf(w.life / 0.4, 0.0, 1.0)
-		match w.kind:
-			"pillar":
-				draw_rect(r, Color(0.62, 0.38, 0.2, 0.85 * a2))
-				draw_rect(Rect2(r.position.x, r.position.y + 8, r.size.x, 3), Color(0.95, 0.9, 0.75, 0.9 * a2))
-				draw_rect(Rect2(r.position.x + 1, r.position.y, 2, r.size.y), Color(0.85, 0.6, 0.35, 0.8 * a2))
-			"beam":
-				draw_rect(r, Color(0.62, 0.38, 0.2, 0.85 * a2))
-				draw_rect(Rect2(r.position.x + r.size.x / 2 - 2, r.position.y, 4, r.size.y), Color(0.95, 0.9, 0.75, 0.9 * a2))
-			"rope":
-				draw_rect(Rect2(r.position.x - 3, r.position.y - 10, 5, 16), Color(0.62, 0.38, 0.2, 0.9 * a2))
-				draw_rect(Rect2(r.end.x - 2, r.position.y - 10, 5, 16), Color(0.62, 0.38, 0.2, 0.9 * a2))
-				draw_line(Vector2(r.position.x, r.position.y + 2), Vector2(r.end.x, r.position.y + 2), Color(0.95, 0.9, 0.75, a2), 2.0)
-				for k in 4:
-					var x: float = r.position.x + r.size.x * (k + 1) / 5.0
-					draw_rect(Rect2(x - 1, r.position.y + 3, 3, 6), Color(1, 1, 1, 0.9 * a2))
 	for pt in patches:   # 火鸟的燃烧路线
 		var a3: float = clampf(pt[1] / 0.5, 0.0, 1.0)
 		draw_circle(pt[0], 5.0 + sin(t * 20.0 + pt[0].x) * 1.2, Color(1, 0.45, 0.15, 0.45 * a3))

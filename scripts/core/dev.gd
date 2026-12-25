@@ -17,20 +17,31 @@ static func open(parent: Node) -> void:
 		var ks := Db.CHARS.keys()
 		G.meta["dev_char"] = ks[(ks.find(G.meta.get("dev_char", "reimu")) + 1) % ks.size()]
 		UI.set_text(cb[0], "试玩角色：" + Db.CHARS[G.meta.dev_char].name)))
-	ov.add_button("解锁全部角色", func():
+	UI.button(ov.panel, "解锁全部角色", ov.y, func():
 		for k in Db.CHARS: G.meta.chars[k] = true
-		G.save_meta(); Au.sfx("win"))
+		G.save_meta(); Au.sfx("win"), 24.0, false, {}, 8.0, 90.0)
+	UI.button(ov.panel, "解锁全部立绘", ov.y, func():
+		for id in UI.GALLERY: G.meta.seen[id] = true
+		G.save_meta(); Au.sfx("win"), 24.0, false, {}, 102.0, 90.0)
+	ov.y += 28.0
+	ov.add_button("试玩调参 ▶", func(): tune(ov))
 	ov.add_button("直接打 Boss / 精英 ▶", func(): ov.close(); _pick_boss(parent))
 	var box := []
 	box.append(ov.add_button("无敌：" + ("开" if G.dev_god else "关"), func():
 		G.dev_god = not G.dev_god; UI.set_text(box[0], "无敌：" + ("开" if G.dev_god else "关"))))
 	ov.add_button("素材一览（图片、音效、音乐）", func(): ov.close(); G.main.goto("assets"))
-	ov.add_button("解锁全部立绘", func():
-		for id in UI.GALLERY: G.meta.seen[id] = true
-		G.save_meta(); Au.sfx("win"))
 	ov.add_button("关闭开发者模式", func():
 		G.meta.dev = false; G.save_meta(); ov.close(); G.main.goto("title"))
 	ov.add_button("返回", func(): ov.close())
+
+## 觉得太难或太简单时，先在这里试出合适的数值（只在开发者模式下生效；暂停菜单里也能打开）
+static func tune(parent: Node) -> void:
+	var ov := UI.Overlay.new("试玩调参", 158.0)
+	parent.add_child(ov)
+	UI.stepper(ov, "敌弹速度", func(): return int(G.meta.get("dev_spd", 10)), func(v): G.meta["dev_spd"] = v, 5, 15, "%s0%%")
+	UI.stepper(ov, "敌人体力", func(): return int(G.meta.get("dev_hp", 10)), func(v): G.meta["dev_hp"] = v, 3, 20, "%s0%%")
+	ov.add_label("100% 就是正常。弹速马上生效，体力从下一场开始。", Color(0.65, 0.65, 0.8))
+	ov.add_button("好了", func(): G.save_meta(); ov.close())
 
 ## 先选角色路线，再选那条路线上的精英 / Boss（同一个 Boss 在不同路线上的弹幕可能不同）
 static func _pick_boss(parent: Node) -> void:

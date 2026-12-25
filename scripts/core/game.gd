@@ -4,6 +4,7 @@ extends Node
 const FIELD_W := 200.0
 const MAX_WEAPONS := 4
 const TEX_SCALE := 2
+const VER := "v0.41"
 # 难度系数（v0.4：整体压力约 +50%）
 const DIFF_SPEED := 1.25    # 敌弹速度
 const DIFF_RATE := 1.3      # 敌人射击频率
@@ -212,6 +213,10 @@ func clear_run() -> void:
 		DirAccess.remove_absolute(RUN_PATH)
 
 # ---------- 本局状态 ----------
+
+## 开发者菜单里的试玩调参：spd 敌弹速度、hp 敌人体力（1.0 = 正常）
+func tune(k: String) -> float:
+	return meta.get("dev_" + k, 10) / 10.0 if meta.dev and not bot else 1.0
 
 func new_run(ch := "reimu", asc_lv := 0, kit := 0) -> void:
 	var cd: Dictionary = Db.CHARS[ch]
