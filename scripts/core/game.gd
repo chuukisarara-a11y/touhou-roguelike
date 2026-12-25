@@ -213,12 +213,13 @@ func clear_run() -> void:
 
 # ---------- 本局状态 ----------
 
-func new_run(ch := "reimu", asc_lv := 0) -> void:
+func new_run(ch := "reimu", asc_lv := 0, kit := 0) -> void:
 	var cd: Dictionary = Db.CHARS[ch]
+	var st: String = cd.kit.start if kit == 1 else cd.start
 	var hp: int = cd.hearts - (1 if asc_lv >= 3 else 0)
 	run = {
-		"char": ch, "asc": asc_lv, "hearts": hp, "max_hearts": hp, "money": 0, "bomb": 0.0 if asc_lv >= 10 else 1.0,
-		"weapons": [{"id": cd.start, "lv": 1, "cd": 0.0}], "relics": [],
+		"char": ch, "kit": kit, "asc": asc_lv, "hearts": hp, "max_hearts": hp, "money": 0, "bomb": 0.0 if asc_lv >= 10 else 1.0,
+		"weapons": [{"id": st, "lv": 1, "cd": 0.0}], "relics": [],
 		"chapter": 1, "floor": 0, "pos": -1, "map": [],
 		"kills": 0, "battles": 0, "revived": false, "tea_kills": 0, "onigiri": 0,
 		"chapter_first": true,
@@ -227,7 +228,7 @@ func new_run(ch := "reimu", asc_lv := 0) -> void:
 		"grazes_ch": 0, "seen_ev": [], "skills": [], "max_skills": 6,
 	}
 	run.map = MapGen.generate(1)
-	codex(cd.start)
+	codex(st)
 
 # ---------- 每日异变 ----------
 func today() -> String:
@@ -322,7 +323,15 @@ func chap(n: int) -> Dictionary:
 ## 这张秘符当前角色能不能用
 func skill_ok(id: String) -> bool:
 	var d: Dictionary = Db.SKILLS[id]
-	return not d.has("chars") or d.chars.has(run.char)
+	return (not d.has("chars") or d.chars.has(run.char)) and d.get("kit", run.get("kit", 0)) == run.get("kit", 0)
+
+## 这一局的符卡名、初始攻符（第二套装备覆盖第一套）
+func kit_def() -> Dictionary:
+	return cdef().kit if run.get("kit", 0) == 1 else cdef()
+
+## 第二套装备：用这个角色通关一次后解锁
+func kit_open(ch: String) -> bool:
+	return meta.asc.get(ch, 0) > 0 or meta.dev
 
 func unlock_char(id: String) -> bool:
 	if meta.chars.get(id, false):

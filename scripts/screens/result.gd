@@ -60,7 +60,7 @@ func _history() -> void:
 		ws.append([w.id, w.lv])
 	var hist: Array = G.meta.get("hist", [])
 	hist.push_front({
-		"date": G.today(), "char": run.char, "asc": G.asc(), "daily": run.has("daily"),
+		"date": G.today(), "char": run.char, "kit": run.get("kit", 0), "asc": G.asc(), "daily": run.has("daily"),
 		"score": G.daily_score(win, true_end), "weapons": ws, "skills": run.skills.duplicate(), "relics": run.relics.size(),
 		"kills": run.kills, "hits": run.get("stats", {}).get("hits", 0), "time": run.get("stats", {}).get("time", 0.0),
 	})

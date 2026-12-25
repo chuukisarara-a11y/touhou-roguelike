@@ -106,4 +106,4 @@ func bot_step() -> void:
 		if a.begins_with("--rules="):   # 测试每日异变的规则：--rules=d_money,d_fast
 			G.main.start_run(ch, 0, {"date": G.today(), "char": ch, "rules": Array(a.substr(8).split(","))})
 			return
-	G.main.start_run(ch, asc_lv)
+	G.main.start_run(ch, asc_lv, {}, 1 if OS.get_cmdline_user_args().has("--kit") else 0)   # --kit：第二套装备

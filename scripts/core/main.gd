@@ -132,10 +132,10 @@ func _pick_bgm(name: String, arg: Dictionary) -> void:
 		_:
 			Au.bgm("map")
 
-func start_run(ch := "reimu", asc_lv := 0, daily := {}) -> void:
+func start_run(ch := "reimu", asc_lv := 0, daily := {}, kit := 0) -> void:
 	G.clear_run()
 	if daily.is_empty():
-		G.new_run(ch, asc_lv)
+		G.new_run(ch, asc_lv, kit)
 	else:
 		G.new_daily(daily)
 	G.meta["last_char"] = ch   # 标题画面显示上次用的角色

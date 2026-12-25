@@ -1,12 +1,15 @@
 extends Node2D
 ## 角色选择：每个角色的立绘、特点和开场白；没解锁的显示解锁条件。
 
+var _sc: UI.Scroll
+
 func _ready() -> void:
 	var h := G.field_h()
 	UI.backdrop(self)
 	UI.label(self, "选择角色", 8, 12, Color(1, 0.85, 0.55))
 	var sc := UI.Scroll.new(Vector2(0, 28), Vector2(G.FIELD_W, h - 28 - 34))
 	add_child(sc)
+	_sc = sc
 	var y := _daily(sc)
 	for id in Db.CHARS:
 		var cid: String = id
@@ -32,12 +35,18 @@ func _ready() -> void:
 		if open:
 			var tl := UI.label(sc.content, d.title, y + 22, 10, Color(0.75, 0.72, 0.95), 72, 118)
 			tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-			var tx := UI.label(sc.content, d.traits, y + 36, 10, Color(0.9, 0.9, 1.0), 72, 118)
+			var tx := UI.label(sc.content, (d.kit if _kit(cid) == 1 else d).traits, y + 36, 10, Color(0.9, 0.9, 1.0), 72, 118)
 			tx.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 			yy = maxf(yy, y + 36 + tx.size.y + 4)
 			var il := UI.label(sc.content, d.intro, yy, 10, Color(0.7, 0.7, 0.85), 12, G.FIELD_W - 24)
 			il.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 			yy += il.size.y + 4
+			var kr := Rect2(6, yy - 2, 124, 20)   # 第二套装备
+			var ko := G.kit_open(cid)
+			var kl := UI.label(sc.content, "装备%s ▶ 更换" % ["甲", "乙"][_kit(cid)] if ko else "通关一次解锁第二套装备", yy + 4, 10, Color(0.7, 0.95, 1.0) if ko else Color(0.55, 0.55, 0.7), 12, 124)
+			kl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			if ko:
+				sc.add_tap(kr, func(): _swap_kit(cid))
 			var go := ColorRect.new()
 			go.color = Color(0.5, 0.25, 0.4)
 			go.position = Vector2(G.FIELD_W - 62, yy)
@@ -48,11 +57,12 @@ func _ready() -> void:
 			yy += 26
 			var top_asc: int = G.meta.asc.get(cid, 0)
 			if top_asc > 0:   # 通关过才有异变等级可选
+				yy += 22
 				var al := UI.label(sc.content, "异变等级 %d ▶ 更换" % _asc(cid), yy - 22, 10, Color(1, 0.6, 0.6), 12, 120)
 				al.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 				sc.add_tap(Rect2(6, yy - 26, 124, 24), func(): _pick_asc(cid))
-				sc.add_tap(Rect2(G.FIELD_W - 66, yy - 28, 60, 26), func(): _go(cid))
-				sc.add_tap(Rect2(6, y, G.FIELD_W - 12, yy - y - 28), func(): _go(cid))
+				sc.add_tap(Rect2(G.FIELD_W - 66, yy - 50, 60, 48), func(): _go(cid))
+				sc.add_tap(Rect2(6, y, G.FIELD_W - 12, yy - y - 50), func(): _go(cid))
 			else:
 				sc.add_tap(Rect2(6, y, G.FIELD_W - 12, yy - y), func(): _go(cid))
 		else:
@@ -99,14 +109,27 @@ func _ask_daily(info: Dictionary) -> void:
 func _asc(cid: String) -> int:
 	return mini(G.meta.get("asc_pick", {}).get(cid, 0), G.meta.asc.get(cid, 0))   # 记住上次选的等级
 
+## 选了哪套装备（0 甲 1 乙），记住上次的选择
+func _kit(cid: String) -> int:
+	return G.meta.get("kit_pick", {}).get(cid, 0) if G.kit_open(cid) else 0
+
+func _swap_kit(cid: String) -> void:
+	if not G.meta.has("kit_pick"):
+		G.meta["kit_pick"] = {}
+	G.meta.kit_pick[cid] = 1 - _kit(cid)
+	G.save_meta()
+	var at := _sc.content.position.y
+	G.main.goto("chars")
+	G.main.screen._sc.content.position.y = at   # 留在原来的滚动位置
+
 ## 出发；第一次玩先看一遍游戏说明
 func _go(cid: String) -> void:
 	if not G.meta.tut:
 		G.meta.tut = true
 		G.save_meta()
-		UI.tutorial(self, 0, func(): G.main.start_run(cid, _asc(cid)))
+		UI.tutorial(self, 0, func(): G.main.start_run(cid, _asc(cid), {}, _kit(cid)))
 	else:
-		G.main.start_run(cid, _asc(cid))
+		G.main.start_run(cid, _asc(cid), {}, _kit(cid))
 
 func _pick_asc(cid: String) -> void:
 	var top_asc: int = G.meta.asc.get(cid, 0)

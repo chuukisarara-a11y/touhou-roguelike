@@ -44,6 +44,7 @@ var afterglow_t := 0.0
 var counter_cd := 0.0
 var phase_clean := true
 var defeat_line := ""
+var bomb_b: BombB        # 第二套装备的符卡
 var spark_t := 0.0      # 极限火花剩余秒数
 var spark_w := 0.0
 var spark_dps := 0.0
@@ -128,6 +129,7 @@ func _ready() -> void:
 	enemies = EnemyLayer.new(); add_child(enemies)
 	items = ItemLayer.new(); add_child(items)
 	shots = ShotLayer.new(); add_child(shots)
+	bomb_b = BombB.new(); add_child(bomb_b); bomb_b.setup(self)
 	player = Player.new(); add_child(player)
 	fams = FamSys.new(); add_child(fams); fams.setup(self)
 	player.position = Vector2(G.FIELD_W / 2, field_h - 70)
@@ -235,6 +237,7 @@ func _process(real_dt: float) -> void:
 	fams.tick(dt)
 	if spark_t > 0.0:
 		_tick_spark(dt)
+	bomb_b.tick(dt)
 	if cross_t > 0.0:
 		_tick_cross(dt)
 	if G.run.char == "reimu":
@@ -1142,7 +1145,10 @@ func use_bomb() -> void:
 		bullet_slow_t = 3.0
 	if G.has("afterglow"):
 		afterglow_t = 4.0
-	if G.run.char == "marisa":
+	var kb: bool = G.run.get("kit", 0) == 1
+	if kb:   # 第二套装备的符卡
+		bomb_b.start(k, G.dmg_mult() * (1.4 if G.has("bomb_big") else 1.0) * db_power)
+	elif G.run.char == "marisa":
 		var fin := 1.5 if G.has("m_final") else 1.0
 		var plus := G.has("m_spark_plus")
 		spark_t = [0.0, 2.0, 3.0, 4.2][k] * (1.6 if plus else 1.0) * fin
@@ -1169,7 +1175,7 @@ func use_bomb() -> void:
 				tx = clampf(alive[randi() % alive.size()].pos.x + randf_range(-8, 8), 15.0, G.FIELD_W - 15.0)
 			trains.append([tx, field_h + 10.0 if up else -10.0, 0.05 + i * 0.35, 400.0 * G.dmg_mult() * (1.4 if G.has("bomb_big") else 1.0) * db_power, -430.0 if up else 430.0, {}])
 	fams.on_bomb(k)
-	var orbs: int = [0, 8, 14, 22][k] if G.run.char == "reimu" else 0
+	var orbs: int = [0, 8, 14, 22][k] if G.run.char == "reimu" and not kb else 0
 	G.after_t = 5.0
 	var dmg: float = [0.0, 60.0, 75.0, 90.0][k] * G.dmg_mult() * (1.4 if G.has("bomb_big") else 1.0) * db_power
 	if G.has("bomb_shock"):
@@ -1196,7 +1202,7 @@ func use_bomb() -> void:
 	fx.burst(player.position, Color(1, 0.5, 0.6), 20 + 15 * k, 40.0 + 25.0 * k)
 	shake = 0.15 + 0.1 * k
 	G.buzz(25 + 15 * k)
-	banner = G.cdef().bombs[k]
+	banner = G.kit_def().bombs[k]
 	banner_t = 1.0 + 0.3 * k
 
 func bot_step() -> void:

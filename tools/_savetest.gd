@@ -7,7 +7,7 @@ func run() -> void:
 	var n := 0
 	for ch in Db.CHARS:
 		for sc in [["map", {}], ["battle", {"kind": "battle"}], ["battle", {"kind": "boss", "boss": Db.CHARS[ch].route.get(1, Db.CHAPTERS[1]).boss}], ["talk", {"boss": Db.CHARS[ch].route.get(1, Db.CHAPTERS[1]).boss, "kind": "boss"}], ["rest", {}], ["shop", {}], ["event", {}]]:
-			G.new_run(ch, 3)
+			G.new_run(ch, 3, 1 if n % 4 >= 2 else 0)   # 一半用第二套装备
 			if n % 2 == 1:   # 一半的存档是每日异变
 				G.new_daily({"date": G.today(), "char": ch, "rules": ["d_charge", "d_norest"]})
 				G.run["omikuji"] = [100, 2]

@@ -21,10 +21,11 @@ func _ready() -> void:
 	for id in Db.SKILLS.keys() + Db.RELICS.keys():
 		var d: Dictionary = Db.SKILLS.get(id, Db.RELICS.get(id, {}))
 		var ch: String = d.get("chars", ["reimu"])[0]
-		var ws := [Db.CHARS[ch].start]
+		var kit: int = d.get("kit", 0)
+		var ws := [Db.CHARS[ch].kit.start if kit == 1 else Db.CHARS[ch].start]
 		for w in fams.get(d.get("fam", ""), []):
 			if not ws.has(w) and ws.size() < 4: ws.append(w)
-		jobs.append({"id": id, "ch": ch, "ws": ws})
+		jobs.append({"id": id, "ch": ch, "ws": ws, "kit": kit})
 	for a in OS.get_cmdline_user_args():   # --part=0/3：分几份并行
 		if a.begins_with("--part="):
 			var p := a.trim_prefix("--part=").split("/")
@@ -38,7 +39,7 @@ func _start(j: Dictionary, with_card: bool) -> void:
 	cur = {"j": j, "with": with_card}
 	did = {}
 	seed(7)
-	G.new_run(j.ch)
+	G.new_run(j.ch, 0, j.kit)
 	G.next_chapter()
 	G.run.weapons = []
 	for w in j.ws: G.run.weapons.append({"id": w, "lv": 2, "cd": 0.0})
@@ -55,7 +56,7 @@ func _next() -> void:
 		get_tree().quit()
 		return
 	var j: Dictionary = jobs.pop_front()
-	var key := str([j.ch, j.ws])
+	var key := str([j.ch, j.ws, j.kit])
 	if base.has(key): _start(j, true)
 	else:
 		jobs.push_front(j)
@@ -79,7 +80,7 @@ func _process(dt: float) -> void:
 	if t > DUR:
 		var tot := 0.0
 		for k in b._dmg: tot += b._dmg[k]
-		var key := str([cur.j.ch, cur.j.ws])
+		var key := str([cur.j.ch, cur.j.ws, cur.j.kit])
 		if not warm: warm = true
 		elif not cur.with: base[key] = tot
 		else:

@@ -121,4 +121,11 @@ func _draw() -> void:
 		draw_multiline_string(f, Vector2(10, by2 + 14), battle.defeat_line, HORIZONTAL_ALIGNMENT_LEFT, G.FIELD_W - 20, 12, 3, Color(0.95, 0.95, 1.0), TextServer.BREAK_GRAPHEME_BOUND)
 	if battle.banner_t > 0.0:
 		var c := Color(1, 1, 1, minf(1.0, battle.banner_t))
-		draw_string(f, Vector2(0, battle.field_h * 0.4), battle.banner, HORIZONTAL_ALIGNMENT_CENTER, G.FIELD_W, 24, c)
+		var bt: String = battle.banner
+		var by: float = battle.field_h * 0.4
+		var cut := bt.find("「")
+		if f.get_string_size(bt, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x > G.FIELD_W - 4.0 and cut > 0:   # 一行放不下：种类写在上面一行
+			draw_string(f, Vector2(0, by - 26.0), bt.substr(0, cut), HORIZONTAL_ALIGNMENT_CENTER, G.FIELD_W, 12, c)
+			bt = bt.substr(cut)
+		var fs := 24 if f.get_string_size(bt, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x <= G.FIELD_W else 18
+		draw_string(f, Vector2(0, by), bt, HORIZONTAL_ALIGNMENT_CENTER, G.FIELD_W, fs, c)

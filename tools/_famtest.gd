@@ -15,7 +15,7 @@ func _ready() -> void:
 		if a.begins_with("--w="): ws = Array(a.trim_prefix("--w=").split(","))
 		if a.begins_with("--s="): ss = Array(a.trim_prefix("--s=").split(","))
 		if a.begins_with("--tag="): tag = a.trim_prefix("--tag=")
-	G.new_run(ch)
+	G.new_run(ch, 0, 1 if OS.get_cmdline_user_args().has("--kit") else 0)
 	G.next_chapter()
 	G.run.weapons = []
 	for x in ws:
@@ -26,7 +26,13 @@ func _ready() -> void:
 		G.run.weapons.append(w)
 	G.run.skills = ss
 	G.run.bomb = 2.0
-	G.main.goto("battle", {"kind": "battle"})
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--bomb="):
+			G.run.bomb = float(a.trim_prefix("--bomb="))
+	if OS.get_cmdline_user_args().has("--boss"):   # 打 Boss，开打 2.6 秒后放符卡
+		G.main.goto("battle", {"kind": "boss", "boss": "sakuya"})
+	else:
+		G.main.goto("battle", {"kind": "battle"})
 func _process(dt: float) -> void:
 	t += dt
 	var b = G.main.screen
@@ -34,6 +40,9 @@ func _process(dt: float) -> void:
 		b.fams.yy_cnt = maxi(b.fams.yy_cnt, 0)
 		if t > 2.0 and t < 2.1 and OS.get_cmdline_user_args().has("--skill"):
 			b.fams.yy_cnt = 999; b.fams.rf_hits = 999
+		if t > 2.6 and t < 5.0 and G.run.bomb >= 1.0 and OS.get_cmdline_user_args().has("--boss"):
+			b.use_bomb()
+			b._dmg = {}
 		if t > 1.0 and OS.get_cmdline_user_args().has("--low"):   # 看只剩 1 心的红光
 			G.run.hearts = 1
 		if t > 3.0 and t < 3.05 and OS.get_cmdline_user_args().has("--toggle"):
@@ -46,6 +55,9 @@ func _process(dt: float) -> void:
 	for k in [3.4, 5.5]:
 		if n == [3.4, 5.5].find(k) and t > k:
 			n += 1
-			get_viewport().get_texture().get_image().save_png("/tmp/fam_%s_%d.png" % [tag, n])
-	if t > 5.8:
+			if DisplayServer.get_name() != "headless":
+				get_viewport().get_texture().get_image().save_png("/tmp/fam_%s_%d.png" % [tag, n])
+	if t > (10.0 if OS.get_cmdline_user_args().has("--boss") else 5.8):
+		if OS.get_cmdline_user_args().has("--boss"):   # 符卡伤害对比
+			print("BOMBTEST %s 伤害 %d" % [tag, b._dmg.get("bomb", 0.0)])
 		get_tree().quit()

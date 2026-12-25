@@ -14,7 +14,9 @@ func _ready() -> void:
 	for k in Db.CHARS:
 		G.meta.chars[k] = true
 	G.meta["dev_char"] = ch
-	steps.append([0.5, func(): G.main.goto("chars")])
+	G.meta.asc[ch] = 1   # 看第二套装备
+	G.meta["kit_pick"] = {ch: 1}
+	steps.append([0.5, func(): G.main.goto("chars"); G.main.screen._swap_kit(ch); G.main.screen._swap_kit(ch)])
 	steps.append([0.9, func():
 		var sc = G.main.screen.get_children().filter(func(c): return c is UI.Scroll)[0]
 		sc.content.position.y = -maxf(0.0, sc.content_h - sc.size.y)])

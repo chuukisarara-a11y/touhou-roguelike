@@ -75,6 +75,8 @@ func _hist(sc: UI.Scroll) -> void:
 		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		sc.content.add_child(bg)
 		var who: String = Db.CHARS[h.char].short if Db.CHARS.has(h.char) else "？"
+		if h.get("kit", 0) == 1:
+			who += "·乙"
 		var a := UI.label(sc.content, "%s　%s　%s" % [who, G.daily_text(int(h.score)), mode], y + 3, 12, Color(1, 0.9, 0.6) if win else Color(0.8, 0.8, 0.9), 12, G.FIELD_W - 24)
 		a.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		var b := UI.label(sc.content, sub, y + 18, 10, Color(0.8, 0.8, 0.95), 12, G.FIELD_W - 24)
