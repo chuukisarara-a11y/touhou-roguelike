@@ -304,7 +304,7 @@ func _process(real_dt: float) -> void:
 				G.save_meta()
 			if G.bot:
 				var at = G.main.get_children().filter(func(c): return c.has_method("note"))
-				at[0].note("%s%s hits=%d kills=%d t=%.0fs%s" % [kind, "" if boss == null else ":" + boss.kind, hits, kills, _bt, "" if _phase_log.is_empty() else " " + "/".join(_phase_log)])
+				at[0].note("%s%s hits=%d kills=%d t=%.0fs%s g=%d c=%d s=%d b=%d" % [kind, "" if boss == null else ":" + boss.kind, hits, kills, _bt, "" if _phase_log.is_empty() else " " + "/".join(_phase_log), grazes, top_combo, top_sweep, bombs])
 				at[0].add_dmg(_dmg)
 			if state == "won":
 				Quest.on_battle(self)

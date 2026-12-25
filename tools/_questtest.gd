@@ -56,7 +56,7 @@ func _ready() -> void:
 	for id in Db.QUESTS:
 		hs.append(Quest._who_h(Db.QUESTS[id].ask) + UI.text_h(Quest._info(id, Quest.need(id)), G.FIELD_W - 24.0, 10) + 40.0)
 	hs.sort()
-	print("最高的两份合计 ", hs[-1] + hs[-2] + 58.0)
+	print("最高的两份合计 ", hs[-1] + hs[-2] + 30.0)
 	await wait(4.0)
 	# 截图
 	G.rng.seed = 12

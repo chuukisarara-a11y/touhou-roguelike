@@ -86,7 +86,7 @@ static func on_battle(b) -> void:
 	add("graze", b.grazes)
 	add("kill", b.kills)
 	add("nobomb", 1 if b.kind != "battle" and b.bombs == 0 else 0)
-	add("fast", 1 if b.kind == "battle" and G.battle_t <= 45.0 else 0)
+	add("fast", 1 if b.kind == "battle" and G.battle_t <= 50.0 else 0)
 	add("cap", b.caps)
 	add("bomb", b.bombs)
 	add("wx", 1 if b.kind == "battle" and G.weather != "" else 0)
@@ -176,11 +176,12 @@ static func open(parent: Node, closed: Callable) -> void:
 		ov.y += l.size.y + 6.0
 		ov.add_button("知道了", func(): ov.close())
 		return
-	var hh := 58.0
+	var hh := 30.0
 	for id in run.quest_offer:
 		hh += _who_h(Db.QUESTS[id].ask) + UI.text_h(_info(id, need(id)), w, 10) + 40.0
 	var ov2 := UI.Overlay.new("委托（这一章只能接一份）", hh)
 	parent.add_child(ov2)
+	ov2.add_close()
 	for id in run.quest_offer:
 		var qid: String = id
 		ov2.y += _who(ov2.panel, ov2.y, qid, Db.QUESTS[qid].ask)
@@ -193,7 +194,6 @@ static func open(parent: Node, closed: Callable) -> void:
 			ov2.close()
 			closed.call())
 		ov2.y += 6.0
-	ov2.add_button("再想想", func(): ov2.close())
 
 ## 领谢礼的界面，关掉之后调用 closed
 static func show_claim(parent: Node, closed: Callable) -> void:

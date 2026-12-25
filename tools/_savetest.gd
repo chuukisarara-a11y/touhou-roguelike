@@ -33,5 +33,28 @@ func run() -> void:
 			else:
 				G.main.goto(G.resume.screen, G.resume.arg)
 				await get_tree().create_timer(0.6).timeout
+	for sc2 in [["shop", {}], ["reward", {"kind": "boss", "no_hit": false, "earned": 10}], ["event", {}], ["chest", {}]]:   # 退出重进，出现的东西要和第一次一样
+		for k in 6:
+			G.new_run("reimu")
+			G.run.pos = 0
+			G.main.goto(sc2[0], sc2[1])
+			var a := _seen(sc2[0])
+			G.load_run()
+			G.main.goto(G.resume.screen, G.resume.arg)
+			n += 1
+			if a != _seen(sc2[0]):
+				bad += 1
+				print("重进后不一样 ", sc2[0], " ", a, " / ", _seen(sc2[0]))
+			await get_tree().process_frame
 	print("SAVETEST 共 %d 次，失败 %d 次" % [n, bad])
 	get_tree().quit()
+
+func _seen(name: String) -> String:
+	var s = G.main.screen
+	match name:
+		"shop": return str(s.items.map(func(it): return [it.name, it.price]))
+		"event": return s.ev.title
+	var out := []
+	for l in s.find_children("*", "Label", true, false):
+		out.append(l.text)
+	return "|".join(out)

@@ -19,7 +19,7 @@ def run(job):
 
 jobs = [(c, s) for c in chars for s in range(seed0, seed0 + n)]
 dur = collections.defaultdict(list); hit = collections.defaultdict(list); ph = collections.defaultdict(list)
-pats = collections.defaultdict(lambda: [0.0, 0]); share = collections.defaultdict(list); lv3 = collections.Counter(); money = []; tot_hits = collections.defaultdict(list); errs = collections.Counter(); bad = []
+pats = collections.defaultdict(lambda: [0.0, 0]); share = collections.defaultdict(list); lv3 = collections.Counter(); money = []; tot_hits = collections.defaultdict(list); errs = collections.Counter(); bad = []; quest = collections.defaultdict(lambda: [0, 0])
 with ThreadPoolExecutor(4) as ex:
     for ch, seed, out in ex.map(run, jobs):
         for m in re.findall(r"SCRIPT ERROR: (.*)\n\s*at: (.*)", out):
@@ -32,6 +32,8 @@ with ThreadPoolExecutor(4) as ex:
             bad.append((ch, seed, a[1] if a else out[-300:]))
         if not a:
             continue
+        for q, done in re.findall(r"委托(\w+)(:ok)?", a[1]):   # 委托：接了几次、完成几次
+            quest[q][1 if done else 0] += 1
         chap = 1; h = 0
         for part in a[1].split(";"):
             m = re.search(r"(battle|elite|boss)(?::(\w+))? hits=(\d+) kills=\d+ t=(\d+)s ?([\d/]*)", part)
@@ -58,6 +60,7 @@ for k in sorted(dur, key=lambda x: (x[0], not x[1].startswith("道中"), x[1])):
     print("%-7s %-12s 场数%3d  时长 中位%4.0f  最短%3d 最长%3d  被弹均%.1f  %s" % (k[0], k[1], len(v), st.median(v), min(v), max(v), st.mean(hit[k]), " ".join(ph[k][:3])))
 print("每局总被弹:", {k: "%.1f" % st.mean(v) for k, v in tot_hits.items()}, " 剩钱中位:", st.median(money) if money else "-")
 print("伤害占比（出现局数, 平均占比）:", "  ".join("%s(%d,%.0f%%)" % (k, len(v), st.mean(v)) for k, v in sorted(share.items(), key=lambda x: -st.mean(x[1]))))
+print("委托完成/接下:", "  ".join("%s %d/%d" % (k, v[1], v[0]) for k, v in sorted(quest.items())))
 if "--pats" in extra:   # 每张符卡每 30 秒被弹几次（机器人），从难到易
     print("符卡难度:", "  ".join("%s %.1f(%.0fs)" % (k, 30 * v[1] / max(v[0], 1), v[0]) for k, v in sorted(pats.items(), key=lambda x: -x[1][1] / max(x[1][0], 1))))
 if "--mortal" in extra:
