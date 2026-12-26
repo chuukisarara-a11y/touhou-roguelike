@@ -136,10 +136,24 @@ func _cards(sc: UI.Scroll, groups: Array) -> void:
 func _mobs(sc: UI.Scroll) -> void:
 	var seen: Dictionary = G.meta.get("mobs", {})
 	UI.label(sc.content, "打倒过 %d / %d 种　点一下看介绍" % [MobDex.found(), MobDex.total()], 0, 10, Color(0.75, 0.72, 0.95))
-	var y := 18.0
-	for g in MobDex.GROUPS:
+	var y := _dex_groups(sc, 18.0, MobDex.GROUPS, func(m): return seen.has(m[0]), 38.0, 5,
+		func(m): _mob_detail(m[1], m[2], m[0], "打倒过 %d 只" % int(seen[m[0]])), "还没打倒过。出没的地方：")
+	var foes := 0
+	var met := 0
+	for g in MobDex.FOES:
+		for f in g[1]:
+			foes += 1
+			if MobDex.foe(f)[0]:
+				met += 1
+	UI.label(sc.content, "拦路的强敌　遇到过 %d / %d 位" % [met, foes], y + 4, 10, Color(0.75, 0.72, 0.95))
+	sc.content_h = _dex_groups(sc, y + 22.0, MobDex.FOES, func(f): return MobDex.foe(f)[0], 50.0, 5,
+		func(f): _mob_detail(Db.BOSSES[f[0]].name, f[1], f[0], "收取过 %d / %d 张符卡" % MobDex.foe(f).slice(1)), "还没遇到过。出没的地方：")
+
+## 一组一组的小格子；返回排完后的 y
+func _dex_groups(sc: UI.Scroll, y: float, groups: Array, is_got: Callable, hh: float, per: int, on_tap: Callable, unknown: String) -> float:
+	for g in groups:
 		var ms: Array = g[1]
-		var n: int = ms.filter(func(m): return seen.has(m[0])).size()
+		var n: int = ms.filter(is_got).size()
 		var hl := UI.label(sc.content, g[0], y, 12, Color(1, 0.85, 0.55) if n == ms.size() else Color(0.75, 0.9, 1.0), 10, 130)
 		hl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		var cl := UI.label(sc.content, ("★ " if n == ms.size() else "") + "%d / %d" % [n, ms.size()], y + 1, 10, Color(0.75, 0.72, 0.95), 140, 50)
@@ -147,25 +161,25 @@ func _mobs(sc: UI.Scroll) -> void:
 		y += 17.0
 		for i in ms.size():
 			var m: Array = ms[i]
-			var got: bool = seen.has(m[0])
-			var cx := 8.0 + (i % 5) * 37.4
-			var cy := y + (i / 5) * 38.0
+			var got: bool = is_got.call(m)
+			var cx := 8.0 + (i % per) * 37.4
+			var cy := y + (i / per) * hh
 			var bg := ColorRect.new()
 			bg.color = Color(0.22, 0.16, 0.36, 0.95) if got else Color(0.13, 0.11, 0.22, 0.9)
 			bg.position = Vector2(cx, cy)
-			bg.size = Vector2(34, 35)
+			bg.size = Vector2(34, hh - 3.0)
 			bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			sc.content.add_child(bg)
-			sc.content.add_child(_mob_pic(m[0], Rect2(cx + 3, cy + 3, 28, 29), got))
+			sc.content.add_child(_mob_pic(m[0], Rect2(cx + 2, cy + 2, 30, hh - 7.0), got))
 			if got:
-				sc.add_tap(Rect2(cx, cy, 36, 37), func(): _mob_detail(m, int(seen[m[0]])))
+				sc.add_tap(Rect2(cx, cy, 36, hh - 1.0), on_tap.bind(m))
 			else:
-				sc.add_tap(Rect2(cx, cy, 36, 37), func(): G.main.toast("还没打倒过。出没的地方：" + g[0]))
-		y += ceilf(ms.size() / 5.0) * 38.0 + 6.0
-	sc.content_h = y
+				sc.add_tap(Rect2(cx, cy, 36, hh - 1.0), func(): G.main.toast(unknown + g[0]))
+		y += ceilf(ms.size() / float(per)) * hh + 6.0
+	return y
 
 func _mob_pic(id: String, box: Rect2, got: bool) -> TextureRect:
-	var d: Dictionary = Db.ENEMIES[id]
+	var d: Dictionary = Db.ENEMIES[id] if Db.ENEMIES.has(id) else Db.BOSSES[id]
 	var tn: String = d.tex
 	var anim: bool = d.get("anim", false)
 	if tn.begins_with("@"):   # 借用本章杂鱼外观的，图鉴里用第一章那组
@@ -182,13 +196,13 @@ func _mob_pic(id: String, box: Rect2, got: bool) -> TextureRect:
 	p.modulate = d.get("tint", Color.WHITE) if got else Color(0.03, 0.03, 0.06)
 	return p
 
-func _mob_detail(m: Array, n: int) -> void:
-	var ov := UI.Overlay.new(m[1], 152.0 + UI.text_h(m[2], G.FIELD_W - 24.0))
+func _mob_detail(nm: String, text: String, id: String, note: String) -> void:
+	var ov := UI.Overlay.new(nm, 152.0 + UI.text_h(text, G.FIELD_W - 24.0))
 	add_child(ov)
-	ov.panel.add_child(_mob_pic(m[0], Rect2(G.FIELD_W / 2.0 - 27.0, ov.y, 54, 54), true))
+	ov.panel.add_child(_mob_pic(id, Rect2(G.FIELD_W / 2.0 - 27.0, ov.y, 54, 54), true))
 	ov.y += 60.0
-	ov.add_label(m[2])
-	ov.add_label("打倒过 %d 只" % n, Color(0.75, 0.72, 0.95))
+	ov.add_label(text)
+	ov.add_label(note, Color(0.75, 0.72, 0.95))
 	ov.add_close()
 	ov.add_button("关闭", func(): ov.close(), 26.0)
 

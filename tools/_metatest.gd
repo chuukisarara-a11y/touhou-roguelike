@@ -64,8 +64,8 @@ func _process(dt: float) -> void:
 		23:
 			shot("codex_mob")
 			G.meta.mobs["mortar"] = 12
-			G.main.screen._mob_detail(MobDex.GROUPS[12][1][2], 12)
+			var f: Array = MobDex.FOES[1][1][1]; G.main.screen._mob_detail(Db.BOSSES[f[0]].name, f[1], f[0], "收取过 %d / %d 张符卡" % MobDex.foe(f).slice(1))
 		24: pass
-		25: shot("mob_detail"); G.main.goto("title"); G.main.goto("codex"); get_tree().get_nodes_in_group("overlay"); G.main.screen.get_children().filter(func(c): return c is UI.Scroll)[0].content.position.y = -560.0
+		25: shot("mob_detail"); G.main.goto("title"); G.main.goto("codex"); get_tree().get_nodes_in_group("overlay"); G.main.screen.get_children().filter(func(c): return c is UI.Scroll)[0].content.position.y = -1290.0
 		26: pass
 		27: shot("codex_mob2"); get_tree().quit()

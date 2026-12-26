@@ -130,6 +130,13 @@ func _run() -> void:
 		for m in g[1]:
 			ok(Db.ENEMIES.has(m[0]) and not dex.has(m[0]), "妖怪图鉴里的 %s 存在且不重复" % m[0])
 			dex.append(m[0])
+	var foes := []
+	for g in MobDex.FOES:
+		for f in g[1]:
+			foes += [f[0]] + f.slice(2)
+	for b in Db.BOSSES:
+		ok(foes.count(b) == 1, "妖怪图鉴里的强敌 %s 出现一次" % b)
+	ok(foes.size() == Db.BOSSES.size(), "妖怪图鉴里没有多余的强敌")
 	var chs: Array = Db.CHAPTERS.values()
 	for c in Db.CHARS:
 		chs += Db.CHARS[c].route.values()
