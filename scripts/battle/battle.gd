@@ -140,6 +140,8 @@ func _ready() -> void:
 	if G.has("h_dream") and not G.run.get("dreamed", false):
 		dream_snap = G.run.duplicate(true)
 	slow_budget = slow_max()
+	if G.run.char == "marisa":   # 八卦炉：每场战斗开始时符卡至少有 1 格
+		G.run.bomb = maxf(G.run.bomb, 1.0)
 	if G.has("bomb_start"):
 		add_bomb(0.5)
 	if G.has("l_esp"):

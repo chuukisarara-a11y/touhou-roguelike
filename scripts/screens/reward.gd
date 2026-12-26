@@ -28,6 +28,9 @@ func _ready() -> void:
 	if info.has("unlock"):
 		UI.label(self, "解锁新角色：" + info.unlock, y, 12, Color(1, 0.8, 0.4))
 		y += 18
+	if info.get("vamp", false):
+		UI.label(self, "吸血：回复 1 心", y, 12, Color(1, 0.5, 0.6))
+		y += 18
 	if info.get("shard_miss", false):
 		UI.label(self, "（毫发无伤地战胜强敌，才能得到这里的境界碎片）", y, 12, Color(0.7, 0.6, 0.85), 8)
 		y += 28

@@ -480,12 +480,12 @@ const ENEMIES := {
 ## phases 里带 "lw": n 的是「Last Word」：异变等级 n 以上才会接在最后放出来。
 ## phases 里带 "alt": n 的是候补符卡：每局有一半机会换掉第 n 张（见 enemies.pick_phases）
 const BOSSES := {
-	"alice": {"name": "爱丽丝", "tex": "c_alice", "r": 9.0, "coins": 90, "phases": [
+	"alice": {"name": "爱丽丝", "tex": "c_alice", "r": 9.0, "coins": 90, "ease": 0.9, "phases": [
 		{"name": "咒符「上海人偶」", "hp": 1650.0, "pat": "alice1"},
 		{"name": "战符「小小军势」", "hp": 1800.0, "pat": "alice2", "ease": 0.84},
 		{"name": "诅咒「魔彩光的上海人偶」", "hp": 1900.0, "pat": "alice3"},
-		{"name": "苍符「博爱的法兰西人偶」", "hp": 1800.0, "pat": "alice4", "alt": 1},
-		{"name": "回符「轮回的西藏人偶」", "hp": 1900.0, "pat": "alice5", "alt": 2},
+		{"name": "苍符「博爱的法兰西人偶」", "hp": 1800.0, "pat": "alice4", "ease": 0.88, "alt": 1},
+		{"name": "回符「轮回的西藏人偶」", "hp": 1900.0, "pat": "alice5", "ease": 0.9, "alt": 2},
 		{"name": "「猎奇剧团里的怪人」", "hp": 750.0, "pat": "lwali", "lw": 9}]},
 	"patchouli_b": {"name": "帕秋莉", "tex": "c_patchouli", "r": 9.0, "coins": 100, "phases": [
 		{"name": "火符「火神之光」", "hp": 1850.0, "pat": "patb1", "ease": 0.85},
@@ -499,7 +499,7 @@ const BOSSES := {
 		{"name": "幻象「月神之钟」", "hp": 1020.0, "pat": "saku1", "ease": 0.73},
 		{"name": "奇术「误导」", "hp": 1020.0, "pat": "saku4", "alt": 1},
 		{"name": "幻在「钟表的残骸」", "hp": 1020.0, "pat": "saku5", "alt": 1}]},
-	"sakuya_r": {"name": "十六夜咲夜", "tex": "c_sakuya", "ach": "sakuya", "r": 9.0, "coins": 90, "ease": 0.78, "phases": [
+	"sakuya_r": {"name": "十六夜咲夜", "tex": "c_sakuya", "ach": "sakuya", "r": 9.0, "coins": 90, "ease": 0.71, "phases": [
 		{"name": "奇术「误导」", "hp": 1400.0, "pat": "saku4"},
 		{"name": "幻世「The World」", "hp": 1500.0, "pat": "saku2"},
 		{"name": "幻符「杀人玩偶」", "hp": 1600.0, "pat": "saku3", "ease": 0.77},
@@ -564,7 +564,7 @@ const BOSSES := {
 		{"name": "死神「彼岸归航」", "hp": 820.0, "pat": "kom1"},
 		{"name": "投钱「过夜的钱不留」", "hp": 820.0, "pat": "kom2", "alt": 1},
 		{"name": "古雨「黄泉中有旅途之雨」", "hp": 820.0, "pat": "kom3", "alt": 1}]},
-	"sumireko": {"name": "宇佐见堇子", "tex": "c_sumireko", "r": 9.0, "coins": 90, "phases": [
+	"sumireko": {"name": "宇佐见堇子", "tex": "c_sumireko", "r": 9.0, "coins": 90, "ease": 0.91, "phases": [
 		{"name": "枪符「3D打印枪」", "hp": 1400.0, "pat": "smi1", "ease": 0.56},
 		{"name": "念力「念动力 电波塔」", "hp": 1500.0, "pat": "smi2", "ease": 0.68},
 		{"name": "「幻视吧！异世界的狂气」", "hp": 1600.0, "pat": "smi3", "ease": 0.78},
@@ -595,7 +595,7 @@ const BOSSES := {
 		{"name": "魔符「活体巨大弹宠物」", "hp": 1850.0, "pat": "nar4", "ease": 1.2, "alt": 1},
 		{"name": "地藏「菩萨践踏」", "hp": 1950.0, "pat": "nar5", "alt": 2},
 		{"name": "魔符「慈爱的地藏」", "hp": 750.0, "pat": "lwnar", "lw": 9}]},
-	"yuuka": {"name": "风见幽香", "tex": "c_yuuka", "r": 9.0, "coins": 90, "phases": [
+	"yuuka": {"name": "风见幽香", "tex": "c_yuuka", "r": 9.0, "coins": 90, "ease": 0.91, "phases": [
 		{"name": "花符「幻想乡的开花」", "hp": 1700.0, "pat": "yuu1", "ease": 1.02},
 		{"name": "幻想「花鸟风月、啸风弄月」", "hp": 1850.0, "pat": "yuu2"},
 		{"name": "起源「Master Spark」", "hp": 1950.0, "pat": "yuu3"},
@@ -609,7 +609,7 @@ const BOSSES := {
 		{"name": "飞头「无头骑士之夜」", "hp": 1500.0, "pat": "sek4", "alt": 1},
 		{"name": "眼光「地狱之光」", "hp": 1600.0, "pat": "sek5", "alt": 2},
 		{"name": "飞头「第七个头」", "hp": 750.0, "pat": "lwsek", "ease": 0.79, "lw": 9}]},
-	"yoshika": {"name": "宫古芳香", "tex": "c_yoshika", "r": 9.0, "coins": 90, "phases": [
+	"yoshika": {"name": "宫古芳香", "tex": "c_yoshika", "r": 9.0, "coins": 90, "ease": 0.93, "phases": [
 		{"name": "毒爪「剧毒抹消」", "hp": 1400.0, "pat": "yos1", "ease": 0.78},
 		{"name": "回复「借由欲望的恢复」", "hp": 1500.0, "pat": "yos2", "ease": 1.1},
 		{"name": "欲灵「贪分欲吞噬者」", "hp": 1600.0, "pat": "yos3", "ease": 1.1},
@@ -1032,8 +1032,8 @@ const CHARS := {
 		"end": "境界被拨回了原位，漫长的夜晚终于结束。\n紫打着哈欠缩回了隙间里。",
 		"end_normal": "辉夜认输了，可月亮还是有点不对劲。"},
 	"marisa": {"short": "魔理沙", "name": "雾雨魔理沙", "title": "普通的魔法使", "hearts": 4, "speed": 1.16, "dmg": 1.3, "start": "laser",
-		"traits": "4 心 · 移动快 · 伤害 +30%\n初始：双道魔法镭射（贯穿直线）\n符卡：极限火花（持续的巨型光炮）", "unlock": "用任意角色击败第一章的 Boss",
-		"kit": {"start": "star", "traits": "4 心 · 移动快 · 伤害 +30%\n初始：星屑弹（散开、会反弹）\n符卡：星尘幻想（大星星旋转着飞散）",
+		"traits": "4 心 · 移动快 · 伤害 +30%\n八卦炉：每场战斗开始时符卡至少有 1 格\n初始：双道魔法镭射（贯穿直线）\n符卡：极限火花（持续的巨型光炮）", "unlock": "用任意角色击败第一章的 Boss",
+		"kit": {"start": "star", "traits": "4 心 · 移动快 · 伤害 +30%\n八卦炉：每场战斗开始时符卡至少有 1 格\n初始：星屑弹（散开、会反弹）\n符卡：星尘幻想（大星星旋转着飞散）",
 			"bombs": ["", "魔符「星尘幻想」", "魔符「银河」", "星符「龙陨流星」"]},
 		"bombs": ["", "恋符「极限火花」", "恋心「二重火花」", "魔炮「终极火花」"],
 		"route": {
@@ -1043,8 +1043,8 @@ const CHARS := {
 		"end": "境界拨回去了。魔理沙抱着一摞「借来」的书，在天亮前溜回了森林。",
 		"end_normal": "辉夜的难题解完了，可天还是没亮。好像还有个更大的家伙躲在后面。"},
 	"remilia": {"short": "蕾米莉亚", "name": "蕾米莉亚·斯卡蕾特", "title": "永远鲜红的幼月", "hearts": 4, "speed": 1.1, "dmg": 1.1, "start": "gungnir",
-		"traits": "4 心 · 移动较快 · 蝙蝠系更强\n初始：神枪（贯穿 + 小蝙蝠）\n符卡：不夜城红（十字光柱）", "unlock": "用任意角色击败第三章的 Boss",
-		"kit": {"start": "bat", "traits": "4 心 · 移动较快 · 蝙蝠系更强\n初始：绯红蝙蝠（自动追踪）\n符卡：吸血鬼之夜（敌弹变成蝙蝠）",
+		"traits": "4 心 · 移动较快 · 蝙蝠系更强\n吸血：每打赢一个精英回复 1 心\n初始：神枪（贯穿 + 小蝙蝠）\n符卡：不夜城红（十字光柱）", "unlock": "用任意角色击败第三章的 Boss",
+		"kit": {"start": "bat", "traits": "4 心 · 移动较快 · 蝙蝠系更强\n吸血：每打赢一个精英回复 1 心\n初始：绯红蝙蝠（自动追踪）\n符卡：吸血鬼之夜（敌弹变成蝙蝠）",
 			"bombs": ["", "红蝙蝠「吸血鬼之夜」", "蝙蝠「吸血鬼横扫」", "红魔符「血腥灾厄」"]},
 		"bombs": ["", "红符「不夜城红」", "红魔「绯红恶魔」", "「红色的幻想乡」"],
 		"route": {

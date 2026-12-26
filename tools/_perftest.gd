@@ -17,6 +17,9 @@ var fr := []
 var nb := 0
 var ns := 0
 var ne := 0
+var cards := false
+var to := 9999
+var last_ok := false
 
 func _ready() -> void:
 	G.dev_god = true
@@ -25,16 +28,26 @@ func _ready() -> void:
 		jobs.append([c, "battle", ""])
 	for b in ["yukari", "okina", "yuyuko", "kaguya", "sanae", "flandre", "keine", "mokou_ex", "kaguya_ex", "cirno"]:
 		jobs.append(["reimu", "boss", b])
+	if "--cards" in OS.get_cmdline_user_args():   # 逐张量全部符卡（每张 9 秒），找最费的
+		cards = true
+		jobs = []
+		for id in Db.BOSSES:
+			for i in Db.BOSSES[id].phases.size():
+				jobs.append(["reimu", "boss", id, i])
+		for a in OS.get_cmdline_user_args():   # --from=0 --to=100：分段跑
+			if a.begins_with("--from="): ji = int(a.substr(7)) - 1
+			if a.begins_with("--to="): to = int(a.substr(5))
 	_next()
 
 func _next() -> void:
-	if ji >= 0:
+	if last_ok:
 		fr.sort()
 		var sum := 0.0
 		for x in fr: sum += x
-		print("PERF %-8s %-7s %-8s 平均 %.2f  p95 %.2f  最长 %.2f ms  敌弹最多 %d 自机弹 %d 敌人 %d" % [jobs[ji][0], jobs[ji][1], jobs[ji][2], sum / fr.size(), fr[int(fr.size() * 0.95)], fr[-1], nb, ns, ne])
+		print("PERF %-8s %-7s %-8s 平均 %.2f  p95 %.2f  最长 %.2f ms  敌弹最多 %d 自机弹 %d 敌人 %d %s" % [jobs[ji][0], jobs[ji][1], jobs[ji][2], sum / fr.size(), fr[int(fr.size() * 0.95)], fr[-1], nb, ns, ne, _card()])
+	last_ok = true
 	ji += 1
-	if ji >= jobs.size():
+	if ji >= jobs.size() or (cards and ji >= to):
 		get_tree().quit()
 		return
 	var j: Array = jobs[ji]
@@ -54,8 +67,13 @@ func _next() -> void:
 		b.enemies.list.clear()
 		b.pending = []
 		b.boss = b.enemies.spawn_boss(j[2], 60.0)
+		if cards:
+			b.boss.phases = [Db.BOSSES[j[2]].phases[j[3]].duplicate(true)]
 		b.boss.phase_i = b.boss.phases.size() - 1
 		b.boss.load_phase()
+
+func _card() -> String:
+	return str(Db.BOSSES[jobs[ji][2]].phases[jobs[ji][3]].get("name", "非符 %d" % jobs[ji][3])) if cards else ""
 
 func _process(dt: float) -> void:
 	var now := Time.get_ticks_usec()
@@ -71,6 +89,6 @@ func _process(dt: float) -> void:
 		if b.boss == null:   # 小怪不死，越积越多，量最坏情况
 			for e in b.enemies.list:
 				e.hp = maxf(e.hp, e.max_hp * 0.5)
-	if t > DUR:
+	if t > (9.0 if cards else DUR):
 		last = 0
 		_next()

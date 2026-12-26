@@ -266,9 +266,8 @@ func _draw() -> void:
 		var vk: float = v[3] / 0.25
 		var vs := 16.0 * (1.0 + vk * 1.6)
 		draw_texture_rect_region(_atlas, Rect2(v[0] - Vector2(vs, vs) / 2.0, Vector2(vs, vs)), Rect2(v[2] * 32, v[1] * 32, 32, 32), Color(1, 1, 1, 0.8 * (1.0 - vk)))
+	var turned := false   # 少发几百条「复位」指令：只在真的转过之后才复位
 	for b in list:
-		if b.delay > 0.0 and b.age < b.delay:
-			pass
 		var src := Rect2(b.col * 32, b.shape * 32, 32, 32)
 		var s := 1.0
 		var a := 1.0
@@ -280,15 +279,14 @@ func _draw() -> void:
 		if b.life > 0.0 and b.life - b.age < 1.0:   # 快消失时闪烁
 			a *= 0.45 + 0.55 * absf(sin(b.age * 14.0))
 		var mod := Color(1, 1, 1, a)
-		if b.shape in ROT_SHAPES:
-			draw_set_transform(b.pos, b.face + PI / 2.0, Vector2.ONE)
+		if b.shape == 4 or b.shape in ROT_SHAPES:
+			draw_set_transform(b.pos, b.age * 5.0 if b.shape == 4 else b.face + PI / 2.0, Vector2.ONE)
+			turned = true
 			draw_texture_rect_region(_atlas, rect, src, mod)
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		elif b.shape == 4:
-			draw_set_transform(b.pos, b.age * 5.0, Vector2.ONE)
-			draw_texture_rect_region(_atlas, rect, src, mod)
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		else:
+			if turned:
+				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+				turned = false
 			draw_texture_rect_region(_atlas, Rect2(b.pos + rect.position, rect.size), src, mod)
 
 ## 加法混合的柔光层：画在子弹下面，让弹幕看起来发光

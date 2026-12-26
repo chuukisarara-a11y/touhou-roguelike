@@ -350,6 +350,9 @@ func battle_done(info: Dictionary) -> void:
 	run.battles += 1
 	if info.kind == "boss":   # 章末 Boss 会留下一件自己的东西
 		info["loot"] = Db.LOOT.get(run.rush.list[run.rush.i].id if run.has("rush") else G.chap(run.chapter).boss, "")
+	if run.char == "remilia" and info.kind == "elite" and run.hearts < run.max_hearts:   # 吸血：每打赢一个精英回复 1 心
+		G.heal(1)
+		info["vamp"] = true
 	if G.has("l_box"):
 		G.heal(1)
 	if G.weather == "hisouten" and info.kind == "battle" and info.no_hit and not info.get("skipped", false):
