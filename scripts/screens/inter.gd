@@ -1,5 +1,5 @@
 extends "res://scripts/screens/talk.gd"
-## 幕间：两章之间的一小段对话。arg：ch = 要进入的那一章（13 = 走月都那条路的第三章）；char 不为空 = 从「幕间回顾」来的，看完回去。
+## 幕间：两章之间的一小段对话。arg：ch = 要进入的那一章（11 = 走命莲寺的第一章，12 = 走旧地狱的第二章，13 = 走月都的第三章）；char 不为空 = 从「幕间回顾」来的，看完回去。
 
 var _char := ""
 var _ch := 2
@@ -10,6 +10,8 @@ func setup(arg: Dictionary) -> void:
 	_char = arg.get("char", G.run.get("char", "reimu"))
 	_ch = arg.ch
 	lines = Db.INTER[_char][_ch].lines.duplicate()
+	if not _replay and _ch == 2 and G.run.get("way1", "") == "temple":   # 没去过湖边
+		lines = lines.map(func(l): return [l[0], l[1].replace("湖上的妖精都闹成这样", "寺里的人都睡不着")])
 
 static func key(c: String, ch: int) -> String:
 	return "%s%d" % [c, ch]
@@ -30,6 +32,8 @@ func _right_name() -> String:
 	return Db.INTER[_char][_ch].name
 
 func _bg() -> String:   # 还在上一章的地方
+	if _ch == 11 or (_ch % 10 == 2 and not _replay and G.run.get("way1", "") == "temple"):
+		return "temple"
 	var cd: Dictionary = Db.CHAPTERS[_ch % 10 - 1].duplicate()
 	cd.merge(Db.CHARS[_char].route.get(_ch % 10 - 1, {}), true)
 	return cd.bg

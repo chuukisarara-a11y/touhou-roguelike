@@ -87,6 +87,12 @@ const PAGES := [
 		["orin", "ori1", "追拍一只猫需要几卷胶卷？答案是七卷"],
 		["yuugi", "yug3", "三步必杀，本报记者站在第四步的位置", 0.8],
 		["utsuho", "uts3", "地底日出独家照片，请勿直视本页", 0.8]]},
+	{"name": "寺庙特派", "ch": 1, "way": "temple", "need": 5, "list": [
+		["nazrin", "naz3", "寻物启事：谁在月亮上挂了三只灵摆"],
+		["ichirin", "ich1", "云山先生亲切地挥了挥手，记者飞出两里"],
+		["murasa", "mur3", "幽灵船今日三班，均不靠岸"],
+		["shou", "sho1", "宝塔开光仪式，请自备墨镜"],
+		["byakuren", "bya2", "魔法之蝶展翅，翼展超出本报版面"]]},
 ]
 
 static func key(p: int, i: int) -> String:

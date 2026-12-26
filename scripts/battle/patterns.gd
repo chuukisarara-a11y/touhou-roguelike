@@ -567,6 +567,63 @@ static func enemy_attack(e, b) -> void:
 			for i in 9:
 				b.bullets.add(e.pos + Vector2((i - 4) * 9.0, -16.0 - absi(i - 4) * 1.2), Vector2(0, 50.0), 6, 0)
 			fan(b, e.pos, PI / 2.0, 6, 130.0, 42.0, 0, 6)
+		# 命莲寺的三组
+		"knock":   # 木鱼：笃、笃、笃，一圈比一圈小
+			for k in 3:
+				for bl in Spells.ring(b, e.pos, 6 - k, 44.0, randf() * TAU, 0, 7):
+					Spells.hold(bl, k * 0.3)
+		"lotus":   # 莲花灯：八片花瓣慢慢开
+			for i in 8:
+				var lo = b.bullets.add(e.pos, Vector2.from_angle(TAU * i / 8.0) * (30.0 if i % 2 else 48.0), 2 if i % 2 else 0, 3)
+				lo.w = 0.25
+		"toll":   # 大钟：咚的一声，三层声浪往下走，钟舌朝你甩过来
+			for k in 3:
+				for bl in Spells.fan(b, e.pos, PI / 2.0, 9 - k, 2.97, 58.0 - k * 9.0, 1 if k == 0 else 0, 7 if k else 0):
+					Spells.hold(bl, k * 0.12)
+			aimed(b, e.pos, 1, 0, 72.0, 1, 6)
+		"rosary":   # 念珠：一小串珠子排着队下来
+			for i in 4:
+				var rs = b.bullets.add(e.pos, Vector2(sin(e.pos.x) * 10.0, 62.0), 0, 0 if i == 0 else 4)
+				Spells.hold(rs, i * 0.12)
+		"scoop":   # 长勺：舀起一勺水往前一泼
+			for i in 5:
+				var sc = b.bullets.add(e.pos, Vector2((i - 2) * 15.0, -22.0 - absi(i - 2) * 5.0), 0, 5 if i % 2 else 1)
+				sc.acc = Vector2(0, 54.0)
+				sc.maxs = 74.0
+		"anchorlet":   # 小锚：直直地沉下去，到半路两只爪子往两边翘
+			for i in 3:
+				var an = b.bullets.add(e.pos + Vector2(0, -i * 6.0), Vector2(0, 66.0), 1 if i == 0 else 0, 1)
+			for s40 in [-1.0, 1.0]:
+				var ah = b.bullets.add(e.pos + Vector2(s40 * 5.0, 0), Vector2(s40 * 12.0, 66.0), 2, 6)
+				ah.w = -s40 * 0.55
+		"cargo":   # 宝船：船舱里的宝贝洒了一路，五种颜色
+			for i in 10:
+				var cg = b.bullets.add(e.pos + Vector2((i - 4.5) * 5.0, 6.0), Vector2((i - 4.5) * 9.0, 26.0 + (i * 7) % 5 * 6.0), 1 if i % 4 == 0 else 0, [7, 0, 2, 1, 3][i % 5])
+				cg.acc = Vector2(0, 10.0)
+				cg.maxs = 62.0
+			aimed(b, e.pos, 2, 30, 64.0, 2, 6)
+		"jelly":   # 水母：一伸一缩地往下飘
+			for s41 in [-1.0, 1.0]:
+				var je = b.bullets.add(e.pos + Vector2(s41 * 4.0, 0), Vector2(s41 * 20.0, 48.0), 0, 5)
+				je.w = s41 * 0.6
+		"saucer":   # 飞碟的碎片：先平着飞出去，再拐个直角冲下来
+			for s42 in [-1.0, 1.0]:
+				for i in 2:
+					var sa = b.bullets.add(e.pos, Vector2(s42 * (34.0 + i * 16.0), 4.0), 0, [0, 1, 2][randi() % 3])
+					sa.acc = Vector2(-s42 * 22.0, 40.0)
+					sa.maxs = 76.0
+		"nibble":   # 小老鼠：啃了一口就跑，掉三粒渣
+			for i in 3:
+				var nb = aimed_one(b, e.pos, 70.0 - i * 9.0, 0, 7)
+				nb.vel = nb.vel.rotated((i - 1) * 0.16)
+		"punch":   # 小云山：一只云做的拳头
+			var pa: float = (b.player.position - e.pos).angle()
+			for p43 in SpellsTemple.FIST:
+				var pu = b.bullets.add(e.pos + p43.rotated(pa) * 0.8, Vector2.from_angle(pa) * 78.0, 0 if p43.x < 10.0 else 1, 3)
+				Spells.hold(pu, 0.45)
+			ring(b, e.pos, 10, 38.0, randf() * TAU, 0, 6)
+		"pagodaray":   # 小宝塔：先亮一条细线，再射一道短光
+			b.bullets.laser(e.pos, (b.player.position - e.pos).angle(), 420.0, 5.0, 0.9, 0.35, 7)
 		# 旧地狱的三组
 		"glare":   # 鬼面：两只眼睛各瞪出一串
 			for s30 in [-6.0, 6.0]:

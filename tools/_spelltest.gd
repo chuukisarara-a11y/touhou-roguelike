@@ -52,6 +52,8 @@ func _next() -> void:
 	fps_min = 999
 func _process(dt: float) -> void:
 	t += dt
+	if not OS.get_cmdline_user_args().has("--few"):   # 只画截图前后那几帧；配合 --fixed-fps 60 跑，快好几倍
+		RenderingServer.render_loop_enabled = t > at - 0.12
 	var b = G.main.screen
 	if b == null or not b.has_method("pause") or b.boss == null:
 		return

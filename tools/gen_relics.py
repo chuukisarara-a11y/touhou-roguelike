@@ -1058,6 +1058,36 @@ wwwwrryyrrwwww
 ...gggGg......
 ......Gg......""")
 P["l_lily"][0]["R"] = (226, 80, 130)
+P["l_lotus"] = ({"p": (250, 150, 190), "P": (255, 206, 224), "r": (222, 90, 140), "y": (255, 224, 110), "w": (255, 252, 224), "o": (255, 170, 70), "g": (96, 180, 120), "G": (56, 128, 92)}, """
+......oo......
+.....oyyo.....
+.....oywyo....
+.p...oywyo..p.
+.pp..oywyo.pp.
+pPp..royyr.pPp
+pPPp.rPPPrpPPp
+rpPPprPPPrPPpr
+.rpPPprPrpPpr.
+..rppPprpPpr..
+...rrpprpprr..
+.GGggggggggGG.
+..GGGggggGGG..
+.....GGGG.....""")
+P["l_sutra"] = ({"v": (150, 90, 210), "V": (206, 150, 250), "d": (92, 50, 150), "y": (255, 224, 140), "w": (255, 248, 220), "r": (226, 80, 130), "b": (90, 110, 210), "k": (60, 36, 96)}, """
+.dd........dd.
+dVvd......dVvd
+dVvyyyyyyyyVvd
+dVvwrwbwrwwVvd
+dVvwwwwwwwwVvd
+dVvwbwrwbwwVvd
+dVvwwwwwwwwVvd
+dVvwrwwbwrwVvd
+dVvwwwwwwwwVvd
+dVvwbwrwwbwVvd
+dVvyyyyyyyyVvd
+dVvd......dVvd
+.dd........dd.
+..k........k..""")
 P["l_sake"] = ({"r": (214, 46, 56), "R": (255, 110, 100), "d": (130, 24, 44), "y": (255, 214, 110), "w": (236, 246, 255), "s": (170, 206, 240), "k": (70, 20, 40)}, """
 ..............
 ...ssssssss...

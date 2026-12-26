@@ -34,6 +34,8 @@ func _pick() -> Dictionary:
 	var way: String = run.get("way", "") if Db.WAYS.get(int(run.chapter), {}).has(run.get("way", "")) else ""
 	if way == "under":   # 只在第二章出现的，说的都是原来那条路上的事
 		skip = skip + Db.EVENTS.filter(func(e): return e.get("ch", []) == [2] and not e.has("way")).map(func(e): return e.title)
+	elif way == "temple":   # 同上；娜兹玲在这条路上是对手，不来摆摊
+		skip = skip + ["寻宝的小老鼠"] + Db.EVENTS.filter(func(e): return e.get("ch", []) == [1] and not e.has("way")).map(func(e): return e.title)
 	var here := func(e): return (not e.has("ch") or e.ch.has(run.chapter)) and (not e.has("way") or e.way == way)
 	var pool := Db.EVENTS.filter(func(e): return here.call(e) and not run.seen_ev.has(e.title) and not skip.has(e.title))
 	pool = pool.filter(func(e): return e.get("who", run.char) == run.char)

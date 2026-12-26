@@ -52,6 +52,7 @@ func _ready() -> void:
 			for l in Moon.TALKS[c][b].lines:
 				ok(UI.text_h(l[1], G.FIELD_W - 20.0) <= 62.0, "太长 " + l[1])
 		ok(Moon.TALKS[c].size() == 6, c + " 的对话齐全")
+	await temple()
 	await under()
 	G.new_run("remilia")
 	G.next_chapter()
@@ -69,6 +70,70 @@ func _ready() -> void:
 	await snap("end", 1.8)
 	print("WAYTEST 完成，失败 %d 条" % bad)
 	get_tree().quit()
+
+## 第一章：出发时的岔路口，原来的路和命莲寺
+func temple() -> void:
+	for c in Db.CHARS:
+		for way in ["", "temple"]:
+			G.main.start_run(c)
+			ok(G.main.screen_name == "fork", c + " 出发时有岔路口")
+			G.save_run(G.main.screen_name, {"start": true})   # 在岔路口退出再进来，还是选第一章
+			if c == "reimu" and way == "":
+				await snap("fork_t", 4.5)
+			G.main.screen._go(way)
+			ok(G.main.screen_name in ["map", "inter"], "选完路到地图：" + G.main.screen_name)
+			ok(G.run.chapter == 1 and G.run.way == way and G.run.pos == -1, "%s 第一章走上「%s」" % [c, way])
+			ok(G.run.quest_offer.size() == 2, "委托有两个可选 %s" % str(G.run.quest_offer))
+			var d := G.chap(1)
+			ok((d.bg == "temple") == (way == "temple"), "第一章背景 " + d.bg)
+			var met := {}
+			for i in 40:
+				G.roll_alt()
+				met[G.chap(1).boss] = true
+			ok(met.has("shou") == (way == "temple") and met.has("byakuren") == (way == "temple"), "%s 的 Boss %s" % [way, met])
+			var evs := {}
+			for i in 80:
+				G.run.seen_ev = []
+				G.main.goto("event")
+				evs[G.main.screen.ev.title] = true
+			for e in Db.EVENTS:
+				if e.has("way") and e.way != way:
+					ok(not evs.has(e.title), "%s 不该有 %s" % [way, e.title])
+				if way == "temple" and e.get("ch", []) == [1] and not e.has("way"):
+					ok(not evs.has(e.title), "命莲寺里不该有 " + e.title)
+			if way == "temple":
+				ok(Db.EVENTS.any(func(e): return e.get("way", "") == "temple" and evs.has(e.title)), "命莲寺有自己的事件")
+				ok(not evs.has("寻宝的小老鼠"), "娜兹玲不会同时在摆摊")
+			G.run.pos = G.run.map.size() - 1
+			G.main.node_done()
+			ok(G.main.screen_name == "fork", c + " 从「%s」到第二章的岔路口" % way)
+			G.main.screen._go("")
+			ok(G.run.chapter == 2 and G.chap(2).bg != "temple", "第二章回到原来的路")
+		ok(Temple.TALKS[c].size() == 5, c + " 命莲寺的对话齐全")
+		for b in Temple.TALKS[c]:
+			for l in Temple.TALKS[c][b].lines:
+				ok(UI.text_h(l[1], G.FIELD_W - 20.0) <= 62.0, "太长 " + l[1])
+	var w0: int = G.meta.wins   # 还没通关过：直接出发，没有岔路口
+	var d0: bool = G.meta.dev
+	G.meta.wins = 0
+	G.meta.dev = false
+	G.main.start_run("reimu")
+	ok(G.main.screen_name == "map", "第一次玩不该有岔路口：" + G.main.screen_name)
+	G.meta.wins = w0
+	G.meta.dev = d0
+	G.new_run("remilia")
+	G.run["way"] = "temple"
+	G.main.goto("map")
+	await snap("t_map", 4.5)
+	for e in Db.EVENTS:
+		if e.get("way", "") == "temple" and not e.has("who"):
+			G.main.goto("event", {"id": e.title})
+			await snap("t_ev%d" % Db.EVENTS.find(e))
+	for b in ["nazrin", "ichirin", "murasa", "shou", "byakuren"]:
+		G.main.goto("talk", {"boss": b, "kind": "boss" if b in ["shou", "byakuren"] else "elite"})
+		await snap("t_talk_" + b)
+	G.main.goto("inter", {"ch": 11})
+	await snap("t_inter")
 
 ## 第二章：原来的路和旧地狱
 func under() -> void:

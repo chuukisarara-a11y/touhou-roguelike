@@ -132,6 +132,7 @@ func _ready() -> void:
 	G.combo = 0
 	G.after_t = 0.0
 	G.battle_t = 0.0
+	G.sutra = 0
 	G.moon_on = false
 	G.torch_on = false
 	G.place_on = false
@@ -1437,6 +1438,7 @@ func use_bomb() -> void:
 			afterglow_t = maxf(afterglow_t, 6.0)
 			fx.text(player.position + Vector2(0, -38), "决死结界", Color(1, 0.8, 0.95))
 	G.run.bomb -= k
+	G.sutra += 1
 	phase_clean = false
 	Au.sfx("bomb")
 	player.invuln = maxf(player.invuln, 2.0 + 0.8 * k)

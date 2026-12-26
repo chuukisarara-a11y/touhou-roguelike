@@ -798,6 +798,8 @@ func dmg_mult() -> float:
 		m += 0.15
 	if has("l_flower"):
 		m += 0.03 * mini(10, run.battles - run.get("bloom", run.battles))
+	if has("l_sutra"):   # 魔人经卷
+		m += 0.15 * mini(3, sutra)
 	if has("l_book"):
 		m += 0.04 * run.skills.size()
 	if has("l_cape") and not focus_on:
@@ -858,6 +860,9 @@ func dmg_mult() -> float:
 	if has("puppeteer"):
 		m *= 0.6
 	return m
+
+## 魔人经卷：这场战斗里放过几次符卡
+var sutra := 0
 
 ## 制御棒：存着的整格符卡越多，攻符打得越快
 func nuke_cd() -> float:

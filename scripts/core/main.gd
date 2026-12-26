@@ -212,6 +212,21 @@ func start_run(ch := "reimu", asc_lv := 0, daily := {}, kit := 0) -> void:
 		G.see("merry")
 	G.meta.runs += 1
 	G.save_meta()
+	if daily.is_empty() and G.way_open():   # 第一章也有两条路
+		goto("fork", {"start": true})
+	else:
+		goto("map")
+		chapter_card(1)
+
+## 出发时选好了第一章的路
+func begin() -> void:
+	G.run["way1"] = G.run.get("way", "")
+	G.run["quest_seen"] = []
+	G.roll_alt()   # 换了路，Boss 和委托重新抽
+	Quest.roll()
+	if G.run.way1 == "temple" and load(SCREENS.inter).fresh(11):
+		goto("inter", {"ch": 11})
+		return
 	goto("map")
 	chapter_card(1)
 
@@ -417,6 +432,9 @@ func battle_done(info: Dictionary) -> void:
 		if G.has("elite_hunter"):
 			run.money += 40
 			info.earned += 40
+	if G.has("l_lotus"):   # 聚宝的莲灯
+		run.money += 20
+		info.earned += 20
 	run.chapter_first = false
 	if run.has("bet") and info.has("hits"):   # 天狗的悬赏
 		run.erase("bet")
@@ -452,6 +470,8 @@ func node_done() -> void:
 			G.run["been_under"] = true
 		elif G.run.get("way", "") == "moon" and ch == 3 and G.run.get("been_under", false):
 			G.ach("twoways")
+			if G.run.get("way1", "") == "temple":
+				G.ach("threeways")
 		if ch in [1, 2] and G.way_open():   # 第二、三章各有两条路
 			goto("fork")
 		elif ch < 3 or (ch == 3 and G.run.shards >= 3):
