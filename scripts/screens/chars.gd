@@ -2,7 +2,14 @@ extends Node2D
 ## 角色选择：每个角色的立绘、特点和开场白；没解锁的显示解锁条件。
 
 var _sc: UI.Scroll
+var _back := {}   # 从试炼场回来时的成绩
 static var tab := 0   # 0 角色，1 其他玩法（每日异变、符卡连战、Extra 关）
+
+func setup(arg: Dictionary) -> void:
+	_back = arg
+	if arg.has("trial"):
+		tab = 1
+		G.trial_note(arg.trial, arg.hard, arg.rank)   # 这时已经退出练习状态，成就才算数
 
 func _ready() -> void:
 	var h := G.field_h()
@@ -19,7 +26,9 @@ func _ready() -> void:
 	_sc = sc
 	UI.button(self, "返回", h - 30, func(): G.main.goto("title"), 24.0)
 	if tab == 1:
-		sc.content_h = _extra(sc, _rush(sc, _daily(sc)))
+		sc.content_h = _trials(sc, _extra(sc, _rush(sc, _daily(sc))))
+		if _back.has("trial"):
+			_trial_done.call_deferred()
 		return
 	var y := 0.0
 	var ids := Db.CHARS.keys()   # 上次用的角色排在最前面
@@ -145,6 +154,69 @@ func _extra(sc: UI.Scroll, y: float) -> float:
 	if open:
 		sc.add_tap(Rect2(6, y, G.FIELD_W - 12, hh), func(): _ask_rush(true))
 	return y + hh + 6.0
+
+## 试炼场：八种弹幕试炼随便玩，记最好的牌子
+func _trials(sc: UI.Scroll, y: float) -> float:
+	var bg := ColorRect.new()
+	bg.color = Color(0.1, 0.26, 0.36, 0.95)
+	bg.position = Vector2(6, y)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sc.content.add_child(bg)
+	var a := UI.label(sc.content, "试炼场", y + 5, 12, Color(0.6, 0.92, 1.0), 12, G.FIELD_W - 24)
+	a.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var n: int = Db.TRIALS.keys().filter(func(k): return maxi(_medal(k), _medal(k + "+")) >= 3).size()
+	var l := UI.label(sc.content, "只躲不打的小游戏，每次 %d 秒。地图上也会遇到。\n金牌 %d / %d" % [int(Trial.TIME), n, Db.TRIALS.size()], y + 23, 10, Color(0.88, 0.95, 1), 12, G.FIELD_W - 24)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var hh := 23.0 + l.size.y + 6.0
+	bg.size = Vector2(G.FIELD_W - 12, hh)
+	sc.add_tap(Rect2(6, y, G.FIELD_W - 12, hh), _pick_trial)
+	return y + hh + 6.0
+
+static func _medal(k: String) -> int:
+	return G.meta.get("trials", {}).get(k, 0)
+
+func _pick_trial() -> void:
+	var ov := UI.Overlay.new("试炼场", G.field_h() - 40.0)
+	add_child(ov)
+	var sc := UI.Scroll.new(Vector2(0, ov.y), Vector2(G.FIELD_W, G.field_h() - 40.0 - ov.y - 36.0))
+	ov.panel.add_child(sc)
+	var y := 0.0
+	for k in Db.TRIALS:
+		var id: String = k
+		var d: Dictionary = Db.TRIALS[id]
+		var bg := ColorRect.new()
+		bg.color = Color(0.2, 0.18, 0.34, 0.9)
+		bg.position = Vector2(6, y)
+		bg.size = Vector2(G.FIELD_W - 12, 44)
+		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		sc.content.add_child(bg)
+		var t := UI.label(sc.content, "%s　%s" % [d.name, d.short], y + 4, 12, Color(0.95, 0.95, 1.0), 12, G.FIELD_W - 24)
+		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var g := UI.label(sc.content, {"dodge": "不要被弹", "graze": "尽量擦弹", "collect": "接住%s" % d.get("item", "")}[d.goal], y + 25, 10, Color(0.75, 0.75, 0.9), 12, 70)
+		g.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		for i in 2:
+			var hard := i == 1
+			var m := _medal(id + ("+" if hard else ""))
+			var mt := UI.label(sc.content, ("加难" if hard else "普通") + "\n" + ["—", "铜牌", "银牌", "金牌"][m], y + 5, 12, Color(0.6, 0.6, 0.75) if m == 0 else load("res://scripts/screens/trial.gd").MCOL[m - 1], 108 + i * 42, 40)
+			mt.size.y = 36
+			sc.add_tap(Rect2(106 + i * 42, y, 42, 44), func(): G.main.start_trial(id, hard, G.meta.get("last_char", "reimu")))
+		y += 48.0
+	sc.content_h = y
+	ov.y += sc.size.y + 4.0
+	ov.add_button("返回", func(): ov.close(), 26.0)
+
+## 从试炼场打完回来：报成绩，可以马上再来一次
+func _trial_done() -> void:
+	var d: Dictionary = Db.TRIALS[_back.trial]
+	var txt := "%s　%s\n%s：「%s」" % [["铜牌", "银牌", "金牌"][_back.rank], _back.text, d.short, [d.bad, d.ok, d.win][_back.rank]]
+	var ov := UI.Overlay.new("试炼「%s」%s" % [d.name, "　加难" if _back.hard else ""], 128.0 + UI.text_h(txt, G.FIELD_W - 24.0))
+	add_child(ov)
+	ov.add_label(txt)
+	ov.add_button("再来一次", func(): G.main.start_trial(_back.trial, _back.hard, G.meta.get("last_char", "reimu")), 26.0)
+	ov.add_button("换一种", func():
+		ov.close()
+		_pick_trial(), 26.0)
+	ov.add_button("返回", func(): ov.close(), 26.0)
 
 func _ask_rush(extra := false) -> void:
 	var ids := Db.CHARS.keys().filter(func(c): return G.meta.chars.get(c, false))

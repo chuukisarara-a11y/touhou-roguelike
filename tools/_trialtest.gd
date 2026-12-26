@@ -17,6 +17,7 @@ func _arg(k: String, d: String) -> String:
 
 func _ready() -> void:
 	await wait(0.5)
+	process_mode = PROCESS_MODE_ALWAYS
 	G.new_run(_arg("char", "reimu"))
 	G.run.chapter = int(_arg("ch", "1"))
 	var n := int(_arg("bench", "0"))
@@ -42,6 +43,7 @@ func _ready() -> void:
 		G.main.goto("trial", {"id": id, "hard": false, "rank": 2, "text": "测试"})
 		await wait(0.6)
 		await snap(id + "_3")
+	await _ui()
 	print("TRIALTEST 完成")
 	get_tree().quit()
 
@@ -74,3 +76,17 @@ func _need(id: String, ch: int, hard: bool) -> int:
 	var v := t.need()
 	t.free()
 	return v
+
+## 试炼场的界面
+func _ui() -> void:
+	G.meta["trials"] = {"tr_aya": 3, "tr_aya+": 2, "tr_seija": 1}
+	load("res://scripts/screens/chars.gd").tab = 1
+	G.main.goto("chars"); await wait(0.6)
+	G.main.screen._sc.content.position.y = -120.0
+	await wait(0.2); await snap("ui0")
+	G.main.screen._pick_trial(); await wait(0.5); await snap("ui1")
+	G.main.goto("chars", {"trial": "tr_mystia", "hard": true, "rank": 2, "text": "被弹 0"}); await wait(0.6); await snap("ui2")
+	G.main.start_trial("tr_seija", true, "marisa"); await wait(1.0)
+	G.main.screen.pause(); await RenderingServer.frame_post_draw; await snap("ui3")
+	get_tree().paused = false
+	G.new_run("reimu"); G.main.goto("map"); await wait(0.6); await snap("ui4")

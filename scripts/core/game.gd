@@ -4,7 +4,7 @@ extends Node
 const FIELD_W := 200.0
 const MAX_WEAPONS := 4
 const TEX_SCALE := 2
-const VER := "v0.47"
+const VER := "v0.48"
 # 难度系数（v0.4：整体压力约 +50%）
 const DIFF_SPEED := 1.25    # 敌弹速度
 const DIFF_RATE := 1.3      # 敌人射击频率
@@ -763,6 +763,21 @@ func familiar_dmg() -> float:
 ## 符卡槽：以「格」为单位，默认最多存 2 格
 func bomb_max() -> int:
 	return 2 + (1 if has("stock3") else 0) + (2 if has("overload") else 0)
+
+## 记下弹幕试炼的最好成绩：键是题目，加难的后面带 +，值 1 铜 2 银 3 金
+func trial_note(id: String, hard: bool, rank: int) -> void:
+	if bot:
+		return
+	var best: Dictionary = meta.get_or_add("trials", {})
+	var k := id + ("+" if hard else "")
+	best[k] = maxi(best.get(k, 0), rank + 1)
+	if rank == 2:
+		ach("trial")
+		if hard:
+			ach("trial_hard")
+	if Db.TRIALS.keys().filter(func(x): return maxi(best.get(x, 0), best.get(x + "+", 0)) >= 3).size() >= Db.TRIALS.size():
+		ach("trial_all")
+	save_meta()
 
 ## 符卡伤害的宝具加成
 func bomb_dmg() -> float:

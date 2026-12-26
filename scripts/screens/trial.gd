@@ -28,9 +28,9 @@ static func pick() -> String:
 ## 奖励说明和内容：rank 0 铜、1 银、2 金
 static func ops(rank: int, hard: bool) -> Array:
 	match rank:
-		2: return [["relic", 1], ["upgrade"], ["money", 20]] if hard else [["relic", 0], ["money", 20]]
-		1: return [["upgrade"], ["money", 30]] if hard else [["upgrade"]]
-	return [["money", 20]]
+		2: return [["relic", 1], ["upgrade"]] if hard else [["relic", 0]]
+		1: return [["upgrade"]] if hard else [["money", 40]]
+	return []   # 不管什么牌子，最后都能照常抽一次奖励：试炼占了一场战斗的位置，不抽的话构筑会慢一截
 
 func _ready() -> void:
 	UI.backdrop(self)
@@ -70,10 +70,10 @@ func _ask() -> void:
 		"graze": rule = "%d 秒里尽量擦弹，被弹一次扣 3 次。\n金：%d 次　银：%d 次" % [int(Trial.TIME), t.need(), int(ceilf(t.need() * 0.6))]
 		"collect": rule = "接住掉下来的%s，被弹一次扣 1 个。\n金：%d 个　银：%d 个（共 %d 个）" % [d.item, t.need(), int(ceilf(t.need() * 0.6)), Trial.DROPS]
 	t.free()
-	l = UI.label(self, rule + "\n只能躲，不能攻击和放符卡。被弹不扣心。", y, 10, Color(1, 0.85, 0.55), 5)
+	l = UI.label(self, rule + "\n只躲不打，被弹不扣心。打完照样抽一次奖励。", y, 10, Color(1, 0.85, 0.55), 5)
 	y = maxf(y + l.size.y + 5.0, minf(G.field_h() - 112.0, 224.0))
-	y = _opt("接受\n金：宝具　银：强化攻符", y, func(): _go(id, false))
-	y = _opt("加难：弹幕更密\n金：稀有宝具＋强化　银＋30钱", y, func(): _go(id, true))
+	y = _opt("接受\n金：加一件宝具　银：40 钱", y, func(): _go(id, false))
+	y = _opt("加难：弹幕更密\n金：稀有宝具＋强化　银：强化", y, func(): _go(id, true))
 	_opt("不玩了，继续赶路", y, func(): G.main.node_done())
 
 func _opt(txt: String, y: float, cb: Callable) -> float:
@@ -95,18 +95,11 @@ func _result() -> void:
 	var y := 150.0 + l.size.y + 8.0
 	Au.sfx("win" if r > 0 else "click", -4.0)
 	G.run["trials"] = G.run.get("trials", 0) + 1
-	if r == 2:
-		G.ach("trial")
-		if arg.hard:
-			G.ach("trial_hard")
-		var gold: Dictionary = G.meta.get_or_add("trial_gold", {})
-		gold[arg.id] = true
-		if gold.size() >= Db.TRIALS.size():
-			G.ach("trial_all")
-		G.save_meta()
-	var got := UI.label(self, "\n".join(Ops.apply(ops(r, arg.hard))), y, 12, Color(1, 0.9, 0.55), 10)
+	G.trial_note(arg.id, arg.hard, r)
+	var gl := Ops.apply(ops(r, arg.hard))
+	var got := UI.label(self, "\n".join(gl) if not gl.is_empty() else "去挑一张符札吧。", y, 12, Color(1, 0.9, 0.55), 10)
 	y += got.size.y + 10.0
-	_opt("继续", minf(y, G.field_h() - 34.0), func(): G.main.node_done())
+	_opt("继续", minf(y, G.field_h() - 34.0), func(): G.main.goto("reward", {"kind": "trial", "no_hit": false, "earned": 0, "rush": true}))
 
 func bot_step() -> void:
 	if _choices.size() == 3:

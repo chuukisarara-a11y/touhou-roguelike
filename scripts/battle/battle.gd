@@ -326,6 +326,9 @@ func _process(real_dt: float) -> void:
 		end_t -= real_dt
 		if end_t <= 0.0:
 			set_process(false)
+			if trial != null and G.practice.has("trial"):   # 从「试炼场」来的
+				G.main.goto("chars", {"trial": trial.id, "hard": trial.hard, "rank": trial.rank(), "text": trial.hud_text()})
+				return
 			if not G.practice.is_empty():
 				G.main.goto("codex", {"practice": G.practice, "won": state == "won", "clean": _prac_clean})
 				return
@@ -400,13 +403,16 @@ func pause() -> void:
 		pv.add_button("继续", unpause, 28.0)
 		pv.add_button("重新开始", func():
 			get_tree().paused = false
+			if trial != null:
+				G.main.start_trial(trial.id, trial.hard, G.practice.char)
+				return
 			G.main.start_practice(G.practice.boss, G.practice.phase, G.practice.char))
 		pv.add_button("设置", func(): UI.open_settings(pv))
 		if G.meta.dev:
 			pv.add_button("试玩调参", func(): Dev.tune(pv))
 		pv.add_button("结束练习", func():
 			get_tree().paused = false
-			G.main.goto("codex"))
+			G.main.goto("codex" if trial == null else "chars"))
 		return
 	var wid := "kyokkou" if aurora else G.weather
 	var wt: String = "" if wid == "" else "天气「%s」：%s" % [Db.WEATHER[wid][0], Db.WEATHER[wid][1]]
@@ -473,7 +479,7 @@ func _tick_waves(dt: float) -> void:
 		var s: Dictionary = pending.pop_front()
 		if s.has("boss"):
 			boss = enemies.spawn_boss(s.boss, 1.0, trial.boss_def()) if trial != null else enemies.spawn_boss(s.boss, hp_mult * (G.BOSS_HP_CH[clampi(G.run.chapter - 1, 0, 3)] if kind == "boss" else G.ELITE_HP))
-			if not G.practice.is_empty():
+			if not G.practice.is_empty() and trial == null:
 				boss.phases = [Db.BOSSES[s.boss].phases[G.practice.phase]]
 				boss.load_phase()
 				boss.pause = 1.8

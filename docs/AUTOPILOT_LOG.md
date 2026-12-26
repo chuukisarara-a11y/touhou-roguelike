@@ -81,3 +81,4 @@
 - 构筑平衡、系列共鸣、边玩边学、符卡译名（详见 DECISIONS.md 的 v0.46）。新工具 `python3 tools/cardstat.py [局数] [角色] [--seed0=] [--out=] [--read=]`：跑真人版机器人，算每张卡相对平均的强弱；300 局约 25 分钟，要放后台，最好先把仓库复制一份到 `/tmp` 里跑，免得中途改代码混进去。新测试 `--tiptest` 截教学提示。改符卡名要往 `SPELL_OLD` 加一行，`--savetest` 会检查。
 - 验证：`--logictest` 2273 条、`--savetest` 89 次和其余回归测试都没有失败。打包 v0.46。
 - 战利品、「轻松」难度、选角色分页、按钮和倒数（详见 DECISIONS.md 的 v0.47）。新工具 `--film --char= --ch= --kind=battle/elite/boss --n= --gap= --from= [--human]`：打一场并按间隔截图到 `/tmp/film/`，用来逐帧看弹幕清不清楚、界面挡不挡。`bench.py … --asc=-1` 跑轻松难度。
+- 打包 v0.47。弹幕试炼（详见 DECISIONS.md 的 v0.48）。`--trialtest [--only=tr_aya]` 截图；`godot --headless --fixed-fps 30 --path . -- --trialtest --bench=8 --human` 让机器人每种每章打 8 次，看拿几块牌子（约两分钟）。

@@ -249,6 +249,13 @@ func start_practice(boss_id: String, phase: int, who: String) -> void:
 	var is_boss: bool = Db.BOSSES[boss_id].phases[0].name != ""
 	goto("battle", {"kind": "boss" if is_boss else "elite", "boss": boss_id})
 
+## 试炼场：单独玩一种弹幕试炼，不影响正在进行的那一局
+func start_trial(id: String, hard: bool, who: String) -> void:
+	G.practice = {"trial": id, "hard": hard, "char": who}
+	G.new_run(who)
+	G.run.chapter = 2
+	goto("battle", {"kind": "trial", "trial": id, "hard": hard})
+
 func continue_run() -> void:
 	if G.load_run():
 		goto(G.resume.screen, G.resume.arg)
