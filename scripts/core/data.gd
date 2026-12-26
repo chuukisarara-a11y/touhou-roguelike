@@ -2797,7 +2797,7 @@ const EXTRA2_TALKS := {
 	 "choices": [
 		{"text": "「那就让我们亲眼见识一下！」", "op": "bomb", "reply": "好！回去记得告诉大家，要写得可怕一点！"},
 		{"text": "「我们信。衣服上写着呢。」", "op": "heal", "reply": "……我决定了，这两个孩子我要好好招待。"}]},
-	"youmu": YoumuTxt.EXTRA2,
+	"youmu": YoumuTxt.EXTRA2.hecatia_ex,
 }
 ## 第三个 Extra 关：走过命莲寺、又打败过终章的 Boss 之后开放
 const EXTRA3 := [
@@ -2854,7 +2854,7 @@ const EXTRA3_TALKS := {
 	 "choices": [
 		{"text": "「秘封俱乐部，今晚揭开真相！」", "op": "bomb", "reply": "揭得开就试试！真相可是有刺的！"},
 		{"text": "「能合影吗？不会洗出来的。」", "op": "money", "n": 60, "reply": "不会洗出来那还照什么！……给你钱，去买卷好点的胶卷。"}]},
-	"youmu": YoumuTxt.EXTRA3,
+	"youmu": YoumuTxt.EXTRA3.nue_ex,
 }
 ## Extra 关开打前的对话
 const EXTRA_TALKS := {
@@ -2899,7 +2899,7 @@ const EXTRA_TALKS := {
 	 "choices": [
 		{"text": "「秘封俱乐部，开始活动！」", "op": "bomb", "reply": "名字倒是挺响亮。接好了！"},
 		{"text": "「请问可以采访一下吗？」", "op": "heal", "reply": "……你们胆子真大。先坐下歇口气吧。"}]},
-	"youmu": YoumuTxt.EXTRA,
+	"youmu": YoumuTxt.EXTRA.mokou_ex,
 }
 
 ## 终章对上隐岐奈时的结局

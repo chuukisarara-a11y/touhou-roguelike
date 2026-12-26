@@ -116,7 +116,8 @@ func _cards(sc: UI.Scroll, groups: Array) -> void:
 		var kind: String = g[0]
 		var ids: Array = g[1].keys()
 		var n: int = ids.filter(func(k): return G.meta.codex.get(k, false)).size()
-		UI.label(sc.content, "%s　%d / %d" % [{"weapon": "攻符", "skill": "秘符", "relic": "宝具"}[kind], n, ids.size()], y, 12, Color(0.75, 0.72, 0.95))
+		var tn := "　成对过 %d / %d" % [G.meta.get("twins", {}).size(), Twins.LIST.size()] if kind == "relic" else ""
+		UI.label(sc.content, "%s　%d / %d%s" % [{"weapon": "攻符", "skill": "秘符", "relic": "宝具"}[kind], n, ids.size(), tn], y, 12, Color(0.75, 0.72, 0.95))
 		y += 18.0
 		for i in ids.size():
 			var id: String = ids[i]
