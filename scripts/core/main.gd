@@ -426,7 +426,7 @@ func node_done() -> void:
 		Quest.add("nodes", 1)
 	if node.type == "boss":
 		var ch: int = G.run.chapter
-		if ch == 2 and G.way_open():   # 第三章有两条路
+		if ch in [1, 2] and G.way_open():   # 第二、三章各有两条路
 			goto("fork")
 		elif ch < 3 or (ch == 3 and G.run.shards >= 3):
 			go_next()
@@ -439,6 +439,8 @@ func node_done() -> void:
 func go_next() -> void:
 	G.next_chapter()
 	var key: int = 13 if G.run.chapter == 3 and G.run.get("way", "") == "moon" else G.run.chapter
+	if G.run.chapter == 2 and G.run.get("way", "") == "under":
+		key = 12
 	if load(SCREENS.inter).fresh(key):
 		goto("inter", {"ch": key})
 		return

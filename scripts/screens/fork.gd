@@ -1,21 +1,22 @@
 extends Node2D
-## 岔路口：打完第二章，选第三章走哪条路（run.way）。两边的难度一样，遇到的人和事件不同。
+## 岔路口：打完第一、二章，选下一章走哪条路（run.way）。两边的难度一样，遇到的人和事件不同。
 var _went := false
 
 func _ready() -> void:
 	UI.backdrop(self)
 	UI.status(self)
-	UI.picture(self, "ev_fork", 22)
+	var nx: int = G.run.chapter + 1
+	UI.picture(self, "ev_fork2" if nx == 2 else "ev_fork", 22)
 	UI.label(self, "岔路口", 90, 12, Color(1, 0.85, 0.5))
 	UI.label(self, "月亮还是没有动。往哪边走？", 106, 12, Color(0.9, 0.9, 1.0), 10)
 	var y := 128.0
 	var hh := (G.field_h() - y - 8.0) / 2.0
-	for r in G.routes(3, G.run.char):
+	for r in G.routes(nx, G.run.char):
 		_card(r[0], r[1], y, minf(hh - 4.0, 124.0))
 		y += minf(hh, 128.0)
 
 func _card(way: String, d: Dictionary, y: float, h: float) -> void:
-	var col := Color(0.55, 0.9, 0.65) if way == "" else Color(0.85, 0.8, 1.0)
+	var col := Color(0.55, 0.9, 0.65) if way == "" else Color(1.0, 0.62, 0.5) if way == "under" else Color(0.85, 0.8, 1.0)
 	UI.button(self, "", y, func(): _go(way), h)
 	var bar := ColorRect.new()
 	bar.color = col
@@ -23,8 +24,9 @@ func _card(way: String, d: Dictionary, y: float, h: float) -> void:
 	bar.size = Vector2(2, h)
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bar)
-	UI.label(self, Moon.FORK[way][0], y + 6, 12, col, 14, G.FIELD_W - 28.0)
-	var t := UI.label(self, Moon.FORK[way][1], y + 23, 10, Color(0.88, 0.88, 1.0), 16, G.FIELD_W - 32.0)
+	var f: Array = Under.FORK[way] if G.run.chapter == 1 else Moon.FORK[way]
+	UI.label(self, f[0] if f[0] != "" else d.name.get_slice(" ", 1), y + 6, 12, col, 14, G.FIELD_W - 28.0)
+	var t := UI.label(self, f[1], y + 23, 10, Color(0.88, 0.88, 1.0), 16, G.FIELD_W - 32.0)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	var ids: Array = d.elites + [d.boss, d.boss2]   # 可能遇到的人：见过的露脸，没见过的是剪影
 	var w := (G.FIELD_W - 28.0) / ids.size()
@@ -56,8 +58,9 @@ func _go(way: String) -> void:
 	G.main.go_next()
 
 func bot_step() -> void:
-	var way: String = ["", "moon"][G.rng.randi_range(0, 1)]
-	for a in OS.get_cmdline_user_args():   # 测试：--way=moon / --way=bamboo
+	var ws: Array = G.routes(G.run.chapter + 1, G.run.char).map(func(r): return r[0])
+	var way: String = ws[G.rng.randi_range(0, ws.size() - 1)]
+	for a in OS.get_cmdline_user_args():   # 测试：--way=moon / --way=under / --way=bamboo（都走原来的路）
 		if a.begins_with("--way="):
-			way = "moon" if a == "--way=moon" else ""
+			way = a.trim_prefix("--way=") if ws.has(a.trim_prefix("--way=")) else ""
 	_go(way)

@@ -81,6 +81,12 @@ const PAGES := [
 		["hecatia_ex", "hec3", "请勿对着镜子使用闪光灯（血的教训）", 0.7],
 		["hecatia_ex", "hec4", "地狱的空气质量：不理想", 0.8],
 		["hecatia_ex", "hec7", "三位受访者同时发言，录音完全没法听", 0.62]]},
+	{"name": "地底特派", "ch": 2, "way": "under", "need": 5, "list": [
+		["kisume", "kis1", "桶从天降，记者的相机盖因此报废"],
+		["kutaka", "kut2", "受访者看了记者一眼，又看了一眼", 0.9],
+		["orin", "ori1", "追拍一只猫需要几卷胶卷？答案是七卷"],
+		["yuugi", "yug3", "三步必杀，本报记者站在第四步的位置", 0.8],
+		["utsuho", "uts3", "地底日出独家照片，请勿直视本页", 0.8]]},
 ]
 
 static func key(p: int, i: int) -> String:

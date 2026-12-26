@@ -8,7 +8,7 @@ const HP := 1.25           # 体力倍率（和精英用同一套基数）
 const COINS := 15          # 打倒时额外的钱，乘章数
 
 ## 每一章会来的人；第三章的月都另有一份
-const POOL := {1: ["lily", "shizuha", "minoriko"], 2: ["kyouko", "yamame", "parsee"], 3: ["kokoro", "seiga"], 4: ["raiko", "tenshi", "kokoro"], "moon": ["seiga", "tenshi"]}
+const POOL := {1: ["lily", "shizuha", "minoriko"], 2: ["kyouko", "yamame", "parsee"], 3: ["kokoro", "seiga"], 4: ["raiko", "tenshi", "kokoro"], "moon": ["seiga", "tenshi"], "under": ["yamame", "parsee"]}   # 数字是章，名字是另一条路
 
 ## in：冲出来时说的（对某个角色有专门的一句）；win：被打倒时；bye：时间到了自己走
 const LINES := {
@@ -56,7 +56,8 @@ static func roll() -> String:
 	if G.rng.randf() >= CHANCE:
 		return ""
 	var seen: Array = G.run.get_or_add("mids", [])
-	var key = "moon" if G.run.get("way", "") == "moon" and G.run.chapter == 3 else G.run.chapter
+	var w: String = G.run.get("way", "")
+	var key = w if Db.WAYS.get(int(G.run.chapter), {}).has(w) else int(G.run.chapter)
 	var left: Array = POOL.get(key, []).filter(func(x): return not seen.has(x))
 	if left.is_empty():
 		return ""

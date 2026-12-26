@@ -1,5 +1,5 @@
 extends Node
-## 开发用：第三章的岔路（--waytest）：两条路都走一遍，检查地图、对手、事件、结局，并截图到 /tmp/way_*.png
+## 开发用：第二、三章的岔路（--waytest）：每条路都走一遍，检查地图、对手、事件、结局，并截图到 /tmp/way_*.png
 var bad := 0
 
 func ok(c: bool, s: String) -> void:
@@ -52,6 +52,7 @@ func _ready() -> void:
 			for l in Moon.TALKS[c][b].lines:
 				ok(UI.text_h(l[1], G.FIELD_W - 20.0) <= 62.0, "太长 " + l[1])
 		ok(Moon.TALKS[c].size() == 6, c + " 的对话齐全")
+	await under()
 	G.new_run("remilia")
 	G.next_chapter()
 	G.main.go_next.call_deferred()
@@ -68,3 +69,53 @@ func _ready() -> void:
 	await snap("end", 1.8)
 	print("WAYTEST 完成，失败 %d 条" % bad)
 	get_tree().quit()
+
+## 第二章：原来的路和旧地狱
+func under() -> void:
+	for c in Db.CHARS:
+		for way in ["", "under"]:
+			G.new_run(c)
+			G.run.pos = G.run.map.size() - 1
+			G.main.node_done()
+			ok(G.main.screen_name == "fork", c + " 打完第一章到岔路口")
+			if c == "reimu" and way == "":
+				await snap("fork_u", 4.0)
+			G.main.screen._go(way)
+			ok(G.run.chapter == 2 and G.run.way == way, "%s 第二章走上「%s」" % [c, way])
+			ok((G.chap(2).bg == "under") == (way == "under"), "第二章背景 " + G.chap(2).bg)
+			var met := {}
+			for i in 40:
+				G.roll_alt()
+				met[G.chap(2).boss] = true
+			ok(met.has("yuugi") == (way == "under") and met.has("utsuho") == (way == "under"), "%s 的 Boss %s" % [way, met])
+			var evs := {}
+			for i in 80:
+				G.run.seen_ev = []
+				G.main.goto("event")
+				evs[G.main.screen.ev.title] = true
+			for e in Db.EVENTS:
+				if e.has("way") and e.way != way:
+					ok(not evs.has(e.title), "%s 不该有 %s" % [way, e.title])
+			if way == "under":
+				ok(Db.EVENTS.any(func(e): return e.get("way", "") == "under" and evs.has(e.title)), "旧地狱有自己的事件")
+			G.run.pos = G.run.map.size() - 1   # 接着打完第二章，第三章仍有两条路
+			G.main.node_done()
+			ok(G.main.screen_name == "fork", c + " 从「%s」到第三章的岔路口" % way)
+			G.main.screen._go("")
+			ok(G.run.chapter == 3 and G.chap(3).bg == "bamboo", "从「%s」到竹林" % way)
+		ok(Under.TALKS[c].size() == 5, c + " 旧地狱的对话齐全")
+		for b in Under.TALKS[c]:
+			for l in Under.TALKS[c][b].lines:
+				ok(UI.text_h(l[1], G.FIELD_W - 20.0) <= 62.0, "太长 " + l[1])
+	G.new_run("marisa")
+	G.next_chapter()
+	G.run["way"] = "under"
+	G.main.goto("map")
+	await snap("u_map", 4.5)
+	for e in Db.EVENTS:
+		if e.get("way", "") == "under" and not e.has("char"):
+			G.main.goto("event", {"id": e.title})
+			await snap("u_ev%d" % Db.EVENTS.find(e))
+	for b in ["kisume", "kutaka", "orin", "yuugi", "utsuho"]:
+		G.main.goto("talk", {"boss": b, "kind": "boss" if b in ["yuugi", "utsuho"] else "elite"})
+		await snap("u_talk_" + b)
