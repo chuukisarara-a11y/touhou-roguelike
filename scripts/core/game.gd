@@ -482,13 +482,13 @@ func unlock_char(id: String) -> bool:
 	save_meta()
 	return true
 
-## 这一章的 Boss 要不要换成另一个：一半机会。妹红第三章总是去找辉夜；第一次玩遇到的一定是原来的（--eirin：测试时必定换）
+## 这一章的 Boss 要不要换成另一个：一半机会。妹红第三章总是去找辉夜；第一次玩遇到的一定是原来的；终章要先打赢过一次紫，隐岐奈才会来（--eirin：测试时必定换）
 func roll_alt() -> void:
 	run["alt_boss"] = false
 	if not chap(run.chapter).has("boss2"):
 		return
 	var on := rng.randf() < 0.5
-	if (run.char == "mokou" and run.chapter == 3) or (run.chapter == 1 and meta.runs <= 1 and not bot):
+	if (run.char == "mokou" and run.chapter == 3) or (run.chapter == 1 and meta.runs <= 1 and not bot) or (run.chapter == 4 and not meta.ach.has("true_end") and not bot):
 		on = false
 	run.alt_boss = on or OS.get_cmdline_user_args().has("--eirin")
 

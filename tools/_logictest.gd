@@ -130,6 +130,23 @@ func _run() -> void:
 			var cd: Dictionary = Db.CHAPTERS[n].duplicate()
 			cd.merge(Db.CHARS[c].route.get(n, {}), true)
 			ok(Db.LOOT.has(cd.boss) and (not cd.has("boss2") or Db.LOOT.has(cd.boss2)), "%s 第 %d 章的 Boss 有战利品" % [c, n])
+	var had: bool = G.meta.ach.has("true_end")   # 终章的隐岐奈：没到过真结局时不来，到过以后两位都会遇到
+	for c in Db.CHARS:
+		ok(Db.END_OKINA.has(c) and (Db.TALKS if c == "reimu" else Db.TALKS_BY[c]).has("okina"), c + " 有隐岐奈的对话和结局")
+		G.new_run(c)
+		G.run.chapter = 4
+		for y in [false, true]:
+			G.meta.ach.erase("true_end")
+			if y:
+				G.meta.ach["true_end"] = true
+			var met := {}
+			for i in 40:
+				G.roll_alt()
+				met[G.chap(4).boss] = true
+			ok(met.has("yukari") and met.has("okina") == y, "%s 的终章 Boss %s" % [c, str(met)])
+	G.meta.ach.erase("true_end")
+	if had:
+		G.meta.ach["true_end"] = true
 	for t in [["l_ribbon", 0.03], ["l_wing", 0.4], ["l_seven", 0.08], ["l_book", 0.04]]:
 		G.new_run("reimu")
 		G.add_skill("counter")

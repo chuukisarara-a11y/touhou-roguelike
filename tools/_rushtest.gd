@@ -60,7 +60,7 @@ func run() -> void:
 			var tx: Array = G.run.rush.list.map(func(x): return Db.BOSSES[x.id].tex)
 			var uniq := {}
 			for x in tx: uniq[x] = true
-			if tx.size() != 7 or uniq.size() != 7 or tx.has("c_" + ch) or tx[6] != "c_yukari":
+			if tx.size() != 7 or uniq.size() != 7 or tx.has("c_" + ch) or not tx[6] in ["c_yukari", "c_okina"]:
 				ok(false, "对手列表 " + str(tx))
 	G.main.start_rush("renko")
 	await snap("reward")

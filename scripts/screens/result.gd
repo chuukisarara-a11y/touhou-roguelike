@@ -96,7 +96,7 @@ func _ready() -> void:
 	const PIC_H := 70.0
 	if win:
 		UI.label(self, "Extra 通关" if G.is_extra() else "连战全胜" if rush else "真·异变解决" if true_end else "异变解决", y, 24, Color(1, 0.9, 0.6))
-		var msg: String = G.cdef().end
+		var msg: String = Db.END_OKINA[run.char] if true_end and run.get("alt_boss", false) else G.cdef().end
 		if rush:
 			msg = "%s\n用时 %s，被弹 %d 次。" % [Db.EXTRA_END[run.char] if G.is_extra() else "七个对手全部认输了。", G.clock(run.stats.time), run.stats.hits]
 		elif not true_end:
