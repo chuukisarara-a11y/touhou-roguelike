@@ -21,8 +21,12 @@ func setup(arg: Dictionary) -> void:
 	kind = arg.get("kind", "boss")
 	var by: Dictionary = Db.TALKS_BY.get(G.run.char, {})
 	var d: Dictionary = by.get(boss_id, Db.TALKS.get(boss_id, {"lines": [], "choices": []}))
+	if G.is_extra():
+		d = Db.EXTRA_TALKS[G.run.char]
 	lines = d.lines.duplicate()
 	choices = d.choices
+	if G.is_extra():
+		return
 	# 特定构筑遇到特定 Boss：多说几句
 	for x in Db.TALK_EXTRA:
 		if x.char == G.run.char and x.boss == boss_id and (G.weapon(x.need) != null or G.has(x.need)):

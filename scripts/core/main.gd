@@ -155,9 +155,12 @@ func start_run(ch := "reimu", asc_lv := 0, daily := {}, kit := 0) -> void:
 	chapter_card(1)
 
 ## 符卡连战
-func start_rush(ch: String, kit := 0) -> void:
+func start_rush(ch: String, kit := 0, extra := false) -> void:
 	G.clear_run()
-	G.new_rush(ch, kit)
+	if extra:
+		G.new_extra(ch, kit)
+	else:
+		G.new_rush(ch, kit)
 	G.meta["last_char"] = ch
 	G.see(ch)
 	G.meta.runs += 1
@@ -175,8 +178,11 @@ func rush_next() -> void:
 func rush_fight() -> void:
 	var cur: Dictionary = G.run.rush.list[G.run.rush.i]
 	G.run.chapter = cur.ch
-	G.run.floor = 8
-	goto("battle", {"kind": cur.kind, "boss": cur.id})
+	G.run.floor = 8 if cur.id != "" else 5
+	if cur.id == "":   # Extra 关的第一场是道中
+		goto("battle", {"kind": cur.kind})
+	else:
+		goto("talk" if cur.get("talk", false) else "battle", {"kind": cur.kind, "boss": cur.id})
 
 ## 每日异变
 func start_daily() -> void:
@@ -192,7 +198,7 @@ func start_practice(boss_id: String, phase: int, who: String) -> void:
 			cd.merge(Db.CHARS[cid].route.get(c, {}), true)
 			if ch == 0 and (cd.boss == boss_id or cd.get("boss2", "") == boss_id or cd.elites.has(boss_id)):
 				ch = c
-	ch = maxi(1, ch)
+	ch = maxi(3 if boss_id.ends_with("_ex") else 1, ch)
 	G.practice = {"boss": boss_id, "phase": phase, "char": who}
 	G.new_run(who)
 	for i in range(1, ch):

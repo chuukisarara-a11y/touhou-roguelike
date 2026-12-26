@@ -1,6 +1,7 @@
 extends Node2D
 ## 战斗场景：组装各层，处理输入、时间流速、波次推进与胜负。
 
+const EX_HP := [1.0, 0.8, 0.6]   # Extra 关三场的体力
 const SLOW_MAX := 2.0
 const SLOW_SCALE := 0.3
 
@@ -175,6 +176,8 @@ func _ready() -> void:
 	var hp_mult: float = (1.0 + (G.run.floor - 1) * 0.07) * pow(1.55, G.run.chapter - 1)
 	if G.run.has("rush"):   # 连战里拿到的奖励比走地图少，对手的体力也相应降低
 		hp_mult *= [0.85, 0.78, 0.72, 0.65][G.run.chapter - 1]
+		if G.is_extra():   # Extra 关：Boss 的符卡多，每张短一些
+			hp_mult *= EX_HP[G.run.rush.i]
 	waves = [[{"t": 0.0, "boss": boss_override}]] if boss_override != "" else Waves.build(G.run.chapter, G.run.floor, kind)
 	set_meta("hp_mult", hp_mult * G.tune("hp"))
 	if G.weather != "":
@@ -331,7 +334,7 @@ func _play_log() -> void:
 		_rec_phase("倒在 " + boss.phase_name())
 	var s := "%s %s%s%s %s 第%d层 %s %s %d秒 被弹%d 擦弹%d 符卡%d 剩%d心" % [
 		G.today().substr(5), G.cdef().short, "乙" if run.get("kit", 0) == 1 else "", (" 异变%d" % G.asc()) if G.asc() > 0 else "",
-		"连战" if run.has("rush") else "第%d章" % run.chapter, run.floor, "战斗" if boss == null else boss.def.name,
+		"Extra" if G.is_extra() else "连战" if run.has("rush") else "第%d章" % run.chapter, run.floor, "战斗" if boss == null else boss.def.name,
 		"胜" if state == "won" else "败", int(G.battle_t), hits, grazes, bombs, maxi(0, run.hearts)]
 	if G.weather != "":
 		s += " 天气" + Db.WEATHER[G.weather][0]

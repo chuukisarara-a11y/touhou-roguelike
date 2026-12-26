@@ -6,10 +6,10 @@ func _ready() -> void:
 	var r: Dictionary = G.run.rush
 	UI.backdrop(self)
 	UI.status(self)
-	UI.label(self, "符卡连战　%d / %d" % [r.i + 1, r.list.size()], 26, 12, Color(1, 0.85, 0.55))
+	UI.label(self, "%s　%d / %d" % ["Extra 关" if G.is_extra() else "符卡连战", r.i + 1, r.list.size()], 26, 12, Color(1, 0.85, 0.55))
 	var cur: Dictionary = r.list[r.i]
-	var pic := UI.picture(self, "p_" + Db.BOSSES[cur.id].tex.trim_prefix("c_"), 40)
-	UI.label(self, "下一个对手：" + Db.BOSSES[cur.id].name, 162, 12, Color(1, 0.75, 0.8))
+	var pic := UI.picture(self, cur.pic if cur.id == "" else "p_" + Db.BOSSES[cur.id].tex.trim_prefix("c_"), 40)
+	UI.label(self, "下一个对手：" + (cur.name if cur.id == "" else Db.BOSSES[cur.id].name), 162, 12, Color(1, 0.75, 0.8))
 	# 对手一览：打过的变暗，当前的有框，之后的只露剪影
 	var n: int = r.list.size()
 	var step := (G.FIELD_W - 12.0) / n
@@ -20,7 +20,8 @@ func _ready() -> void:
 		bg.position = Vector2(x + 1, 184)
 		bg.size = Vector2(step - 2, 38)
 		add_child(bg)
-		var t: Texture2D = G.tex(Db.BOSSES[r.list[i].id].tex + ("_0" if Db.BOSSES[r.list[i].id].get("anim", false) else ""))
+		var foe: Dictionary = r.list[i] if r.list[i].id == "" else Db.BOSSES[r.list[i].id]
+		var t: Texture2D = G.tex(foe.tex + ("_0" if foe.get("anim", false) else ""))
 		var s := Sprite2D.new()
 		s.texture = t
 		s.scale = Vector2.ONE * minf(1.0, minf((step - 4.0) / t.get_width(), 34.0 / t.get_height()))

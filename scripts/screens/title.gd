@@ -98,6 +98,9 @@ func bot_step() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--char="):
 			ch = a.substr(7)
+	if OS.get_cmdline_user_args().has("--extra"):
+		G.main.start_rush(ch, 1 if OS.get_cmdline_user_args().has("--kit") else 0, true)
+		return
 	if OS.get_cmdline_user_args().has("--rush"):
 		G.main.start_rush(ch, 1 if OS.get_cmdline_user_args().has("--kit") else 0)
 		return

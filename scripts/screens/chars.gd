@@ -12,6 +12,7 @@ func _ready() -> void:
 	_sc = sc
 	var y := _daily(sc)
 	y = _rush(sc, y)
+	y = _extra(sc, y)
 	for id in Db.CHARS:
 		var cid: String = id
 		var d: Dictionary = Db.CHARS[id]
@@ -118,14 +119,32 @@ func _rush(sc: UI.Scroll, y: float) -> float:
 		sc.add_tap(Rect2(6, y, G.FIELD_W - 12, hh), _ask_rush)
 	return y + hh + 6.0
 
-func _ask_rush() -> void:
+## Extra 关：打败终章的 Boss 后开放
+func _extra(sc: UI.Scroll, y: float) -> float:
+	var open: bool = G.extra_open()
+	var bg := ColorRect.new()
+	bg.color = Color(0.36, 0.14, 0.12, 0.95)
+	bg.position = Vector2(6, y)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sc.content.add_child(bg)
+	var a := UI.label(sc.content, "Extra 关", y + 5, 12, Color(1, 0.75, 0.5), 12, G.FIELD_W - 24)
+	a.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var l := UI.label(sc.content, "异变结束后的竹林深处，有人在玩火。开局抽五次奖励、逛一次商店，连打三场，最后的对手有很多张符卡。" if open else "击败终章的 Boss 后开放。", y + 23, 10, Color(1, 0.9, 0.85), 12, G.FIELD_W - 24)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var hh := 23.0 + l.size.y + 6.0
+	bg.size = Vector2(G.FIELD_W - 12, hh)
+	if open:
+		sc.add_tap(Rect2(6, y, G.FIELD_W - 12, hh), func(): _ask_rush(true))
+	return y + hh + 6.0
+
+func _ask_rush(extra := false) -> void:
 	var ids := Db.CHARS.keys().filter(func(c): return G.meta.chars.get(c, false))
-	var ov := UI.Overlay.new("用谁去连战？", 58.0 + ids.size() * 32.0 + 30.0)
+	var ov := UI.Overlay.new("用谁去竹林？" if extra else "用谁去连战？", 58.0 + ids.size() * 32.0 + 30.0)
 	add_child(ov)
 	ov.add_label("使用当前选择的装备。")
 	for id in ids:
 		var cid: String = id
-		ov.add_button("%s%s　%s" % [Db.CHARS[cid].short, "·乙" if _kit(cid) == 1 else "", G.rush_text(cid)], func(): G.main.start_rush(cid, _kit(cid)), 26.0)
+		ov.add_button("%s%s　%s" % [Db.CHARS[cid].short, "·乙" if _kit(cid) == 1 else "", G.rush_text(cid, "extra" if extra else "rush")], func(): G.main.start_rush(cid, _kit(cid), extra), 26.0)
 	ov.add_button("算了", func(): ov.close())
 
 func _ask_daily(info: Dictionary) -> void:

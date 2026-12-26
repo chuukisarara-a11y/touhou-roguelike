@@ -256,6 +256,22 @@ func new_rush(ch: String, kit: int) -> void:
 			lst.append(x)
 	run["rush"] = {"list": lst, "i": 0, "todo": ["reward", "reward", "reward", "rush"]}
 
+## Extra 关：固定的三场，用连战的流程。开局多抽几次，直接带着像样的构筑进场
+func new_extra(ch: String, kit: int) -> void:
+	new_run(ch, 0, kit)
+	run.weapons[0].lv = 2
+	run.money = 150
+	var lst: Array = Db.EXTRA.duplicate(true)
+	if ch == "mokou":
+		lst[2].id = "kaguya_ex"
+	run["rush"] = {"ex": true, "list": lst, "i": 0, "todo": ["reward", "reward", "reward", "reward", "reward", "shop", "rush"]}
+
+func is_extra() -> bool:
+	return run.has("rush") and run.rush.get("ex", false)
+
+func extra_open() -> bool:
+	return meta.ach.get("true_end", false) or meta.dev
+
 ## 第 c 章在所有路线上可能遇到的 Boss 或精英：[{id, ch, kind, bg}]
 func rush_pool(c: int, kind: String) -> Array:
 	var out := {}
@@ -270,22 +286,27 @@ func clock(sec: float) -> String:
 	return "%d:%02d" % [int(sec) / 60, int(sec) % 60]
 
 ## 某个角色的连战最好成绩：{i 打赢几个, time 全胜用时, hits}
-func rush_text(ch: String) -> String:
-	var r: Dictionary = meta.get("rush", {}).get(ch, {})
+func rush_text(ch: String, key := "rush") -> String:
+	var r: Dictionary = meta.get(key, {}).get(ch, {})
 	if r.is_empty():
 		return "还没挑战"
+	if key == "extra":
+		return "通关　%s　被弹 %d" % [clock(r.time), r.hits] if r.i >= 3 else ["还没过第一关", "倒在慧音面前", "倒在最后一战"][r.i]
 	return "全胜　%s　被弹 %d" % [clock(r.time), r.hits] if r.i >= 7 else "打赢 %d 个" % r.i
 
 func rush_record(win: bool) -> void:
 	var st: Dictionary = run.get("stats", {})
-	var now := {"i": 7 if win else int(run.rush.i), "time": st.get("time", 0.0), "hits": st.get("hits", 0)}
-	var all: Dictionary = meta.get("rush", {})
+	var key := "extra" if is_extra() else "rush"
+	var now := {"i": run.rush.list.size() if win else int(run.rush.i), "time": st.get("time", 0.0), "hits": st.get("hits", 0)}
+	var all: Dictionary = meta.get(key, {})
 	var old: Dictionary = all.get(run.char, {})
 	if old.is_empty() or now.i > old.i or (now.i == old.i and win and now.time < old.time):
 		all[run.char] = now
-	meta["rush"] = all
+	meta[key] = all
 	if win:
-		ach("rush")
+		ach(key)
+		if is_extra() and now.hits <= 3:
+			ach("extra0")
 	save_meta()
 
 # ---------- 每日异变 ----------
@@ -396,7 +417,9 @@ func chap(n: int) -> Dictionary:
 	if d.has("boss2") and run.get("alt_boss", false):   # 这一局这一章换成另一个 Boss
 		d["boss"] = d.boss2
 	if run.has("rush"):   # 连战：背景用那个 Boss 自己的地方
-		d["bg"] = run.rush.list[mini(run.rush.i, run.rush.list.size() - 1)].bg
+		d.merge(run.rush.list[mini(run.rush.i, run.rush.list.size() - 1)], true)
+		if run.rush.get("ex", false):
+			d["name"] = "Extra 关"
 	return d
 
 ## 这张秘符当前角色能不能用
