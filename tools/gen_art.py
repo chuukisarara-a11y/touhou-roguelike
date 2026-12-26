@@ -1388,7 +1388,45 @@ def sc_chest(d):   # 隙间里漏出来的三个箱子
     for q in ([(136, 36), (141, 35), (160, 57), (155, 58)], [(155, 35), (160, 36), (141, 58), (136, 57)]):
         d.poly(q, (252, 246, 226))
     d.rect(145, 43, 151, 50, (222, 50, 60)); d.rect(147, 44.5, 149, 48.5, (252, 246, 226))
-scene("ev_chest", sc_chest)
+def sc_tanzaku(d):
+    """第三章：挂满短册的竹子"""
+    grad(d, (12, 30, 36), (38, 78, 66)); stars(d, 40, 30, 21); moon(d, 26, 14, 7)
+    r = random.Random(17)
+    for i in range(11):
+        x = r.uniform(0, SW); d.rect(x, 0, x + r.uniform(2, 4), SH, (26, 58, 48))
+    d.rect(0, 55, SW, SH, (28, 56, 42))
+    stem = [(96, 58), (95, 34), (100, 14), (112, 2)]
+    d.line(stem, (120, 190, 96), 2.4)
+    for y in (46, 34, 24): d.line([(94, y), (98.5, y)], (74, 130, 70), 0.8)
+    cols = [RED, YEL, BLUE, WHITE, (250, 160, 190), (120, 206, 140)]
+    for i, (x0, y0, x1, y1) in enumerate([(96, 38, 74, 30), (95, 30, 124, 26), (98, 20, 72, 14), (101, 12, 134, 12), (95, 45, 122, 42)]):
+        d.line([(x0, y0), (x1, y1)], (98, 164, 84), 0.9)
+        for k in range(1, 4):
+            x = x0 + (x1 - x0) * k / 3; y = y0 + (y1 - y0) * k / 3
+            d.poly([(x, y), (x + 5, y - 3), (x + 1.6, y + 1)], (134, 204, 104))
+            c = cols[(i * 2 + k) % 6]; d.line([(x, y), (x, y + 2)], WHITE, 0.4); d.rect(x - 1.6, y + 2, x + 1.6, y + 10, c); d.line([(x, y + 3.6), (x, y + 8.4)], dark(c, 0.6), 0.6)
+    d.rect(140, 54, 144, 57.6, (250, 160, 190)); d.rect(60, 55, 68, 57.4, YEL)
+def sc_doors(d):
+    """终章：缝隙里排着一扇扇门，两位童子在排练"""
+    grad(d, (24, 12, 44), (66, 30, 92))
+    for i, c in enumerate([(250, 150, 196), (120, 206, 120), (120, 176, 250), (250, 166, 84), (200, 150, 250)]):
+        x = 10 + i * 34; h = 34 - abs(i - 2) * 4
+        d.rect(x - 1.4, 52 - h - 1.4, x + 19.4, 52, light(c, 0.25)); d.rect(x, 52 - h, x + 18, 52, dark(c, 0.55)); d.rect(x + 9, 52 - h, x + 9.8, 52, dark(c, 0.35)); d.ell(x + 7, 52 - h / 2, 1, 1, YEL); d.ell(x + 12, 52 - h / 2, 1, 1, YEL)
+        d.poly([(x, 52), (x + 18, 52), (x + 24, 60), (x - 6, 60)], dark(c, 0.4))
+    put_char(d, "mai", 34, -10, 1.7); put_char(d, "satono", 92, -10, 1.7)
+def sc_corridor(d):
+    """终章：没有尽头的走廊"""
+    grad(d, (14, 8, 30), (52, 26, 78)); cx, cy = SW / 2, 26
+    d.poly([(0, SH), (SW, SH), (cx + 5, cy + 4), (cx - 5, cy + 4)], (70, 44, 92))
+    for i in range(6):
+        k = 0.62 ** i; k2 = k * 0.8
+        for m in (1, -1):
+            xa = cx + m * (SW / 2) * k; xb = cx + m * (SW / 2) * k2
+            c = [(196, 92, 120), (110, 170, 130), (110, 140, 210), (214, 160, 92), (170, 120, 210), (200, 200, 220)][(i * 2 + (m > 0)) % 6]
+            d.poly([(xa, cy - 26 * k), (xb, cy - 26 * k2), (xb, cy + 36 * k2), (xa, cy + 36 * k)], dark(c, 0.35 + 0.1 * i)); d.poly([(xa - m * 1.5 * k, cy - 22 * k), (xb + m * 1.5 * k, cy - 22 * k2), (xb + m * 1.5 * k, cy + 35 * k2), (xa - m * 1.5 * k, cy + 35 * k)], dark(c, 0.62 + 0.05 * i))
+            d.ell(xb + m * 4 * k, cy + 8 * k, 1.5 * k, 1.5 * k, YEL)
+    d.ell(cx, cy + 2, 4, 5, (255, 244, 214))
+scene("ev_chest", sc_chest); scene("ev_tanzaku", sc_tanzaku); scene("ev_doors", sc_doors); scene("ev_corridor", sc_corridor)
 scene("ev_forest", sc_forest)
 scene("ev_gap", sc_gap); scene("ev_clue", sc_clue)
 def sc_gap(d):
