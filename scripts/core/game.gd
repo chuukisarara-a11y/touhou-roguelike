@@ -749,6 +749,26 @@ func tag_count(tag: String) -> int:
 func has_tags(a: String, b: String) -> bool:
 	return tag_count(a) > 0 and tag_count(b) > 0
 
+## 搭配有没有凑齐
+func pair(id: String) -> bool:
+	var d: Dictionary = Db.PAIRS[id]
+	if d.has("fam"):
+		return has_fam(d.fam[0]) and has_fam(d.fam[1])
+	return tag_count(d.tag[0]) >= 2 if d.tag[0] == d.tag[1] else has_tags(d.tag[0], d.tag[1])
+
+func pairs_on() -> Array:
+	return Db.PAIRS.keys().filter(pair)
+
+## 再拿这张新攻符会凑出哪个搭配；不会就返回 ""
+func pair_hint(id: String) -> String:
+	if run.weapons.any(func(w): return w.id == id):
+		return ""
+	var had := pairs_on()
+	run.weapons.append({"id": id, "lv": 1})
+	var now := pairs_on().filter(func(p): return not had.has(p))
+	run.weapons.pop_back()
+	return "" if now.is_empty() else "搭配「%s」：%s" % [Db.PAIRS[now[0]].name, Db.PAIRS[now[0]].desc]
+
 func dmg_mult() -> float:
 	var m := 1.0
 	if has("hakkero"):
@@ -1080,6 +1100,9 @@ func synergy(c: Dictionary) -> String:
 				n += 1
 		return "" if n == 0 else "已有 %d 张%s牌" % [n, ar]
 	if c.kind == "new":
+		var ph := pair_hint(c.id)
+		if ph != "":
+			return ph
 		var f: String = Db.WEAPONS[c.id].get("fam", "")
 		for w in run.weapons:
 			if Db.WEAPONS[w.id].get("fam", "") == f:

@@ -67,6 +67,7 @@ var luck := 0
 var beam_cd := 0.0    # 月光柱
 # 符札：护身灵符环绕的张数
 var am_ring := 0
+var card_cd := 0.0   # 搭配「式神符札」
 var guard_cds := []   # 使魔挡弹冷却
 var slash: SlashSys   # 斩系
 var bolt: BoltSys     # 雷系
@@ -164,6 +165,8 @@ func tick(dt: float) -> void:
 		if st_dist >= st_need():
 			st_dist = 0.0
 			meteor(6 * (2 if G.has("st_big") else 1), G.has("st_big"))
+			if G.pair("starlight"):
+				heat = 3.0
 			_galaxy()
 	var tw = G.weapon("star_tail")
 	if tw != null and play:
@@ -467,6 +470,11 @@ func _tick_familiars(dt: float, play: bool) -> void:
 	var m: float = base * mult()
 	var frt := rate("familiar") if G.weapon("familiar") != null else gear()
 	var fw = G.weapon("familiar")
+	card_cd -= dt
+	if card_cd <= 0.0 and G.pair("paperdoll"):   # 搭配「式神符札」
+		card_cd = 0.8
+		for i in mini(n, p.fams.size()):
+			b.shots.spawn("amulet", p.fams[i][0], Vector2(randf_range(-40.0, 40.0), -190.0), 5.0 * mult(), {"homing": 9.0, "rot": true, "src": "p_card"})
 	var copy_id: String = fw.get("copy", "") if (fw != null and G.br("familiar") == 1) else ""
 	for i in mini(n, p.fams.size()):
 		var fp: Vector2 = p.fams[i][0]
@@ -646,6 +654,8 @@ func _tick_hole(dt: float) -> void:
 			if bl.pos.distance_to(c) < 7.0:
 				bl.dead = true
 				hole.absorbed += 1
+				if hole.absorbed % 3 == 0 and yy_seq < 0.0 and G.pair("gapjade"):
+					yy_cnt = mini(yy_cnt + 1, yy_need() - 1)   # 最后一格留给阴阳玉自己消弹
 	if hole.t <= 0.0:
 		var n := clampi(hole.absorbed / 2, 6, 30) * (2 if G.has("rf_quad") else 1)
 		for i in n:
@@ -826,6 +836,8 @@ func _tick_fire(dt: float) -> void:
 func on_moon(crit: bool) -> void:
 	if crit:
 		luck = mini(luck + 1, luck_max())
+		if bat_frenzy <= 0.0 and G.pair("bloodmoon"):
+			on_bat_hit(bat_need() * 0.04, false)
 	else:
 		luck = maxi(0, luck - 1) if G.has("mn_tide") else 0
 

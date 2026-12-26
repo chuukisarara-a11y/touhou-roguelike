@@ -237,7 +237,7 @@ static func card_row(parent: Node, y: float, card: Array, text: String, hint := 
 		desc = "〔%s〕%s" % [tag, desc]
 		tag = ""
 	var dh := text_h(desc, w, 10)
-	var rh := maxf(43.0, 20.0 + dh + (14.0 if hint != "" else 0.0) + 4.0)
+	var rh := maxf(43.0, 20.0 + dh + (maxf(14.0, text_h("★ " + hint, w, 10)) if hint != "" else 0.0) + 4.0)
 	var col: Color = RAR_COL[(Db.SKILLS[card[1]] if card[0] == "skill" else Db.RELICS[card[1]]).rar] if card[0] in ["skill", "relic"] else Color(0.8, 0.6, 1.0)
 	var bg := ColorRect.new()
 	bg.color = Color(0.15, 0.11, 0.28, 0.95)
@@ -431,7 +431,9 @@ static func tip_box(parent: Node, title: String, text: String) -> void:
 	ov.add_button("知道了", func(): ov.close())
 
 static func tutorial(parent: Node, page := 0, done := Callable(), only := false) -> void:
-	var t: Array = Db.TUTORIAL[page]
+	var t: Array = Db.TUTORIAL[page].duplicate()
+	if t[0] == "搭配":
+		t[1] = "两种攻符一起带，会有额外的效果。会凑成搭配的牌，选牌时有金色小字提示。\n\n" + "\n\n".join(Db.PAIRS.values().map(func(p): return "「%s」%s\n%s" % [p.name, p.need, p.desc]))
 	var th := text_h(t[1], G.FIELD_W - 24.0, 12)
 	var ex := 74.0 if only or page == Db.TUTORIAL.size() - 1 else 96.0   # 标题和按钮占的高度
 	var max_th := G.field_h() - 40.0 - ex   # 弹窗不超过屏幕；放不下就让正文可以上下拖

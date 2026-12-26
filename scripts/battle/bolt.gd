@@ -35,6 +35,8 @@ func hit(e, dmg: float, src: String, n := 1) -> void:
 func charge(e, n: int) -> void:
 	if e.dead or e.pause > 0.0 or b.state != "play":
 		return
+	if e.slow_t > 0.0 or e.frozen_t > 0.0:   # 搭配「超导」
+		n += 1 if G.pair("super") else 0
 	e.elec += n
 	if e.elec >= need():
 		e.elec = 0
@@ -60,6 +62,14 @@ func _discharge(e) -> void:
 			o.hurt(d * 0.7, b)
 			if G.has("bo_spread") and not o.dead and o.pause <= 0.0:   # 只留静电、不当场放电，免得一下子连个没完
 				o.elec = mini(o.elec + 2, need() - 1)
+	if G.pair("rod"):   # 搭配「引雷」
+		for w in b.fams.walls.slice(0, 6):
+			var p: Vector2 = Vector2(w.rect.get_center().x, w.rect.position.y)
+			var o = b.shots.nearest(p, b.enemies.list)
+			if o != null and o.pos.y > 0.0:
+				_zap(p, o.pos, 2.0, COL, 0.18)
+				b.dmg_src = "p_rod"
+				o.hurt(d * 0.5, b)
 	if G.has("bo_rod"):
 		b.bullets.clear_near(c, R, b.fx)
 

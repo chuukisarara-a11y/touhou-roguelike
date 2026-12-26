@@ -224,6 +224,10 @@ func _ready() -> void:
 				G.main.toast("%s：伤害 +%d%%" % [G.reso_name(f, rl), int(G.RESO_DMG[rl] * 100)])
 			if rl >= 2:
 				G.ach("reso2")
+		for pk in G.pairs_on():   # 搭配：每一种只提示一次
+			if not said.has("p_" + pk):
+				said["p_" + pk] = 1
+				G.main.toast("搭配「%s」：%s" % [Db.PAIRS[pk].name, Db.PAIRS[pk].desc])
 	G.tip("move")
 	_next_wave()
 

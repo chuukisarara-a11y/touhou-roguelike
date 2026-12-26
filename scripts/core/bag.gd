@@ -28,6 +28,13 @@ static func open(parent: Node) -> void:
 		var rl := UI.label(sc.content, "\n".join(rs), y + 16, 12, Color(0.8, 0.85, 1.0), 10)
 		rl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		y += 16.0 + UI.text_h("\n".join(rs), G.FIELD_W - 20.0, 12) + 6.0
+	var ps := G.pairs_on().map(func(p): return "「%s」%s" % [Db.PAIRS[p].name, Db.PAIRS[p].desc])
+	if not ps.is_empty():
+		var pt := UI.label(sc.content, "搭配（两种攻符一起带的效果）", y, 12, Color(1, 0.85, 0.55), 10)
+		pt.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var pl := UI.label(sc.content, "\n".join(ps), y + 16, 12, Color(0.8, 0.85, 1.0), 10)
+		pl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		y += 16.0 + UI.text_h("\n".join(ps), G.FIELD_W - 20.0, 12) + 6.0
 	y = _section(sc, ov, "宝具　%d" % run.relics.size(), run.relics.map(func(r): return ["relic", r]), y)
 	var ex := []
 	if run.has("daily"):

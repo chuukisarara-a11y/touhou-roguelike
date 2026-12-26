@@ -123,6 +123,9 @@ func _gain(n: int) -> void:
 		b.fx.text(b.player.position + Vector2(0, -30), "六根清净斩", COL)
 		if G.has("sl_epic"):
 			b.freeze_bullets(1.4)
+		if G.pair("swordknife"):
+			for i in 12:
+				b.shots.spawn("knife", b.player.position, Vector2.from_angle(TAU * i / 12.0) * 220.0, 9.0 * _mult(), {"rot": true, "homing": 6.0, "life": 2.5, "src": "p_knife"})
 		Au.sfx("phase", -5.0)
 
 # ---------------------------------------------------------------- 每帧
