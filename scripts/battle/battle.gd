@@ -53,6 +53,8 @@ var phase_clean := true
 var defeat_line := ""
 var youmu: YoumuFx   # 妖梦的半灵、符卡、专属秘符（youmu_fx.gd）
 var wayfx: WayFx     # 岔路上学来的秘符（way_fx.gd）
+var raid_say := ""
+var raid: Raid         # 普通战斗的小插曲（raid.gd）
 var aura: Aura         # 精英的妖气（aura.gd）
 var sealfx: SealFx   # 机制秘符（seal_fx.gd）
 var mid := ""        # 道中乱入的人（没有就是空的）
@@ -194,6 +196,10 @@ func _ready() -> void:
 	player = Player.new(); add_child(player)
 	fams = FamSys.new(); add_child(fams); fams.setup(self)
 	sealfx = SealFx.new(); add_child(sealfx); sealfx.setup(self)
+	raid = Raid.new(); add_child(raid); raid.setup(self, Raid.here() if kind == "battle" and boss_override == "" else "")
+	for ar in OS.get_cmdline_user_args():   # 测试：--raid=lamp
+		if ar.begins_with("--raid=") and kind == "battle" and boss_override == "":
+			raid.id = ar.trim_prefix("--raid=")
 	aura = Aura.new(); add_child(aura); aura.setup(self, Aura.here() if kind == "elite" else "")
 	for ar in OS.get_cmdline_user_args():   # 测试：--aura=tide
 		if ar.begins_with("--aura=") and kind == "elite":
@@ -234,7 +240,11 @@ func _ready() -> void:
 		if G.is_extra():   # Extra 关：Boss 的符卡多，每张短一些
 			hp_mult *= EX_HP[G.run.rush.i]
 	waves = [[{"t": 0.0, "boss": boss_override}]] if boss_override != "" else Waves.build(G.run.chapter, G.run.floor, kind)
-	if kind == "battle" and boss_override == "":
+	waves = raid.shape(waves)
+	if raid.id != "":
+		banner = raid.LIST[raid.id].say
+		banner_t = 2.6
+	elif kind == "battle" and boss_override == "":   # 有小插曲的这一场不会再有人乱入
 		mid = Mids.roll()
 		if mid != "":
 			waves.append([{"t": 0.6, "boss": mid}])
@@ -375,6 +385,7 @@ func _process(real_dt: float) -> void:
 		wayfx.tick(dt)
 		youmu.tick(dt)
 		aura.tick(dt)
+		raid.tick(dt)
 	if ally != null:
 		ally.tick(dt)
 	if spark_t > 0.0:
@@ -456,9 +467,12 @@ func _process(real_dt: float) -> void:
 				var at = G.main.get_children().filter(func(c): return c.has_method("note"))
 				at[0].note("%s%s hits=%d kills=%d t=%.0fs%s g=%d c=%d s=%d b=%d p=%d" % [kind, "" if boss == null else ":" + boss.kind, hits, kills, _bt, "" if _phase_log.is_empty() else " " + "/".join(_phase_log), grazes, top_combo, top_sweep, bombs, _peak])
 				at[0].add_dmg(_dmg)
+				if raid.id != "":
+					raid_say = raid.result()
+					print("RAID ch%d %s %s t=%.0f" % [G.run.chapter, raid.id, "成" if raid.good else "败", _bt])
 			if state == "won":
 				Quest.on_battle(self)
-				G.main.battle_done({"kind": kind, "no_hit": hits == 0, "hits": hits, "earned": earned})
+				G.main.battle_done({"kind": kind, "no_hit": hits == 0, "hits": hits, "earned": earned, "raid": raid_say if raid_say != "" else raid.result()})
 			else:
 				G.main.game_over()
 
@@ -634,7 +648,7 @@ func _tick_waves(dt: float) -> void:
 				hud.cutin("p_" + pid)
 			Au.sfx("warn")
 		else:
-			var en = enemies.spawn(s.kind, s.move, hp_mult)
+			var en = enemies.spawn(s.kind, s.move, hp_mult, s.get("opts", {}))
 			if en.mech == "shield":
 				for i in 3:
 					enemies.spawn("familiar", {"type": "orbit", "owner": en, "ang": TAU * i / 3.0, "r": 20.0}, hp_mult)

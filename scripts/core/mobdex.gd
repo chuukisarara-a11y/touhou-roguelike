@@ -384,6 +384,8 @@ static func found() -> int:
 
 ## 打倒一只时记一笔（跟着战斗结束时的存盘一起存）；第一次见到时看看够不够拿成就
 static func note(kind: String) -> void:
+	if kind == "r_thief":   # 小插曲里偷钱的那只
+		kind = "tanuki"
 	if not G.meta.has("mobs"):
 		G.meta["mobs"] = {}
 	var first: bool = not G.meta.mobs.has(kind)

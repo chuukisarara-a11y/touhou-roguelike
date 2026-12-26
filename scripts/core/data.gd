@@ -526,6 +526,7 @@ const ENEMIES := {
 	"jackbox": {"tex": "mob_jackbox", "hp": 290.0, "r": 10.0, "coins": 5, "atk": "surprise", "cd": 2.1},
 	"daruma": {"tex": "mob_daruma", "hp": 44.0, "r": 7.0, "coins": 1, "atk": "bounce", "cd": 1.7},
 	"dango": {"tex": "mob_dango", "hp": 54.0, "r": 7.0, "coins": 2, "atk": "skewer", "cd": 1.8},
+	"r_thief": {"tex": "mob_tanuki", "hp": 700.0, "r": 10.0, "coins": 8, "atk": "", "cd": 9.0},   # 小插曲：偷钱的狸猫
 	"tanuki": {"tex": "mob_tanuki", "hp": 265.0, "r": 10.0, "coins": 5, "atk": "leaves", "cd": 2.2},
 	"sparrow": {"tex": "mob_sparrow", "hp": 22.0, "r": 6.0, "coins": 1, "atk": "feather", "cd": 1.6},
 	"sensu": {"tex": "mob_sensu", "hp": 42.0, "r": 7.0, "coins": 1, "atk": "foldfan", "cd": 2.0},
@@ -1227,6 +1228,8 @@ const ACH := {
 	"rebirth3": ["不死鸟", "一局内浴火重生 3 次"],
 	"renko_win": ["秘封俱乐部", "用莲子通关"],
 	"follow1": ["种瓜得瓜", "在「？」里遇到一次前面的选择带来的后续"],
+	"raid1": ["路见不平", "在普通战斗里完成一次小插曲"],
+	"raid_all": ["夜路热心人", "四种小插曲都完成过"],
 	"twin1": ["物归原主", "凑成一对有来历的宝具"],
 	"twin10": ["古董商", "凑成过 10 对不同的宝具"],
 	"follow_all": ["有因必有果", "见过「？」里全部 19 种后续"],

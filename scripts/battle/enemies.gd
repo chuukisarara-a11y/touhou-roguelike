@@ -286,6 +286,8 @@ func _tick_mob(e: Enemy, dt: float, h: float, battle) -> void:
 	var can_shoot := false
 	var pp: Vector2 = battle.player.position
 	match e.move.type:
+		"raid":   # 位置由 raid.gd 管
+			return
 		"orbit":   # 绕着本体转的使魔
 			if e.owner == null or e.owner.dead or e.owner.gone:
 				e.gone = true

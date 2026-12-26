@@ -270,6 +270,7 @@ func new_run(ch := "reimu", asc_lv := 0, kit := 0) -> void:
 	}
 	run.map = MapGen.generate(1)
 	Aura.roll()
+	Raid.roll()
 	roll_alt()
 	Quest.roll()
 	codex(st)
@@ -408,6 +409,7 @@ func new_daily(info: Dictionary) -> void:
 	run.map = MapGen.generate(1)
 	_rule_map()
 	Aura.roll()
+	Raid.roll()
 	roll_alt()
 	run.erase("quest_seen")   # 同一天的委托也固定
 	Quest.roll()
@@ -679,6 +681,7 @@ func next_chapter() -> void:
 	run.map = MapGen.generate(run.chapter)
 	_rule_map()
 	Aura.roll()
+	Raid.roll()
 	roll_alt()
 	Quest.roll()
 	if run.has("daily"):

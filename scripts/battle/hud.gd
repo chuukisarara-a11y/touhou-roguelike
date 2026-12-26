@@ -96,6 +96,8 @@ func _draw() -> void:
 		draw_string(f, Vector2(bx - 13, by - 11), "敌", HORIZONTAL_ALIGNMENT_CENTER, 26, 12, Color(1, 0.6, 0.65, 0.9))
 	elif battle.kind == "battle":
 		draw_string(f, Vector2(0, 15), "第 %d/%d 波" % [battle.wave_i + 1, battle.waves.size()], HORIZONTAL_ALIGNMENT_CENTER, G.FIELD_W, 12, Color(1, 1, 1, 0.6))
+	if battle.raid.id != "" and battle.raid.hud_text() != "":
+		draw_string(f, Vector2(4, 30), battle.raid.hud_text(), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, battle.raid.LIST[battle.raid.id].col)
 	if battle.trial != null:   # 试炼：没有符卡按钮，写着现在的成绩
 		var tc: Color = [Color(0.95, 0.75, 0.6), Color(0.85, 0.9, 1.0), Color(1, 0.85, 0.4)][battle.trial.rank()]
 		draw_string(f, Vector2(4, 54), battle.trial.hud_text(), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, tc)

@@ -45,7 +45,7 @@ func _ready() -> void:
 		if not G.run.sh[G.run.chapter - 1]:
 			ex += "　" + shard_hint(G.run.chapter)
 	var wxs := weathers()
-	if not wxs.is_empty() or not auras().is_empty():   # 天气、妖气
+	if not wxs.is_empty() or not auras().is_empty() or not raids().is_empty():   # 天气、妖气、小插曲
 		ex += ("　" if ex != "" else "") + "路况"
 	if ex != "":
 		ex += " ⓘ"
@@ -107,6 +107,12 @@ func _shard_info() -> void:
 		for w in wxs:
 			head.append("「%s」%s" % [Db.WEATHER[w][0], Db.WEATHER[w][1]])
 		lines = head + ([""] if not lines.is_empty() else []) + lines
+	var rds := raids()
+	if not rds.is_empty():
+		var rh := ["小插曲（写在战斗节点下面，没做到也不扣东西）"]
+		for a in rds:
+			rh.append("「%s」%s。做到了：%s" % [Raid.LIST[a].name, Raid.LIST[a].desc, Raid.LIST[a].win])
+		lines = rh + ([""] if not lines.is_empty() else []) + lines
 	var aus := auras()
 	if not aus.is_empty():
 		var ah := ["带着妖气的精英（写在节点下面）"]
@@ -232,6 +238,15 @@ func auras() -> Array:
 			out.append(a)
 	return out
 
+## 前面还能遇到的小插曲（不重复）
+func raids() -> Array:
+	var out := []
+	for n in G.run.map:
+		var a: String = n.get("rd", "")
+		if a != "" and n.type == "battle" and n.f >= G.run.floor and not out.has(a):
+			out.append(a)
+	return out
+
 func _process(dt: float) -> void:
 	t += dt
 	queue_redraw()
@@ -323,6 +338,8 @@ func _draw() -> void:
 				var qa := t * 1.6 + q * TAU / 3.0
 				draw_circle(p + Vector2.from_angle(qa) * (r + 2.0), 2.0, Color(ac, 0.9))
 			_under(p, r, "妖气·" + Aura.LIST[n2.au].name, ac)
+		if n2.get("rd", "") != "" and n2.type == "battle" and not passed and i != G.run.pos:
+			_under(p, r, Raid.LIST[n2.rd].name, Raid.LIST[n2.rd].col)
 		if n2.get("wx", "") != "" and n2.type == "battle" and not passed:   # 天气名写在节点下面
 			_under(p, r, Db.WEATHER[n2.wx][0], Color(1.0, 0.45, 0.45) if n2.wx == "hisouten" else Color(0.65, 0.92, 1.0))
 
