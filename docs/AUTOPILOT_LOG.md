@@ -98,3 +98,4 @@
 - 验证：20 项回归测试没有失败。打包 v0.55。
 - 第一、二章精英的新符卡、文花帖（详见 DECISIONS.md 的 v0.56）。`--phototest` 截图到 `/tmp/photo/`（有画面时要跑两三分钟）；`godot --headless --fixed-fps 30 --path . -- --phototest --bench=4 --human --page=3` 让机器人拍一页。
 - 验证：19 项回归测试没有失败，`--phototest` 没有失败；整局 400 局（四档难度各 100）没有脚本错误。打包 v0.56。
+- 第一、二章的第三组小怪、六种新编队、12 个角色专属事件（详见 DECISIONS.md 的 v0.57）。截图：`--mobtest --set=mokou:1`、`--mobtest --tpl=14`、`--evtest`。

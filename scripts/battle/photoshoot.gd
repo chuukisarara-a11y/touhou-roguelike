@@ -114,6 +114,8 @@ func shutter() -> void:
 			img = full.get_region(Rect2i(Vector2i(r.position * k), Vector2i(r.size * k)))
 			img.resize(int(SIZE.x) * 2, int(SIZE.y) * 2, Image.INTERPOLATE_BILINEAR if k > 2.0 else Image.INTERPOLATE_NEAREST)
 	_busy = false
+	if battle.state != "play" or battle.boss == null:   # 等那一帧的时候，场次刚好结束了
+		return
 	flash = 1.0
 	Au.sfx("select", 0.0, 0.0, 1.6)
 	G.buzz(20)
