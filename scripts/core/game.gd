@@ -10,7 +10,9 @@ const DIFF_SPEED := 1.25    # 敌弹速度
 const DIFF_RATE := 1.3      # 敌人射击频率
 const DIFF_HP := 1.2        # 杂鱼血量
 const DIFF_BOSS_HP := 1.25  # 精英/Boss 血量
-const BOSS_HP_CH := [1.35, 1.65, 1.95, 1.9]   # 章末 Boss 血量再乘（第 1～4 章）
+const BOSS_HP_CH := [1.35, 1.75, 2.0, 1.9]   # 章末 Boss 血量再乘（第 1～4 章）
+const HP_FIX := {"yoshika": 1.15, "sumireko": 1.12, "patchouli_b": 1.1, "sanae": 1.18, "satori": 1.12, "suwako": 1.18,
+	"hina": 1.2, "nitori": 1.25, "medicine": 1.2, "ringo": 1.25, "yorihime": 1.22, "sakuya_e": 1.12, "orin": 1.25, "kisume": 1.1, "kutaka": 1.1, "yuugi": 1.1}   # 比同章的人明显短的，再乘
 const ELITE_HP := [1.65, 1.75, 2.1, 2.1]   # 精英血量再乘（第 1～4 章）
 const EASE_CH := {"elite": [0.87, 0.97, 1.45, 1.55], "boss": [0.84, 0.96, 1.4, 1.56], "mob": [0.92, 0.98, 1.28, 1.42]}   # 出弹快慢按章再乘，让难度一章一章往上走
 

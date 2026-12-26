@@ -18,6 +18,9 @@ var say_t := 0.0
 var beam := 0.0      # 魔理沙的光柱：前 0.45 秒是预告线
 var beam_x := 0.0
 var torch := 0.0     # 皮丝的火把还亮多久
+var souls := 0       # 燐：这段时间打倒了几个
+var seen_k := 0      # 燐：上次看的时候，这场一共打倒了几个
+var step := 0        # 勇仪：走到第几步
 var pulse := 0.0     # 使出本事时的圆环
 
 func setup(b, who: String) -> void:
@@ -79,6 +82,9 @@ func tick(dt: float) -> void:
 				bl.dead = true
 				guard -= 1
 				battle.fx.spark(bl.pos, d.col)
+	if id == "orin":
+		souls = mini(6, souls + battle.kills - seen_k)
+		seen_k = battle.kills
 	sk -= dt
 	if sk <= 0.0 and (e != null or id == "patchouli"):
 		_skill(e)
@@ -127,6 +133,12 @@ func tick(dt: float) -> void:
 		"komachi":
 			cd = 0.8
 			shot("needle", up, 6.2, {"rot": true, "pierce": 1})
+		"orin":
+			cd = 0.55
+			shot("fire", up * 0.9, 4.2, {"rot": true, "homing": 2.0})
+		"yuugi":
+			cd = 1.0
+			shot("rock", up * 0.8, 8.5, {"rot": true})
 		"patchouli":
 			cd = 0.8
 			shot(["fire", "ice", "star", "moon"][randi() % 4], up * 0.8, 6.5, {"homing": 5.0})
@@ -190,6 +202,29 @@ func _skill(e) -> void:
 			sk = 10.0
 			torch = 3.0
 			battle.fx.burst(pos, d.col, 16, 40.0)
+		"orin":
+			sk = 6.0
+			for i in 4 + souls:
+				shot("moon", Vector2.UP.rotated((i - (3 + souls) / 2.0) * 0.32) * 150.0, 5.2, {"homing": 6.0})
+			souls = 0
+			battle.fx.burst(pos, d.col, 10, 26.0)
+		"yuugi":
+			step += 1
+			sk = 0.45 if step < 3 else 11.0
+			var reach := 38.0 + step * 26.0
+			battle.dmg_src = "ally"
+			for en in battle.enemies.list:
+				if not en.dead and en.pos.distance_to(e.pos) < reach:
+					en.hurt((6.0 + step * 6.0) * k, battle)
+			battle.fx.burst(e.pos, d.col, 8 + step * 6, reach)
+			battle.shake = maxf(battle.shake, 0.05 * step)
+			if step >= 3:
+				step = 0
+				for bl in battle.bullets.list:
+					if not bl.dead and bl.pos.distance_squared_to(battle.player.position) < 3600.0:
+						bl.dead = true
+						battle.fx.spark(bl.pos, d.col)
+				Au.sfx("bomb", -12.0)
 		"komachi":
 			sk = 6.0
 			var pn := 0

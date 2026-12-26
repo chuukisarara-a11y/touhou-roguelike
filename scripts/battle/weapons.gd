@@ -248,7 +248,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 						tg.hurt(40.0 * m, b)
 						b.fx.burst(tg.pos, Color(1, 0.8, 0.9), 14, 26.0)
 						for dp2 in p.dolls:
-							b.player.beams.append([dp2, (tg.pos - dp2).angle(), 2.0, 0.15, Color(1, 0.8, 0.9), false])
+							b.player.beams.append([dp2, (tg.pos - dp2).angle(), 2.0, 0.15, Color(1, 0.8, 0.9), false, 420.0])
 			var cd := 0.45 if lv < 2 else 0.3
 			return cd / (1.3 if G.has_tags("召唤", "环绕") else 1.0)
 		"pillar":

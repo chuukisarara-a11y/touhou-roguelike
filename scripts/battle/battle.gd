@@ -533,7 +533,7 @@ func _tick_waves(dt: float) -> void:
 	while not pending.is_empty() and pending[0].t <= wave_t:
 		var s: Dictionary = pending.pop_front()
 		if s.has("boss"):
-			boss = enemies.spawn_boss(s.boss, 1.0, trial.boss_def()) if trial != null else enemies.spawn_boss(s.boss, hp_mult * (G.BOSS_HP_CH[clampi(G.run.chapter - 1, 0, 3)] if kind == "boss" else G.ELITE_HP[clampi(G.run.chapter - 1, 0, 3)]))
+			boss = enemies.spawn_boss(s.boss, 1.0, trial.boss_def()) if trial != null else enemies.spawn_boss(s.boss, hp_mult * G.HP_FIX.get(s.boss, 1.0) * (G.BOSS_HP_CH[clampi(G.run.chapter - 1, 0, 3)] if kind == "boss" else G.ELITE_HP[clampi(G.run.chapter - 1, 0, 3)]))
 			if mid != "":
 				boss.hp_mult *= Mids.HP
 				boss.ease_ch = G.ease_ch("elite")

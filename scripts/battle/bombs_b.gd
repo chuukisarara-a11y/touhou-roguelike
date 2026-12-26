@@ -302,7 +302,7 @@ func _draw_lines() -> void:
 		var dn := PackedVector2Array()
 		for i in 13:   # 中间宽、两头尖的裂缝
 			var x := G.FIELD_W * i / 12.0
-			var hw := w * (0.35 + 0.65 * sin(PI * i / 12.0)) + sin(b.t_now * 18.0 + i * 1.7) * 0.8
+			var hw := maxf(0.4, w * (0.35 + 0.65 * sin(PI * i / 12.0)) + sin(b.t_now * 18.0 + i * 1.7) * 0.8)   # 变细时也不能翻过来
 			up.append(Vector2(x, _line_y(l, x) - hw))
 			dn.append(Vector2(x, _line_y(l, x) + hw))
 		var poly := up.duplicate()
