@@ -14,7 +14,7 @@ func _ready() -> void:
 	UI.backdrop(self)
 	UI.status(self)
 	var y := 26.0
-	UI.label(self, "整理装备" if info.get("rush", false) else "战斗胜利" if not info.get("skipped", false) else "卯酉东海道：直接通过", y, 12, Color(1, 0.9, 0.6))
+	UI.label(self, info.title if info.has("title") else "整理装备" if info.get("rush", false) else "战斗胜利" if not info.get("skipped", false) else "卯酉东海道：直接通过", y, 12, Color(1, 0.9, 0.6))
 	y += 18
 	var bonus := 0
 	if info.no_hit and info.earned > 0:

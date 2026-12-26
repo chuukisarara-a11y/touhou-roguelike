@@ -55,7 +55,7 @@ func run() -> void:
 	G.run.pos = 0
 	G.main.goto("ally"); await wait(1.6); await snap("ui")
 	G.main.screen._take("aya"); await wait(1.6); await snap("ui_join")
-	G.main.screen._go(); await wait(1.6); await snap("map")
+	G.main.screen._go(); await wait(1.6); await snap("gift"); G.main.goto("map"); await wait(1.6); await snap("map")
 	ok(G.main.screen_name == "map" and G.run.ally.n == 3, "同行后没有回到地图")
 	G.main.goto("battle", {"kind": "elite", "boss": "aya"})
 	ok(G.main.screen.ally == null and G.run.ally.get("rest", false), "对手是她自己时应该旁观")

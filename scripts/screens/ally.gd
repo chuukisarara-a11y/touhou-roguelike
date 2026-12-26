@@ -2,6 +2,7 @@ extends Node2D
 ## 「偶遇」：路上碰到三个熟面孔，挑一个同行几场；也可以一个人走。
 var _picks := []
 var _done := false
+var _gift := {}
 
 func _ready() -> void:
 	UI.backdrop(self)
@@ -9,7 +10,7 @@ func _ready() -> void:
 	UI.picture(self, "ev_meet", 22)
 	UI.label(self, "偶遇", 90, 12, Color(1, 0.85, 0.5))
 	var had: Dictionary = Allies.cur()
-	UI.label(self, "挑一位，陪你打接下来 %d 场" % Allies.BATTLES if had.is_empty() else "换人同行的话，%s就先回去了" % Allies.LIST[had.id].name, 106, 12, Color(0.9, 0.9, 1.0), 10)
+	UI.label(self, "挑一位同行 %d 场，还有见面礼" % Allies.BATTLES if had.is_empty() else "换人同行的话，%s就先回去了" % Allies.LIST[had.id].name, 106, 12, Color(0.9, 0.9, 1.0), 10)
 	var y := 126.0
 	_picks = Allies.roll()
 	var bot := G.field_h() - 34.0
@@ -56,7 +57,8 @@ func _ready() -> void:
 
 func _take(id: String) -> void:
 	Allies.take(id)
-	G.save_run("map", {})   # 已经说好了，中途退出也不能重选
+	_gift = {"kind": "trial", "no_hit": false, "earned": 0, "rush": true, "title": "%s的见面礼" % Allies.LIST[id].name}   # 占了一场战斗的位置，所以也能选一张符札
+	G.save_run("reward", _gift)   # 已经说好了，中途退出也不能重选
 	Au.sfx("win", -4.0)
 	var d: Dictionary = Allies.LIST[id]
 	var say := "「%s」" % Allies.join_line(id)
@@ -78,11 +80,12 @@ func _go() -> void:
 	if _done or not is_inside_tree():
 		return
 	_done = true
-	G.main.node_done()
+	G.main.goto("reward", _gift)
 
 func bot_step() -> void:
 	if _picks.is_empty():
 		G.main.node_done()
 		return
-	Allies.take(_picks[G.rng.randi_range(0, _picks.size() - 1)])
-	G.main.node_done()
+	var id: String = _picks[G.rng.randi_range(0, _picks.size() - 1)]
+	Allies.take(id)
+	G.main.goto("reward", {"kind": "trial", "no_hit": false, "earned": 0, "rush": true})
