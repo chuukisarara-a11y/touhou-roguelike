@@ -78,3 +78,5 @@
 - 验证：`--logictest` 2269 条、`--savetest` 64 次、`--rushtest` 和其余回归测试都没有失败。打包 v0.44。
 - 真人版机器人和难度调整（详见 DECISIONS.md 的 v0.45）。`bench.py … --human` 整局跑；`python3 tools/spellbench.py [--char=] [--only=] [--asc=] [--sharp]` 逐张量符卡，全部约两分半。单张的数字有正负一成半到两成的误差，差别小的不用追着改。
 - 验证：`--logictest` 2293 条、`--savetest` 64 次和其余回归测试都没有失败。打包 v0.45。
+- 构筑平衡、系列共鸣、边玩边学、符卡译名（详见 DECISIONS.md 的 v0.46）。新工具 `python3 tools/cardstat.py [局数] [角色] [--seed0=] [--out=] [--read=]`：跑真人版机器人，算每张卡相对平均的强弱；300 局约 25 分钟，要放后台，最好先把仓库复制一份到 `/tmp` 里跑，免得中途改代码混进去。新测试 `--tiptest` 截教学提示。改符卡名要往 `SPELL_OLD` 加一行，`--savetest` 会检查。
+- 验证：`--logictest` 2273 条、`--savetest` 89 次和其余回归测试都没有失败。打包 v0.46。

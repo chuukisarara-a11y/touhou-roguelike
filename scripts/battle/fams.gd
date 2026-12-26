@@ -400,7 +400,7 @@ func on_dealt(d: float) -> void:
 	sm_acc += d
 	if sm_acc >= sm_need():
 		sm_acc = 0.0
-		meteor(6 if w.lv < 2 else 12, false, pw("starmap"))
+		meteor(8 if w.lv < 2 else 16, false, pw("starmap"))
 		_galaxy()
 		b.fx.text(b.player.position + Vector2(0, -22), "流星雨", Color(1, 1, 0.6))
 
@@ -756,7 +756,7 @@ func _tick_ice(dt: float, play: bool) -> void:
 	b.dmg_src = "ice_mist"
 	if not b.enemies.list.is_empty():   # 寒雾里凝出的冰晶，自己飞向敌人
 		for i in (2 if G.br("ice_mist") == 1 else 1):
-			b.shots.spawn("ice", pp + Vector2.from_angle(randf() * TAU) * r * 0.7, Vector2(0, -150.0), (9.5 if G.weapon("ice_mist").lv < 2 else 14.0) * (1.5 if G.br("ice_mist") == 0 else 1.0) * mult() * pw("ice_mist"), {"homing": 6.0, "frost": 1, "slow": 1.0, "src": "ice_mist"})
+			b.shots.spawn("ice", pp + Vector2.from_angle(randf() * TAU) * r * 0.7, Vector2(0, -150.0), (11.0 if G.weapon("ice_mist").lv < 2 else 16.5) * (1.5 if G.br("ice_mist") == 0 else 1.0) * mult() * pw("ice_mist"), {"homing": 6.0, "frost": 1, "slow": 1.0, "src": "ice_mist"})
 	for en in b.enemies.list:
 		if not en.dead and en.pos.distance_to(pp) < r + en.radius:
 			en.hurt(6.0 * mult() * pw("ice_mist"), b)

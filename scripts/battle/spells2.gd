@@ -982,7 +982,7 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "b", 0.2, dt):
 				for k in 2:
 					Spells.shot(b, P, t * 1.5 + k * PI, 50.0, 4, int(t * 2.0) % 7)
-		"smi4":  # 念力「瞬间移动」：人突然不见，留下一圈卡牌；卡牌停一会儿，再朝你飞来
+		"smi4":  # 超能力「念力传送」：人突然不见，留下一圈卡牌；卡牌停一会儿，再朝你飞来
 			if Spells.every(e, "tp", 1.7, dt):
 				var pc := Color(0.75, 0.55, 1.0)
 				b.fx.burst(P, pc, 24, 40.0)
@@ -1470,7 +1470,7 @@ static func run(e, id: String, dt: float, b) -> void:
 				pb.w = randf_range(-0.35, 0.35)
 			if Spells.every(e, "c", 1.8, dt):
 				Spells.ring(b, P, 11, 36.0, randf() * TAU, 1, 6)
-		"lweik":  # 审判「有罪还是无罪」：先看判哪一边有罪（红线那边），站到无罪的一边去
+		"lweik":  # 审判「有罪或无罪」：先看判哪一边有罪（红线那边），站到无罪的一边去
 			if Spells.every(e, "_a", 2.9, dt):
 				var side := 0 if randf() < 0.5 else 1
 				e.tm["side"] = side
@@ -1658,7 +1658,7 @@ static func run(e, id: String, dt: float, b) -> void:
 					tb.maxs = 54.0
 			if Spells.every(e, "c", 2.0, dt):
 				Spells.ring(b, P, 16, 44.0, randf() * TAU, 1, 0)
-		"lwsmi":  # 超能「ESP 卡片占卜」：一排排卡片背面朝上摆好，翻开的一瞬间朝你飞过来
+		"lwsmi":  # 纸符「ESP 卡手里剑」：一排排卡片背面朝上摆好，翻开的一瞬间朝你飞过来
 			if Spells.every(e, "_a", 1.8, dt):
 				var mk: int = e.tm.get("k", 0)
 				e.tm["k"] = mk + 1
