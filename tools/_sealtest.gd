@@ -80,9 +80,9 @@ func run() -> void:
 	b = start(["fire"], ["fr_ember"], "mokou")
 	await wait(2.2)
 	b.sealfx.ember(Vector2(70, 180)); b.sealfx.ember(Vector2(130, 220))
-	b.bullets.add(Vector2(70, 180), Vector2(0, 1), 0, 0)
+	var eb = b.bullets.add(Vector2(70, 180), Vector2(0, 1), 0, 0)   # 只看自己放的这颗，别的敌弹路过不算
 	await wait(0.4)
-	ok(not b.bullets.list.any(func(x): return not x.dead and x.pos.distance_to(Vector2(70, 180)) < 4.0), "余火没烧掉弹")
+	ok(eb == null or eb.dead or not b.bullets.list.has(eb), "余火没烧掉弹")
 	await snap("fr_ember")
 	# 红雾
 	b = start(["bat"], ["bt_mist"], "remilia")

@@ -35,7 +35,7 @@ func setup(arg: Dictionary) -> void:
 	if win and not G.bot:
 		G.meta.wins += 1
 		if G.meta.wins == 1:
-			G.main.toast("第三章多了一条路：寂静月都")
+			G.main.toast("前三章各多了一条路，下一局出发时就能选")
 		var ch: String = G.run.char
 		if G.asc() >= G.meta.asc.get(ch, 0):   # 解锁下一级异变
 			G.meta.asc[ch] = mini(10, G.asc() + 1)
@@ -48,6 +48,7 @@ func setup(arg: Dictionary) -> void:
 		if true_end:
 			if not G.extra_open():
 				G.main.toast("Extra 关开放了，在「其他玩法」里")
+				G.main.toast("终章多了一条路：后户之国")
 			G.ach("true_end")
 		if ch == "marisa":
 			G.ach("marisa_win")
