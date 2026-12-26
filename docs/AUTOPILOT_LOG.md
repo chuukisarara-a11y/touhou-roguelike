@@ -71,3 +71,6 @@
 - 委托、失败画面、退出重进不重抽（详见 DECISIONS.md 的 v0.41）。新测试 `--questtest`；`--savetest` 多了 24 次「退出重进内容一样」；`bench.py` 会列出每份委托的完成 / 接下次数，每场多记了擦弹 g、最高连击 c、一次符卡抹掉几发 s、放符卡次数 b。验证：`--logictest` 2241 条、`--savetest` 64 次和其余回归测试都没有脚本错误；会死模式 80 局过 76 局，带终章 70 局过 68 局。
 - 打包 v0.41。
 - 看截图打磨、Last Word、试玩调参和战斗记录（详见 DECISIONS.md 的 v0.42）。`--devshot` 改成截开发者菜单、调参、记录四样；`--spelltest --alt` 也会截 Last Word；`--playshots --char=reimu --ch=3` 只截一章。版本号现在写在 `game.gd` 的 `VER`。
+- 第一、二章 Boss 的 Last Word（详见 DECISIONS.md 的 v0.43）。`--spelltest --lw` 只截 Last Word；`bench.py` 写错角色名会直接报错。
+- 几个测试同时跑时要各用各的存档目录（`XDG_DATA_HOME=/tmp/某处`），不然会互相覆盖存档，`--savetest`、`--rushtest` 会误报失败。验证：`--logictest` 2273 条、`--savetest` 64 次和其余回归测试都没有失败；会死模式带终章 20 局过 18 局。
+- 打包 v0.43。

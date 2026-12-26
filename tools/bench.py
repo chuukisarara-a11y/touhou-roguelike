@@ -11,6 +11,10 @@ chars = sys.argv[2].split(",") if len(sys.argv) > 2 else ["reimu", "marisa"]
 extra = [x for x in sys.argv[3:] if not x.startswith("--seed0=")]
 seed0 = next((int(x[8:]) for x in sys.argv if x.startswith("--seed0=")), 1)   # 从第几个种子开始
 
+CHARS = re.findall(r'\n\t"(\w+)": \{', re.search(r"const CHARS.*?\n\}", open(os.path.join(ROOT, "scripts/core/data.gd"), encoding="utf-8").read(), re.S)[0])
+if [c for c in chars if c not in CHARS]:   # 角色名写错会空转很久，先拦住
+    sys.exit("没有这个角色：%s（可用：%s）" % (chars, " ".join(CHARS)))
+
 def run(job):
     ch, seed = job
     p = subprocess.run([GODOT, "--headless", "--fixed-fps", "30", "--path", ROOT, "--", "--autotest", "--fast", "--runs=1", "--seed=%d" % seed, "--char=" + ch] + extra,
@@ -26,6 +30,9 @@ with ThreadPoolExecutor(4) as ex:
             errs[m] += 1
         a = re.search(r"AUTOTEST (.*)", out)
         want = [x[6:] for x in extra if x.startswith("--asc=")]   # 参数没生效就报错，免得测了半天是普通难度
+        if a and a[1].startswith("TIMEOUT"):   # 跑太久被中止的一局：单独列出来，不算进统计
+            bad.append((ch, seed, a[1][:200]))
+            continue
         if a and want and "asc=%s " % want[0] not in a[1]:
             sys.exit("异变等级没有生效：" + a[1][:60])
         if not a or "win=true" not in a[1]:

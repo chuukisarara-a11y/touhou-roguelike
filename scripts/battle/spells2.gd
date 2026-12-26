@@ -1560,17 +1560,17 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "c", 2.2, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 5, 0.7, 72.0, 1, 5)
 		"lwwak":  # 歌符「湖底的摇篮曲」：一道道歌声像水波一样起伏着落下来，每道留一个缺口；气泡从两边飘进来
-			if Spells.every(e, "_a", 1.25, dt):
+			if Spells.every(e, "_a", 1.4, dt):
 				var vk: int = e.tm.get("k", 0)
 				e.tm["k"] = vk + 1
 				var gap := randf_range(34.0, W - 34.0)
 				for i in 23:
 					var x := 4.0 + i * (W - 8.0) / 22.0
-					if absf(x - gap) < 21.0:
+					if absf(x - gap) < 25.0:
 						continue
 					var vb = b.bullets.add(Vector2(x, 0.0), Vector2(0, 40.0), 0, 5 if vk % 2 else 3)
 					Spells.hold(vb, 0.05 + 0.55 * (0.5 + 0.5 * sin(x * 0.075 + vk * 1.7)))
-			if Spells.every(e, "b", 0.62, dt):
+			if Spells.every(e, "b", 0.8, dt):
 				var s := 1.0 if randf() < 0.5 else -1.0
 				var bb = b.bullets.add(Vector2(W / 2.0 - s * (W / 2.0 + 4.0), randf_range(0.35, 0.8) * b.field_h), Vector2(s * randf_range(24, 36), randf_range(-14, -4)), 1, 1)
 				bb.w = -s * 0.12
@@ -1603,13 +1603,14 @@ static func run(e, id: String, dt: float, b) -> void:
 					for p in parts:
 						var nb = b.bullets.add(c + p[0] * Vector2(0.9, 1.0), v, p[1], p[2])
 						Spells.hold(nb, 0.5 + i * 0.95)
-			if Spells.every(e, "s", 0.11, dt):   # 雪
+			if Spells.every(e, "s", 0.075, dt):   # 雪
 				var sb = b.bullets.add(Vector2(randf() * W, -4.0), Vector2(randf_range(-12, 12), randf_range(34, 58)), 0, 6)
 				sb.w = randf_range(-0.3, 0.3)
 			if Spells.every(e, "c", 1.4, dt):
 				Spells.ring(b, P, 16, 48.0, t * 0.5, 2, 2)
+				Spells.fan(b, P, Spells.aim(b, P), 3, 0.5, 66.0, 1, 0)
 		"lwyuu":  # 花符「四季同开的花田」：春夏秋冬四种花轮流开，花瓣数各不相同，边开边转
-			if Spells.every(e, "a", 0.85, dt):
+			if Spells.every(e, "a", 0.7, dt):
 				var yk: int = e.tm.get("k", 0)
 				e.tm["k"] = yk + 1
 				var pet: int = [5, 8, 3, 6][yk % 4]
@@ -1625,7 +1626,7 @@ static func run(e, id: String, dt: float, b) -> void:
 					var fb = b.bullets.add(c + Vector2.from_angle(a0 + an) * 5.0, Vector2.from_angle(a0 + an) * 58.0 * r, 2 if i % 7 else 5, [3, 2, 0, 6][yk % 4])
 					fb.w = 0.14 if yk % 4 < 2 else -0.14
 			if Spells.every(e, "c", 1.8, dt):
-				Spells.fan(b, P, Spells.aim(b, P), 3, 0.5, 70.0, 1, 3)
+				Spells.fan(b, P, Spells.aim(b, P), 5, 0.75, 72.0, 1, 3)
 		"lwkei":  # 「日出国的天子」：太阳升到半空，光芒向四面八方转动，日冕一圈圈扩散
 			var sun := Vector2(W / 2.0, 70.0)
 			if Spells.every(e, "_a", 3.2, dt):
@@ -1641,13 +1642,15 @@ static func run(e, id: String, dt: float, b) -> void:
 				Spells.ring(b, sun, 20, 46.0, rk * 0.11, 1 if rk % 3 == 0 else 0, 0 if rk % 2 else 6)
 			if Spells.every(e, "c", 0.16, dt):
 				Spells.shot(b, P, -t * 1.8, 58.0, 6, 0)
+			if Spells.every(e, "d", 1.7, dt):
+				Spells.fan(b, P, Spells.aim(b, P), 5, 0.6, 68.0, 1, 3)
 		"lwsek":  # 飞头「七颗头」：七颗头绕着大圈飞，一边飞一边往回看
 			for k in 7:
 				var an := t * 0.55 + k * TAU / 7.0
 				var hp := Vector2(W / 2.0 + cos(an) * 78.0, 92.0 + sin(an) * 56.0)
 				if Spells.every(e, "_s%d" % k, 0.06, dt):
 					b.fx.spark(hp, Color(1, 0.3, 0.3))
-				if Spells.every(e, "h%d" % k, 1.5 + k * 0.07, dt):
+				if Spells.every(e, "h%d" % k, 1.85 + k * 0.07, dt):
 					Spells.fan(b, hp, Spells.aim(b, hp) + randf_range(-0.2, 0.2), 3, 0.42, 66.0, 2, 0)
 				if Spells.every(e, "t%d" % k, 0.42, dt):
 					var tb = b.bullets.add(hp, Vector2.from_angle(an + PI / 2.0) * 20.0 + Vector2(0, 24.0), 0, 1 if k % 2 else 4)
