@@ -69,6 +69,12 @@ const PAGES := [
 		["clownpiece", "clo1", "地狱观测到月食，观众全员精神亢奋", 0.8],
 		["sagume", "sag3", "被采访人全程沉默，本报理解为默认"],
 		["junko", "jun2", "百合花展今晚开幕，请勿触碰展品", 0.75]]},
+	{"name": "地狱特派", "ch": 3, "bg": "hell", "need": 5, "list": [
+		["clownpiece_ex", "cex1", "星条旗落成典礼，记者误入条纹之间", 0.8],
+		["hecatia_ex", "hec1", "黄昏持续了一整晚，下班时间无法确定", 0.55],
+		["hecatia_ex", "hec3", "请勿对着镜子使用闪光灯（血的教训）", 0.7],
+		["hecatia_ex", "hec4", "地狱的空气质量：不理想", 0.8],
+		["hecatia_ex", "hec7", "三位受访者同时发言，录音完全没法听", 0.62]]},
 ]
 
 static func key(p: int, i: int) -> String:

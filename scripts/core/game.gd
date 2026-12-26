@@ -4,7 +4,7 @@ extends Node
 const FIELD_W := 200.0
 const MAX_WEAPONS := 4
 const TEX_SCALE := 2
-const VER := "v0.59"
+const VER := "v0.60"
 # 难度系数（v0.4：整体压力约 +50%）
 const DIFF_SPEED := 1.25    # 敌弹速度
 const DIFF_RATE := 1.3      # 敌人射击频率
@@ -485,7 +485,7 @@ func ach(id: String) -> void:
 	meta.ach[id] = true
 	save_meta()
 	if main != null and extra_open("extra2") != had:
-		main.toast("「其他玩法」里多了一个 Extra 关")
+		main.toast("开放了：Extra 关·地狱")
 	if main != null:
 		main.toast("成就达成：" + Db.ACH[id][0])
 		Au.sfx("win", -4.0)
@@ -525,6 +525,8 @@ func chap(n: int) -> Dictionary:
 			d["name"] = extra_name()
 	elif practice.get("boss", "") in ["clownpiece_ex", "hecatia_ex"]:
 		d["bg"] = "hell"
+	elif practice.has("photo") and Photos.PAGES[practice.photo[0]].has("bg"):
+		d["bg"] = Photos.PAGES[practice.photo[0]].bg
 	return d
 
 ## 某个角色的第 n 章有哪几条路：[[路的 id, 数据], …]，第一条是原来的

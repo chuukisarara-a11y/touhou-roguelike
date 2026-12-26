@@ -79,7 +79,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			var n2b := 2 if br == 0 else 1
 			for i in n2b:
 				var off2 := 0.0 if n2b == 1 else (i * 2 - 1) * 5.0
-				s.spawn("needle", pos + Vector2(off2, -10), Vector2(0, -300.0), 15.5 * m * line * (1.5 if lv >= 2 else 1.0) * (1.45 if br == 1 else 1.0), {"pierce": 99, "radius": 5.0, "big": true, "pen": br == 1})
+				s.spawn("needle", pos + Vector2(off2, -10), Vector2(0, -300.0), 17.2 * m * line * (1.5 if lv >= 2 else 1.0) * (1.45 if br == 1 else 1.0), {"pierce": 99, "radius": 5.0, "big": true, "pen": br == 1})
 			return 0.45
 		"needle_side":
 			var angs := [0.5] if lv < 2 else [0.4, 0.7]
@@ -98,7 +98,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			return 0.5   # 由 FamSys 处理
 		"laser":
 			var lw := 4.0 if lv < 2 else 8.0
-			var d2 := 3.4 * m * line * (1.4 if lv >= 2 else 1.0) * (1.6 if br == 0 else 1.0)
+			var d2 := 3.6 * m * line * (1.4 if lv >= 2 else 1.0) * (1.6 if br == 0 else 1.0)
 			var offs := [-7.0, 7.0] if G.run.char == "marisa" else [0.0]   # 魔理沙是两道
 			if offs.size() == 2 and lv >= 2:
 				d2 *= 0.8
@@ -106,7 +106,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 				b.fams.beam(pos + Vector2(o, -10), -PI / 2.0, lw, d2)
 			if br == 1:   # 棱镜：两侧细激光
 				for o2 in [-16.0, 16.0]:
-					b.fams.beam(pos + Vector2(o2, -6), -PI / 2.0, 2.0, d2 * 0.65, Color(1, 0.85, 1.0))
+					b.fams.beam(pos + Vector2(o2, -6), -PI / 2.0, 2.0, d2 * 0.8, Color(1, 0.85, 1.0))
 			return 0.1
 		"laser_diag":
 			var dd := 2.75 * m * (1.4 if lv >= 2 else 1.0) * (1.5 if br == 1 else 1.0)
@@ -328,7 +328,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			for i in gs.ghosts.size():
 				var tg1 = gs.ghost_target(i)
 				if tg1 != null and gs.ghosts[i].distance_to(tg1.pos) < tg1.radius + 34.0:
-					gs.swing(gs.ghosts[i], 0.0, 26.0 * (1.6 if br == 1 else 1.0), PI, (13.0 if lv < 2 else 19.5) * m * (0.75 if br == 0 else 1.0), (2 if lv < 2 else 3) * (2 if br == 1 else 1), "slash_ghost")
+					gs.swing(gs.ghosts[i], 0.0, 26.0 * (1.6 if br == 1 else 1.0), PI, (13.0 if lv < 2 else 18.5) * m * (0.75 if br == 0 else 1.0), (2 if lv < 2 else 3) + (2 if br == 1 else 0), "slash_ghost")
 			return 0.55
 	return 1.0
 

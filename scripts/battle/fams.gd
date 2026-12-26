@@ -166,7 +166,7 @@ func tick(dt: float) -> void:
 		if p.speed_s > 50.0 and tail_cd <= 0.0:
 			tail_cd = 0.07 / rate("star_tail")
 			var big: bool = tw.lv >= 2
-			b.shots.spawn("star", p.position + Vector2(0, 6), Vector2(0, -95.0), (11.0 if big else 7.5) * mult() * pw("star_tail"),
+			b.shots.spawn("star", p.position + Vector2(0, 6), Vector2(0, -95.0), (12.5 if big else 8.4) * mult() * pw("star_tail"),
 				{"pierce": 99 if G.br("star_tail") == 0 else 2, "life": 5.0 if G.br("star_tail") == 0 else 2.6, "homing": 0.9 if G.br("star_tail") == 1 else 0.0, "radius": 5.0 if big else 4.0, "src": "star_tail"})
 	# 使魔
 	_tick_familiars(dt, play)
@@ -192,7 +192,7 @@ func _orb_specs() -> Array:
 	if w != null:
 		var n: int = [0, 1, 2, 2][w.lv] + (1 if G.br("yinyang") == 0 else 0)
 		for i in n:
-			out.append({"kind": "yy", "r": 9.0 if G.br("yinyang") == 1 else 6.0, "dmg": 10.0, "orbit": 22.0, "spd": 3.5})
+			out.append({"kind": "yy", "r": 9.0 if G.br("yinyang") == 1 else 6.0, "dmg": 11.5, "orbit": 22.0, "spd": 3.5})
 	var wb = G.weapon("yinyang_big")
 	if wb != null:
 		var r: float = 11.0 * (1.4 if G.br("yinyang_big") == 1 else 1.0)
@@ -200,7 +200,7 @@ func _orb_specs() -> Array:
 	var wm = G.weapon("yinyang_meteor")
 	if wm != null:
 		for i in (2 if G.br("yinyang_meteor") == 0 else 1):
-			out.append({"kind": "met", "r": 6.0, "dmg": 50.0, "orbit": 22.0, "spd": 3.5, "every": 3.0 if wm.lv < 2 else 2.0})
+			out.append({"kind": "met", "r": 6.0, "dmg": 55.0, "orbit": 22.0, "spd": 3.5, "every": 3.0 if wm.lv < 2 else 2.0})
 	return out
 
 func _tick_orbs(dt: float, play: bool) -> void:

@@ -337,7 +337,7 @@ func _process(real_dt: float) -> void:
 		missile_cd -= dt
 		if missile_cd <= 0.0 and enemies.alive() > 0:
 			missile_cd = 3.0
-			shots.spawn("orb", player.position, Vector2(0, -320.0), 32.0 * G.dmg_mult(), {"homing": 16.0, "radius": 6.0, "life": 3.0})
+			shots.spawn("orb", player.position, Vector2(0, -320.0), 39.0 * G.dmg_mult(), {"homing": 16.0, "radius": 6.0, "life": 3.0})
 	if state == "play":
 		_tick_waves(dt)
 		_tick_tips()
