@@ -1020,8 +1020,8 @@ const BOSSES := {
 		{"name": "「用于杀人的纯粹弹幕」", "hp": 1350.0, "pat": "lwjun", "lw": 3}]},
 	"kaguya": {"name": "蓬莱山辉夜", "tex": "c_kaguya", "r": 9.0, "coins": 110, "phases": [
 		{"name": "难题「佛御石之钵」", "hp": 1400.0, "pat": "kagu1", "ease": 1.35},
-		{"name": "难题「火鼠的皮衣」", "hp": 1500.0, "pat": "kagu2", "ease": 0.93},
-		{"name": "难题「蓬莱的玉枝」", "hp": 1600.0, "pat": "kagu3", "ease": 0.58},
+		{"name": "难题「火鼠的皮衣」", "hp": 1500.0, "pat": "kagu2", "ease": 0.8},
+		{"name": "难题「蓬莱的玉枝」", "hp": 1600.0, "pat": "kagu3", "ease": 0.5},
 		{"name": "难题「龙颈之玉」", "hp": 1500.0, "pat": "kagu4", "alt": 1},
 		{"name": "难题「燕的子安贝」", "hp": 1600.0, "pat": "kagu5", "alt": 2},
 		{"name": "「蓬莱的树海」", "hp": 1350.0, "pat": "lwkag", "lw": 3}]},

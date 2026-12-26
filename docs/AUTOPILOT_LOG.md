@@ -141,3 +141,5 @@
 - 自动找叠字、成对的宝具（详见 DECISIONS.md 的 v0.78 两节）。新测试 `--autotest --fast --runs=1 --seed=1 --char=reimu --ch4 --human --tourtest`（跟着机器人走一整局，每个画面查叠字并截图到 `/tmp/tour/`）、`--tourtest --menus`（点开全部菜单）；`--twintest [--snap]`（21 对逐对检查，截图 `/tmp/twin/`）。日志里搜「TOURTEST 叠字」。
 - 修复：妖梦（v0.75 起）打 Extra 关、地狱、夜空时，最后一位对手的对话取错了表，会卡住。`--rushtest` 查出来的：以后加角色必须跑它。
 - 验证：30 多项回归，除了上面这处没有别的失败；乱配 80 场没有脚本错误；叠字检查走过 200 多个菜单画面和五个角色的整局。打包 v0.78。
+- 第二章两组新精英、辉夜放软（详见 DECISIONS.md 的 v0.79 一节）。看新符卡：`--spelltest --only=prismriver --at=9`（截图 `/tmp/spx/`，先 `mkdir -p /tmp/spx`）；量难度：`python3 tools/spellbench.py --only=tsukumo,prismriver`。
+- 验证：19 项回归没有失败（`--ruletest` 的 1 处是测试没算妖梦的基础伤害 0.95，测试已改）；乱配 80 场没有脚本错误；五个角色（没算妖梦）混跑 500 局（v0.77）过 268。打包 v0.79。
