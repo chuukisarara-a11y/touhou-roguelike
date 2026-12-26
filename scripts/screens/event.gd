@@ -119,7 +119,7 @@ func _next_line() -> void:
 	if _ti < _talk.size():
 		var who: String = _talk[_ti][0]
 		UI.put(_line, _talk[_ti][1] if who == "旁白" else "%s：「%s」" % [who, _talk[_ti][1]])
-		UI.fit(_line, 60.0)
+		_next_btn.position.y = maxf(172.0, _line.position.y + UI.fit(_line, 60.0) + 6.0)
 		_line.visible_ratio = 0.0
 		_line.create_tween().tween_property(_line, "visible_ratio", 1.0, 0.3)
 		return

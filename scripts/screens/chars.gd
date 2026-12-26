@@ -93,6 +93,7 @@ func _ready() -> void:
 		else:
 			var ul := UI.label(sc.content, "解锁条件：\n" + d.unlock, y + 30, 10, Color(0.7, 0.7, 0.85), 72, 118)
 			ul.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			yy = maxf(yy, y + 34.0 + ul.size.y)
 		bg.size = Vector2(G.FIELD_W - 12, yy - y)
 		y = yy + 6
 	sc.content_h = y

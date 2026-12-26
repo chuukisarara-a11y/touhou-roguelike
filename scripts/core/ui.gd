@@ -251,8 +251,10 @@ static func card_row(parent: Node, y: float, card: Array, text: String, hint := 
 	if tag != "" and tw + gw + 6.0 > w:   # 名字那一行放不下类型，就写到说明前面
 		desc = "〔%s〕%s" % [tag, desc]
 		tag = ""
+	var ts := 12 if tw <= w else 10   # 名字太长：先换小字，还放不下就折两行，说明跟着往下挪
+	var top := 16.0 + (0.0 if ts == 12 else maxf(0.0, text_h(title, w, 10) - 13.0))
 	var dh := text_h(desc, w, 10)
-	var rh := maxf(43.0, 20.0 + dh + (maxf(14.0, text_h("★ " + hint, w, 10)) if hint != "" else 0.0) + 4.0)
+	var rh := maxf(43.0, top + 4.0 + dh + (maxf(14.0, text_h("★ " + hint, w, 10)) if hint != "" else 0.0) + 4.0)
 	var col: Color = RAR_COL[(Db.SKILLS[card[1]] if card[0] == "skill" else Db.RELICS[card[1]]).rar] if card[0] in ["skill", "relic"] else Color(0.8, 0.6, 1.0)
 	var bg := ColorRect.new()
 	bg.color = Color(0.15, 0.11, 0.28, 0.95)
@@ -268,11 +270,11 @@ static func card_row(parent: Node, y: float, card: Array, text: String, hint := 
 	var cv := Card.new(card[0], card[1], Vector2(27, 36))
 	cv.position = Vector2(5, 3.5)
 	bg.add_child(cv)
-	var tl := label(bg, title, 3, 12, Color(0.97, 0.95, 1.0), 36, w)
+	var tl := label(bg, title, 3, ts, Color(0.97, 0.95, 1.0), 36, w)
 	tl.autowrap_mode = TextServer.AUTOWRAP_OFF
-	var ls := [tl, label(bg, desc, 19, 10, Color(0.8, 0.8, 0.94), 36, w)]
+	var ls := [tl, label(bg, desc, top + 3.0, 10, Color(0.8, 0.8, 0.94), 36, w)]
 	if hint != "":
-		ls.append(label(bg, "★ " + hint, 20.0 + dh, 10, Color(1.0, 0.85, 0.4), 36, w))
+		ls.append(label(bg, "★ " + hint, top + 4.0 + dh, 10, Color(1.0, 0.85, 0.4), 36, w))
 	for l in ls:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	if tag != "":
@@ -342,19 +344,38 @@ static func backdrop(parent: Node) -> Background:
 	bg.show_behind_parent = true
 	return bg
 
-## 左上角的心、护身结界层数、妹红剩余重生次数；数量多时自动收窄，不压住中间的文字
+## 左上角的心、护身结界层数、妹红剩余重生次数。结界和重生多于 2 个时画一个加数字；数量多时自动收窄，不压住中间的文字
 static func draw_life(ci: CanvasItem) -> void:
 	var run: Dictionary = G.run
-	var sh: int = run.get("shield", 0)
-	var reb: int = run.get("rebirth", 0)
-	var n: int = run.max_hearts + sh + reb
-	var step := minf(10.0, 70.0 / maxf(n, 1.0))
+	var step := _life_step()
 	for i in run.max_hearts:
 		ci.draw_texture(G.tex("heart") if i < run.hearts else G.tex("heart_empty"), Vector2(4 + i * step, 4))
-	for i in sh:
-		ci.draw_arc(Vector2(9 + (run.max_hearts + i) * step, 8), 3.5, 0, TAU, 14, Color(0.55, 0.9, 1.0), 1.5)
-	for i in reb:
-		ci.draw_texture(G.tex("fire"), Vector2(6 + (run.max_hearts + sh + i) * step, 3))
+	var x: float = 4.0 + run.max_hearts * step
+	for it in [[run.get("shield", 0), "shield"], [run.get("rebirth", 0), "fire"]]:
+		var n: int = it[0]
+		for i in (n if n <= 2 else 1):
+			if it[1] == "shield":
+				ci.draw_arc(Vector2(x + 5, 8), 3.5, 0, TAU, 14, Color(0.55, 0.9, 1.0), 1.5)
+			else:
+				ci.draw_texture(G.tex("fire"), Vector2(x + 2, 3))
+			x += step if n <= 2 else 11.0
+		if n > 2:
+			ci.draw_string(G.font, Vector2(x, 12), str(n), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.75, 0.95, 1.0) if it[1] == "shield" else Color(1, 0.75, 0.45))
+			x += 6.0 * str(n).length() + 1.0
+
+static func _life_step() -> float:
+	var n: int = G.run.max_hearts
+	for k in ["shield", "rebirth"]:
+		n += mini(2, G.run.get(k, 0))
+	return minf(10.0, 70.0 / maxf(n, 1.0))
+
+## 左上角这一排画到哪里为止（地图标题从这后面开始排）
+static func life_w() -> float:
+	var x: float = 4.0 + G.run.max_hearts * _life_step()
+	for k in ["shield", "rebirth"]:
+		var n: int = G.run.get(k, 0)
+		x += n * _life_step() if n <= 2 else 12.0 + 6.0 * str(n).length()
+	return x
 
 static func status(parent: Node) -> Status:
 	var s := Status.new()

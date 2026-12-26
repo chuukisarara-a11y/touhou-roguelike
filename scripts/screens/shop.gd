@@ -3,7 +3,7 @@ extends Node2D
 ## 每批货有一次「秘符交换」：买一张新秘符，栏位满了就挑一张旧的换掉。右下角可以花钱换一批货。
 
 const TABS := ["符札", "宝具", "道具", "强化"]
-const GREET := ["欢迎。今天进了些来历不明的好东西。", "又是你。别光看不买。", "这些可都是无缘冢的珍品。", "要赊账的话，门在那边。"]
+const GREET := ["欢迎。今天进了些怪东西。", "又是你。别光看不买。", "这些可都是无缘冢的珍品。", "要赊账的话，门在那边。"]
 var items := []   # {tab, card:[kind,id], name, desc, price, buy:Callable, repeat, sold, swap}
 var tab := 0
 var sc: UI.Scroll

@@ -5,7 +5,8 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.contains("="):
 			o[a.trim_prefix("--").get_slice("=", 0)] = a.get_slice("=", 1)
-	DirAccess.make_dir_recursive_absolute("/tmp/film")
+	var dir: String = o.get("dir", "/tmp/film")   # --dir=别的目录：几个一起跑
+	DirAccess.make_dir_recursive_absolute(dir)
 	G.bot = true
 	G.dev_god = true
 	await get_tree().create_timer(0.4).timeout
@@ -19,6 +20,7 @@ func _ready() -> void:
 		G.run["way"] = o.way
 	G.run.floor = 5
 	G.main.goto("battle", {"kind": o.kind, "boss": o.get("boss", G.chap(int(o.ch)).elites[0])} if o.kind == "elite" or o.has("boss") else {"kind": o.kind})
+	RenderingServer.render_loop_enabled = false
 	await get_tree().create_timer(float(o.from)).timeout
 	if o.has("wav"):   # --wav=秒：把这段时间的声音录成 /tmp/film/out.wav，用来看音量
 		G.meta.settings.bgm = 0; Au.apply_volume()
@@ -29,7 +31,11 @@ func _ready() -> void:
 		rec.set_recording_active(false)
 		rec.get_recording().save_to_wav("/tmp/film/out.wav")
 	for i in int(o.n):
+		RenderingServer.render_loop_enabled = false   # 不截图的时候不画，快很多
 		await get_tree().create_timer(float(o.gap)).timeout
-		get_viewport().get_texture().get_image().save_png("/tmp/film/%02d.png" % i)
+		RenderingServer.render_loop_enabled = true
+		await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(dir + "/%02d.png" % i)
 	print("FILMTEST 完成 ", G.main.screen_name)
 	get_tree().quit()

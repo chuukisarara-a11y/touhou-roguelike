@@ -2,7 +2,7 @@ class_name Bag
 ## 行囊：攻符、秘符、宝具的一览；点卡片看大图和完整说明。地图和暂停菜单都能打开。
 
 static func summary() -> String:
-	return "行囊　攻符%d · 秘符%d · 宝具%d" % [G.run.weapons.size(), G.run.skills.size(), G.run.relics.size()]
+	return "行囊　攻符%d·秘符%d·宝具%d" % [G.run.weapons.size(), G.run.skills.size(), G.run.relics.size()]   # 宝具到两位数也要放得下一行
 
 static func open(parent: Node) -> void:
 	var h := G.field_h()

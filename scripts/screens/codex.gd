@@ -37,7 +37,9 @@ func _ready() -> void:
 	if not _res.is_empty():
 		_practice_result()
 
-func _row(sc: UI.Scroll, y: float, title: String, sub: String, done: bool, hh := 33.0) -> void:
+func _row(sc: UI.Scroll, y: float, title: String, sub: String, done: bool, hh := 33.0) -> float:   # 返回占了多高：说明折成两行的，这一格会高一点
+	var more := maxf(0.0, UI.text_h(sub, G.FIELD_W - 24, 10) - UI.text_h("一", G.FIELD_W - 24, 10))
+	hh += more
 	var bg := ColorRect.new()
 	bg.color = Color(0.22, 0.16, 0.36, 0.95) if done else Color(0.13, 0.11, 0.22, 0.9)
 	bg.position = Vector2(6, y)
@@ -51,7 +53,8 @@ func _row(sc: UI.Scroll, y: float, title: String, sub: String, done: bool, hh :=
 	var b := UI.label(sc.content, sub, y + 16, 10, Color(0.85, 0.85, 1.0) if done else Color(0.5, 0.5, 0.62), 12, G.FIELD_W - 24)
 	b.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.autowrap_mode = TextServer.AUTOWRAP_OFF
-	b.clip_text = true
+	b.clip_text = more <= 0.0
+	return hh
 
 func _hist(sc: UI.Scroll) -> void:
 	var hist: Array = G.meta.get("hist", [])
@@ -104,8 +107,7 @@ func _ach(sc: UI.Scroll) -> void:
 	var y := 16.0
 	for id in Db.ACH:
 		var done: bool = G.meta.ach.get(id, false)
-		_row(sc, y, ("★ " if done else "☆ ") + Db.ACH[id][0], Db.ACH[id][1], done)
-		y += 33.0
+		y += _row(sc, y, ("★ " if done else "☆ ") + Db.ACH[id][0], Db.ACH[id][1], done)
 	sc.content_h = y
 
 func _cards(sc: UI.Scroll, groups: Array) -> void:
@@ -182,8 +184,8 @@ func _dex_groups(sc: UI.Scroll, y: float, groups: Array, is_got: Callable, hh: f
 
 ## 交情：每位同行者一行，点开看一起走夜路的小事
 func _bonds(sc: UI.Scroll) -> void:
-	UI.label(sc.content, "一起走过的夜路　%d / %d 段\n同行走完 %s 程，各多一段" % [Bonds.total(), Bonds.LIST.size() * Bonds.NEED.size(), "、".join(Bonds.NEED.map(func(x): return str(x)))], 0, 10, Color(0.75, 0.72, 0.95))
-	var y := 30.0
+	var hl := UI.label(sc.content, "一起走过的夜路　%d / %d 段\n同行走完 %s 程，各多一段" % [Bonds.total(), Bonds.LIST.size() * Bonds.NEED.size(), "、".join(Bonds.NEED.map(func(x): return str(x)))], 0, 10, Color(0.75, 0.72, 0.95))
+	var y := hl.size.y + 6.0
 	var ids: Array = Bonds.LIST.keys()
 	ids.sort_custom(func(a, b): return Bonds.count(a) > Bonds.count(b))   # 走得多的排前面
 	for id in ids:

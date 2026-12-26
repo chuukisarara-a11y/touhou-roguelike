@@ -44,25 +44,39 @@ func _ready() -> void:
 		UI.picture(self, "ev_fork0", 22)
 		y = 90.0
 	UI.label(self, "长夜　" + num(n), y, 12, Color(1, 0.85, 0.5))
-	var l := UI.label(self, LINE[(n - 2) % LINE.size()], y + 16.0, 10, Color(0.9, 0.9, 1.0), 10)
-	y += 16.0 + l.size.y + 6.0
-	var l2 := UI.label(self, "挑一张入夜帖，代价会一直跟着你" + ("\n从今晚起，被弹一次扣 %d 颗心" % (2 if n == 3 else 3) if n in [3, 5] else "\n（夜里护身结界最多 3 层，替身人偶最多 1 个）" if n == 2 else ""), y, 10, Color(0.75, 0.72, 0.95), 10)
-	y += l2.size.y + 5.0
-	var hh := minf(86.0, (G.field_h() - y - 6.0) / 3.0)
-	for c in _cards:
-		_card(c, y, hh - 5.0)
-		y += hh
+	y += 16.0
+	var note := "挑一张入夜帖，代价会一直跟着你" + ("\n从今晚起，被弹一次扣 %d 颗心" % (2 if n == 3 else 3) if n in [3, 5] else "\n（结界最多 3 层，人偶最多 1 个）" if n == 2 else "")
+	var nh := UI.text_h(note, G.FIELD_W - 20.0, 10) + 5.0
+	var hs := _cards.map(_need)
+	var sum: float = hs.reduce(func(a, x): return a + x + 5.0, 0.0)
+	var line: String = LINE[(n - 2) % LINE.size()]
+	var lh := UI.text_h(line, G.FIELD_W - 20.0, 10) + 6.0
+	if y + lh + nh + sum <= G.field_h() - 4.0:   # 帖子写得长、屏幕又矮的时候，省掉这两句闲话
+		UI.label(self, line, y, 10, Color(0.9, 0.9, 1.0), 10)
+		y += lh
+	UI.label(self, note, y, 10, Color(0.75, 0.72, 0.95), 10)
+	y += nh
+	var more := clampf((G.field_h() - 6.0 - y - sum) / 3.0, 0.0, 14.0)   # 有富余就把帖子撑高一点
+	for k in _cards.size():
+		_card(_cards[k], y, hs[k] + more)
+		y += hs[k] + more + 5.0
+
+static func _bad(c: Array) -> Array:
+	return Db.rule_def(c[1]) if c[1] != "" else ["没有代价", "能给的代价，你身上已经全有了"]
+
+## 这张帖子写完要多高
+static func _need(c: Array) -> float:
+	return 40.0 + UI.text_h(BOON[c[0]][1], G.FIELD_W - 38.0, 10) + UI.text_h(_bad(c)[1], G.FIELD_W - 38.0, 10)
 
 func _card(c: Array, y: float, h: float) -> void:
 	UI.button(self, "", y, func(): _go(c), h)
-	var bad: Array = Db.rule_def(c[1]) if c[1] != "" else ["没有代价", "能给的代价，你身上已经全有了"]
 	var yy := y + 4.0
-	for r in [["○ ", BOON[c[0]], Color(0.7, 1.0, 0.8)], ["× ", bad, Color(1.0, 0.62, 0.62)]]:
+	for r in [["○ ", BOON[c[0]], Color(0.7, 1.0, 0.8)], ["× ", _bad(c), Color(1.0, 0.62, 0.62)]]:
 		var a := UI.label(self, r[0] + r[1][0], yy, 12, r[2], 14, G.FIELD_W - 28.0)
 		a.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		var b := UI.label(self, r[1][1], yy + 14, 10, Color(0.88, 0.88, 0.98), 26, G.FIELD_W - 38.0)
 		b.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		yy += 16.0 + b.size.y
+		yy += 18.0 + UI.text_h(r[1][1], G.FIELD_W - 38.0, 10)
 
 func _go(c: Array) -> void:
 	if _went:
