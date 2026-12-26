@@ -103,15 +103,19 @@ static func run(e, id: String, dt: float, b) -> void:
 					bl.w = 0.35 if k % 2 else -0.35
 			if Spells.every(e, "b", 1.5, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 3, 0.5, 76.0, 0, 0)
-		"kut1":  # 水符「分水的试练」：河水分成几股往下流，水道每隔一阵换一次位置，站在旱地上
-			if Spells.every(e, "_c", 5.6, dt) or not e.tm.has("off"):
+		"kut1":  # 水符「分水的试练」：河水分成几股往下流，水道慢慢往一边拐，过一阵又拐回来，跟着旱地走
+			if not e.tm.has("off"):
 				e.tm["off"] = randf_range(0.0, 56.0)
+				e.tm["dir"] = 1.0 if randf() < 0.5 else -1.0
+			if Spells.every(e, "_c", 2.6, dt) and randf() < 0.6:
+				e.tm["dir"] = -float(e.tm["dir"])
+			e.tm["off"] += float(e.tm["dir"]) * 13.0 * dt
 			if Spells.every(e, "a", 0.13, dt):
 				var off: float = e.tm["off"]
 				for i in 4:
 					var x := fposmod(off + i * 56.0, 224.0) - 12.0
 					for s in [-6.0, 6.0]:
-						var bl = b.bullets.add(Vector2(x + s + sin(t * 2.2 + i) * 4.0, -6.0), Vector2(sin(t * 2.2 + i) * 5.0, 82.0), 2, 1 if s < 0.0 else 5)
+						var bl = b.bullets.add(Vector2(x + s + sin(t * 1.5) * 7.0, -6.0), Vector2(0.0, 78.0), 2, 1 if s < 0.0 else 5)
 						bl.r = minf(bl.r, 2.0)
 			if Spells.every(e, "b", 1.9, dt):
 				Spells.ring(b, P, 11, 48.0, t, 0, 7)
