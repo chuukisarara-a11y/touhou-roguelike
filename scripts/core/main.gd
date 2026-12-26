@@ -10,6 +10,7 @@ const SCREENS := {
 	"event": "res://scripts/screens/event.gd",
 	"chest": "res://scripts/screens/chest.gd",
 	"trial": "res://scripts/screens/trial.gd",
+	"forge": "res://scripts/screens/forge.gd",
 	"ally": "res://scripts/screens/ally.gd",
 	"inter": "res://scripts/screens/inter.gd",
 	"night": "res://scripts/screens/night.gd",
@@ -154,7 +155,7 @@ func _ready() -> void:
 	_cl = cl
 	apply_view()
 	goto("title")
-	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest", "_perftest", "_logictest", "_dailytest", "_rewardtest", "_wxtest", "_talktest", "_playshots", "_rushtest", "_devshot", "_questtest", "_spellbench", "_tiptest", "_film", "_trialtest", "_intertest", "_ruletest", "_allytest", "_midtest", "_sealtest", "_wayfxtest", "_auratest", "_bolttest", "_phototest", "_waytest", "_fuzztest", "_nighttest", "_borrowtest", "_dueltest", "_encoretest", "_youmutest"]:   # 开发用的自动测试脚本
+	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest", "_perftest", "_logictest", "_dailytest", "_rewardtest", "_wxtest", "_talktest", "_playshots", "_rushtest", "_devshot", "_questtest", "_spellbench", "_tiptest", "_film", "_trialtest", "_intertest", "_ruletest", "_allytest", "_midtest", "_sealtest", "_wayfxtest", "_auratest", "_bolttest", "_phototest", "_waytest", "_fuzztest", "_nighttest", "_borrowtest", "_dueltest", "_encoretest", "_youmutest", "_forgetest"]:   # 开发用的自动测试脚本
 		if OS.get_cmdline_user_args().has("--" + tn.trim_prefix("_")):
 			G.meta.tips["all"] = true   # 自动测试不弹教学提示
 			add_child(load("res://tools/%s.gd" % tn).new())
@@ -178,7 +179,7 @@ func goto(name: String, arg := {}) -> void:
 		G.save_run(name, arg)
 	elif name == "result":
 		G.clear_run()
-	if name in ["title", "codex", "chars", "photos"] and not G.practice.is_empty():   # 离开练习（临时局留着不要紧，「继续游戏」总是从存档读）
+	if name in ["title", "codex", "chars", "photos", "forge"] and not G.practice.is_empty():   # 离开练习（临时局留着不要紧，「继续游戏」总是从存档读）
 		G.practice = {}
 	_pick_bgm(name, arg)
 	if screen.has_method("setup"):
@@ -303,6 +304,13 @@ func start_trial(id: String, hard: bool, who: String) -> void:
 	G.new_run(who)
 	G.run.chapter = 2
 	goto("battle", {"kind": "trial", "trial": id, "hard": hard})
+
+## 符卡工房：试着躲一张自己拼的符卡。from：edit 自己拼的 / daily 今天的
+func start_forge(card: Dictionary, who: String, from := "edit") -> void:
+	G.practice = {"forge": card, "char": who, "from": from}
+	G.new_run(who)
+	G.run.chapter = 2
+	goto("battle", {"kind": "trial", "forge": card})
 
 ## 文花帖：用射命丸文拍一张符卡，不影响正在进行的那一局
 func start_photo(page: int, idx: int) -> void:

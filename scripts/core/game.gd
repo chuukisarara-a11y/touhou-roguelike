@@ -694,7 +694,7 @@ func give_shard(ch: int) -> bool:
 
 ## 是否持有某个宝具或秘符（效果代码统一用这个判断）
 func has(id: String) -> bool:
-	return run.relics.has(id) or run.skills.has(id)
+	return not run.is_empty() and (run.relics.has(id) or run.skills.has(id))
 
 func remove_skill(id: String) -> void:
 	run.skills.erase(id)

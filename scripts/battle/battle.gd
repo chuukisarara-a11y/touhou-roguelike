@@ -129,6 +129,11 @@ func setup(arg: Dictionary) -> void:
 		ps.setup_photo(self, arg.photo[0], arg.photo[1])
 		trial = ps
 		boss_override = ps.id
+	elif arg.has("forge"):   # 符卡工房
+		var ft := ForgeTrial.new()
+		ft.setup_card(self, arg.forge)
+		trial = ft
+		boss_override = "forge"
 	elif kind == "trial":
 		trial = Trial.new()
 		trial.setup(self, arg.trial, arg.get("hard", false))
@@ -415,6 +420,9 @@ func _process(real_dt: float) -> void:
 			if G.practice.has("photo"):   # 从「文花帖」来的
 				G.main.goto("photos", trial.result())
 				return
+			if G.practice.has("forge"):   # 从「符卡工房」来的
+				G.main.goto("forge", {"card": G.practice.forge, "from": G.practice.from, "hits": hits, "grazes": grazes})
+				return
 			if trial != null and G.practice.has("trial"):   # 从「试炼场」来的
 				G.main.goto("chars", {"trial": trial.id, "hard": trial.hard, "rank": trial.rank(), "text": trial.hud_text()})
 				return
@@ -503,6 +511,9 @@ func pause() -> void:
 			if G.practice.has("photo"):
 				G.main.start_photo(G.practice.photo[0], G.practice.photo[1])
 				return
+			if G.practice.has("forge"):
+				G.main.start_forge(G.practice.forge, G.practice.char, G.practice.from)
+				return
 			if trial != null:
 				G.main.start_trial(trial.id, trial.hard, G.practice.char)
 				return
@@ -512,6 +523,9 @@ func pause() -> void:
 			pv.add_button("试玩调参", func(): Dev.tune(pv))
 		pv.add_button("结束练习", func():
 			get_tree().paused = false
+			if G.practice.has("forge"):
+				G.main.goto("forge", {"card": G.practice.forge, "from": G.practice.from})
+				return
 			G.main.goto("photos" if G.practice.has("photo") else "codex" if trial == null else "chars"))
 		return
 	var wid := "kyokkou" if aurora else G.weather

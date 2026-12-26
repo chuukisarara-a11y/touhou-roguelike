@@ -28,7 +28,7 @@ func _ready() -> void:
 	_sc = sc
 	UI.button(self, "返回", h - 30, func(): G.main.goto("title"), 24.0)
 	if tab == 1:
-		sc.content_h = _inters(sc, _photos(sc, _trials(sc, _extra(sc, _extra(sc, _extra(sc, _rush(sc, _night(sc, _custom(sc, _daily(sc)))), "extra"), "extra2"), "extra3"))))
+		sc.content_h = _inters(sc, _photos(sc, _forge(sc, _trials(sc, _extra(sc, _extra(sc, _extra(sc, _rush(sc, _night(sc, _custom(sc, _daily(sc)))), "extra"), "extra2"), "extra3")))))
 		if _back.has("inter"):
 			_pick_inter.call_deferred()
 		if _back.has("trial"):
@@ -215,6 +215,27 @@ func _trials(sc: UI.Scroll, y: float) -> float:
 	bg.size = Vector2(G.FIELD_W - 12, hh)
 	sc.add_tap(Rect2(6, y, G.FIELD_W - 12, hh), _pick_trial)
 	return y + hh + 6.0
+
+## 符卡工房：自己拼符卡；今天的符卡大家都一样
+func _forge(sc: UI.Scroll, y: float) -> float:
+	var day := Forge.daily(G.today())
+	var rec: Dictionary = G.meta.get("forge_day", {})
+	for i in 2:
+		var bg := ColorRect.new()
+		bg.color = Color(0.36, 0.16, 0.36, 0.95) if i == 0 else Color(0.28, 0.13, 0.3, 0.95)
+		bg.position = Vector2(6, y)
+		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		sc.content.add_child(bg)
+		var a := UI.label(sc.content, "符卡工房" if i == 0 else "今天的符卡", y + 5, 12, Color(1.0, 0.75, 0.95), 12, G.FIELD_W - 24)
+		a.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var best := "还没试过" if rec.get("date", "") != G.today() else "无伤躲过" if rec.best == 0 else "最好：被弹 %d 次" % rec.best
+		var l := UI.label(sc.content, "自己拼一张符卡：怎么放、什么弹、怎么飞，最多叠三层。起个名字，发给朋友躲。" if i == 0 else "%s（%s）\n每天换一张，所有人都一样。%s" % [day.name, Forge.who_name(day.who), best], y + 23, 10, Color(1.0, 0.9, 1.0), 12, G.FIELD_W - 24)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var hh := 23.0 + l.size.y + 6.0
+		bg.size = Vector2(G.FIELD_W - 12, hh)
+		sc.add_tap(Rect2(6, y, G.FIELD_W - 12, hh), (func(): G.main.goto("forge")) if i == 0 else (func(): G.main.start_forge(day, G.meta.get("last_char", "reimu"), "daily")))
+		y += hh + 6.0
+	return y
 
 ## 文花帖：用射命丸文给符卡拍照
 func _photos(sc: UI.Scroll, y: float) -> float:

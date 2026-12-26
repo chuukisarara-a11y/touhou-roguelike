@@ -61,6 +61,7 @@ var list := []
 var lasers := []
 var ease_v := 1.0   # 当前符卡的弹速倍率（enemies.gd 里按 ease 算）
 var _new := []
+var mute := false   # 符卡工房的预览不出声
 var vanish := []   # 消弹动画：[pos, shape, col, t]
 
 func _van(b: Bullet) -> void:
@@ -136,7 +137,7 @@ func _voice() -> void:
 			m = i
 	var n: int = _born[m]
 	_born = [0, 0, 0, 0]
-	if n > 0 and G.meta.settings.get("eshot", true):
+	if n > 0 and not mute and G.meta.settings.get("eshot", true):
 		Au.sfx(VOICE[m], -13.0 + minf(7.0, 2.2 * log(n)), 0.03)
 
 func tick(dt: float, battle) -> void:
@@ -150,7 +151,7 @@ func tick(dt: float, battle) -> void:
 	var graze_r: float = battle.graze_radius()
 	var alive: bool = battle.state == "play"
 	var inv: bool = battle.player.invuln > 0.0
-	var phr: float = battle.player.hit_r()
+	var phr: float = battle.player.hit_r() if alive else 0.0
 	var wind: float = battle.weather.wind   # 台风的横风
 	for v in vanish:
 		v[3] += dt
