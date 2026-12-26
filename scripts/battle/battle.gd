@@ -129,6 +129,7 @@ func _ready() -> void:
 	G.after_t = 0.0
 	G.battle_t = 0.0
 	G.moon_on = false
+	G.torch_on = false
 	G.place_on = false
 	G.weather = ""
 	if kind == "battle" and G.practice.is_empty() and G.run.pos >= 0 and G.run.pos < G.run.map.size():
@@ -514,7 +515,7 @@ func _tick_waves(dt: float) -> void:
 	while not pending.is_empty() and pending[0].t <= wave_t:
 		var s: Dictionary = pending.pop_front()
 		if s.has("boss"):
-			boss = enemies.spawn_boss(s.boss, 1.0, trial.boss_def()) if trial != null else enemies.spawn_boss(s.boss, hp_mult * (G.BOSS_HP_CH[clampi(G.run.chapter - 1, 0, 3)] if kind == "boss" else G.ELITE_HP))
+			boss = enemies.spawn_boss(s.boss, 1.0, trial.boss_def()) if trial != null else enemies.spawn_boss(s.boss, hp_mult * (G.BOSS_HP_CH[clampi(G.run.chapter - 1, 0, 3)] if kind == "boss" else G.ELITE_HP[clampi(G.run.chapter - 1, 0, 3)]))
 			if not G.practice.is_empty() and trial == null:
 				boss.phases = [Db.BOSSES[s.boss].phases[G.practice.phase]]
 				boss.load_phase()
@@ -1165,6 +1166,9 @@ func on_boss_phase(e) -> void:
 
 ## 倒下了：记下倒在谁的哪张符卡（结算页用），这张也算挑战过一次
 func _fell() -> void:
+	if G.bot:   # 测试：记下机器人倒在第几章的谁手里
+		for c in G.main.get_children().filter(func(c): return c.has_method("note")):
+			c.note("fell@%d.%d %s hits=%d sum=%d" % [G.run.chapter, G.run.floor, boss.kind if boss != null else kind, hits, G.run.get("stats", {}).get("hits", 0)])
 	if boss == null or boss.dead or G.bot or not G.practice.is_empty():
 		return
 	var nm: String = boss.phase_name()

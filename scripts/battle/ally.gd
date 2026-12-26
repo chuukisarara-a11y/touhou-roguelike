@@ -17,6 +17,7 @@ var say := ""
 var say_t := 0.0
 var beam := 0.0      # 魔理沙的光柱：前 0.45 秒是预告线
 var beam_x := 0.0
+var torch := 0.0     # 皮丝的火把还亮多久
 var pulse := 0.0     # 使出本事时的圆环
 
 func setup(b, who: String) -> void:
@@ -43,6 +44,8 @@ func near():
 func tick(dt: float) -> void:
 	t += dt
 	say_t -= dt
+	torch = maxf(0.0, torch - dt)
+	G.torch_on = torch > 0.0
 	pulse -= dt
 	queue_redraw()
 	var pp: Vector2 = battle.player.position
@@ -115,6 +118,15 @@ func tick(dt: float) -> void:
 		"mokou":
 			cd = 0.9
 			shot("fire", up * 0.8, 6.0, {"rot": true, "homing": 4.0, "burn": 5.0 * k})
+		"doremy":
+			cd = 0.7
+			shot("moon", up * 0.85, 5.6, {"homing": 2.0})
+		"clownpiece":
+			cd = 0.45
+			shot("star", up.rotated(randf_range(-0.12, 0.12)), 3.6)
+		"komachi":
+			cd = 0.8
+			shot("needle", up, 6.2, {"rot": true, "pierce": 1})
 		"patchouli":
 			cd = 0.8
 			shot(["fire", "ice", "star", "moon"][randi() % 4], up * 0.8, 6.5, {"homing": 5.0})
@@ -160,6 +172,44 @@ func _skill(e) -> void:
 		"suika":
 			sk = 6.0
 			shot("rock", (e.pos - pos).normalized() * 170.0, 26.0, {"pierce": 9, "radius": 12.0})
+		"doremy":
+			sk = 8.0
+			var near_b: Array = battle.bullets.list.filter(func(bl): return not bl.dead and bl.pos.distance_squared_to(battle.player.position) < 6400.0)
+			if near_b.is_empty():   # 没有噩梦可吃：过一会儿再看
+				sk = 0.5
+				pulse = 0.0
+				return
+			near_b.sort_custom(func(x, y): return x.pos.distance_squared_to(battle.player.position) < y.pos.distance_squared_to(battle.player.position))
+			var ate: int = mini(8, near_b.size())
+			for i in ate:
+				near_b[i].dead = true
+				battle.fx.spark(near_b[i].pos, d.col)
+			shot("moon", (e.pos - pos).normalized() * 200.0, 6.0 + ate * 3.0, {"pierce": 2, "radius": 4.0 + ate, "homing": 3.0})
+			Au.sfx("phase", -14.0)
+		"clownpiece":
+			sk = 10.0
+			torch = 3.0
+			battle.fx.burst(pos, d.col, 16, 40.0)
+		"komachi":
+			sk = 6.0
+			var pn := 0
+			for bl in battle.bullets.list:
+				var off: Vector2 = bl.pos - battle.player.position
+				if not bl.dead and bl.delay <= 0.0 and off.length_squared() < 3364.0:
+					var dir := off.normalized() if off.length_squared() > 1.0 else Vector2.UP
+					bl.pos += dir * 30.0
+					if bl.vel.dot(dir) < 0.0:   # 朝你来的，改成往外飞
+						bl.vel = dir * bl.vel.length()
+						bl.face = dir.angle()
+						bl.w = 0.0
+						bl.acc = Vector2.ZERO
+					battle.fx.spark(bl.pos, d.col)
+					pn += 1
+			if pn == 0:
+				sk = 0.5
+				pulse = 0.0
+				return
+			Au.sfx("phase", -12.0)
 		"meiling":
 			sk = 5.0
 			guard = 4
@@ -191,6 +241,8 @@ func _draw() -> void:
 	draw_texture_rect(tx, Rect2(pos + Vector2(0, sin(t * 3.0) * 1.2) - sz / 2.0, sz), false, Color(1, 1, 1, a))
 	if id == "meiling" and guard > 0 and a > 0.0:
 		draw_arc(pos, 13.0, 0, TAU, 24, Color(d.col, 0.18 * guard), 1.5)
+	if torch > 0.0 and a > 0.0:   # 火光照在你身上
+		draw_arc(battle.player.position, 15.0 + sin(t * 18.0) * 1.5, 0, TAU, 26, Color(1.0, 0.55, 0.25, minf(0.6, torch)), 1.5)
 	if say_t > 0.0:
 		var w := G.font10.get_string_size(say, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
 		var p := Vector2(clampf(pos.x - w / 2.0, 4.0, G.FIELD_W - 4.0 - w), pos.y + 24.0).round()

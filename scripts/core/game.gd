@@ -4,17 +4,19 @@ extends Node
 const FIELD_W := 200.0
 const MAX_WEAPONS := 4
 const TEX_SCALE := 2
-const VER := "v0.60"
+const VER := "v0.61"
 # 难度系数（v0.4：整体压力约 +50%）
 const DIFF_SPEED := 1.25    # 敌弹速度
 const DIFF_RATE := 1.3      # 敌人射击频率
 const DIFF_HP := 1.2        # 杂鱼血量
 const DIFF_BOSS_HP := 1.25  # 精英/Boss 血量
-const BOSS_HP_CH := [1.45, 1.7, 1.8, 1.65]   # 章末 Boss 血量再乘（第 1～4 章）
-const ELITE_HP := 1.8       # 精英血量再乘
+const BOSS_HP_CH := [1.35, 1.65, 1.95, 1.9]   # 章末 Boss 血量再乘（第 1～4 章）
+const ELITE_HP := [1.65, 1.75, 2.1, 2.1]   # 精英血量再乘（第 1～4 章）
+const EASE_CH := {"elite": [0.87, 0.97, 1.45, 1.45], "boss": [0.84, 0.96, 1.4, 1.42], "mob": [0.92, 0.98, 1.28, 1.28]}   # 出弹快慢按章再乘，让难度一章一章往上走
 
 var touch_mode := false  # 手机/平板为 true（决定是否启用松手慢动作）
 var place_on := false     # 「看月知位」生效中
+var torch_on := false     # 同行者皮丝举着火把（战斗里每帧更新）
 var moon_on := false      # 「满月之夜」生效中（战斗里每帧更新）
 var bot := false         # 自动测试模式
 var practice := {}       # 符卡练习：{"boss", "phase", "char"}；非空时不存档、不记成就
@@ -538,6 +540,12 @@ func routes(n: int, who: String) -> Array:
 		out.append([w, d.merged(Db.WAYS[n][w], true)])
 	return out
 
+## 这一章的出弹快慢（连战、Extra 关、练习、文花帖不算）
+func ease_ch(kind: String) -> float:
+	if run.has("rush") or not practice.is_empty():
+		return 1.0
+	return EASE_CH[kind][clampi(run.get("chapter", 1) - 1, 0, 3)]
+
 ## 第三章的岔路开了没有：打赢过一次第三章（每日异变所有人走同一条路，不开）
 func way_open() -> bool:
 	return not run.has("daily") and (meta.wins > 0 or meta.dev or bot)
@@ -799,6 +807,8 @@ func dmg_mult() -> float:
 	if has("k_rage"):   # 烈火之怨
 		m += 0.15 * run.get("reborn", 0)
 	if place_on:   # 看月知位
+		m += 0.3
+	if torch_on:
 		m += 0.3
 	if moon_on:   # 满月之夜
 		m += 0.25

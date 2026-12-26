@@ -31,6 +31,7 @@ class Enemy:
 	var phases := []
 	var phase_i := 0
 	var pt := 0.0
+	var ease_ch := 1.0   # 按章的快慢（G.EASE_CH）
 	var ease_k := 1.0   # 出弹快慢：整个 Boss 的 ease 乘上这张符卡的 ease
 	var spell_t := 0.0    # 符卡已用时间：限时用，不受减速、定身影响（pt 只管弹幕节奏）
 	var tm := {}
@@ -85,7 +86,7 @@ class Enemy:
 		max_hp = phases[phase_i].hp * hp_mult
 		hp = max_hp
 		pt = 0.0
-		ease_k = def.get("ease", 1.0) * phases[phase_i].get("ease", 1.0)
+		ease_k = def.get("ease", 1.0) * phases[phase_i].get("ease", 1.0) * ease_ch
 		spell_t = 0.0
 		tm.clear()
 		pause = 1.2
@@ -177,6 +178,8 @@ func spawn_boss(bid: String, hp_mult: float, own := {}) -> Enemy:   # own：弹�
 	e.phases = pick_phases(d.phases); e.hp_mult = hp_mult * G.DIFF_BOSS_HP * G.asc_hp() * (1.12 if G.asc() >= 7 else 1.0) * (1.15 if G.rule("d_alt") else 1.0)
 	e.pos = Vector2(G.FIELD_W / 2, -20)
 	e.target = Vector2(G.FIELD_W / 2, 62)
+	if own.is_empty():
+		e.ease_ch = G.ease_ch("elite" if G.chap(G.run.chapter).elites.has(bid) else "boss")
 	e.load_phase()
 	e.pause = 1.8
 	list.append(e)
@@ -394,7 +397,7 @@ func _tick_mob(e: Enemy, dt: float, h: float, battle) -> void:
 	if can_shoot and e.def.atk != "":
 		e.atk_t -= dt
 		if e.atk_t <= 0.0:
-			e.atk_t = e.def.cd / (G.DIFF_RATE * G.asc_rate()) * randf_range(0.85, 1.15)
+			e.atk_t = e.def.cd / (G.DIFF_RATE * G.asc_rate() * G.ease_ch("mob")) * randf_range(0.85, 1.15)
 			Pat.enemy_attack(e, battle)
 
 func _tick_boss(e: Enemy, dt: float, battle) -> void:
