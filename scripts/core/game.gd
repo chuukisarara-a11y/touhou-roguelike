@@ -857,6 +857,10 @@ func dmg_mult() -> float:
 		m *= 0.6
 	return m
 
+## 制御棒：存着的整格符卡越多，攻符打得越快
+func nuke_cd() -> float:
+	return 1.0 - 0.07 * minf(3.0, floorf(run.bomb)) if has("l_nuke") else 1.0
+
 ## 对某个敌人的伤害倍率（银制小刀、绯想之剑）
 func target_mult(e) -> float:
 	var m := 1.0
@@ -864,6 +868,8 @@ func target_mult(e) -> float:
 		m += 0.15
 	if e.hp < e.max_hp * 0.4 and has("hisou"):
 		m += 0.5
+	if e.hp > e.max_hp * 0.5 and has("l_sake"):
+		m += 0.3
 	if e.is_boss and has("l_rod"):
 		m += 0.25
 	if has("l_fan"):

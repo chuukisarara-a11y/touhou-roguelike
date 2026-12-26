@@ -166,6 +166,10 @@ func _run() -> void:
 			var cd: Dictionary = Db.CHAPTERS[n].duplicate()
 			cd.merge(Db.CHARS[c].route.get(n, {}), true)
 			ok(Db.LOOT.has(cd.boss) and (not cd.has("boss2") or Db.LOOT.has(cd.boss2)), "%s 第 %d 章的 Boss 有战利品" % [c, n])
+	for n in Db.WAYS:
+		for w in Db.WAYS[n]:
+			for k in ["boss", "boss2"]:
+				ok(Db.LOOT.has(Db.WAYS[n][w][k]), "岔路「%s」的 %s 有战利品" % [w, Db.WAYS[n][w][k]])
 	var had: bool = G.meta.ach.has("true_end")   # 终章的隐岐奈：没到过真结局时不来，到过以后两位都会遇到
 	for c in Db.CHARS:
 		ok(Db.END_OKINA.has(c) and (Db.TALKS if c == "reimu" else Db.TALKS_BY[c]).has("okina"), c + " 有隐岐奈的对话和结局")

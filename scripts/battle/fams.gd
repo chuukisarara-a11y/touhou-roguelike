@@ -94,7 +94,7 @@ func rate(id: String) -> float:
 
 ## 河童的齿轮箱、苍天：影响所有攻符的射速（其他攻符在 Weapons.fire_at 里算）
 func gear() -> float:
-	return (2.0 if G.beat_on else 1.0) * (1.0 / 0.88 if G.has("gear") else 1.0) * (1.0 / 0.85 if G.has("l_ring") else 1.0) / (1.12 if G.wx("souten") else 1.0)
+	return (2.0 if G.beat_on else 1.0) * (1.0 / 0.88 if G.has("gear") else 1.0) * (1.0 / 0.85 if G.has("l_ring") else 1.0) / G.nuke_cd() / (1.12 if G.wx("souten") else 1.0)
 
 func setup(battle) -> void:
 	b = battle

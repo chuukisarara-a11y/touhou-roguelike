@@ -23,6 +23,8 @@ static func fire_at(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> flo
 		cd *= 0.88
 	if G.has("l_ring"):
 		cd *= 0.85
+	if G.has("l_nuke"):   # 制御棒
+		cd *= G.nuke_cd()
 	if G.wx("souten"):
 		cd *= 1.12
 	if G.beat_on:
