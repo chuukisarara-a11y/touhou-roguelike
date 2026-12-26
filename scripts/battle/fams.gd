@@ -68,6 +68,7 @@ var beam_cd := 0.0    # 月光柱
 var am_ring := 0
 var guard_cds := []   # 使魔挡弹冷却
 var slash: SlashSys   # 斩系
+var _gauge_a := 0.85  # 左下角计量文字的浓淡
 
 ## 持续输出的攻符没有「射速」可以减半，一击必杀改为伤害减半（和其他攻符一样净 +20%）
 func mult() -> float:
@@ -924,6 +925,8 @@ func _draw() -> void:
 		lines.append(["月运 %d" % luck, Color(1, 0.6, 0.65)])
 	if G.has_fam("slash"):
 		lines.append(["剑意 %d/%d" % [slash.intent, SlashSys.NEED], Color(0.75, 1.0, 0.9)])
+	var box := Rect2(0, y - 11.0 * lines.size(), 78.0, 11.0 * lines.size() + 6.0).grow(14.0)   # 人物走进来时变淡，免得和身边的子弹混在一起
+	_gauge_a = move_toward(_gauge_a, 0.25 if box.has_point(b.player.position) else 0.85, get_process_delta_time() * 3.0)
 	for ln in lines:
-		draw_string(f, Vector2(4, y), ln[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(ln[1], 0.85))
+		draw_string(f, Vector2(4, y), ln[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(ln[1], _gauge_a))
 		y -= 11.0

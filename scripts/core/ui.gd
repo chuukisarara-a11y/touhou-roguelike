@@ -460,7 +460,7 @@ static func stepper(ov: Overlay, label: String, get_v: Callable, set_v: Callable
 
 ## 设置界面（标题、暂停菜单共用）
 static func open_settings(parent: Node) -> Overlay:
-	var ov := Overlay.new("设置", 340.0)
+	var ov := Overlay.new("设置", 298.0)
 	parent.add_child(ov)
 	var st: Dictionary = G.meta.settings
 	stepper(ov, "音乐音量", func(): return st.bgm, func(v):
@@ -471,18 +471,25 @@ static func open_settings(parent: Node) -> Overlay:
 		st["touch"] = v, 5, 20)
 	stepper(ov, "己方子弹浓淡", func(): return int(st.get("shot", 7)), func(v):
 		st["shot"] = v, 2, 10)
+	stepper(ov, "战斗背景亮度", func(): return int(st.get("bg", 10)), func(v):
+		st["bg"] = v, 3, 10)
 	var onoff := func(k): return "开" if st.get(k, true) else "关"
-	var box := []   # lambda 按值捕获局部变量，用数组装按钮以便回调里改文字
-	box.append(ov.add_button("画面震动：" + onoff.call("shake"), func():
-		st.shake = not st.shake; UI.set_text(box[0], "画面震动：" + onoff.call("shake"))))
-	box.append(ov.add_button("松手慢动作：" + onoff.call("slowmo"), func():
-		st.slowmo = not st.slowmo; UI.set_text(box[1], "松手慢动作：" + onoff.call("slowmo"))))
-	box.append(ov.add_button("手机振动：" + onoff.call("vib"), func():
-		st["vib"] = not st.get("vib", true); G.buzz(40); UI.set_text(box[2], "手机振动：" + onoff.call("vib"))))
-	var side := func(): return "符卡按钮：" + ("左边" if st.get("left", false) else "右边")
-	box.append(ov.add_button(side.call(), func():
-		st["left"] = not st.get("left", false); UI.set_text(box[3], side.call())))
 	var hw := (G.FIELD_W - 20.0) / 2.0
+	var opts := [
+		[func(): return "画面震动：" + onoff.call("shake"), func(): st.shake = not st.shake],
+		[func(): return "慢动作：" + onoff.call("slowmo"), func(): st.slowmo = not st.slowmo],
+		[func(): return "手机振动：" + onoff.call("vib"), func():
+			st["vib"] = not st.get("vib", true)
+			G.buzz(40)],
+		[func(): return "符卡键：" + ("左边" if st.get("left", false) else "右边"), func(): st["left"] = not st.get("left", false)]]
+	for i in opts.size():   # 开关两个一排
+		var o: Array = opts[i]
+		var bx := []   # lambda 按值捕获局部变量，用数组装按钮以便回调里改文字
+		bx.append(UI.button(ov.panel, o[0].call(), ov.y, func():
+			o[1].call()
+			UI.set_text(bx[0], o[0].call()), 24.0, false, {}, 8.0 + (i % 2) * (hw + 4.0), hw))
+		if i % 2 == 1:
+			ov.y += 28.0
 	UI.button(ov.panel, "导出存档码", ov.y, func(): _export_save(ov), 24.0, false, {}, 8.0, hw)
 	UI.button(ov.panel, "导入存档码", ov.y, func(): _import_save(ov), 24.0, false, {}, 12.0 + hw, hw)
 	ov.y += 28.0

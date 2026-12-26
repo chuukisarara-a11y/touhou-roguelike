@@ -21,6 +21,9 @@ func _process(dt: float) -> void:
 
 func tick(dt: float) -> void:
 	scroll += dt
+	if not auto:   # 战斗里：按设置压暗，子弹更显眼
+		var k: float = G.meta.settings.get("bg", 10) / 10.0
+		self_modulate = Color(k, k, k)
 	queue_redraw()
 
 func _draw() -> void:
