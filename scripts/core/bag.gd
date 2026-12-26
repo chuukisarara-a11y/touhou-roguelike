@@ -40,6 +40,8 @@ static func open(parent: Node) -> void:
 	if run.has("daily"):
 		for r in run.daily.rules:
 			ex.append(("规则·" if G.is_custom() else "每日异变·") + "%s：%s" % Db.rule_def(r))
+	for r in run.get("night_rules", []):
+		ex.append("长夜·%s：%s" % Db.rule_def(r))
 	if run.power > 0:
 		ex.append("灵力结晶 ×%d（伤害 +%d%%）" % [run.power, run.power * 10])
 	if run.dolls > 0:

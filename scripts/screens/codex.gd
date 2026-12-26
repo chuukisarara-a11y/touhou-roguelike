@@ -65,9 +65,10 @@ func _hist(sc: UI.Scroll) -> void:
 	if hist.is_empty():
 		UI.label(sc.content, "打完一局之后，这里会记下角色、构筑和结果。", y + 10, 12, Color(0.6, 0.6, 0.75), 10)
 	for h in hist:
-		var win: bool = h.score >= 1000
+		var nt: int = h.get("night", 0)   # 长夜走到哪
+		var win: bool = h.score >= 1000 or nt > 0
 		var rush: int = h.get("rush", -1)
-		var mode := "自选" if h.get("custom", false) else "每日" if h.daily else G.asc_name(h.asc)
+		var mode := "长夜" if nt > 0 else "自选" if h.get("custom", false) else "每日" if h.daily else G.asc_name(h.asc)
 		var ws := []
 		for w in h.weapons:
 			if Db.WEAPONS.has(w[0]):
@@ -86,7 +87,7 @@ func _hist(sc: UI.Scroll) -> void:
 		var who: String = Db.CHARS[h.char].short if Db.CHARS.has(h.char) else "？"
 		if h.get("kit", 0) == 1:
 			who += "·乙"
-		var a := UI.label(sc.content, "%s　%s　%s" % [who, G.daily_text(int(h.score)) if rush < 0 else ("全胜" if win else "打赢 %d 个" % rush), mode if rush < 0 else ("Extra" if h.get("ex", false) else "连战")], y + 3, 12, Color(1, 0.9, 0.6) if win else Color(0.8, 0.8, 0.9), 12, G.FIELD_W - 24)
+		var a := UI.label(sc.content, "%s　%s　%s" % [who, G.night_text(nt) if nt > 0 else G.daily_text(int(h.score)) if rush < 0 else ("全胜" if win else "打赢 %d 个" % rush), mode if rush < 0 else ("Extra" if h.get("ex", false) else "连战")], y + 3, 12, Color(1, 0.9, 0.6) if win else Color(0.8, 0.8, 0.9), 12, G.FIELD_W - 24)
 		a.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		var b := UI.label(sc.content, sub, y + 18, 10, Color(0.8, 0.8, 0.95), 12, G.FIELD_W - 24)
 		b.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT

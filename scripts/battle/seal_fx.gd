@@ -40,7 +40,7 @@ func tick(dt: float) -> void:
 		beat_t -= dt
 		if beat_t <= 0.0:
 			beat_t = 8.0
-			Au.sfx("phase", -10.0, 0.0, 1.3)
+			Au.sfx("drum", -8.0)
 			b.fx.burst(pp, Color(1.0, 0.75, 0.4), 12, 30.0)
 		G.beat_on = beat_t > 6.0
 	else:
@@ -93,7 +93,7 @@ func on_star(pos: Vector2) -> void:
 	var p := PackedVector2Array(stars)
 	stars.clear()
 	tri.append([p, 0.6])
-	Au.sfx("graze", -4.0, 0.0, 1.6)
+	Au.sfx("estar", 0.0, 0.0, 1.2)
 	b.dmg_src = "st_const"
 	for e in b.enemies.list:
 		if not e.dead and _near_tri(e.pos, p, e.radius + 6.0):
@@ -114,7 +114,7 @@ static func _near_tri(q: Vector2, p: PackedVector2Array, r: float) -> bool:
 # ---------------------------------------------------------------- 裂隙：黑洞关上时开出一列废弃的电车
 func train(x: float) -> void:
 	trains.append({"x": clampf(x, 16.0, G.FIELD_W - 16.0), "y": b.field_h + 20.0, "hit": {}})
-	Au.sfx("warn", -10.0)
+	Au.sfx("train", -8.0)
 
 func _tick_trains(dt: float) -> void:
 	for tr in trains:
@@ -150,7 +150,7 @@ func _tick_ice(dt: float) -> void:
 		ice -= 1
 		b.shots.spawn("ice", bl.pos, Vector2(0, -180.0), 26.0 * b.fams.mult(), {"homing": 7.0, "rot": true, "frost": 2, "src": "ic_spike"})
 		b.fx.burst(bl.pos, Color(0.7, 0.95, 1.0), 8, 14.0)
-		Au.sfx("graze", -4.0, 0.0, 0.8)
+		Au.sfx("ice", -8.0)
 		if ice <= 0:
 			return
 

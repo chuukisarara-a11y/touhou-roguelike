@@ -117,7 +117,7 @@ static func run(e, id: String, dt: float, b) -> void:
 				var y: float = H * [0.42, 0.72, 0.56][k % 3] + randf_range(-14.0, 14.0)
 				_beast(e, b, RABBIT, y, 1.0, 46.0, 8.5, 6)
 				_beast(e, b, FROG, y + (H * 0.26 if y < H * 0.6 else -H * 0.26), -1.0, 42.0, 8.5, 2)
-				Au.sfx("phase", -12.0, 0.0, 1.4)
+				Au.sfx("smoke", -6.0)
 			Spells2.lay_tick(e, dt)
 			if Spells.every(e, "b", 0.34, dt):
 				var bl = b.bullets.add(Vector2(randf_range(4.0, W - 4.0), -4.0), Vector2(randf_range(-8.0, 8.0), randf_range(40.0, 54.0)), 2, 7)
@@ -176,7 +176,6 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "_b", 2.3, dt):
 				for x in [clampf(pp.x + randf_range(-16.0, 16.0), 8.0, W - 8.0), randf_range(8.0, W - 8.0)]:
 					b.bullets.laser(Vector2(x, 0.0), PI / 2.0 + randf_range(-0.12, 0.12), 540.0, 8.0, 1.0, 0.3, 7)
-				Au.sfx("warn", -12.0)
 			if Spells.every(e, "c", 1.5, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 4, 0.8, 74.0, 6, 0)
 		"nue2":  # 真相不明「愤怒的红色UFO袭来」：红飞碟排着队飞过去，一路撒红圈。打下来能清出一块空地
@@ -287,7 +286,6 @@ static func run(e, id: String, dt: float, b) -> void:
 					var a := Spells.aim(b, from)
 					b.bullets.laser(from, a, 560.0, 2.5, 0.85, 0.05, 6)
 					l.append({"at": from, "a": a, "t": 0.85 + m * 0.12})
-				Au.sfx("warn", -10.0)
 			for x in e.tm.get("bow", []):
 				x.t -= dt
 				if x.t <= 0.0:
@@ -304,7 +302,7 @@ static func run(e, id: String, dt: float, b) -> void:
 						var bl = b.bullets.add(Vector2(-9, -9), u.orthogonal() * (26.0 if i % 2 else -26.0) + Vector2(0, 16.0), 2, 2 if i % 2 else 6)
 						Spells.hold(bl, i * 0.1 + 0.3)
 						Spells2.lay(e, bl, q2, i * 0.1)
-					Au.sfx("phase", -8.0, 0.0, 1.6)
+					Au.sfx("wind", -2.0, 0.0, 1.6)
 			e.tm["bow"] = e.tm.get("bow", []).filter(func(x): return x.t > 0.0)
 			Spells2.lay_tick(e, dt)
 			if Spells.every(e, "b", 1.3, dt):

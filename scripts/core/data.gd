@@ -924,14 +924,14 @@ const BOSSES := {
 		{"name": "倾覆「击沉之锚」", "hp": 800.0, "pat": "mur1", "ease": 0.85},
 		{"name": "溺符「沉底漩涡」", "hp": 800.0, "pat": "mur2", "alt": 1},
 		{"name": "港符「幽灵船之港」", "hp": 800.0, "pat": "mur3", "ease": 0.6, "alt": 1}]},
-	"shou": {"ease": 0.77, "name": "寅丸星", "tex": "c_shou", "r": 9.0, "coins": 90, "phases": [
+	"shou": {"ease": 0.64, "name": "寅丸星", "tex": "c_shou", "r": 9.0, "coins": 90, "phases": [
 		{"name": "宝塔「闪亮财宝」", "hp": 1400.0, "pat": "sho1", "ease": 1.55},
 		{"name": "法力「至宝之独钴杵」", "hp": 1500.0, "pat": "sho3", "ease": 1.5},
 		{"name": "光符「正义之威光」", "hp": 1600.0, "pat": "sho2", "ease": 2.1},
 		{"name": "天符「焦土曼荼罗」", "hp": 1400.0, "pat": "sho5", "ease": 0.68, "alt": 0},
 		{"name": "光符「净化之魔」", "hp": 1500.0, "pat": "sho4", "ease": 0.8, "alt": 1},
 		{"name": "「完全净化」", "hp": 750.0, "pat": "lwsho", "ease": 0.88, "lw": 9}]},
-	"byakuren": {"ease": 0.74, "name": "圣白莲", "tex": "c_byakuren", "r": 9.0, "coins": 90, "phases": [
+	"byakuren": {"ease": 0.60, "name": "圣白莲", "tex": "c_byakuren", "r": 9.0, "coins": 90, "phases": [
 		{"name": "魔法「紫云之兆」", "hp": 1400.0, "pat": "bya1"},
 		{"name": "魔法「魔法之蝶」", "hp": 1500.0, "pat": "bya2", "ease": 1.6},
 		{"name": "光魔「星之漩涡」", "hp": 1600.0, "pat": "bya3", "ease": 1.8},
@@ -1054,7 +1054,7 @@ const BOSSES := {
 		{"name": "「平安京的恶梦」", "hp": 1200.0, "pat": "nue9", "ease": 1.15},
 		{"name": "恨弓「源三位赖政之弓」", "hp": 1900.0, "pat": "nue10", "ease": 0.95, "time": 60.0}]},
 	# —— 道中乱入（mids.gd）：每次只放一张
-	"lily": {"ease": 0.92, "name": "莉莉霍瓦特", "tex": "c_lily", "r": 9.0, "coins": 20, "mid": true, "phases": [
+	"lily": {"ease": 0.82, "name": "莉莉霍瓦特", "tex": "c_lily", "r": 9.0, "coins": 20, "mid": true, "phases": [
 		{"name": "春符「惊喜之春」", "hp": 620.0, "pat": "lily1", "ease": 1.10, "time": 30.0}]},
 	"shizuha": {"name": "秋静叶", "tex": "c_shizuha", "r": 9.0, "coins": 20, "mid": true, "phases": [
 		{"name": "叶符「纷乱的落叶」", "hp": 620.0, "pat": "shi1", "ease": 1.15, "time": 30.0},
@@ -1063,8 +1063,8 @@ const BOSSES := {
 		{"name": "秋符「无常秋日与少女的心」", "hp": 620.0, "pat": "min1", "ease": 1.35, "time": 30.0},
 		{"name": "丰收「谷物神的允诺」", "hp": 620.0, "pat": "min2", "ease": 0.62, "time": 30.0, "alt": 0}]},
 	"kyouko": {"name": "幽谷响子", "tex": "c_kyouko", "r": 9.0, "coins": 20, "mid": true, "phases": [
-		{"name": "响符「山谷回音」", "hp": 620.0, "pat": "kyo1", "ease": 0.90, "time": 30.0},
-		{"name": "大声「激动呀呼」", "hp": 620.0, "pat": "kyo2", "ease": 0.72, "time": 30.0, "alt": 0}]},
+		{"name": "响符「山谷回音」", "hp": 620.0, "pat": "kyo1", "ease": 0.80, "time": 30.0},
+		{"name": "大声「激动呀呼」", "hp": 620.0, "pat": "kyo2", "ease": 0.62, "time": 30.0, "alt": 0}]},
 	"yamame": {"name": "黑谷山女", "tex": "c_yamame", "r": 9.0, "coins": 20, "mid": true, "phases": [
 		{"name": "罠符「捕捉之网」", "hp": 620.0, "pat": "yam1", "ease": 1.0, "time": 30.0},
 		{"name": "瘴气「原因不明的热病」", "hp": 620.0, "pat": "yam2", "ease": 1.0, "time": 30.0, "alt": 0}]},
@@ -1150,7 +1150,7 @@ const RULES_MORE := {
 	"c_elite": ["强敌环伺", "普通战斗有一半换成精英"],
 	"c_lw": ["压箱底的一张", "章末 Boss 一定会放 Last Word"],
 	"c_bomb": ["灵力枯竭", "符卡充能减半"],
-	"c_double": ["雪上加霜", "每次被弹扣 2 颗心"],
+	"c_double": ["雪上加霜", "每次被弹多扣 1 颗心"],
 }
 ## 自选规则的挑战值：负数是占便宜，正数是加难。异变等级每级另加 1，轻松 -3
 const RULE_PT := {
@@ -1166,6 +1166,9 @@ static func rule_def(id: String) -> Array:
 ## 成就：只做记录，不给数值奖励
 const ACH := {
 	"kit_win": ["另一种解法", "用第二套装备通关"],
+	"night2": ["明天见", "在「长夜」里走完第二夜"],
+	"night3": ["今晚也没有明天", "在「长夜」里走完第三夜"],
+	"night5": ["数不清的月亮", "在「长夜」里走完第五夜"],
 	"rule1": ["自己定的规矩", "用「自选规则」通关"],
 	"rule8": ["自讨苦吃", "用「自选规则」通关，挑战值 8 以上"],
 	"hisouten": ["绯想天之下", "在天气「绯想天」里无伤打赢一场战斗"],

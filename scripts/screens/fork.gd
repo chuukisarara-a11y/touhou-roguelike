@@ -7,7 +7,7 @@ func setup(arg: Dictionary) -> void:
 	_start = arg.get("start", false)
 
 func _next() -> int:
-	return 1 if _start else G.run.chapter + 1
+	return 1 if _start or G.run.chapter >= 4 else G.run.chapter + 1
 
 func _ready() -> void:
 	UI.backdrop(self)

@@ -84,7 +84,7 @@ func iai(o: Vector2, ang: float, width: float, dmg: float, src: String, mark := 
 	for bl in b.bullets.list:
 		if not bl.dead and absf((bl.pos - o).cross(dir)) < width / 2.0 + bl.r:
 			_cut(bl, src != "sl_six" and intent - got < 4)   # 一刀砍到再多，剑意最多 +4
-	Au.sfx("shoot", -4.0, 0.0, 0.7)
+	Au.sfx("eknife", 2.0, 0.08, 0.8)
 	if again and src != "sl_six" and G.has("sl_back"):
 		later.append([0.16, "iai", [o, ang + 0.12 * side, width, dmg * 0.6, src, 0.0]])
 
@@ -126,7 +126,7 @@ func _gain(n: int) -> void:
 		if G.pair("swordknife"):
 			for i in 12:
 				b.shots.spawn("knife", b.player.position, Vector2.from_angle(TAU * i / 12.0) * 220.0, 9.0 * _mult(), {"rot": true, "homing": 6.0, "life": 2.5, "src": "p_knife"})
-		Au.sfx("phase", -5.0)
+		Au.sfx("bell", -6.0, 0.0, 2.0)
 
 # ---------------------------------------------------------------- 每帧
 func tick(dt: float, play: bool) -> void:

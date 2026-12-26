@@ -138,7 +138,7 @@ func _reroll(y0: float) -> void:
 		return
 	G.run.money -= cost
 	_rolls += 1
-	Au.sfx("coin")
+	Au.sfx("card")
 	_clear()
 	_show_cards(y0)
 

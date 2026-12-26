@@ -33,7 +33,7 @@ func setup(b, who: String) -> void:
 	battle = b
 	id = who
 	d = Allies.LIST[who]
-	k = 1.6 * pow(1.55, G.run.chapter - 1) * (1.0 + G.run.floor * 0.05)
+	k = 1.6 * pow(1.55, G.depth()) * (1.0 + G.run.floor * 0.05)
 	pos = b.player.position + Vector2(24, 60)
 	say = d.start[randi() % d.start.size()]
 	say_t = 2.2
@@ -199,7 +199,7 @@ func _skill(e) -> void:
 				sk = 0.5
 				pulse = 0.0
 				return
-			Au.sfx("phase", -12.0)
+			Au.sfx("ice", -8.0)
 		"reisen":
 			sk = 11.0
 			battle.freeze_bullets(1.6)
@@ -236,7 +236,7 @@ func _skill(e) -> void:
 				near_b[i].dead = true
 				battle.fx.spark(near_b[i].pos, d.col)
 			shot("moon", (e.pos - pos).normalized() * 200.0, 6.0 + ate * 3.0, {"pierce": 2, "radius": 4.0 + ate, "homing": 3.0})
-			Au.sfx("phase", -14.0)
+			Au.sfx("smoke", -8.0)
 		"clownpiece":
 			sk = 10.0
 			torch = 3.0
@@ -263,7 +263,7 @@ func _skill(e) -> void:
 					if not bl.dead and bl.pos.distance_squared_to(battle.player.position) < 3600.0:
 						bl.dead = true
 						battle.fx.spark(bl.pos, d.col)
-				Au.sfx("bomb", -12.0)
+				Au.sfx("drum", -4.0)
 		"nazrin":
 			sk = 9.0
 			var q := Vector2(clampf(battle.player.position.x + randf_range(-46.0, 46.0), 14.0, G.FIELD_W - 14.0), battle.player.position.y - randf_range(50.0, 90.0))
@@ -286,7 +286,7 @@ func _skill(e) -> void:
 				battle.fx.burst(pos + dir * far * (i + 1) / 5.0, d.col, 5, 14.0 + i * 3.0)
 			e.hurt(34.0 * k, battle)
 			battle.shake = maxf(battle.shake, 0.08)
-			Au.sfx("bomb", -14.0)
+			Au.sfx("drum", -6.0, 0.0, 0.8)
 		"komachi":
 			sk = 6.0
 			var pn := 0
@@ -306,7 +306,7 @@ func _skill(e) -> void:
 				sk = 0.5
 				pulse = 0.0
 				return
-			Au.sfx("phase", -12.0)
+			Au.sfx("door", -12.0, 0.0, 1.4)
 		"mamizou":
 			sk = 8.0
 			var pp: Vector2 = battle.player.position
@@ -320,13 +320,13 @@ func _skill(e) -> void:
 				bl.dead = true
 				battle.fx.burst(bl.pos, Color(0.9, 0.9, 0.85), 5, 12.0)   # 一团烟
 				battle.shots.spawn("tanuki", bl.pos, (e.pos - bl.pos).normalized() * 190.0, 5.5 * k, {"homing": 6.0}).src = "ally"
-			Au.sfx("phase", -14.0)
+			Au.sfx("smoke", -6.0)
 		"nue":
 			sk = 9.0
 			ufo_v = 78.0 if randf() < 0.5 else -78.0
 			ufo_n = 0
 			ufo = Vector2(-12.0 if ufo_v > 0.0 else G.FIELD_W + 12.0, clampf(battle.player.position.y - 62.0, 40.0, battle.field_h - 40.0))
-			Au.sfx("select", -8.0)
+			Au.sfx("ufo", -8.0)
 		"meiling":
 			sk = 5.0
 			guard = 4

@@ -119,7 +119,7 @@ func shutter() -> void:
 	if battle.state != "play" or battle.boss == null:   # 等那一帧的时候，场次刚好结束了
 		return
 	flash = 1.0
-	Au.sfx("select", 0.0, 0.0, 1.6)
+	Au.sfx("camera")
 	G.buzz(20)
 	var n := 0
 	var near := 99.0

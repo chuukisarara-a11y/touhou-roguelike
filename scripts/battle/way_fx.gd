@@ -97,7 +97,7 @@ func _tick_door(dt: float) -> void:
 			door_cd = 6.0 if best != null else 0.5
 			if best != null:
 				doors.append({"tg": best, "at": best.pos + Vector2(0, -26), "t": 0.0, "n": 0})
-				Au.sfx("phase", -14.0, 0.0, 0.8)
+				Au.sfx("door", -10.0)
 	for d in doors:
 		d.t += dt
 		if is_instance_valid(d.tg) and not d.tg.dead:
@@ -111,7 +111,7 @@ func _tick_door(dt: float) -> void:
 func on_combo(n: int) -> void:
 	if G.has("w_anchor") and n % 20 == 0:
 		anchors.append({"x": b.player.position.x, "y": -30.0, "hit": {}})
-		Au.sfx("warn", -12.0)
+		Au.sfx("water", -8.0)
 
 func _tick_anchor(dt: float) -> void:
 	for a in anchors:
@@ -143,7 +143,7 @@ func on_dealt() -> void:
 	gong = 0.7
 	b.freeze_bullets(0.8)
 	b.shake = maxf(b.shake, 0.1)
-	Au.sfx("bomb", -12.0, 0.0, 0.6)
+	Au.sfx("drum", -4.0)
 	b.dmg_src = "w_gong"
 	for e in b.enemies.list.duplicate():
 		if not e.dead:
@@ -159,7 +159,7 @@ func on_power() -> void:
 		ufo_n = 0
 		var s := 1.0 if randf() < 0.5 else -1.0
 		ufo = {"x": -20.0 if s > 0.0 else G.FIELD_W + 20.0, "y": b.field_h * 0.52, "dir": s, "got": 0}
-		Au.sfx("phase", -8.0, 0.0, 1.5)
+		Au.sfx("ufo", -6.0)
 
 func _tick_ufo(dt: float) -> void:
 	if ufo.is_empty():
@@ -190,7 +190,7 @@ func on_bomb() -> void:
 func _echo() -> void:
 	gong = 0.7
 	b.fx.text(b.player.position + Vector2(0, -18), "——！", Color(0.6, 1.0, 0.85))
-	Au.sfx("bomb", -10.0, 0.0, 1.3)
+	Au.sfx("bell", -6.0, 0.0, 1.4)
 	b.bullets.clear_near(b.player.position, 90.0, b.fx)
 	b.dmg_src = "w_echo"
 	for e in b.enemies.list.duplicate():
@@ -220,7 +220,7 @@ func _tick_jizo(dt: float, pp: Vector2) -> void:
 		still = 0.0
 		jizo = {"at": pp + Vector2(0, -30), "n": 8, "t": 10.0}
 		b.fx.burst(jizo.at, Color(0.9, 0.9, 0.85), 10, 18.0)
-		Au.sfx("graze", -2.0, 0.0, 0.6)
+		Au.sfx("bell", -12.0, 0.0, 2.2)
 
 # ---------------------------------------------------------------- 骰子：每一波、每一张符卡掷一次
 func on_wave() -> void:
@@ -247,7 +247,7 @@ func on_kill(pos: Vector2) -> void:
 func _cart() -> void:
 	souls = 0
 	cart_t = 0.0
-	Au.sfx("phase", -10.0, 0.0, 1.2)
+	Au.sfx("door", -12.0, 0.0, 1.3)
 	for i in 8:
 		b.shots.spawn("moon", b.player.position, Vector2.UP.rotated((i - 3.5) * 0.3) * 160.0, 13.0 * b.fams.mult(), {"homing": 7.0, "life": 2.6, "src": "w_cart"})
 
@@ -260,7 +260,7 @@ func leaf() -> bool:
 	b.bullets.clear_near(pp, 60.0, b.fx)
 	b.fx.burst(pp, Color(0.55, 0.85, 0.35), 24, 40.0)
 	b.fx.text(pp + Vector2(0, -16), "变成树叶！", Color(0.7, 1.0, 0.5))
-	Au.sfx("phase", -6.0, 0.0, 1.4)
+	Au.sfx("smoke", -2.0)
 	return true
 
 func _draw() -> void:

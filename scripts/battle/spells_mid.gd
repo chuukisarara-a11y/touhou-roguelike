@@ -111,7 +111,7 @@ static func run(e, id: String, dt: float, b) -> void:
 				var a := Spells.aim(b, P)
 				for i in 5:
 					Spells.fan(b, P, a, 5 + i, 0.5 + i * 0.16, 92.0 - i * 9.0, 0, [0, 7][i % 2])
-				Au.sfx("warn", -14.0)
+				Au.sfx("bell", -14.0, 0.0, 2.4)
 				for k in 2:
 					var o := Vector2(-2.0 if k == 0 else W + 2.0, H * 0.3)
 					_later(e, 0.8 + k * 0.45, func():
@@ -300,7 +300,7 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "_a", 3.4, dt):
 				var a := Spells.aim(b, P)
 				b.bullets.laser(P, a, 560.0, 30.0, 1.4, 1.1, 0, 0.0, e)
-				Au.sfx("warn", -10.0)
+				Au.sfx("charge", -2.0, 0.0, 0.7)
 				for i in 20:   # 聚过去的气（到她身上就消失）
 					var q: Vector2 = P + Vector2.from_angle(TAU * i / 20.0) * 74.0
 					var bl = b.bullets.add(q, (P - q) / 1.25, 0, 0)

@@ -13,6 +13,8 @@ func setup(arg: Dictionary) -> void:
 		if not G.bot:
 			G.rush_record(win)
 		return
+	if G.run.get("night", 1) > 1:   # 长夜：第一次打赢时已经算过通关了
+		return
 	if G.is_custom():   # 自选规则：只记挑战值，不解锁别的
 		if win and not G.bot:
 			G.rule_note()
@@ -78,7 +80,7 @@ func _history() -> void:
 		ws.append([w.id, w.lv])
 	var hist: Array = G.meta.get("hist", [])
 	hist.push_front({
-		"date": G.today(), "char": run.char, "kit": run.get("kit", 0), "asc": G.asc(), "daily": run.has("daily"), "custom": G.is_custom(), "rush": run.rush.i if run.has("rush") else -1, "ex": G.is_extra(),
+		"date": G.today(), "char": run.char, "kit": run.get("kit", 0), "asc": G.asc(), "daily": run.has("daily"), "custom": G.is_custom(), "rush": run.rush.i if run.has("rush") else -1, "ex": G.is_extra(), "night": run.get("night", 1) * 10 + run.chapter if run.get("night", 1) > 1 else 0,
 		"score": G.daily_score(win, true_end), "weapons": ws, "skills": run.skills.duplicate(), "relics": run.relics.size(),
 		"kills": run.kills, "hits": run.get("stats", {}).get("hits", 0), "time": run.get("stats", {}).get("time", 0.0),
 	})
@@ -110,7 +112,7 @@ func _ready() -> void:
 			msg = (Moon.END[run.char] if run.get("way", "") == "moon" else Db.END_EIRIN[run.char] if run.get("alt_boss", false) else G.cdef().end_normal) + "\n（前三章各藏着一片境界碎片，获得方法都不一样。一局集齐 3 片，就能追到幕后的人。本局 %d/3）" % G.run.shards
 		body = UI.label(sc.content, msg, PIC_H, 12, Color(0.9, 0.9, 1.0), 10)
 	else:
-		UI.label(self, "满身疮痍", y, 24, Color(1, 0.45, 0.55))
+		UI.label(self, "天还没亮" if run.get("night", 1) > 1 else "满身疮痍", y, 24, Color(1, 0.45, 0.55))
 		body = UI.label(sc.content, "打赢了 %d 场，倒在了%s面前。\n下次会更顺利的。" % [run.rush.i, _by(run.rush.list[run.rush.i].name if run.rush.list[run.rush.i].id == "" else Db.BOSSES[run.rush.list[run.rush.i].id].name)] if rush else ("在%s的第 %d 层倒下了。" % [G.chap(run.chapter).name, run.floor] if not run.has("fell") else "在%s倒在了%s面前。" % [G.chap(run.chapter).name, _by("")]) + ("\n下次会更顺利的。" if G.asc() != 0 or G.meta.wins > 0 or G.meta.runs < 3 else "\n觉得太难的话，选角色时可以把难度换成「轻松」。"), PIC_H, 12, Color(0.9, 0.9, 1.0), 10)
 	y = body.position.y + body.size.y + 10
 	var ws := []
@@ -124,7 +126,9 @@ func _ready() -> void:
 	var dt := ""
 	if rush:
 		dt = "%s的最好成绩\n%s\n" % [G.cdef().short, G.rush_text(run.char, G.rush_key())]
-	if G.is_custom():
+	if run.get("night", 1) > 1:
+		dt = "长夜　%s\n%s的最好成绩：%s\n" % [G.night_text(run.night * 10 + run.chapter), G.cdef().short, G.night_text(int(G.meta.get("night", {}).get(run.char, 0)))]
+	elif G.is_custom():
 		dt = "自选规则　挑战值 %d\n%s\n" % [G.rule_value(run.daily.rules, G.asc()), "、".join(run.daily.rules.map(func(r): return Db.rule_def(r)[0]))]
 	elif run.has("daily"):
 		dt = "每日异变 %s　今天最好：%s\n" % [run.daily.date.substr(5), G.daily_text(int(G.meta.get("daily", {}).get("best", 0)))]
@@ -140,7 +144,12 @@ func _ready() -> void:
 		var fb: String = run.fell.boss
 		var who: String = run.char
 		UI.button(self, "练习这张符卡", h - foot + 4.0, func(): G.main.start_practice(fb, fp, who), 24.0)
-	UI.button(self, "回到标题", h - 34, func(): G.main.goto("title"), 28.0)
+	if win and true_end and not run.has("daily") and not rush:   # 带着整副牌继续走
+		var half := (G.FIELD_W - 20.0) / 2.0
+		UI.button(self, "回到标题", h - 34, func(): G.main.goto("title"), 28.0, false, {}, 8.0, half)
+		UI.button(self, "走进长夜", h - 34, G.main.next_night, 28.0, false, {}, 12.0 + half, half)
+	else:
+		UI.button(self, "回到标题", h - 34, func(): G.main.goto("title"), 28.0)
 
 ## 倒在谁的哪张符卡面前
 func _by(who: String) -> String:

@@ -158,7 +158,6 @@ static func run(e, id: String, dt: float, b) -> void:
 				var ga := Spells.aim(b, P)
 				b.bullets.laser(P, ga, 520.0, 9.0, 0.75, 0.3, 0)
 				b.fx.burst(P, Color(1, 0.2, 0.3), 24, 30.0)
-				Au.sfx("warn", -8.0)
 				var nrm := Vector2.from_angle(ga + PI / 2.0)
 				for i in 13:
 					var gp := P + Vector2.from_angle(ga) * (24.0 + i * 27.0)
@@ -190,7 +189,7 @@ static func run(e, id: String, dt: float, b) -> void:
 							for k in 2:
 								var hb = b.bullets.add(Vector2(W / 2.0 + s * (102.0 + k * 9.0), cy + (i - 4) * 11.0), Vector2(-s * 66.0, (i - 4) * 5.0), 1 if i % 4 == 0 else 0, 4 if bk == 3 else 3)
 								Spells.hold(hb, 0.35)
-					Au.sfx("hit", -4.0)
+					Au.sfx("door", -8.0)
 				elif bk == 6:   # 最后一拜
 					b.fx.burst(P, Color(1, 0.9, 0.6), 30, 60.0)
 					for lay in 3:
@@ -565,7 +564,7 @@ static func run(e, id: String, dt: float, b) -> void:
 				b.bullets.laser(P, Spells.aim(b, P), 560.0, 34.0, 1.45, 1.0, 6)
 				b.banner = "极粗的光炮！"
 				b.banner_t = 0.9
-				Au.sfx("warn", -4.0)
+				Au.sfx("charge", -2.0, 0.0, 0.7)
 				e.target = P
 			if Spells.every(e, "a", 0.24, dt):
 				for k in 4:
@@ -770,7 +769,7 @@ static func run(e, id: String, dt: float, b) -> void:
 				b.fx.text(Vector2(W / 2.0 + js * W * 0.25, 120.0), "有罪", Color(1, 0.4, 0.45))
 				b.fx.text(Vector2(W / 2.0 - js * W * 0.25, 120.0), "无罪", Color(0.75, 0.9, 1.0))
 				b.bullets.laser(Vector2(W / 2.0 + js * W * 0.25, 0.0), PI / 2.0, 620.0, 5.0, 0.95, 1.6, 0)
-				Au.sfx("warn", -6.0)
+				Au.sfx("bell", -10.0, 0.0, 1.5)
 			if jf > 0.9 and jf < 2.9 and Spells.every(e, "r", 0.075, dt):
 				var rx := W / 2.0 + js * randf_range(10.0, W / 2.0 - 2.0)
 				b.bullets.add(Vector2(rx, -4.0), Vector2(0, randf_range(92, 112)), 6 if randf() < 0.5 else 2, 0)
@@ -835,7 +834,7 @@ static func run(e, id: String, dt: float, b) -> void:
 					for bl in Spells.ring(b, P, 12, 52.0 + lay * 34.0, kk * 0.13 + lay * 0.17, 3, [1, 6, 5][lay]):
 						bl.tag = "sa"
 						bl.go_spread = randf_range(-0.38, 0.38)
-				Au.sfx("phase", -9.0)
+				Au.sfx("eknife", 2.0)
 			if Spells.every(e, "a", 0.12, dt):
 				var sw := sin(t * 0.8) * 1.1
 				for s in [-1.0, 1.0]:
@@ -998,7 +997,7 @@ static func run(e, id: String, dt: float, b) -> void:
 				e.target = e.pos
 				P = e.pos
 				b.fx.burst(P, pc, 24, 40.0)
-				Au.sfx("select", -6.0)
+				Au.sfx("smoke", -4.0)
 				var o := randf() * TAU
 				for layer in 3:
 					for bl in Spells.ring(b, P, 14, 38.0 + layer * 12.0, o + layer * 0.15, [4, 0, 2][layer], [3, 6, 4][layer]):
@@ -1173,7 +1172,7 @@ static func run(e, id: String, dt: float, b) -> void:
 						Spells.hold(b.bullets.add(q, Vector2.from_angle(PI / 2.0 + randf_range(-0.9, 0.9)) * randf_range(34, 66), 5 if k else 0, 3 if k else 6), 0.4 + i * 0.012)
 				e.pos = np2
 				e.target = np2
-				Au.sfx("select", -6.0)
+				Au.sfx("smoke", -4.0)
 			if Spells.every(e, "b", 1.2, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 5, 0.6, 76.0, 3, 5)
 		"kog2":  # 化符「遗忘之伞的夜行列车」：一列列伞从两边穿过去，车与车之间留着站台
@@ -1475,7 +1474,7 @@ static func run(e, id: String, dt: float, b) -> void:
 				var side := 0 if randf() < 0.5 else 1
 				e.tm["side"] = side
 				e.tm["rain"] = 0.0
-				Au.sfx("warn", -8.0)
+				Au.sfx("bell", -10.0, 0.0, 1.5)
 				for k in 5:   # 预警线之后变成光柱
 					b.bullets.laser(Vector2(side * W / 2.0 + 10.0 + k * 20.0, -6.0), PI / 2.0, b.field_h + 20.0, 11.0, 1.4, 0.55, 0)
 				for i in 9:   # 无罪的一边：几颗慢慢落下的白弹

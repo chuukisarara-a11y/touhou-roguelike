@@ -71,7 +71,7 @@ func tick(dt: float, real_dt: float, battle) -> void:
 	guard_cd -= dt
 	if G.has("slow_shield") and not guard and guard_cd <= 0.0 and focus_t >= 2.0:
 		guard = true
-		Au.sfx("heal", -4.0)
+		Au.sfx("shield", -6.0)
 	# 使魔（位置与射击由 FamSys 处理）
 	var nf := G.familiar_count()
 	while fams.size() < nf:

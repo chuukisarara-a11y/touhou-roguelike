@@ -4,7 +4,7 @@ extends Node
 const FIELD_W := 200.0
 const MAX_WEAPONS := 4
 const TEX_SCALE := 2
-const VER := "v0.71"
+const VER := "v0.67"
 # 难度系数（v0.4：整体压力约 +50%）
 const DIFF_SPEED := 1.25    # 敌弹速度
 const DIFF_RATE := 1.3      # 敌人射击频率
@@ -396,7 +396,7 @@ func _rule_map() -> void:
 			n["wx"] = ids[_weighted(ids.map(func(x): return Db.WEATHER[x][2]))]
 
 func rule(id: String) -> bool:
-	return run.has("daily") and run.daily.rules.has(id)
+	return (run.has("daily") and run.daily.rules.has(id)) or run.get("night_rules", []).has(id)
 
 func new_daily(info: Dictionary) -> void:
 	new_run(info.char, info.get("asc", 0), info.get("kit", 0))
@@ -565,6 +565,8 @@ func routes(n: int, who: String) -> Array:
 func ease_ch(kind: String) -> float:
 	if run.has("rush") or not practice.is_empty():
 		return 1.0
+	if run.get("night", 1) > 1:   # 长夜：哪一章都按终章的密度，每章再密一点点
+		return EASE_CH[kind][3] * minf(2.4, 1.0 + 0.12 * night_step())
 	return EASE_CH[kind][clampi(run.get("chapter", 1) - 1, 0, 3)]
 
 ## 第三章的岔路开了没有：打赢过一次第三章（每日异变所有人走同一条路，不开）
@@ -614,8 +616,43 @@ func roll_alt() -> void:
 		on = false
 	run.alt_boss = on or OS.get_cmdline_user_args().has("--eirin")
 
+## 走到多深了：第一章 0、第二章 1……长夜（第二夜起）从终章接着往上，每章加 0.45。敌人体力按 1.55 的这个次方算
+func depth() -> float:
+	return run.get("chapter", 1) - 1.0 if run.get("night", 1) <= 1 else 3.0 + 0.45 * night_step()
+
+## 长夜里走过第几章了：第二夜第一章是 1（不在长夜里是 0）
+func night_step() -> int:
+	var n: int = run.get("night", 1)
+	return 0 if n <= 1 else (n - 2) * 4 + run.chapter
+
+## 被弹一次扣几颗心：平时 1，长夜第三夜起 2，第五夜起 3；「雪上加霜」再加 1
+func hit_cost() -> int:
+	var n: int = run.get("night", 1)
+	return (3 if n >= 5 else 2 if n >= 3 else 1) + (1 if rule("c_double") else 0)
+
+## 长夜里存不住保命的东西：护身结界最多 3 层，替身人偶最多 1 个（不然越攒越多，永远打不死）
+const NIGHT_SHIELD := 3
+const NIGHT_DOLL := 1
+func night_trim() -> void:
+	if run.get("night", 1) > 1:
+		run.shield = mini(run.shield, NIGHT_SHIELD)
+		run.dolls = mini(run.dolls, NIGHT_DOLL)
+
+## 长夜的最好成绩：夜 × 10 + 章
+func night_note() -> bool:
+	var v: int = run.get("night", 1) * 10 + run.chapter
+	var best: Dictionary = meta.get_or_add("night", {})
+	if bot or int(best.get(run.char, 0)) >= v:
+		return false
+	best[run.char] = v
+	save_meta()
+	return true
+
+func night_text(v: int) -> String:
+	return "%s·第%d章" % [load("res://scripts/screens/night.gd").num(v / 10), v % 10] if v > 0 else "还没走过"
+
 func next_chapter() -> void:
-	run.chapter += 1
+	run.chapter = 1 if run.chapter >= 4 else run.chapter + 1
 	if has("dango"):
 		heal(2)
 	if run.char == "renko":

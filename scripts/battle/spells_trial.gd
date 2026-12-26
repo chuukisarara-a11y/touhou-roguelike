@@ -63,7 +63,6 @@ static func run(e, id: String, dt: float, b) -> void:
 				var side := u.orthogonal()
 				var c := pp + side * (26.0 if randf() < 0.5 else -26.0)
 				b.bullets.laser(c - u * 260.0, a, 520.0, 4.0, 0.75, 0.16, 5)
-				Au.sfx("warn", -14.0, 0.0, 1.6)
 				for i in 34:
 					var q := c + u * (i - 16.5) * 12.0
 					if q.x < 2.0 or q.x > W - 2.0 or q.y < 26.0 or q.y > H - 4.0:
@@ -85,7 +84,6 @@ static func run(e, id: String, dt: float, b) -> void:
 					if i == free or i == free2:
 						continue
 					b.bullets.laser(Vector2(12.5 + i * 25.0, 0), PI / 2.0, 520.0, 12.0, 1.4, 0.4, 5)
-				Au.sfx("warn", -10.0)
 			if Spells.every(e, "_b", 2.5, dt):
 				for i in 7:
 					var bl = b.bullets.add(Vector2(12 + i * 29.0, -4.0), Vector2(randf_range(-14, 14), randf_range(40, 66)), 0, 1)
@@ -190,12 +188,12 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "_c", 3.2, dt):   # 锚：先亮线，再砸下来
 				var x := clampf(pp.x + randf_range(-34.0, 34.0), 14.0, W - 14.0)
 				b.bullets.laser(Vector2(x, 0), PI / 2.0, 520.0, 15.0, 1.2, 0.35, 1)
-				Au.sfx("warn", -12.0)
+				Au.sfx("water", -10.0)
 		"tr_kyouko":  # 回声：喊出去的每一圈，过一会儿从山那边再传回来（从底下和两侧，慢一点、疏一点）
 			if Spells.every(e, "a", 1.5, dt):
 				Spells.ring(b, P, 20, 70.0, randf() * TAU, 6, 2)
 				e.tm.get_or_add("echo", []).append(1.7)
-				Au.sfx("phase", -14.0, 0.0, 1.5)
+				Au.sfx("bell", -14.0, 0.0, 2.4)
 			var es: Array = e.tm.get("echo", [])
 			for i in es.size():
 				es[i] -= dt
@@ -205,7 +203,7 @@ static func run(e, id: String, dt: float, b) -> void:
 						c.y = H * 0.3
 					for bl in Spells.ring(b, c, 14, 50.0, randf() * TAU, 6, 5):
 						Spells.hold(bl, 0.8)
-					Au.sfx("phase", -18.0, 0.0, 1.9)
+					Au.sfx("bell", -20.0, 0.0, 2.8)
 			e.tm["echo"] = es.filter(func(x): return x > 0.0)
 			if Spells.every(e, "b", 0.4, dt):
 				b.bullets.add(Vector2(randf_range(4, W - 4), -4.0), Vector2(randf_range(-6, 6), randf_range(44, 58)), 0, 7)

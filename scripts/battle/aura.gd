@@ -80,7 +80,7 @@ func tick(dt: float) -> void:
 					var bl = b.bullets.add(Vector2(x, b.field_h - 4.0), Vector2(0, -44.0), 2, 1)
 					Spells.hold(bl, WARN)
 				x += 9.5
-			Au.sfx("warn", -14.0, 0.0, 0.8)
+			Au.sfx("beat", -8.0, 0.0, 1.4)
 		"shade":
 			cd = 3.6
 			marks.append([b.player.position, WARN])

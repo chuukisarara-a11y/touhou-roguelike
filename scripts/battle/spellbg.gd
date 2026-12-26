@@ -24,6 +24,7 @@ var wave := -1.0    # 宣言冲击波
 
 func declare() -> void:
 	wave = 0.0
+	Au.sfx("spell", -2.0, 0.0)
 
 func tick(dt: float) -> void:
 	t += dt

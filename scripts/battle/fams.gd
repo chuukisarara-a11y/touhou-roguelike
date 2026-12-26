@@ -115,7 +115,7 @@ func rf_need() -> int:
 
 func sm_need() -> float:
 	var w = G.weapon("starmap")
-	return 220.0 * pow(1.55, G.run.chapter - 1) * (0.65 if (w != null and G.br("starmap") == 0) else 1.0) / rate("starmap") * (0.75 if G.run.char == "renko" else 1.0)   # 莲子与星屑系亲和
+	return 220.0 * pow(1.55, G.depth()) * (0.65 if (w != null and G.br("starmap") == 0) else 1.0) / rate("starmap") * (0.75 if G.run.char == "renko" else 1.0)   # 莲子与星屑系亲和
 
 func st_need() -> float:
 	return 900.0 * (0.65 if G.has("st_grav") else 1.0) * (0.75 if G.run.char == "renko" else 1.0)
@@ -317,7 +317,7 @@ func _tick_yy_skill(dt: float) -> void:
 				en.hurt(30.0 * m, b)
 		b.fx.burst(pp, Color(1, 0.6, 0.6), 24, 46.0)
 		b.shake = maxf(b.shake, 0.12)
-		Au.sfx("bomb", -6.0)
+		Au.sfx("drum", -2.0)
 		b.fx.text(pp + Vector2(0, -22), "阴阳玉！", Color(1, 0.8, 0.8))
 	elif yy_stage == 1 and yy_seq >= 0.2:
 		yy_stage = 2
@@ -326,7 +326,7 @@ func _tick_yy_skill(dt: float) -> void:
 				en.hurt(50.0 * m, b)
 		b.bullets.clear_near(pp, 58.0, b.fx)
 		b.shake = maxf(b.shake, 0.15)
-		Au.sfx("phase", -6.0)
+		Au.sfx("drum", -2.0, 0.0, 1.2)
 	elif yy_stage == 2 and yy_seq >= 0.4:
 		yy_stage = 3
 		var n := 8 * (2 if G.has("yy_split") else 1)
@@ -594,7 +594,7 @@ func _tick_walls(dt: float, play: bool) -> void:
 						en.hurt(48.0 * m * pw("pillar_side") * (1.6 if ws.lv >= 2 else 1.0), b)
 				add_wall(r, "beam")
 				b.shake = maxf(b.shake, 0.1)
-				Au.sfx("hit", -2.0)
+				Au.sfx("drum", -8.0, 0.0, 0.8)
 	# 注连绳
 	var wr = G.weapon("shimenawa")
 	if wr != null and play:
@@ -636,7 +636,7 @@ func on_rift_hit() -> void:
 		pos.y = maxf(pos.y, 40.0)
 		hole = {"pos": pos, "t": 2.2, "absorbed": 0}
 		b.fx.text(pos + Vector2(0, -20), "黑洞", Color(0.85, 0.6, 1.0))
-		Au.sfx("phase", -4.0)
+		Au.sfx("stop", -8.0, 0.0, 0.7)
 
 func _tick_hole(dt: float) -> void:
 	hole.t -= dt
@@ -694,7 +694,7 @@ func _tick_knives(_dt: float, play: bool) -> void:
 		s.dmg *= bonus
 		s.life = s.age + 2.0
 	phantom.clear()
-	Au.sfx("shoot", -2.0, 0.0, 1.6)
+	Au.sfx("eknife", 4.0)
 	b.fx.burst(b.player.position + Vector2(0, -20), Color(0.85, 0.9, 1.0), 10, 26.0)
 	if G.has("kn_epic"):   # 私人空间：附近敌弹停止
 		for bl in b.bullets.list:
@@ -705,7 +705,7 @@ func _tick_knives(_dt: float, play: bool) -> void:
 
 # ---------------------------------------------------------------- 蝙蝠
 func bat_need() -> float:
-	return 220.0 * pow(1.55, G.run.chapter - 1) * (0.7 if G.run.char == "remilia" else 1.0)   # 蕾米莉亚与蝙蝠系亲和
+	return 220.0 * pow(1.55, G.depth()) * (0.7 if G.run.char == "remilia" else 1.0)   # 蕾米莉亚与蝙蝠系亲和
 
 func on_bat_hit(d: float, vamp: bool) -> void:
 	if bat_frenzy > 0.0:
@@ -717,12 +717,12 @@ func on_bat_hit(d: float, vamp: bool) -> void:
 			bat_acc = 0.0
 			bat_frenzy = 5.0 + (3.0 if G.has("bt_night") else 0.0)
 			b.fx.text(b.player.position + Vector2(0, -22), "增殖！", Color(1, 0.4, 0.5))
-			Au.sfx("phase", -6.0)
+			Au.sfx("full", -4.0)
 			if G.has("bt_epic"):
 				b.player.guard_bat = true
 	if vamp and not vamp_used:
 		vamp_acc += d
-		var need := 350.0 * pow(1.55, G.run.chapter - 1) * (0.6 if G.br("bat_vamp") == 0 else 1.0)
+		var need := 350.0 * pow(1.55, G.depth()) * (0.6 if G.br("bat_vamp") == 0 else 1.0)
 		if vamp_acc >= need:
 			vamp_used = true
 			G.heal(1)
@@ -746,7 +746,7 @@ func add_frost(e, n: int) -> void:
 		e.stun_t = maxf(e.stun_t, 1.6 * (0.3 if e.is_boss else 1.0))
 		b.fx.burst(e.pos, Color(0.7, 0.95, 1.0), 10, 18.0)
 		b.sealfx.on_freeze()
-		Au.sfx("graze", -6.0, 0.0, 0.7)
+		Au.sfx("ice", -6.0)
 		if G.has("ic_epic"):   # 绝对零度：附近的敌弹变成追踪冰晶
 			var n2 := 0
 			for bl in b.bullets.list:
@@ -800,7 +800,7 @@ func fire_burst(pos: Vector2) -> void:
 	if G.has("k_volcano"):   # 富士火山
 		for i in 4:
 			b.shots.spawn("fire", pos, Vector2.from_angle(randf() * TAU) * 170.0, 13.0 * m, {"burn": 8.0 * m, "homing": 5.0, "big": true, "radius": 5.0, "life": 1.8, "src": "k_volcano"})
-	Au.sfx("hit", -2.0, 0.0, 0.7)
+	Au.sfx("fire", -8.0, 0.1, 1.3)
 
 func add_patch(pos: Vector2) -> void:
 	patches.append([pos, 1.5 * (2.0 if G.br("fire_bird") == 0 else 1.0)])
@@ -852,7 +852,7 @@ func moon_pillar(x: float) -> void:
 	b.shots.src = "mn_full"
 	beam(Vector2(x, b.field_h + 10.0), -PI / 2.0, 16.0, 60.0 * mult(), Color(1.0, 0.9, 0.6), false, false, b.field_h + 20.0)
 	b.shots.src = ""
-	Au.sfx("phase", -12.0)
+	Au.sfx("laser", -10.0)
 
 ## 狂气之瞳：暴击时附近敌弹被扰乱、偏向两侧
 func moon_eye(pos: Vector2) -> void:

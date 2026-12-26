@@ -28,7 +28,7 @@ func _ready() -> void:
 	_sc = sc
 	UI.button(self, "返回", h - 30, func(): G.main.goto("title"), 24.0)
 	if tab == 1:
-		sc.content_h = _inters(sc, _photos(sc, _trials(sc, _extra(sc, _extra(sc, _extra(sc, _rush(sc, _custom(sc, _daily(sc))), "extra"), "extra2"), "extra3"))))
+		sc.content_h = _inters(sc, _photos(sc, _trials(sc, _extra(sc, _extra(sc, _extra(sc, _rush(sc, _night(sc, _custom(sc, _daily(sc)))), "extra"), "extra2"), "extra3"))))
 		if _back.has("inter"):
 			_pick_inter.call_deferred()
 		if _back.has("trial"):
@@ -142,6 +142,24 @@ func _custom(sc: UI.Scroll, y: float) -> float:
 	return y + hh + 6.0
 
 ## 符卡连战：通关一次后开放
+## 长夜：这里只说明和记成绩，入口在打赢终章的结算画面
+func _night(sc: UI.Scroll, y: float) -> float:
+	var bg := ColorRect.new()
+	bg.color = Color(0.16, 0.14, 0.36, 0.95)
+	bg.position = Vector2(6, y)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sc.content.add_child(bg)
+	var a := UI.label(sc.content, "长夜", y + 5, 12, Color(0.8, 0.8, 1.0), 12, G.FIELD_W - 24)
+	a.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var best: Dictionary = G.meta.get("night", {})
+	var txt := "打赢终章之后，在结算画面选「走进长夜」：带着整副牌再走一遍，一夜比一夜难，看能走多远。"
+	if not best.is_empty():
+		txt += "\n最远：" + "　".join(Db.CHARS.keys().filter(func(k): return best.has(k)).map(func(k): return "%s %s" % [Db.CHARS[k].short, G.night_text(int(best[k]))]))
+	var l := UI.label(sc.content, txt, y + 23, 10, Color(0.88, 0.9, 1.0), 12, G.FIELD_W - 24)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	bg.size = Vector2(G.FIELD_W - 12, 29.0 + l.size.y)
+	return y + bg.size.y + 6.0
+
 func _rush(sc: UI.Scroll, y: float) -> float:
 	var open: bool = G.meta.wins > 0 or G.meta.dev
 	var bg := ColorRect.new()

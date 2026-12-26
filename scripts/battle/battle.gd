@@ -128,6 +128,7 @@ func setup(arg: Dictionary) -> void:
 		boss_override = arg.trial
 
 func _ready() -> void:
+	G.night_trim()
 	field_h = G.field_h()
 	bg = Background.new(); add_child(bg); bg.setup(field_h)
 	G.spirit_lv = 0
@@ -210,7 +211,7 @@ func _ready() -> void:
 	_dbf.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_dbf)
 	hud = Hud.new(); add_child(hud); hud.setup(self)
-	var hp_mult: float = (1.0 + (G.run.floor - 1) * 0.07) * pow(1.55, G.run.chapter - 1)
+	var hp_mult: float = (1.0 + (G.run.floor - 1) * 0.07) * pow(1.55, G.depth())
 	if G.run.has("rush"):   # 连战里拿到的奖励比走地图少，对手的体力也相应降低
 		hp_mult *= [0.85, 0.78, 0.72, 0.65][G.run.chapter - 1]
 		if G.is_extra():   # Extra 关：Boss 的符卡多，每张短一些
@@ -533,6 +534,8 @@ func _notification(what: int) -> void:
 
 func _tick_timestop(real_dt: float) -> void:
 	timestop -= real_dt
+	if timestop <= 0.0:
+		Au.sfx("resume", -2.0)
 	player.touch_delta = Vector2.ZERO
 	enemies.tick(0.0, self)
 	bullets.queue_redraw()
@@ -645,7 +648,7 @@ func _tick_renko(dt: float) -> void:
 		if tr[2] > 0.0:
 			tr[2] -= dt
 			if tr[2] <= 0.0:
-				Au.sfx("bomb", -6.0, 0.0, 1.5)
+				Au.sfx("train", -4.0)
 				shake = maxf(shake, 0.25)
 			continue
 		tr[1] += tr[4] * dt
@@ -711,7 +714,7 @@ func _tick_renko(dt: float) -> void:
 					en.hurt(45.0 * G.dmg_mult(), self)
 			bullets.clear_near(at, 40.0, fx)
 			fx.burst(at, Color(0.85, 0.7, 1.0), 20, 40.0)
-			Au.sfx("phase", -12.0)
+			Au.sfx("ice", -10.0, 0.0, 0.7)
 	if G.has("h_time"):
 		clock_cd -= dt
 		if clock_cd <= 0.0:
@@ -734,14 +737,14 @@ func _renko_dodge() -> bool:
 	fx.burst(old, Color(0.8, 0.6, 1.0), 20, 30.0)
 	fx.burst(player.position, Color(0.8, 0.6, 1.0), 20, 30.0)
 	fx.text(player.position + Vector2(0, -16), "梦违", Color(0.9, 0.75, 1.0))
-	Au.sfx("phase", -4.0)
+	Au.sfx("smoke", -2.0)
 	return true
 
 ## 灵异照片：消除前方一块敌弹，伤害照片里的敌人
 func _take_photo() -> void:
 	photo = Rect2(player.position + Vector2(-42, -118), Vector2(84, 104))
 	photo_t = 0.5
-	Au.sfx("select", 0.0, 0.0, 1.6)
+	Au.sfx("camera")
 	for bl in bullets.list:
 		if not bl.dead and photo.has_point(bl.pos):
 			bl.dead = true
@@ -767,7 +770,7 @@ func _tick_birds(dt: float) -> void:
 			bd[2] -= dt
 			if bd[2] <= 0.0:
 				bd[0] = player.position + Vector2(randf_range(-26, 26), 6)
-				Au.sfx("shoot", -2.0, 0.0, 0.6)
+				Au.sfx("fire", -8.0, 0.05, 1.4)
 			continue
 		bd[5] += dt
 		var tg = null
@@ -855,7 +858,7 @@ func _rebirth() -> bool:
 	banner = "浴火重生"
 	banner_t = 1.4
 	shake = 0.3
-	Au.sfx("bomb")
+	Au.sfx("fire", 2.0, 0.0, 0.8)
 	return true
 
 ## 不夜城红：以自机为中心的十字光柱，随自机移动；光柱外的敌人也会受到较轻的灼烧
@@ -914,7 +917,7 @@ func _tick_reimu(dt: float) -> void:
 		if kick_cd <= 0.0 and enemies.alive() > 0:
 			kick_cd = 6.0
 			balls.append([pp + Vector2(0, -14), {}, 0.0])
-			Au.sfx("hit", 0.0, 0.0, 0.6)
+			Au.sfx("drum", -8.0, 0.0, 1.4)
 			fx.burst(pp + Vector2(0, -10), Color(1, 0.7, 0.7), 10, 20.0)
 	ward_cd -= dt
 	if G.has("b_ward") and ward_cd <= 0.0 and player.focus_t >= 3.0:
@@ -922,7 +925,7 @@ func _tick_reimu(dt: float) -> void:
 		ward_t = 2.0
 		ward_pos = pp
 		fx.burst(pp, Color(1, 0.5, 0.5), 24, WARD_R)
-		Au.sfx("phase", -6.0)
+		Au.sfx("shield", -6.0, 0.0, 0.8)
 	sense_cd -= dt
 	if G.has("b_sense") and sense_cd <= 0.0 and player.invuln <= 0.0:
 		for k in bullets.list:
@@ -930,7 +933,7 @@ func _tick_reimu(dt: float) -> void:
 				sense_cd = 9.0
 				bullet_slow_t = maxf(bullet_slow_t, 1.2)
 				fx.text(pp + Vector2(0, -18), "！", Color(1, 0.9, 0.5))
-				Au.sfx("graze", 0.0, 0.0, 0.6)
+				Au.sfx("stop", -10.0, 0.0, 1.4)
 				break
 
 ## 捡到钱
@@ -955,7 +958,7 @@ func _tick_remilia(dt: float) -> void:
 		david = [tg.pos, randf() * PI, 5, 0.0]
 		bullets.clear_near(tg.pos, 46.0, fx)
 		fx.burst(tg.pos, Color(1, 0.3, 0.4), 18, 46.0)
-		Au.sfx("phase", -10.0)
+		Au.sfx("thunder", -10.0, 0.0, 0.9)
 	if not david.is_empty():
 		david[3] -= dt
 		if david[3] <= 0.0:
@@ -986,7 +989,7 @@ func _remilia_dodge() -> bool:
 		_clear_to_points()
 		bullet_slow_t = maxf(bullet_slow_t, 1.5)
 		_dbf.color.a = 0.4
-		Au.sfx("phase")
+		Au.sfx("stop", 0.0, 0.0, 0.8)
 		fx.text(player.position + Vector2(0, -16), "命运改写", Color(1, 0.4, 0.5))
 		return true
 	return false
@@ -1000,7 +1003,7 @@ func ram(e) -> bool:
 	dmg_src = "r_cradle"
 	e.hurt(120.0 * G.dmg_mult(), self)
 	fx.burst(e.pos, Color(1, 0.2, 0.3), 24, 36.0)
-	Au.sfx("bomb", -8.0)
+	Au.sfx("drum", -2.0)
 	return true
 
 ## 符卡限时到了：直接进入下一阶段（不算收取）；最后一张则算击破
@@ -1043,7 +1046,10 @@ func add_bomb(v: float) -> void:
 		v *= 1.6
 	if G.rule("c_bomb") and v > 0.0 and v < 1.0:
 		v *= 0.5
+	var had := int(G.run.bomb)
 	G.run.bomb = minf(float(G.bomb_max()), G.run.bomb + v)
+	if int(G.run.bomb) > had and state == "play":   # 攒满一格
+		Au.sfx("full", -7.0, 0.0, 1.0 + 0.12 * (int(G.run.bomb) - 1))
 
 func graze_radius() -> float:
 	return player.graze_radius() * (1.0 + 0.08 * G.spirit_lv) * (1.5 if afterglow_t > 0.0 else 1.0) * (1.5 if (G.nd_full and G.has("nd_mirror")) else 1.0) * (1.4 if G.rule("d_graze") else 1.0) * (1.4 if G.wx("kaisei") else 1.0)
@@ -1069,7 +1075,7 @@ func on_power() -> void:
 			G.run.ufo_n = 0
 			G.heal(1)
 			fx.text(player.position + Vector2(0, -14), "+1 心", Color(1, 0.5, 0.6))
-	Au.sfx("graze", -2.0, 0.0, 1.5)
+	Au.sfx("power", -2.0)
 
 ## 掉钱：整体掉率只有原来的 30%（按概率取整）
 func drop_coins_scaled(pos: Vector2, n: int) -> void:
@@ -1300,7 +1306,7 @@ func _spell_result(ph: Dictionary) -> void:
 		earned += bonus
 		banner = "收取符卡　+%d钱" % bonus
 		banner_t = 1.6
-		Au.sfx("win", -3.0)
+		Au.sfx("capture")
 	phase_clean = true
 
 func player_hit() -> void:
@@ -1327,6 +1333,7 @@ func player_hit() -> void:
 		else:
 			player.guard = false
 			player.guard_cd = 12.0
+		Au.sfx("shield_break")
 		player.invuln = 1.0
 		bullets.clear_near(player.position, 45.0, fx)
 		fx.text(player.position + Vector2(0, -16), "不夜城！" if by_bat else "不动明王！", Color(0.6, 0.95, 1.0))
@@ -1387,13 +1394,14 @@ func _apply_hit(after_window := false) -> void:
 		for en in enemies.list:
 			if not en.dead:
 				en.hurt(100.0, self)
-	if G.dev_god or (G.bot and not G.bot_mortal):
+	if G.dev_god or (G.bot and (not G.bot_mortal or (G.run.get("night", 1) == 1 and OS.get_cmdline_user_args().has("--night")))):
 		return
 	if G.run.shield > 0:
 		G.run.shield -= 1
+		Au.sfx("shield_break")
 		fx.text(player.position + Vector2(0, -16), "护身结界！", Color(0.6, 0.9, 1.0))
 		return
-	G.run.hearts -= 2 if G.rule("c_double") else 1
+	G.run.hearts -= G.hit_cost()
 	if G.run.hearts <= 0:
 		if _rebirth():
 			pass
@@ -1436,6 +1444,8 @@ func use_bomb() -> void:
 	var k := int(floorf(G.run.bomb))
 	var pact: bool = k < 1 and G.has("r_pact") and G.run.hearts > 1 and pact_cd <= 0.0
 	if (k < 1 and not pact) or state != "play":
+		if state == "play" and not G.bot:   # 还没攒满：按了有个回应
+			Au.sfx("deny", -8.0)
 		return
 	if pact:   # 血之契约：用 1 心换两格符卡
 		pact_cd = 4.0

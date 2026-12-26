@@ -12,6 +12,7 @@ const SCREENS := {
 	"trial": "res://scripts/screens/trial.gd",
 	"ally": "res://scripts/screens/ally.gd",
 	"inter": "res://scripts/screens/inter.gd",
+	"night": "res://scripts/screens/night.gd",
 	"fork": "res://scripts/screens/fork.gd",
 	"rest": "res://scripts/screens/rest.gd",
 	"rush": "res://scripts/screens/rush.gd",
@@ -37,6 +38,8 @@ func chapter_card(n: int) -> void:
 	var parts := nm.split(" ", false, 1)
 	var big: String = parts[0].replace("章", "幕")
 	var sub: String = parts[1] if parts.size() > 1 else ""
+	if G.run.get("night", 1) > 1:
+		sub = load(SCREENS.night).num(G.run.night) + "　" + sub
 	var hh := G.field_h()
 	var root := Control.new()
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -151,7 +154,7 @@ func _ready() -> void:
 	_cl = cl
 	apply_view()
 	goto("title")
-	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest", "_perftest", "_logictest", "_dailytest", "_rewardtest", "_wxtest", "_talktest", "_playshots", "_rushtest", "_devshot", "_questtest", "_spellbench", "_tiptest", "_film", "_trialtest", "_intertest", "_ruletest", "_allytest", "_midtest", "_sealtest", "_wayfxtest", "_auratest", "_bolttest", "_phototest", "_waytest", "_fuzztest"]:   # 开发用的自动测试脚本
+	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest", "_perftest", "_logictest", "_dailytest", "_rewardtest", "_wxtest", "_talktest", "_playshots", "_rushtest", "_devshot", "_questtest", "_spellbench", "_tiptest", "_film", "_trialtest", "_intertest", "_ruletest", "_allytest", "_midtest", "_sealtest", "_wayfxtest", "_auratest", "_bolttest", "_phototest", "_waytest", "_fuzztest", "_nighttest"]:   # 开发用的自动测试脚本
 		if OS.get_cmdline_user_args().has("--" + tn.trim_prefix("_")):
 			G.meta.tips["all"] = true   # 自动测试不弹教学提示
 			add_child(load("res://tools/%s.gd" % tn).new())
@@ -171,7 +174,7 @@ func goto(name: String, arg := {}) -> void:
 		if not arg.has("rs"):
 			arg["rs"] = G.rng.randi()
 		G.rng.seed = arg.rs
-	if name in ["map", "battle", "reward", "shop", "event", "rest", "chest", "trial", "ally", "talk", "inter", "rush", "fork"]:
+	if name in ["map", "battle", "reward", "shop", "event", "rest", "chest", "trial", "ally", "talk", "inter", "rush", "fork", "night"]:
 		G.save_run(name, arg)
 	elif name == "result":
 		G.clear_run()
@@ -492,14 +495,26 @@ func node_done() -> void:
 			goto("fork")
 		elif ch < 3 or (ch == 3 and G.run.shards >= 3):
 			go_next()
+		elif ch == 4 and (G.run.get("night", 1) > 1 or OS.get_cmdline_user_args().has("--night")):   # 长夜：四章走完就是下一夜
+			if Db.ACH.has("night%d" % G.run.get("night", 1)):
+				G.ach("night%d" % G.run.night)
+			next_night()
 		else:
 			goto("result", {"win": true, "true_end": ch == 4})
 	else:
 		goto("map")
 
+## 长夜：先挑入夜帖，再从第一章重新走
+func next_night() -> void:
+	goto("night", {"cards": load(SCREENS.night).deal()})
+
 ## 进入下一章：有没看过的幕间就先放幕间
 func go_next() -> void:
 	G.next_chapter()
+	if G.run.chapter == 1:
+		G.run["way1"] = G.run.get("way", "")
+	if G.run.get("night", 1) > 1:
+		G.night_note()
 	var key: int = 13 if G.run.chapter == 3 and G.run.get("way", "") == "moon" else G.run.chapter
 	if G.run.chapter == 2 and G.run.get("way", "") == "under":
 		key = 12

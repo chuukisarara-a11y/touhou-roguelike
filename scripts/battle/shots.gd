@@ -258,7 +258,7 @@ func _on_hit(s: Shot, e, battle) -> void:
 					o.hurt(110.0 * G.dmg_mult(), battle)
 			battle.bullets.clear_near(e.pos, 44.0, battle.fx)
 			battle.fx.burst(e.pos, Color(1, 0.85, 0.7), 22, 40.0)
-			Au.sfx("bomb", -10.0)
+			Au.sfx("smoke", -2.0, 0.0, 0.8)
 			battle.dmg_src = s.src
 			if e.dead:
 				return

@@ -29,11 +29,16 @@ func tick() -> void:
 	cutin_t -= get_process_delta_time()
 	queue_redraw()
 
+var _beat_on := false   # 心跳声：一下红光响一声
+
 func _draw() -> void:
 	var f := G.font
 	var run: Dictionary = G.run
 	if run.hearts == 1 and run.max_hearts > 1 and run.shield <= 0 and battle.state == "play":   # 只剩 1 心：屏幕边缘的红光像心跳一样闪
 		var beat := pow(maxf(0.0, sin(Time.get_ticks_msec() / 1000.0 * 5.0)), 4.0)
+		if beat > 0.5 and not _beat_on and G.meta.settings.get("beat", true):
+			Au.sfx("beat", -9.0, 0.0)
+		_beat_on = beat > 0.5
 		for i in 6:
 			var ec := Color(1, 0.12, 0.2, (0.10 + 0.16 * beat) * (1.0 - i / 6.0))
 			var ew := 3.0
@@ -67,7 +72,7 @@ func _draw() -> void:
 			var left := maxf(0.0, lim - boss.spell_t)
 			var sec := int(ceilf(left))
 			if sec <= 5 and sec > 0 and sec != _tick_s and battle.state == "play":   # 最后五秒：一秒响一声，数字放大跳一下
-				Au.sfx("click", -4.0, 0.0, 1.5 if sec > 1 else 2.0)
+				Au.sfx("tick", -3.0, 0.0, 1.0 if sec > 1 else 1.4)
 			_tick_s = sec
 			var fz := 12
 			if left < 5.0 and left - floorf(left) > 0.7:

@@ -121,7 +121,7 @@ static func run(e, id: String, dt: float, b) -> void:
 					b.fx.spark(old.lerp(P, k / 13.0), green)
 				b.fx.burst(P, green, 30, 46.0)
 				b.fx.burst(P, Color(0.8, 1.0, 0.85), 10, 22.0)
-				Au.sfx("select", -4.0)
+				Au.sfx("smoke", -4.0)
 				var off := randf() * TAU
 				for layer in 3:
 					for bl in ring(b, P, 20 + layer * 6, 34.0 + layer * 14.0, off + layer * 0.1, 0 if layer < 2 else 4, [2, 6, 2][layer]):
@@ -295,7 +295,7 @@ static func run(e, id: String, dt: float, b) -> void:
 				b.timestop = 2.2
 				b.banner = "幻世「The World」"
 				b.banner_t = 1.2
-				Au.sfx("phase")
+				Au.sfx("stop")
 				for bl in b.bullets.list:
 					if bl.tag == "tw":
 						bl.vel = Vector2.ZERO
@@ -369,7 +369,6 @@ static func run(e, id: String, dt: float, b) -> void:
 				var dl: float = e.tm["ld"]
 				e.tm["sw"] = b.bullets.laser(P, 0.0 if dl > 0.0 else PI, 560.0, 15.0, 1.0, sweep_life(b, P, dl, 0.62, 1.0), 0, dl * 0.62, e)
 				b.bullets.laser(P, 0.0 if dl > 0.0 else PI, 560.0, 5.0, 1.0, sweep_life(b, P, dl, 0.62, 1.0), 3, dl * 0.62, e)
-				Au.sfx("warn", -8.0)
 			var sw = e.tm.get("sw")
 			if sw != null and sw.t > sw.warn and sw.t < sw.warn + sw.life and every(e, "em", 0.075, dt):
 				var dv := Vector2.from_angle(sw.a)

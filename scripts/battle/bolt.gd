@@ -48,7 +48,7 @@ func _discharge(e) -> void:
 	b.dmg_src = "bolt_dis"
 	boom.append([c, 0.0, R])
 	b.fx.burst(c, COL, 8, 28.0)
-	Au.sfx("hit", -2.0, 0.0, 0.6)
+	Au.sfx("thunder", -8.0, 0.08, 1.2)
 	if G.has("bo_epic"):   # 天雷：打穿那个敌人所在的整列
 		_zap(Vector2(c.x, -6.0), Vector2(c.x, b.field_h), 5.0, COL, 0.3)
 		for o in alive():
@@ -159,7 +159,7 @@ func tick(dt: float, play: bool) -> void:
 func _fall(a: Dictionary) -> void:
 	_zap(Vector2(a.p.x + randf_range(-14.0, 14.0), -8.0), a.p, 4.0, COL, 0.24)
 	boom.append([a.p, 0.0, a.r])
-	Au.sfx("shoot", -4.0, 0.0, 0.5)
+	Au.sfx("eknife", 0.0, 0.0, 0.8)
 	for e in alive():
 		if e.pos.distance_to(a.p) < a.r + e.radius:
 			hit(e, a.dmg, "bolt_arrow", 2)

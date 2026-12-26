@@ -79,7 +79,7 @@ func _ready() -> void:
 	add_child(glow)
 
 func speed_mult() -> float:
-	return ease_v * G.DIFF_SPEED * (1.0 + 0.05 * (G.run.get("chapter", 1) - 1)) * G.asc_speed()
+	return ease_v * G.DIFF_SPEED * (1.0 + 0.05 * (3.0 if G.night_step() > 0 else G.depth()) + minf(0.5, 0.03 * G.night_step())) * G.asc_speed()
 
 ## 新敌弹：速度会乘上难度系数
 func add(pos: Vector2, vel: Vector2, shape := 0, col := 0, tag := "") -> Bullet:
@@ -124,7 +124,25 @@ func clear_near(pos: Vector2, radius: float, fx: FxLayer) -> void:
 			_van(b)
 			fx.spark(b.pos, Color(0.7, 0.95, 1.0))
 
+## 敌弹出手的声音：一帧里不管出了多少颗，只按最多的那种响一声；颗数越多越响
+var _born := [0, 0, 0, 0]   # 小弹、大弹、刀、星和蝴蝶
+const VOICE := ["eshot", "ebig", "eknife", "estar"]
+const VOICE_OF := [0, 1, 0, 2, 3, 3, 0, 0]
+
+func _voice() -> void:
+	var m := 0
+	for i in 4:
+		if _born[i] > _born[m]:
+			m = i
+	var n: int = _born[m]
+	_born = [0, 0, 0, 0]
+	if n > 0 and G.meta.settings.get("eshot", true):
+		Au.sfx(VOICE[m], -13.0 + minf(7.0, 2.2 * log(n)), 0.03)
+
 func tick(dt: float, battle) -> void:
+	for b: Bullet in _new:
+		if b.delay <= 0.0:
+			_born[VOICE_OF[b.shape]] += 1
 	list.append_array(_new)
 	_new.clear()
 	var h: float = battle.field_h
@@ -148,6 +166,8 @@ func tick(dt: float, battle) -> void:
 				continue
 			b.vel = b.hold
 			b.delay = 0.0
+			if alive:
+				_born[VOICE_OF[b.shape]] += 1
 		if b.tag == "sa":   # 飞一小段后停住，再朝自机射出
 			if b.age > 1.5:
 				b.vel = (pp - b.pos).normalized().rotated(b.go_spread) * b.spd
@@ -205,6 +225,7 @@ func tick(dt: float, battle) -> void:
 				b.dead = true
 	list = list.filter(func(b): return not b.dead)
 	_tick_lasers(dt, battle, pp, graze_r, alive)
+	_voice()
 	queue_redraw()
 
 func _split(b: Bullet) -> void:
@@ -221,6 +242,10 @@ func _split(b: Bullet) -> void:
 
 func _tick_lasers(dt: float, battle, pp: Vector2, graze_r: float, alive: bool) -> void:
 	for l: Laser in lasers:
+		if l.t <= 0.0 and l.warn >= 0.3 and alive:   # 预告线亮起来：越早预告，声音拖得越长
+			Au.sfx("charge", -13.0 + minf(5.0, l.width * 0.2), 0.0, clampf(0.55 / l.warn, 0.45, 1.5))
+		if l.t < l.warn and l.t + dt >= l.warn and alive:
+			Au.sfx("laser", -14.0 + minf(9.0, l.width * 0.35), 0.03, 1.15 - minf(0.4, l.width * 0.012))
 		l.t += dt
 		l.a += l.rot * dt
 		if l.has_stop and ((l.rot > 0.0 and l.a >= l.stop_a) or (l.rot < 0.0 and l.a <= l.stop_a)):

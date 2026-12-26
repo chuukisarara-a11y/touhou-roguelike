@@ -193,7 +193,7 @@ func _lines(dt: float) -> void:
 			if l[0] <= 0.0:
 				l[2] = es[randi() % es.size()] if not es.is_empty() else null
 				l[3] = l[2].pos.y if l[2] != null else randf_range(40.0, b.field_h * 0.6)
-				Au.sfx("shoot", -2.0, 0.0, 0.5)
+				Au.sfx("eknife", 4.0, 0.0, 0.7)
 				b.shake = maxf(b.shake, 0.12)
 			continue
 		l[1] -= dt

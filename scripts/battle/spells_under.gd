@@ -268,7 +268,7 @@ static func run(e, id: String, dt: float, b) -> void:
 				SpellsMid._later(e, 2.0, func():
 					b.fx.text(e.pos + Vector2(0, -26), "必杀", Color(1, 0.4, 0.3))
 					b.shake = maxf(b.shake, 0.22)
-					Au.sfx("bomb", -8.0)
+					Au.sfx("drum", 0.0, 0.0, 0.8)
 					var o3 := randf() * TAU
 					for r in 6:
 						for i in 28:
@@ -309,7 +309,7 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "_a", 3.3, dt):
 				var k := _n(e, "k")
 				b.shake = maxf(b.shake, 0.2)
-				Au.sfx("bomb", -8.0)
+				Au.sfx("drum", -2.0, 0.0, 0.9)
 				var n := 46
 				for i in n:
 					var q := Vector2(fposmod(i * 61.8 + k * 23.0, W), H * (0.08 + 0.62 * fposmod(i * 0.382 + k * 0.17, 1.0)))
@@ -425,7 +425,7 @@ static func run(e, id: String, dt: float, b) -> void:
 					SpellsMid._later(e, 3.6 + r * 0.24, func():
 						if r == 0:
 							b.shake = maxf(b.shake, 0.22)
-							Au.sfx("bomb", -8.0)
+							Au.sfx("fire", -2.0, 0.0, 0.8)
 						Spells.ring(b, c3, 24, 70.0 - r * 3.0, r * 0.11 * (1.0 if int(t) % 2 else -1.0), 1 if r % 2 == 0 else 2, [0, 7, 3][r % 3]))
 			if Spells.every(e, "_s", 0.6, dt):
 				for i in 14:

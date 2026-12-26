@@ -59,7 +59,7 @@ func _restock() -> void:
 	restock += 1
 	items = items.filter(func(it): return it.tab >= 2)
 	_stock_goods()
-	Au.sfx("coin")
+	Au.sfx("card")
 	if tab >= 2:
 		tab = 0
 	_show()
@@ -120,6 +120,8 @@ func _why_not(it: Dictionary) -> String:
 		return "已售出"
 	if G.run.money < it.price:
 		return "钱不够"
+	if it.name == "替身人偶" and G.run.get("night", 1) > 1 and G.run.dolls >= G.NIGHT_DOLL:
+		return "夜里只带得住 1 个"
 	if it.name == "团子" and G.run.hearts >= G.run.max_hearts:
 		return "心是满的"
 	if it.name == "灵符补充" and G.run.bomb >= G.bomb_max():
@@ -207,7 +209,7 @@ func _buy(it: Dictionary) -> void:
 func _pay(it: Dictionary) -> void:
 	G.run.money -= it.price
 	it.buy.call()
-	Au.sfx("coin")
+	Au.sfx("buy")
 	if it.name == "灵力结晶":
 		it.price += 50
 	elif not it.repeat:
