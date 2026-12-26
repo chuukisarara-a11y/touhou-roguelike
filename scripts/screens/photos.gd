@@ -108,7 +108,7 @@ func _help() -> void:
 func _show() -> void:
 	var it: Array = Photos.PAGES[_back.page].list[_back.idx]
 	var ok: bool = _back.ok
-	var txt: String = ("《文文。新闻》\n「%s」\n\n%d 分%s%s" % [it[2], _back.score, "　新纪录" if _fresh else "", "　无伤" if _back.hits == 0 else ""]) if ok else "%s。拍到 %d / %d 张。\n\n文：「没关系，截稿时间还没到！」" % [_back.why, _back.n, Photos.PAGES[_back.page].need]
+	var txt: String = ("《文文。新闻》\n「%s」\n\n%d 分%s%s" % [it[2], _back.score, "　新纪录" if _fresh else "", "　无伤" if _back.hits == 0 else ""]) if ok else "%s。拍到 %d / %d 张。\n\n文：「%s」" % [_back.why, _back.n, Photos.PAGES[_back.page].need, "那就……改成明天的头条！" if _back.why.begins_with("截稿") else "没关系，离截稿还早！"]
 	var ph := 96.0 if ok and _back.img != null else 0.0
 	var ov := UI.Overlay.new("取材成功" if ok else "取材失败", 98.0 + ph + UI.text_h(txt, G.FIELD_W - 24.0))
 	add_child(ov)

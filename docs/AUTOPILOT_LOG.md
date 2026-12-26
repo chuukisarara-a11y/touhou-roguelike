@@ -97,3 +97,4 @@
 - 同行者、异变重排、精英新符卡、更新内容页（详见 DECISIONS.md 的 v0.55）。`--allytest [--only=youmu]` 逐个量同行者的伤害并截图到 `/tmp/ally/`；`--spelltest --alt --only=ran` 只截候补符卡。`spellbench.py` 没有 `--help`，带了会直接开跑全部符卡。
 - 验证：20 项回归测试没有失败。打包 v0.55。
 - 第一、二章精英的新符卡、文花帖（详见 DECISIONS.md 的 v0.56）。`--phototest` 截图到 `/tmp/photo/`（有画面时要跑两三分钟）；`godot --headless --fixed-fps 30 --path . -- --phototest --bench=4 --human --page=3` 让机器人拍一页。
+- 验证：19 项回归测试没有失败，`--phototest` 没有失败；整局 400 局（四档难度各 100）没有脚本错误。打包 v0.56。
