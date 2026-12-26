@@ -33,7 +33,7 @@ func run() -> void:
 			else:
 				G.main.goto(G.resume.screen, G.resume.arg)
 				await get_tree().create_timer(0.6).timeout
-	for sc2 in [["shop", {}], ["reward", {"kind": "boss", "no_hit": false, "earned": 10}], ["event", {}], ["chest", {}]]:   # 退出重进，出现的东西要和第一次一样
+	for sc2 in [["shop", {}], ["reward", {"kind": "boss", "no_hit": false, "earned": 10}], ["event", {}], ["chest", {}], ["trial", {}]]:   # 退出重进，出现的东西要和第一次一样
 		for k in 6:
 			G.new_run("reimu")
 			G.run.pos = 0

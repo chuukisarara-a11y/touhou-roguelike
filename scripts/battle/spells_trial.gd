@@ -1,0 +1,133 @@
+class_name SpellsTrial
+## 弹幕试炼的八种题目（v0.48）。写法和 spells_ex.gd 一样。被弹不扣心，所以可以比同一章的精英再密一点。
+
+const IDS := ["tr_aya", "tr_seija", "tr_mystia", "tr_youmu", "tr_nitori", "tr_suika", "tr_nazrin", "tr_tewi"]
+
+static func _n(e, key: String) -> int:
+	var v: int = e.tm.get(key, -1) + 1
+	e.tm[key] = v
+	return v
+
+static func run(e, id: String, dt: float, b) -> void:
+	var t: float = e.pt
+	var P: Vector2 = e.pos
+	var W: float = G.FIELD_W
+	var H: float = b.field_h
+	var pp: Vector2 = b.player.position
+	match id:
+		"tr_aya":  # 贴近取材：风向来回变，树叶成片地斜着刮过去，贴着叶子的边缘走
+			var wind := sin(t * 0.9)
+			if Spells.every(e, "a", 0.07, dt):
+				var bl = b.bullets.add(Vector2(randf_range(-30, W + 30), -4.0), Vector2(wind * 46.0 + randf_range(-6, 6), randf_range(46, 62)), 2, [3, 0, 4][randi() % 3])
+				bl.w = wind * 0.12
+			if Spells.every(e, "b", 1.5, dt):   # 天狗的扇子：一把扇面，中间空一条缝
+				var a := Spells.aim(b, P)
+				for i in 13:
+					if absi(i - 6) > 0:
+						for j in 2:
+							Spells.shot(b, P, a + (i - 6) * 0.17, 78.0 + j * 9.0, 6 if j else 2, 6)
+			if Spells.every(e, "c", 0.13, dt):
+				Spells.shot(b, P, t * 2.6, 54.0, 0, 3)
+		"tr_seija":  # 里外颠倒：弹圈张开之后掉头往回收；下半场子弹从屏幕底下往上升
+			if Spells.every(e, "a", 0.95, dt):
+				var k: int = _n(e, "k")
+				for bl in Spells.ring(b, P, 20, 74.0, randf() * TAU, 6 if k % 2 else 0, 0 if k % 2 else 5):
+					if bl == null:
+						continue
+					e.tm.get_or_add("flip", []).append([bl, 1.7])
+			for f in e.tm.get("flip", []):
+				f[1] -= dt
+				if f[1] <= 0.0 and not f[0].dead:
+					f[0].vel = -f[0].vel.rotated(0.45) * 0.85
+					f[0].col = 6
+			e.tm["flip"] = e.tm.get("flip", []).filter(func(f): return f[1] > 0.0)
+			if t > 5.0 and Spells.every(e, "b", 0.34, dt):   # 从底下升起来的，避开自机正下方
+				var x := randf_range(6, W - 6)
+				if absf(x - pp.x) > 20.0 or pp.y < H - 90.0:
+					b.bullets.add(Vector2(x, H + 4.0), Vector2(randf_range(-6, 6), -randf_range(34, 46)), 1 if randf() < 0.3 else 2, 5)
+			if Spells.every(e, "c", 1.7, dt):
+				Spells.fan(b, P, Spells.aim(b, P), 3, 0.5, 80.0, 6, 0)
+		"tr_mystia":  # 夜盲：只看得见身边一圈，慢慢飘下来的歌声要早点让开
+			if Spells.every(e, "a", 1.15, dt):
+				Spells.ring(b, P, 18, 42.0, randf() * TAU, 5, 0)
+			if Spells.every(e, "b", 0.26, dt):
+				var bl = b.bullets.add(Vector2(randf_range(4, W - 4), -4.0), Vector2(randf_range(-8, 8), randf_range(36, 48)), 1 if randf() < 0.25 else 0, 6 if randf() < 0.5 else 0)
+				bl.w = randf_range(-0.12, 0.12)
+			if Spells.every(e, "c", 2.6, dt):
+				Spells.fan(b, P, Spells.aim(b, P), 5, 1.0, 52.0, 5, 4)
+		"tr_youmu":  # 六道的斩痕：先出现刀光，再沿着刀痕散开一排花瓣
+			if Spells.every(e, "_a", 1.0, dt):
+				var k: int = _n(e, "k")
+				var a := (0.55 if k % 2 else -0.55) + randf_range(-0.2, 0.2)
+				var u := Vector2.from_angle(a)
+				var side := u.orthogonal()
+				var c := pp + side * (26.0 if randf() < 0.5 else -26.0)
+				b.bullets.laser(c - u * 260.0, a, 520.0, 4.0, 0.75, 0.16, 5)
+				Au.sfx("warn", -14.0, 0.0, 1.6)
+				for i in 34:
+					var q := c + u * (i - 16.5) * 12.0
+					if q.x < 2.0 or q.x > W - 2.0 or q.y < 26.0 or q.y > H - 4.0:
+						continue
+					for s in [-1.0, 1.0]:
+						var bl = b.bullets.add(Vector2(-9, -9), side * s * 34.0 + u * 8.0, 2, 1 if s > 0 else 6)
+						Spells.hold(bl, 0.35)
+						Spells2.lay(e, bl, q, 0.85)
+			Spells2.lay_tick(e, dt)
+			if Spells.every(e, "b", 0.12, dt):
+				for s in [-1.0, 1.0]:
+					for j in 2:
+						Spells.shot(b, P, PI / 2.0 + s * (0.15 + fmod(t * 0.9 + j * 0.6, 1.2)), 66.0, 3, 1)
+		"tr_nitori":  # 放水试验：几根水柱同时冲下来，水花四溅。看好预警线，挤进空的那一列
+			if Spells.every(e, "_a", 2.5, dt):
+				var free := clampi(int(pp.x / 25.0) + [-2, -1, 1, 2][randi() % 4], 0, 7)
+				var free2 := (free + 4) % 8
+				for i in 8:
+					if i == free or i == free2:
+						continue
+					b.bullets.laser(Vector2(12.5 + i * 25.0, 0), PI / 2.0, 520.0, 12.0, 1.4, 0.4, 5)
+				Au.sfx("warn", -10.0)
+			if Spells.every(e, "_b", 2.5, dt):
+				for i in 7:
+					var bl = b.bullets.add(Vector2(12 + i * 29.0, -4.0), Vector2(randf_range(-14, 14), randf_range(40, 66)), 0, 1)
+					bl.w = randf_range(-0.2, 0.2)
+			if Spells.every(e, "c", 1.35, dt):
+				Spells.ring(b, P, 16, 58.0, randf() * TAU, 0, 5)
+			if Spells.every(e, "d", 1.9, dt):
+				Spells.fan(b, P, Spells.aim(b, P), 3, 0.3, 74.0, 1, 1)
+		"tr_suika":  # 萃聚：大酒泡慢慢飘，小弹朝它们聚拢又散开
+			if Spells.every(e, "a", 1.35, dt):
+				Spells.ring(b, P, 11, 34.0, randf() * TAU, 1, 0)
+			if Spells.every(e, "_b", 0.7, dt):
+				var c := Vector2(randf_range(36, W - 36), H * randf_range(0.36, 0.8))
+				var n := 14
+				for i in n:
+					var u := Vector2.from_angle(TAU * i / n)
+					var q := c + u * 46.0
+					if q.distance_to(pp) < 26.0 or q.x < 2.0 or q.x > W - 2.0 or q.y > H - 4.0:
+						continue
+					var bl = b.bullets.add(Vector2(-9, -9), -u.rotated(0.18) * 40.0, 0, 3)
+					Spells.hold(bl, 0.8)
+					Spells2.lay(e, bl, q, 0.02 + i * 0.015)
+			Spells2.lay_tick(e, dt)
+			if Spells.every(e, "c", 0.12, dt):
+				for k in 3:
+					Spells.shot(b, P, t * 1.1 + k * TAU / 3.0, 64.0, 2, 6)
+		"tr_nazrin":  # 探宝摆：两根探宝棒左右摆动，金块从弹幕里漏下来
+			if Spells.every(e, "a", 0.13, dt):
+				for s in [-1.0, 1.0]:
+					var a: float = PI / 2.0 + s * (0.28 + 0.5 * absf(sin(t * 0.8)))
+					Spells.shot(b, P + Vector2(s * 12.0, 0), a, 92.0, 2, 4)
+					Spells.shot(b, P + Vector2(s * 12.0, 0), a + s * 0.55, 74.0, 0, 3)
+			if Spells.every(e, "b", 2.0, dt):
+				Spells.ring(b, P, 13, 46.0, randf() * TAU, 6, 2)
+			if Spells.every(e, "c", 1.8, dt):
+				Spells.shot(b, P, Spells.aim(b, P), 82.0, 1, 4)
+		"tr_tewi":  # 兔子的运气：弹跳的兔子和四叶草一起撒下来
+			if Spells.every(e, "a", 0.3, dt):
+				var s := -1.0 if randf() < 0.5 else 1.0
+				var bl = b.bullets.add(P, Vector2(s * randf_range(30, 70), randf_range(38, 60)), 1 if randf() < 0.3 else 0, [0, 6, 2][randi() % 3])
+				bl.bounce = 2
+			if Spells.every(e, "b", 1.25, dt):
+				Spells.ring(b, P, 18, 52.0, randf() * TAU, 5, 2 if _n(e, "k") % 2 else 0)
+			if Spells.every(e, "c", 2.0, dt):
+				Spells.fan(b, P, Spells.aim(b, P), 4, 0.8, 76.0, 0, 6)

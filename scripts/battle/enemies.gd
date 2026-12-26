@@ -57,7 +57,7 @@ class Enemy:
 	var sealed := false
 
 	func hurt(d: float, battle) -> void:
-		if dead or pause > 0.0:
+		if dead or pause > 0.0 or battle.trial != null:
 			return
 		if mech == "shield" and shield_n > 0:
 			flash = 0.03
@@ -164,9 +164,9 @@ static func pick_phases(all: Array) -> Array:
 			out.append(p)
 	return out
 
-func spawn_boss(bid: String, hp_mult: float) -> Enemy:
+func spawn_boss(bid: String, hp_mult: float, own := {}) -> Enemy:   # own：弹幕试炼的出题人，不在 BOSSES 里
 	var e := Enemy.new()
-	var d: Dictionary = Db.BOSSES[bid]
+	var d: Dictionary = own if not own.is_empty() else Db.BOSSES[bid]
 	e.id = _next_id; _next_id += 1
 	e.kind = bid; e.def = d; e.is_boss = true
 	e.radius = d.r; e.coins = d.coins

@@ -70,6 +70,7 @@ var dmg_src := ""        # 当前这次伤害来自哪里（自动测试统计�
 var _dmg := {}
 var birds := []         # 妹红的符卡火鸟：[位置, 速度, 延迟, 伤害, 已命中, 年龄]
 var t_now := 0.0
+var trial: Trial = null  # 弹幕试炼（只躲不打）
 var merry := Vector2(100, 200)   # 梅莉的位置（莲子）
 var trains := []        # 列车：[x, 车头 y, 延迟, 每秒伤害, 速度, 已掉钱的敌人]
 var rails := []         # 星之轨道：[x, 剩余秒数]
@@ -109,6 +110,10 @@ var _prac_clean := false  # 练习的这张符卡是不是无伤、没放符卡�
 func setup(arg: Dictionary) -> void:
 	kind = arg.get("kind", "battle")
 	boss_override = arg.get("boss", "")
+	if kind == "trial":
+		trial = Trial.new()
+		trial.setup(self, arg.trial, arg.get("hard", false))
+		boss_override = arg.trial
 
 func _ready() -> void:
 	field_h = G.field_h()
@@ -140,7 +145,7 @@ func _ready() -> void:
 			add_bomb(1.0)
 		banner = ["蘑菇：伤害提升", "蘑菇：速度提升", "蘑菇：符卡 +1"][G.mush]
 		banner_t = 1.6
-	if kind != "battle" and G.has("keystone") and G.run.shield <= 0:
+	if kind in ["elite", "boss"] and G.has("keystone") and G.run.shield <= 0:
 		G.run.shield = 1
 	if kind == "boss" and G.has("phoenix"):
 		G.heal(1)
@@ -158,6 +163,8 @@ func _ready() -> void:
 	player.position = Vector2(G.FIELD_W / 2, field_h - 70)
 	merry = player.position + Vector2(18, 0)
 	bullets = BulletLayer.new(); add_child(bullets)
+	if trial != null:
+		add_child(trial)
 	fx = FxLayer.new(); add_child(fx)
 	_dim = ColorRect.new()
 	_dim.color = Color(0.3, 0.5, 1.0, 0.0)
@@ -185,7 +192,7 @@ func _ready() -> void:
 	if G.weather != "":
 		banner = "天气「%s」" % Db.WEATHER[G.weather][0]
 		banner_t = 2.4
-	if G.practice.is_empty():   # 系列共鸣：新达成、或者变强了才提示
+	if G.practice.is_empty() and trial == null:   # 系列共鸣：新达成、或者变强了才提示
 		var said: Dictionary = G.run.get_or_add("reso", {})
 		for f in G.reso_fams():
 			var rl := G.reso(f)
@@ -275,24 +282,28 @@ func _process(real_dt: float) -> void:
 	spell_bg.tick(dt)
 	weather.tick(dt)
 	player.tick(dt, real_dt, self)
-	fams.tick(dt)
+	if trial != null:
+		trial.tick(dt)
+		shots.list.clear()
+	else:
+		fams.tick(dt)
 	if spark_t > 0.0:
 		_tick_spark(dt)
 	bomb_b.tick(dt)
 	if cross_t > 0.0:
 		_tick_cross(dt)
-	if G.run.char == "reimu":
+	if G.run.char == "reimu" and trial == null:
 		_tick_reimu(dt)
-	if G.run.char == "remilia":
+	if G.run.char == "remilia" and trial == null:
 		_tick_remilia(dt)
 	t_now += dt
-	if G.run.char == "renko":
+	if G.run.char == "renko" and trial == null:
 		_tick_renko(dt)
 	if not birds.is_empty():
 		_tick_birds(dt)
-	if G.run.char == "mokou" and state == "play":
+	if G.run.char == "mokou" and state == "play" and trial == null:
 		_tick_mokou(dt)
-	if G.has("m_missile") and state == "play":
+	if G.has("m_missile") and state == "play" and trial == null:
 		missile_cd -= dt
 		if missile_cd <= 0.0 and enemies.alive() > 0:
 			missile_cd = 3.0
@@ -317,6 +328,11 @@ func _process(real_dt: float) -> void:
 			set_process(false)
 			if not G.practice.is_empty():
 				G.main.goto("codex", {"practice": G.practice, "won": state == "won", "clean": _prac_clean})
+				return
+			if trial != null:
+				if G.bot:
+					G.main.get_children().filter(func(c): return c.has_method("note"))[0].note("trial:%s%s rank=%d hits=%d g=%d got=%d" % [trial.id, "+" if trial.hard else "", trial.rank(), hits, grazes, trial.got])
+				G.main.goto("trial", {"id": trial.id, "hard": trial.hard, "rank": trial.rank(), "text": trial.hud_text() + ("　被弹 %d" % hits if trial.def.goal != "dodge" else "")})
 				return
 			_merge_stats()
 			if not G.bot:
@@ -439,6 +455,8 @@ func _tick_timestop(real_dt: float) -> void:
 	hud.tick()
 
 func _tick_tips() -> void:
+	if trial != null:
+		return
 	if G.battle_t > 9.0 and slowmo_active:
 		G.tip("slow")
 	if G.battle_t > 14.0 and G.run.bomb >= 1.0:
@@ -454,15 +472,17 @@ func _tick_waves(dt: float) -> void:
 	while not pending.is_empty() and pending[0].t <= wave_t:
 		var s: Dictionary = pending.pop_front()
 		if s.has("boss"):
-			boss = enemies.spawn_boss(s.boss, hp_mult * (G.BOSS_HP_CH[clampi(G.run.chapter - 1, 0, 3)] if kind == "boss" else G.ELITE_HP))
+			boss = enemies.spawn_boss(s.boss, 1.0, trial.boss_def()) if trial != null else enemies.spawn_boss(s.boss, hp_mult * (G.BOSS_HP_CH[clampi(G.run.chapter - 1, 0, 3)] if kind == "boss" else G.ELITE_HP))
 			if not G.practice.is_empty():
 				boss.phases = [Db.BOSSES[s.boss].phases[G.practice.phase]]
 				boss.load_phase()
 				boss.pause = 1.8
 			if boss.phase_name() != "":
 				spell_bg.declare()
-			G.see(Db.BOSSES[s.boss].tex.trim_prefix("c_"))
-			hud.cutin("p_" + Db.BOSSES[s.boss].tex.trim_prefix("c_"))
+			var pid: String = boss.def.tex.trim_prefix("c_")
+			if ResourceLoader.exists("res://assets/sprites/p_%s.png" % pid):
+				G.see(pid)
+				hud.cutin("p_" + pid)
 			Au.sfx("warn")
 		else:
 			var en = enemies.spawn(s.kind, s.move, hp_mult)
@@ -884,6 +904,12 @@ func ram(e) -> bool:
 
 ## 符卡限时到了：直接进入下一阶段（不算收取）；最后一张则算击破
 func on_spell_timeout(e) -> void:
+	if trial != null:   # 试炼：时间到就结束
+		e.dead = true
+		boss = null
+		_win()
+		banner = "时间到"
+		return
 	phase_clean = false
 	banner = "时间到"
 	banner_t = 1.2
@@ -952,6 +978,11 @@ func on_graze(pos: Vector2, real := true) -> void:
 	elif graze_combo == 100:
 		G.ach("combo100")
 	combo_t = 0.8 * (2.0 if G.has("focus") else 1.0)
+	if trial != null:
+		if real:
+			grazes += 1
+		Au.sfx("graze", -8.0)
+		return
 	if real:
 		grazes += 1
 		G.run.grazes_ch += 1
@@ -1131,6 +1162,16 @@ func _spell_result(ph: Dictionary) -> void:
 func player_hit() -> void:
 	if player.invuln > 0.0 or state != "play" or G.dev_god:
 		return
+	if trial != null:   # 试炼：只记次数
+		hits += 1
+		graze_combo = 0
+		player.invuln = 1.5
+		shake = 0.2
+		Au.sfx("phit")
+		G.buzz(40)
+		bullets.clear_near(player.position, 48.0, fx)
+		fx.burst(player.position, Color(1, 0.5, 0.5), 14, 28.0)
+		return
 	if G.bot and boss != null and not boss.dead and boss.pause <= 0.0:
 		G.bot_pat.get_or_add(boss.phases[boss.phase_i].pat, [0.0, 0])[1] += 1
 	if player.guard or player.guard_bat:
@@ -1238,6 +1279,8 @@ func _apply_hit(after_window := false) -> void:
 ## 符卡：一次用掉所有存满的格数，格数越多越强（憋大放小）
 const BOMB_NAMES := ["", "灵符「梦想封印」", "神灵「梦想封印·瞬」", "「梦想天生」"]
 func use_bomb() -> void:
+	if trial != null:
+		return
 	var k := int(floorf(G.run.bomb))
 	var pact: bool = k < 1 and G.has("r_pact") and G.run.hearts > 1 and pact_cd <= 0.0
 	if (k < 1 and not pact) or state != "play":
@@ -1406,6 +1449,19 @@ func _bot_move(dt: float) -> void:
 		if tg != null:
 			tx = clampf(tg.pos.x, 24.0, G.FIELD_W - 24.0)
 		var tw := 0.12
+		var ty := field_h - 85.0
+		var want_graze: bool = trial != null and trial.def.goal == "graze"
+		if trial != null and not trial.drops.is_empty():   # 接东西：去追离自己最近、还没落过头的那个
+			var bd := 1e9
+			for dr in trial.drops:
+				if dr[0].y < 60.0 or dr[0].y > field_h - 14.0:
+					continue
+				var dd: float = absf(dr[0].x - pp.x) + absf(dr[0].y - pp.y) * 0.5
+				if dd < bd:
+					bd = dd
+					tx = dr[0].x
+					ty = clampf(dr[0].y + 14.0, 90.0, field_h - 20.0)
+					tw = 0.6
 		var safe := _bot_sweep_x(tx, pp.y)   # 旋转激光：像人一样提前站到扫不到的一侧
 		if safe >= 0.0:
 			tx = safe
@@ -1420,7 +1476,9 @@ func _bot_move(dt: float) -> void:
 				q.y = clampf(q.y, 12.0, field_h - 12.0)
 				for bl in near:
 					var d: float = (bl[0] + bl[1] * k).distance_to(q) - bl[2] - 1.8
-					if d < 14.0:
+					if want_graze and d > 3.5 and d < 10.0:   # 擦弹题：主动贴上去
+						c -= 12.0
+					elif d < 14.0:
 						c += 400.0 if d < 1.5 else (14.0 - d) * (1.0 if d > 6.0 else 3.0)
 				for l in bullets.lasers:
 					var dir := Vector2.from_angle(l.a + l.rot * k)
@@ -1431,7 +1489,7 @@ func _bot_move(dt: float) -> void:
 					if en.pos.distance_to(q) < en.radius + 14.0:
 						c += 60.0
 			var fin := pp + v * 0.3
-			c += absf(fin.x - tx) * tw + absf(fin.y - (field_h - 85.0)) * 0.1 + randf() * 2.0
+			c += absf(fin.x - tx) * tw + absf(fin.y - ty) * (0.1 if ty == field_h - 85.0 else tw) + randf() * 2.0
 			if c < best:
 				best = c
 				_bot_v = v

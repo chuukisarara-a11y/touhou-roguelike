@@ -749,6 +749,7 @@ spr("n_event", ["..GGGG...", ".GG..GG..", ".....GG..", "....GG...", "...GG....",
 spr("n_shop", ["..oooo...", "...oo....", "..YYYY...", ".YYYYYY..", "YYYDDYYY.", "YYYDDYYY.", ".YYYYYY..", "..YYYY..."])
 spr("n_quest", ["ooooooo..", "oWWWWWoo.", ".oWWWWWo.", ".oWDDDWo.", ".oWWWWWo.", ".oWDDDWo.", ".oWWWRWoo", ".oooooooo"])
 spr("n_chest", ["..ooooo..", ".ooooooo.", "ooooooooo", "DDDDYDDDD", "oooYYYooo", "oooYDYooo", "ooooYoooo", "ooooooooo"])
+spr("n_trial", ["..ccccc..", ".c.....c.", "c..ccc..c", "c.c...c.c", "c.c.R.c.c", "c.c...c.c", "c..ccc..c", ".c.....c.", "..ccccc.."])
 spr("n_rest", ["RRRRRRRRR", ".RRRRRRR.", "..R...R..", ".RRRRRRR.", "..R...R..", "..R...R..", "..R...R..", "..R...R.."])
 spr("n_boss", ["Y...Y...Y", "YY.YYY.YY", "YYYYYYYYY", "YYRYYYRYY", "YYYYYYYYY", ".YYYYYYY.", ".ooooooo.", "........."])
 

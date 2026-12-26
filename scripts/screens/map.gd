@@ -1,12 +1,12 @@
 extends Node2D
 ## 地图界面：显示本章节点，点击可到达的节点前进。
 
-const GLYPH := {"battle": "战", "elite": "精", "event": "？", "shop": "店", "rest": "社", "chest": "箱", "boss": "王"}
+const GLYPH := {"battle": "战", "elite": "精", "event": "？", "shop": "店", "rest": "社", "chest": "箱", "trial": "试", "boss": "王"}
 const COLOR := {
 	"battle": Color(0.55, 0.6, 0.9), "elite": Color(0.95, 0.45, 0.5), "event": Color(0.6, 0.85, 0.6),
-	"shop": Color(0.95, 0.8, 0.4), "rest": Color(0.95, 0.6, 0.75), "chest": Color(1.0, 0.7, 0.3), "boss": Color(1.0, 0.3, 0.4),
+	"shop": Color(0.95, 0.8, 0.4), "rest": Color(0.95, 0.6, 0.75), "chest": Color(1.0, 0.7, 0.3), "trial": Color(0.45, 0.85, 1.0), "boss": Color(1.0, 0.3, 0.4),
 }
-const NAME := {"battle": "战斗", "elite": "精英", "event": "事件", "shop": "商店", "rest": "神社", "chest": "宝箱", "boss": "Boss"}
+const NAME := {"battle": "战斗", "elite": "精英", "event": "事件", "shop": "商店", "rest": "神社", "chest": "宝箱", "trial": "弹幕试炼", "boss": "Boss"}
 
 var h := 356.0
 const GAP_NEED := 120

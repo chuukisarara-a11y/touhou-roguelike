@@ -23,6 +23,7 @@ var focus_t := 0.0
 var guard_bat := false  # 「不夜城」的蝙蝠护盾
 var guard := false      # 「不动明王」的护盾
 var guard_cd := 0.0
+var plain := false      # 弹幕试炼：不攻击，也不画身边的使魔、人偶、阴阳玉
 var trail_cd := 0.0
 var sat_cd := 0.0
 
@@ -49,6 +50,7 @@ func graze_radius() -> float:
 
 func tick(dt: float, real_dt: float, battle) -> void:
 	_t += dt
+	plain = battle.trial != null
 	if battle.state == "lost":
 		visible = false
 		return
@@ -94,7 +96,7 @@ func tick(dt: float, real_dt: float, battle) -> void:
 	for bm in beams:
 		bm[3] -= dt
 	beams = beams.filter(func(bm): return bm[3] > 0.0)
-	if battle.state == "play" and not G.has("reflect"):
+	if battle.state == "play" and not G.has("reflect") and battle.trial == null:
 		for w in G.run.weapons:
 			w.cd -= dt
 			if w.cd <= 0.0:
@@ -109,6 +111,8 @@ func tick(dt: float, real_dt: float, battle) -> void:
 	queue_redraw()
 
 func _draw() -> void:
+	if plain:
+		return
 	if G.has("m_orbit"):
 		var st := G.tex("star")
 		for i in 4:

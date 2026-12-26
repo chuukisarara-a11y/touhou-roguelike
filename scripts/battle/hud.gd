@@ -58,7 +58,10 @@ func _draw() -> void:
 	if boss != null and not boss.dead:
 		var w := G.FIELD_W - 16.0
 		draw_rect(Rect2(8, 20, w, 4), Color(0, 0, 0, 0.6))
-		draw_rect(Rect2(8, 20, w * clampf(boss.hp / boss.max_hp, 0, 1), 4), Color(1, 0.4, 0.5))
+		if battle.trial != null:   # 试炼：这一条是剩下的时间
+			draw_rect(Rect2(8, 20, w * clampf(1.0 - boss.spell_t / boss.time_limit(), 0, 1), 4), Color(0.45, 0.85, 1.0))
+		else:
+			draw_rect(Rect2(8, 20, w * clampf(boss.hp / boss.max_hp, 0, 1), 4), Color(1, 0.4, 0.5))
 		var lim: float = boss.time_limit()
 		if lim > 0.0 and boss.pause <= 0.0:
 			var left := maxf(0.0, lim - boss.spell_t)
@@ -88,6 +91,11 @@ func _draw() -> void:
 		draw_string(f, Vector2(bx - 13, by - 11), "敌", HORIZONTAL_ALIGNMENT_CENTER, 26, 12, Color(1, 0.6, 0.65, 0.9))
 	elif battle.kind == "battle":
 		draw_string(f, Vector2(0, 15), "第 %d/%d 波" % [battle.wave_i + 1, battle.waves.size()], HORIZONTAL_ALIGNMENT_CENTER, G.FIELD_W, 12, Color(1, 1, 1, 0.6))
+	if battle.trial != null:   # 试炼：没有符卡按钮，写着现在的成绩
+		var tc: Color = [Color(0.95, 0.75, 0.6), Color(0.85, 0.9, 1.0), Color(1, 0.85, 0.4)][battle.trial.rank()]
+		draw_string(f, Vector2(4, 54), battle.trial.hud_text(), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, tc)
+		_late(f)
+		return
 	# 符卡按钮：外圈是下一格的充能进度，上方的小点是已存满的格数
 	var mx := G.bomb_max()
 	var full := int(floorf(run.bomb))
@@ -126,6 +134,10 @@ func _draw() -> void:
 		if lv < 5:
 			draw_rect(Rect2(4, sy + 3, 40, 2), Color(0, 0, 0, 0.5))
 			draw_rect(Rect2(4, sy + 3, 40.0 * (battle.spirit % 40) / 40.0, 2), Color(0.6, 0.95, 1.0))
+	_late(f)
+
+## 慢动作条、击破台词、横幅
+func _late(f: Font) -> void:
 	if battle.slowmo_active:
 		var sw: float = 60.0 * battle.slow_budget / battle.slow_max()
 		draw_rect(Rect2(G.FIELD_W / 2 - 30, battle.field_h - 10, 60, 2), Color(0, 0, 0, 0.5))

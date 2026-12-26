@@ -1,0 +1,115 @@
+extends Node2D
+## 弹幕试炼节点：先看题目、选难度；打完回来看成绩、领奖励。
+## arg 为空是出题，有 rank 是结算。
+
+const MEDAL := ["铜牌", "银牌", "金牌"]
+const MCOL := [Color(0.85, 0.55, 0.35), Color(0.8, 0.85, 0.95), Color(1.0, 0.82, 0.35)]
+
+var arg := {}
+var _choices := []
+
+func setup(a: Dictionary) -> void:
+	arg = a
+
+## 出题人：不和这一章的精英、Boss 重复，也不是自己；一局里尽量不重样
+static func pick() -> String:
+	var run: Dictionary = G.run
+	var ch: Dictionary = G.chap(run.chapter)
+	var here: Array = [ch.boss, ch.get("boss2", ""), run.char] + ch.elites
+	var seen: Array = run.get_or_add("trial_seen", [])
+	var pool := Db.TRIALS.keys().filter(func(k): return not here.has(Db.TRIALS[k].id))
+	var fresh := pool.filter(func(k): return not seen.has(k))
+	if not fresh.is_empty():
+		pool = fresh
+	var id: String = pool[G.rng.randi_range(0, pool.size() - 1)]
+	seen.append(id)
+	return id
+
+## 奖励说明和内容：rank 0 铜、1 银、2 金
+static func ops(rank: int, hard: bool) -> Array:
+	match rank:
+		2: return [["relic", 1], ["upgrade"], ["money", 20]] if hard else [["relic", 0], ["money", 20]]
+		1: return [["upgrade"], ["money", 30]] if hard else [["upgrade"]]
+	return [["money", 20]]
+
+func _ready() -> void:
+	UI.backdrop(self)
+	UI.status(self)
+	if arg.has("rank"):
+		_result()
+	else:
+		_ask()
+
+func _head(d: Dictionary) -> void:
+	UI.picture(self, d.art, 22)
+	if d.has("pt"):
+		var s := Sprite2D.new()
+		s.texture = G.tex(d.pt)
+		var k := 62.0 / s.texture.get_height()
+		s.scale = Vector2(k, k)
+		s.position = Vector2(G.FIELD_W / 2.0, 22 + 64 - 31)
+		add_child(s)
+	if FileAccess.file_exists("res://assets/sprites/p_%s.png.import" % d.id) or ResourceLoader.exists("res://assets/sprites/p_%s.png" % d.id):
+		G.see(d.id)
+
+func _ask() -> void:
+	var id := pick()
+	if arg.has("id"):   # 测试用
+		id = arg.id
+	var d: Dictionary = Db.TRIALS[id]
+	G.tip.call_deferred("trial")
+	_head(d)
+	UI.label(self, "弹幕试炼「%s」" % d.name, 90, 12, Color(0.75, 0.95, 1.0))
+	var l := UI.label(self, "%s：「%s」" % [d.short, d.say], 108, 12, Color(0.92, 0.92, 1.0), 10)
+	var y := 108.0 + l.size.y + 3.0
+	var t := Trial.new()
+	t.id = id; t.def = d
+	var rule := ""
+	match d.goal:
+		"dodge": rule = "撑 %d 秒。\n金：不被弹　银：被弹 2 次以内" % int(Trial.TIME)
+		"graze": rule = "%d 秒里尽量擦弹，被弹一次扣 3 次。\n金：%d 次　银：%d 次" % [int(Trial.TIME), t.need(), int(ceilf(t.need() * 0.6))]
+		"collect": rule = "接住掉下来的%s，被弹一次扣 1 个。\n金：%d 个　银：%d 个（共 %d 个）" % [d.item, t.need(), int(ceilf(t.need() * 0.6)), Trial.DROPS]
+	t.free()
+	l = UI.label(self, rule + "\n只能躲，不能攻击和放符卡。被弹不扣心。", y, 10, Color(1, 0.85, 0.55), 5)
+	y = maxf(y + l.size.y + 5.0, minf(G.field_h() - 112.0, 224.0))
+	y = _opt("接受\n金：宝具　银：强化攻符", y, func(): _go(id, false))
+	y = _opt("加难：弹幕更密\n金：稀有宝具＋强化　银＋30钱", y, func(): _go(id, true))
+	_opt("不玩了，继续赶路", y, func(): G.main.node_done())
+
+func _opt(txt: String, y: float, cb: Callable) -> float:
+	var b := UI.button(self, txt, y, cb, 28.0)
+	_choices.append(cb)
+	return y + b.size.y + 4.0
+
+func _go(id: String, hard: bool) -> void:
+	G.main.goto("battle", {"kind": "trial", "trial": id, "hard": hard})
+
+func _result() -> void:
+	var d: Dictionary = Db.TRIALS[arg.id]
+	_head(d)
+	var r: int = arg.rank
+	UI.label(self, "弹幕试炼「%s」" % d.name, 90, 12, Color(0.75, 0.95, 1.0))
+	UI.label(self, MEDAL[r] + ("（加难）" if arg.hard else ""), 106, 18, MCOL[r])
+	UI.label(self, arg.text, 130, 12, Color(0.85, 0.85, 0.95))
+	var l := UI.label(self, "%s：「%s」" % [d.short, d.win if r == 2 else d.ok if r == 1 else d.bad], 150, 12, Color(0.92, 0.92, 1.0), 10)
+	var y := 150.0 + l.size.y + 8.0
+	Au.sfx("win" if r > 0 else "click", -4.0)
+	G.run["trials"] = G.run.get("trials", 0) + 1
+	if r == 2:
+		G.ach("trial")
+		if arg.hard:
+			G.ach("trial_hard")
+		var gold: Dictionary = G.meta.get_or_add("trial_gold", {})
+		gold[arg.id] = true
+		if gold.size() >= Db.TRIALS.size():
+			G.ach("trial_all")
+		G.save_meta()
+	var got := UI.label(self, "\n".join(Ops.apply(ops(r, arg.hard))), y, 12, Color(1, 0.9, 0.55), 10)
+	y += got.size.y + 10.0
+	_opt("继续", minf(y, G.field_h() - 34.0), func(): G.main.node_done())
+
+func bot_step() -> void:
+	if _choices.size() == 3:
+		_choices[1 if OS.get_cmdline_user_args().has("--trialhard") else 0].call()
+	else:
+		_choices[0].call()

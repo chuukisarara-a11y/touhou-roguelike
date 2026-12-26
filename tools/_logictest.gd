@@ -87,6 +87,7 @@ func _run() -> void:
 		for c in [1, 2, 3, 4]:
 			var mp := MapGen.generate(c)
 			ok(mp.any(func(x): return x.type == "chest"), "第 %d 章有宝箱" % c)
+			ok(c > 3 or mp.any(func(x): return x.type == "trial"), "第 %d 章有弹幕试炼" % c)
 			ok(mp.any(func(x): return x.type == "shop") and mp.any(func(x): return x.type == "elite"), "第 %d 章有商店和精英" % c)
 			ok(c != 2 or MapGen._max_elites(mp) >= 2, "第二章有两个精英的路线")
 	# 天气：只影响那一场战斗
@@ -111,6 +112,17 @@ func _run() -> void:
 	G.add_relic("peach")
 	ok(G.run.max_hearts == mh + 2, "桃子心上限 +2")
 	ok(G.roll_relic(0, 0, Db.RELICS.keys().filter(func(x): return x != "doll_box")) == "", "没有使魔时不出人偶师的木箱")
+	for id in Db.TRIALS:
+		var td: Dictionary = Db.TRIALS[id]
+		ok(SpellsTrial.IDS.has(id) and ResourceLoader.exists("res://assets/sprites/%s.png" % td.tex) and ResourceLoader.exists("res://assets/sprites/%s.png" % td.art), "试炼 " + id)
+	for c in Db.CHARS:   # 出题人不和这一章的对手重复
+		G.new_run(c)
+		for n in [1, 2, 3]:
+			G.run.chapter = n
+			var cd2: Dictionary = G.chap(n)
+			for i in 10:
+				var who: String = Db.TRIALS[load("res://scripts/screens/trial.gd").pick()].id
+				ok(who != c and who != cd2.boss and not cd2.elites.has(who), "%s 第 %d 章的出题人" % [c, n])
 	for b in Db.LOOT:   # 战利品：Boss 和宝具都存在，效果真的有
 		ok(Db.BOSSES.has(b) and Db.RELICS.get(Db.LOOT[b], {}).get("rar", 0) == 3, "战利品 " + b)
 	for c in Db.CHARS:

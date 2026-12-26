@@ -9,6 +9,7 @@ const SCREENS := {
 	"shop": "res://scripts/screens/shop.gd",
 	"event": "res://scripts/screens/event.gd",
 	"chest": "res://scripts/screens/chest.gd",
+	"trial": "res://scripts/screens/trial.gd",
 	"rest": "res://scripts/screens/rest.gd",
 	"rush": "res://scripts/screens/rush.gd",
 	"result": "res://scripts/screens/result.gd",
@@ -125,7 +126,7 @@ func _ready() -> void:
 	cl.add_child(_fade)
 	_cl = cl
 	goto("title")
-	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest", "_perftest", "_logictest", "_dailytest", "_rewardtest", "_wxtest", "_talktest", "_playshots", "_rushtest", "_devshot", "_questtest", "_spellbench", "_tiptest", "_film"]:   # 开发用的自动测试脚本
+	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest", "_perftest", "_logictest", "_dailytest", "_rewardtest", "_wxtest", "_talktest", "_playshots", "_rushtest", "_devshot", "_questtest", "_spellbench", "_tiptest", "_film", "_trialtest"]:   # 开发用的自动测试脚本
 		if OS.get_cmdline_user_args().has("--" + tn.trim_prefix("_")):
 			G.meta.tips["all"] = true   # 自动测试不弹教学提示
 			add_child(load("res://tools/%s.gd" % tn).new())
@@ -140,12 +141,12 @@ func goto(name: String, arg := {}) -> void:
 	screen = Node2D.new()
 	screen.set_script(load(SCREENS[name]))
 	screen_name = name
-	if name in ["reward", "shop", "event", "chest"] and not G.bot:   # 记下随机种子：退出重进，出现的东西和第一次一样
+	if name in ["reward", "shop", "event", "chest", "trial"] and not G.bot:   # 记下随机种子：退出重进，出现的东西和第一次一样
 		arg = arg.duplicate()
 		if not arg.has("rs"):
 			arg["rs"] = G.rng.randi()
 		G.rng.seed = arg.rs
-	if name in ["map", "battle", "reward", "shop", "event", "rest", "chest", "talk", "rush"]:
+	if name in ["map", "battle", "reward", "shop", "event", "rest", "chest", "trial", "talk", "rush"]:
 		G.save_run(name, arg)
 	elif name == "result":
 		G.clear_run()
