@@ -1,5 +1,5 @@
 extends Node
-## 开发用：真人版机器人打一场，每隔一小段时间截一张，看画面和节奏（--film --char= --ch=章 --kind=battle/elite/boss --n=张数 --gap=秒 [--from=秒] [--seed=]）→ /tmp/film/NN.png
+## 开发用：真人版机器人打一场，每隔一小段时间截一张，看画面和节奏（--film --char= --ch=章 --kind=battle/elite/boss --n=张数 --gap=秒 [--from=秒] [--seed=] [--way=moon] [--mid=lily]）→ /tmp/film/NN.png
 func _ready() -> void:
 	var o := {"char": "reimu", "ch": "1", "kind": "battle", "n": "24", "gap": "0.5", "from": "2", "seed": "5"}
 	for a in OS.get_cmdline_user_args():
@@ -15,6 +15,8 @@ func _ready() -> void:
 	while G.run.chapter < int(o.ch):
 		G.next_chapter()
 		G.run.weapons.append({"id": ["star", "needle", "yinyang"][G.run.chapter - 2], "lv": 2, "cd": 0.0})
+	if o.has("way"):   # --way=moon：第三章走月都
+		G.run["way"] = o.way
 	G.run.floor = 5
 	G.main.goto("battle", {"kind": o.kind, "boss": o.get("boss", G.chap(int(o.ch)).elites[0])} if o.kind == "elite" or o.has("boss") else {"kind": o.kind})
 	await get_tree().create_timer(float(o.from)).timeout
