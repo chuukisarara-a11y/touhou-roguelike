@@ -309,6 +309,203 @@ static func enemy_attack(e, b) -> void:
 		"cog":   # 河童的机器：转动的齿轮
 			for k in 4:
 				b.bullets.add(e.pos, Vector2.from_angle(e.t * 0.8 + k * PI / 2.0) * 58.0, 1 if k % 2 else 0, 5 if k % 2 else 2)
+		# ---- 第一、二章的第三组小怪
+		"float":   # 泡泡：落到一半，又慢慢浮上去
+			for k in 3:
+				var fl = b.bullets.add(e.pos, Vector2((k - 1) * 22.0 + randf_range(-5, 5), 74.0 + k * 6.0), 1 if k == 1 else 0, 5)
+				fl.acc = Vector2(0, -30.0)
+				fl.life = 6.0
+		"tailflip":   # 鲤鱼：甩一下尾巴，水珠从一边扫到另一边
+			var tf := 1.0 if randf() < 0.5 else -1.0
+			var ta: float = (b.player.position - e.pos).angle()
+			for i in 6:
+				var tl = b.bullets.add(e.pos, Vector2.from_angle(ta + tf * (i - 2.5) * 0.22) * 68.0, 2, 0 if i % 2 else 5)
+				Spells.hold(tl, i * 0.08)
+		"shell":   # 大乌龟：六角形的龟甲，一大一小
+			for k in 2:
+				for i in 18 - k * 6:
+					var ha: float = TAU * i / (18.0 - k * 6.0) + e.t + k * 0.5
+					var hr := cos(PI / 6.0) / cos(fposmod(ha - e.t - k * 0.5, PI / 3.0) - PI / 6.0)
+					b.bullets.add(e.pos, Vector2.from_angle(ha) * (58.0 - k * 20.0) * hr, 0 if k else 2, 2 if k else 5)
+		"skate":   # 水黾：先往两边滑，再往下掉
+			for s8 in [-1.0, 1.0]:
+				var skt = b.bullets.add(e.pos, Vector2(s8 * 46.0, 8.0), 0, 1)
+				skt.acc = Vector2(-s8 * 18.0, 42.0)
+				skt.maxs = 80.0
+		"twinkle":   # 掉下来的星星：身边亮起五颗小星，一起朝自机落
+			var tw: Vector2 = (b.player.position - e.pos).normalized() * 64.0
+			for i in 5:
+				Spells.hold(b.bullets.add(e.pos + Vector2.from_angle(TAU * i / 5.0 - PI / 2.0) * 13.0, tw, 4, 3), 0.45)
+		"web":   # 蜘蛛：三根丝，两道横线
+			for i in 5:
+				for sp6 in [44.0, 60.0]:
+					if i % 2 == 0 or sp6 > 50.0:
+						b.bullets.add(e.pos, Vector2.from_angle(PI / 2.0 + (i - 2) * 0.3) * sp6, 0, 6 if i % 2 else 4)
+		"acorn":   # 树桩：橡子滚出去，碰到墙会弹回来；另外抖一圈叶子
+			for s9 in [-1.0, 1.0]:
+				for k in 2:
+					var ac = b.bullets.add(e.pos, Vector2.from_angle(PI / 2.0 + s9 * (0.55 + k * 0.4)) * 64.0, 1, 3)
+					ac.bounce = 1
+			ring(b, e.pos, 11, 46.0, e.t, 2, 2)
+		"trail":   # 扫帚：身后扫出三点星屑，慢慢散掉
+			for k in 3:
+				var tr = b.bullets.add(e.pos, Vector2((k - 1) * 20.0, -18.0), 4, [0, 3, 1][k])
+				tr.acc = Vector2(0, 26.0)
+				tr.maxs = 46.0
+				tr.life = 4.0
+		"coil":   # 蜗牛：壳上的螺旋，一颗一颗松开
+			for i in 7:
+				Spells.hold(b.bullets.add(e.pos, Vector2.from_angle(e.t + i * 0.9) * (40.0 + i * 4.0), 0, 3), i * 0.09)
+		"spots":   # 瓢虫：一簇斑点，边飞边散开
+			var sv: Vector2 = (b.player.position - e.pos).normalized() * 64.0
+			b.bullets.add(e.pos, sv, 1, 0)
+			for i in 6:
+				b.bullets.add(e.pos, sv + Vector2.from_angle(TAU * i / 6.0) * 13.0, 0, 0)
+		"wings":   # 石像鬼：左右两只翅膀，先张开再合拢，中间一直是空的
+			for s10 in [-1.0, 1.0]:
+				for i in 7:
+					var wg = b.bullets.add(e.pos + Vector2(s10 * 8.0, 0), Vector2.from_angle(PI / 2.0 - s10 * (0.5 + i * 0.2)) * (46.0 + i * 5.0), 2 if i % 2 else 0, 4)
+					wg.w = s10 * 0.13
+			ring(b, e.pos, 6, 40.0, e.t, 1, 6)
+		"swap":   # 蔷薇凤蝶：左右两只交叉着飞
+			for s11 in [-1.0, 1.0]:
+				b.bullets.add(e.pos + Vector2(s11 * 12.0, 0), Vector2(-s11 * 17.0, 62.0), 5, 0 if s11 < 0.0 else 3)
+		"kitetail":   # 风筝：一颗大的，后面拖着弯弯的尾巴
+			var ka: float = (b.player.position - e.pos).angle()
+			b.bullets.add(e.pos, Vector2.from_angle(ka) * 66.0, 1, 0)
+			for k in 4:
+				var kt = b.bullets.add(e.pos, Vector2.from_angle(ka + (0.14 if k % 2 else -0.14)) * 66.0, 2, 6)
+				Spells.hold(kt, 0.12 + k * 0.11)
+		"firework":   # 烟花筒：先往上蹿，再炸成一朵
+			var fw = b.bullets.add(e.pos, Vector2(clampf((b.player.position.x - e.pos.x) * 0.25, -20.0, 20.0), -52.0), 1, 3)
+			fw.split = 0.65
+			fw.split_n = 9
+			fw.split_spread = TAU * 8.0 / 9.0
+		"noren":   # 面摊：掀下来的布帘，一格一格，留着两个口
+			var g1 := randi_range(1, 4)
+			var g2 := g1 + randi_range(3, 5)
+			for i in 11:
+				if i != g1 and i != g2:
+					for k in 2:
+						Spells.hold(b.bullets.add(e.pos + Vector2((i - 5) * 12.0, 8.0), Vector2((i - 5) * 2.0, 54.0), 2 if k else 6, 6 if i % 2 else 0), absi(i - 5) * 0.05 + k * 0.17)
+		"clack":   # 木屐：左一下，右一下
+			for k in 2:
+				Spells.hold(b.bullets.add(e.pos + Vector2(-6.0 + k * 12.0, 0), (b.player.position - e.pos).normalized() * 78.0, 0, 3), k * 0.28)
+		"smoke":   # 线香：两缕烟，分开又合上
+			for s12 in [-1.0, 1.0]:
+				for k in 2:
+					var sm = b.bullets.add(e.pos, Vector2(s12 * 34.0, 46.0 + k * 13.0), 0, 6 if k else 4)
+					sm.acc = Vector2(-s12 * 30.0, 0)
+					sm.maxs = 74.0
+		"grab":   # 土里的手：五根手指从外面往中间捏
+			var gd: float = (b.player.position - e.pos).angle()
+			for i in 5:
+				var gp: Vector2 = Vector2.from_angle(gd + PI / 2.0) * (i - 2) * 13.0
+				Spells.hold(b.bullets.add(e.pos + gp, Vector2.from_angle(gd) * 62.0 - gp * 0.35, 2, 4), 0.3 + absi(i - 2) * 0.05)
+		"teeth":   # 大骷髅：上牙一排，下牙一排，错开半颗
+			var ga := randi_range(1, 6)
+			for k in 2:
+				for i in 9 - k:
+					if i != ga:
+						Spells.hold(b.bullets.add(e.pos + Vector2((i - 4 + k * 0.5) * 12.0, 6.0), Vector2((i - 4 + k * 0.5) * 3.0, 52.0), 1 if k else 3, 6 if k else 1), k * 0.55)
+			aimed(b, e.pos, 1, 0, 72.0, 1, 1)
+		"spinner":   # 纸风车：四片小纸，绕着圈转出去
+			for k in 3:
+				var pw = b.bullets.add(e.pos, Vector2.from_angle(e.t * 2.0 + k * TAU / 3.0) * 48.0, 6, [0, 3, 1][k])
+				pw.w = 0.7
+				pw.life = 5.0
+		"prong":   # 叉子：三根齿并排戳过来，中间那根慢半拍
+			var pa: float = (b.player.position - e.pos).angle()
+			for i in 3:
+				for k in 2:
+					Spells.hold(b.bullets.add(e.pos + Vector2.from_angle(pa + PI / 2.0) * (i - 1) * 9.0, Vector2.from_angle(pa) * 72.0, 2, 6), k * 0.11 + (0.3 if i == 1 else 0.0))
+		"shards":   # 花瓶：摔碎的瓷片，散开以后一起往下掉
+			for i in 7:
+				var sd2 = b.bullets.add(e.pos, Vector2.from_angle(TAU * i / 7.0 + e.t) * 48.0, 6, 6 if i % 2 else 1)
+				sd2.acc = Vector2(0, 34.0)
+				sd2.maxs = 82.0
+		"crystal":   # 吊灯：五串水晶一串接一串地落，再荡开一圈光
+			var cr := randi_range(0, 4)
+			for i in 5:
+				for k in 3:
+					Spells.hold(b.bullets.add(e.pos + Vector2((i - 2) * 22.0, 4.0 - absi(i - 2) * 4.0), Vector2((i - 2) * 3.0, 62.0), 2, 1 if k % 2 else 6), ((i + cr) % 5) * 0.16 + k * 0.1)
+			ring(b, e.pos, 10, 42.0, e.t, 1, 3)
+		"ink":   # 羽毛笔：写一笔，再甩一滴慢吞吞的墨
+			aimed(b, e.pos, 1, 0, 84.0, 2, 4)
+			b.bullets.add(e.pos, Vector2(randf_range(-18, 18), 34.0), 1, 1).life = 5.0
+		"blot":   # 墨水瓶：一大滴带着四小滴，越散越开
+			var bv: Vector2 = (b.player.position - e.pos).normalized() * 56.0
+			b.bullets.add(e.pos, bv, 1, 1)
+			for i in 4:
+				b.bullets.add(e.pos, bv + Vector2.from_angle(PI / 4.0 + TAU * i / 4.0) * 17.0, 0, 4)
+		"unroll":   # 卷轴：从中间往两边摊开的一行字
+			for i in 7:
+				Spells.hold(b.bullets.add(e.pos + Vector2((i - 3) * 6.0, 4.0), Vector2((i - 3) * 9.0, 56.0), 6, 3), absi(i - 3) * 0.12)
+		"orrery":   # 天球仪：三层轨道，转的方向不一样
+			for k in 3:
+				for i in 6:
+					var ob = b.bullets.add(e.pos, Vector2.from_angle(TAU * i / 6.0 + e.t * (1.0 if k % 2 else -1.0)) * (38.0 + k * 13.0), 1 if k == 0 else 4, [3, 1, 4][k])
+					ob.w = 0.45 if k % 2 else -0.45
+		"page":   # 书签：夹在两页之间，一左一右翻过来
+			for s13 in [-1.0, 1.0]:
+				var pg = b.bullets.add(e.pos, Vector2.from_angle((b.player.position - e.pos).angle() + s13 * 0.4) * 66.0, 6, 2)
+				pg.w = -s13 * 0.26
+		"march":   # 锡兵：两列纵队，齐步走
+			var ma2: float = (b.player.position - e.pos).angle()
+			for s14 in [-1.0, 1.0]:
+				for k in 3:
+					Spells.hold(b.bullets.add(e.pos + Vector2.from_angle(ma2 + PI / 2.0) * s14 * 9.0, Vector2.from_angle(ma2) * 66.0, 3, 0), k * 0.2)
+		"scribble":   # 蜡笔：乱涂的一条线，左右晃着画过来
+			var sc: float = (b.player.position - e.pos).angle()
+			for i in 8:
+				Spells.hold(b.bullets.add(e.pos, Vector2.from_angle(sc + sin(i * 1.1 + e.t) * 0.42) * 64.0, 0, i % 7), i * 0.08)
+		"rock":   # 木马：前后摇，扇面也跟着左右摇
+			var rk := sin(e.t * 1.4) * 0.55
+			fan(b, e.pos, PI / 2.0 + rk, 9, 104.0, 48.0, 1, 6)
+			fan(b, e.pos, PI / 2.0 - rk, 8, 92.0, 62.0, 4, 3)
+		"dribble":   # 皮球：斜着拍出去，碰到墙弹回来
+			var db2 = b.bullets.add(e.pos, Vector2.from_angle(PI / 2.0 + (0.8 if randf() < 0.5 else -0.8)) * 70.0, 1, randi() % 6)
+			db2.bounce = 2
+		"grains":   # 饭碗：朝自机泼一把米
+			for i in 7:
+				aimed(b, e.pos + Vector2(randf_range(-7, 7), randf_range(-4, 4)), 1, 0, randf_range(48, 76), 2, 6)
+		"chime":   # 风铃：叮、叮、叮，三道越来越窄的声波
+			var ch2: float = (b.player.position - e.pos).angle()
+			for k in 3:
+				for i in 4 - k:
+					Spells.hold(b.bullets.add(e.pos, Vector2.from_angle(ch2 + (i - (3 - k) / 2.0) * 0.3) * 60.0, 0, [1, 5, 6][k]), k * 0.26)
+		"zen":   # 枯山水：三道沙纹，缺口慢慢转
+			for k in 3:
+				for i in 16:
+					if (i + k * 2 + int(e.t)) % 16 > 3:
+						Spells.hold(b.bullets.add(e.pos, Vector2.from_angle(TAU * i / 16.0) * 50.0, 0 if k % 2 else 2, 6 if k % 2 else 3), k * 0.36)
+		"crane":   # 纸鹤：人字形的三只
+			var cv2: Vector2 = (b.player.position - e.pos).normalized()
+			for i in 3:
+				b.bullets.add(e.pos + cv2.orthogonal() * (i - 1) * 9.0 - cv2 * absi(i - 1) * 8.0, cv2 * 72.0, 2, 6 if i == 1 else 3)
+		"jingle":   # 神铃：左摇右摇，一边一颗
+			var ja: float = (b.player.position - e.pos).angle()
+			for i in 6:
+				Spells.hold(b.bullets.add(e.pos, Vector2.from_angle(ja + (0.3 if i % 2 else -0.3) * (1.0 - i * 0.12)) * 66.0, 0, 3 if i % 2 else 0), i * 0.13)
+		"wish":   # 绘马：三个愿望停在半空，想好了再飞过来
+			for i in 3:
+				var ws = b.bullets.add(e.pos, Vector2.from_angle(PI / 2.0 + (i - 1) * 1.0) * 46.0, 6, [0, 3, 2][i])
+				ws.tag = "sa"
+			aimed(b, e.pos, 2, 40, 58.0, 0, 6)
+		"gate":   # 鸟居：一座鸟居落下来，从门里钻过去
+			for s15 in [-1.0, 1.0]:
+				for k in 6:
+					b.bullets.add(e.pos + Vector2(s15 * 21.0, -8.0 + k * 8.0), Vector2(0, 50.0), 1, 0)
+				aimed(b, e.pos + Vector2(s15 * 34.0, 0), 1, 0, 64.0, 2, 6)
+			for i in 9:
+				b.bullets.add(e.pos + Vector2((i - 4) * 9.0, -16.0 - absi(i - 4) * 1.2), Vector2(0, 50.0), 6, 0)
+			fan(b, e.pos, PI / 2.0, 6, 130.0, 42.0, 0, 6)
+		"gust":   # 天狗团扇：一阵横风，把三片叶子吹歪
+			var gs := 1.0 if randf() < 0.5 else -1.0
+			for k in 3:
+				var gu = b.bullets.add(e.pos, Vector2(-gs * (10.0 + k * 9.0), 58.0), 2, 2)
+				gu.acc = Vector2(gs * 24.0, 0)
+				gu.maxs = 78.0
 		"feather":   # 乌鸦：两片黑羽
 			aimed(b, e.pos, 2, 22, 84.0, 2, 4)
 		"ringaim":
