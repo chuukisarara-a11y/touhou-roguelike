@@ -10,6 +10,7 @@ const SCREENS := {
 	"event": "res://scripts/screens/event.gd",
 	"chest": "res://scripts/screens/chest.gd",
 	"trial": "res://scripts/screens/trial.gd",
+	"inter": "res://scripts/screens/inter.gd",
 	"rest": "res://scripts/screens/rest.gd",
 	"rush": "res://scripts/screens/rush.gd",
 	"result": "res://scripts/screens/result.gd",
@@ -126,7 +127,7 @@ func _ready() -> void:
 	cl.add_child(_fade)
 	_cl = cl
 	goto("title")
-	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest", "_perftest", "_logictest", "_dailytest", "_rewardtest", "_wxtest", "_talktest", "_playshots", "_rushtest", "_devshot", "_questtest", "_spellbench", "_tiptest", "_film", "_trialtest"]:   # 开发用的自动测试脚本
+	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest", "_perftest", "_logictest", "_dailytest", "_rewardtest", "_wxtest", "_talktest", "_playshots", "_rushtest", "_devshot", "_questtest", "_spellbench", "_tiptest", "_film", "_trialtest", "_intertest"]:   # 开发用的自动测试脚本
 		if OS.get_cmdline_user_args().has("--" + tn.trim_prefix("_")):
 			G.meta.tips["all"] = true   # 自动测试不弹教学提示
 			add_child(load("res://tools/%s.gd" % tn).new())
@@ -146,7 +147,7 @@ func goto(name: String, arg := {}) -> void:
 		if not arg.has("rs"):
 			arg["rs"] = G.rng.randi()
 		G.rng.seed = arg.rs
-	if name in ["map", "battle", "reward", "shop", "event", "rest", "chest", "trial", "talk", "rush"]:
+	if name in ["map", "battle", "reward", "shop", "event", "rest", "chest", "trial", "talk", "inter", "rush"]:
 		G.save_run(name, arg)
 	elif name == "result":
 		G.clear_run()
@@ -165,7 +166,7 @@ func _pick_bgm(name: String, arg: Dictionary) -> void:
 	match name:
 		"title", "gallery", "assets", "chars", "codex":
 			Au.bgm("title")
-		"talk":
+		"talk", "inter":
 			Au.bgm("")
 		"battle":
 			var ch: int = G.run.chapter
@@ -402,6 +403,9 @@ func node_done() -> void:
 		var ch: int = G.run.chapter
 		if ch < 3 or (ch == 3 and G.run.shards >= 3):
 			G.next_chapter()
+			if load(SCREENS.inter).fresh(G.run.chapter):
+				goto("inter", {"ch": G.run.chapter})
+				return
 			goto("map")
 			chapter_card(G.run.chapter)
 		else:

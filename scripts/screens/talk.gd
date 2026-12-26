@@ -37,16 +37,33 @@ func setup(arg: Dictionary) -> void:
 	if mf != "" and Db.TALK_FAM.has(mf) and Db.TALK_FAM[mf].has(boss_id):
 		lines.append_array(Db.TALK_FAM[mf][boss_id])
 
+## 下面几个给幕间（inter.gd）改写
+func _me() -> String:
+	return G.run.char
+
+func _right_id() -> String:
+	return Db.BOSSES[boss_id].tex.trim_prefix("c_")
+
+func _right_name() -> String:
+	var b := boss_id.trim_suffix("_ex")
+	return Db.BOSSES[b if Db.BOSSES.has(b) else boss_id].name
+
+func _bg() -> String:
+	return G.chap(G.run.chapter).bg
+
+func _finish() -> void:
+	G.main.goto("battle", {"kind": kind, "boss": boss_id})
+
 func _ready() -> void:
 	h = G.field_h()
-	G.see(Db.BOSSES[boss_id].tex.trim_prefix("c_"))
+	G.see(_right_id())
 	var bg := UI.backdrop(self)
-	bg.mode = G.chap(G.run.chapter).bg
+	bg.mode = _bg()
 	var py := h - 96 - 118
-	_left = UI.picture(self, "p_" + G.run.char, py)
+	_left = UI.picture(self, "p_" + _me(), py)
 	_left.position.x = -6
 	_left.flip_h = true
-	_right = UI.picture(self, "p_" + Db.BOSSES[boss_id].tex.trim_prefix("c_"), py)
+	_right = UI.picture(self, "p_" + _right_id(), py)
 	_right.position.x = G.FIELD_W - 90
 	var box := ColorRect.new()
 	box.color = Color(0.07, 0.05, 0.16, 0.92)
@@ -71,7 +88,7 @@ func _ready() -> void:
 
 func _say(who: String, text: String) -> void:
 	var is_me := who == "reimu" or who == "me"
-	_name.text = G.cdef().name if is_me else Db.BOSSES[boss_id.trim_suffix("_ex")].name if Db.BOSSES.has(boss_id.trim_suffix("_ex")) else Db.BOSSES[boss_id].name
+	_name.text = Db.CHARS[_me()].name if is_me else _right_name()
 	UI.put(_text, text)
 	UI.fit(_text, 62.0)
 	_text.visible_ratio = 0.0
@@ -86,7 +103,7 @@ func _say(who: String, text: String) -> void:
 
 func _advance() -> void:
 	if _chosen:
-		G.main.goto("battle", {"kind": kind, "boss": boss_id})
+		_finish()
 		return
 	if not _buttons.is_empty():
 		return

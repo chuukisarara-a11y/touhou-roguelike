@@ -7,6 +7,8 @@ static var tab := 0   # 0 角色，1 其他玩法（每日异变、符卡连战�
 
 func setup(arg: Dictionary) -> void:
 	_back = arg
+	if arg.has("inter"):
+		tab = 1
 	if arg.has("trial"):
 		tab = 1
 		G.trial_note(arg.trial, arg.hard, arg.rank)   # 这时已经退出练习状态，成就才算数
@@ -26,7 +28,9 @@ func _ready() -> void:
 	_sc = sc
 	UI.button(self, "返回", h - 30, func(): G.main.goto("title"), 24.0)
 	if tab == 1:
-		sc.content_h = _trials(sc, _extra(sc, _rush(sc, _daily(sc))))
+		sc.content_h = _inters(sc, _trials(sc, _extra(sc, _rush(sc, _daily(sc)))))
+		if _back.has("inter"):
+			_pick_inter.call_deferred()
 		if _back.has("trial"):
 			_trial_done.call_deferred()
 		return
@@ -171,6 +175,56 @@ func _trials(sc: UI.Scroll, y: float) -> float:
 	bg.size = Vector2(G.FIELD_W - 12, hh)
 	sc.add_tap(Rect2(6, y, G.FIELD_W - 12, hh), _pick_trial)
 	return y + hh + 6.0
+
+## 幕间回顾：看过的幕间对话可以再看
+func _inters(sc: UI.Scroll, y: float) -> float:
+	var bg := ColorRect.new()
+	bg.color = Color(0.28, 0.2, 0.36, 0.95)
+	bg.position = Vector2(6, y)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sc.content.add_child(bg)
+	var a := UI.label(sc.content, "幕间回顾", y + 5, 12, Color(0.95, 0.8, 1.0), 12, G.FIELD_W - 24)
+	a.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var tot := 0
+	for c in Db.INTER:
+		tot += Db.INTER[c].size()
+	var l := UI.label(sc.content, "进入下一章之前的小对话，看过的可以在这里再看。\n看过 %d / %d" % [G.meta.get("inter", {}).size(), tot], y + 23, 10, Color(0.95, 0.9, 1), 12, G.FIELD_W - 24)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var hh := 23.0 + l.size.y + 6.0
+	bg.size = Vector2(G.FIELD_W - 12, hh)
+	sc.add_tap(Rect2(6, y, G.FIELD_W - 12, hh), _pick_inter)
+	return y + hh + 6.0
+
+func _pick_inter() -> void:
+	var ov := UI.Overlay.new("幕间回顾", G.field_h() - 40.0)
+	add_child(ov)
+	var sc := UI.Scroll.new(Vector2(0, ov.y), Vector2(G.FIELD_W, G.field_h() - 40.0 - ov.y - 36.0))
+	ov.panel.add_child(sc)
+	var y := 0.0
+	var seen: Dictionary = G.meta.get("inter", {})
+	for c in Db.INTER:
+		var cid: String = c
+		var t := UI.label(sc.content, Db.CHARS[cid].name if G.meta.chars.get(cid, false) else "？？？", y, 12, Color(1, 0.85, 0.55), 12, G.FIELD_W - 24)
+		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		y += 18.0
+		for n in Db.INTER[cid]:
+			var ch: int = n
+			var got: bool = seen.get("%s%d" % [cid, ch], false)
+			var bg := ColorRect.new()
+			bg.color = Color(0.2, 0.18, 0.34, 0.9)
+			bg.position = Vector2(6, y)
+			bg.size = Vector2(G.FIELD_W - 12, 24)
+			bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			sc.content.add_child(bg)
+			var w := UI.label(sc.content, ("去%s之前　%s" % [["第二章", "第三章", "终章"][ch - 2], Db.INTER[cid][ch].name]) if got else "还没看过", y + 5, 12, Color(0.95, 0.95, 1.0) if got else Color(0.5, 0.5, 0.62), 12, G.FIELD_W - 24)
+			w.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			if got:
+				sc.add_tap(Rect2(6, y, G.FIELD_W - 12, 24), func(): G.main.goto("inter", {"ch": ch, "char": cid}))
+			y += 27.0
+		y += 4.0
+	sc.content_h = y
+	ov.y += sc.size.y + 4.0
+	ov.add_button("返回", func(): ov.close(), 26.0)
 
 static func _medal(k: String) -> int:
 	return G.meta.get("trials", {}).get(k, 0)

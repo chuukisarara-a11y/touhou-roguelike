@@ -82,3 +82,5 @@
 - 验证：`--logictest` 2273 条、`--savetest` 89 次和其余回归测试都没有失败。打包 v0.46。
 - 战利品、「轻松」难度、选角色分页、按钮和倒数（详见 DECISIONS.md 的 v0.47）。新工具 `--film --char= --ch= --kind=battle/elite/boss --n= --gap= --from= [--human]`：打一场并按间隔截图到 `/tmp/film/`，用来逐帧看弹幕清不清楚、界面挡不挡。`bench.py … --asc=-1` 跑轻松难度。
 - 打包 v0.47。弹幕试炼（详见 DECISIONS.md 的 v0.48）。`--trialtest [--only=tr_aya]` 截图；`godot --headless --fixed-fps 30 --path . -- --trialtest --bench=8 --human` 让机器人每种每章打 8 次，看拿几块牌子（约两分钟）。
+- 打包 v0.48。角色平衡、幕间（详见 DECISIONS.md 的 v0.49）。`--intertest` 走完全部幕间对话并检查每句放得下。
+- 比较两个版本的通关率：至少各跑 100 局、换一批种子再跑一遍。60 局一组会在 8～20 之间乱跳。
