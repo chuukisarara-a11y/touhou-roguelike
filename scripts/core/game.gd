@@ -4,7 +4,7 @@ extends Node
 const FIELD_W := 200.0
 const MAX_WEAPONS := 4
 const TEX_SCALE := 2
-const VER := "v0.67"
+const VER := "v0.70"
 # 难度系数（v0.4：整体压力约 +50%）
 const DIFF_SPEED := 1.25    # 敌弹速度
 const DIFF_RATE := 1.3      # 敌人射击频率
@@ -14,7 +14,7 @@ const BOSS_HP_CH := [1.35, 1.75, 2.0, 1.9]   # 章末 Boss 血量再乘（第 1�
 const HP_FIX := {"yoshika": 1.15, "sumireko": 1.12, "patchouli_b": 1.1, "sanae": 1.18, "satori": 1.12, "suwako": 1.18,
 	"hina": 1.2, "nitori": 1.25, "medicine": 1.2, "ringo": 1.25, "yorihime": 1.22, "sakuya_e": 1.12, "orin": 1.25, "kisume": 1.1, "kutaka": 1.1, "yuugi": 1.1}   # 比同章的人明显短的，再乘
 const ELITE_HP := [1.65, 1.75, 2.1, 2.1]   # 精英血量再乘（第 1～4 章）
-const EASE_CH := {"elite": [0.87, 0.97, 1.45, 1.55], "boss": [0.84, 0.96, 1.4, 1.56], "mob": [0.92, 0.98, 1.28, 1.42]}   # 出弹快慢按章再乘，让难度一章一章往上走
+const EASE_CH := {"elite": [0.83, 0.97, 1.45, 1.55], "boss": [0.82, 0.96, 1.4, 1.56], "mob": [0.92, 0.98, 1.28, 1.42]}   # 出弹快慢按章再乘，让难度一章一章往上走
 
 var touch_mode := false  # 手机/平板为 true（决定是否启用松手慢动作）
 var place_on := false     # 「看月知位」生效中
