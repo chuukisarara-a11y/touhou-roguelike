@@ -1,5 +1,5 @@
 extends Node
-## 开发用：普通战斗的四种小插曲，成功和失手各走一遍（--raidtest）→ /tmp/raid/*.png
+## 开发用：普通战斗的五种小插曲，成功和失手各走一遍（--raidtest）→ /tmp/raid/*.png
 var bad := 0
 func ok(c: bool, s: String) -> void:
 	if not c:
@@ -29,8 +29,12 @@ func start(id: String, ch: int):
 	return G.main.screen
 
 func run() -> void:
+	var only := ""
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--only="):
+			only = a.trim_prefix("--only=")
 	DirAccess.make_dir_recursive_absolute("/tmp/raid")
-	for id in Raid.LIST:
+	for id in ([only] if only != "" else Raid.LIST.keys()):
 		for good in [true, false]:
 			var b = await start(id, 2)
 			ok(b.raid.id == id and b.mid == "", id + " 没有开始")
@@ -53,6 +57,9 @@ func run() -> void:
 				"swift":
 					if not good:
 						r.t = 99.0
+				"pages":
+					if good:
+						r.got = 99
 				"parade":
 					b.kills = 999 if good else 0
 			await wait(0.3)
@@ -79,7 +86,7 @@ func run() -> void:
 	for n in G.run.map:
 		if n.type == "battle":
 			n.erase("wx")
-			n["rd"] = ids[k % 4]
+			n["rd"] = ids[k % ids.size()]
 			k += 1
 	G.main.goto("map")
 	await wait(1.0)

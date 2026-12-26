@@ -13,12 +13,16 @@ const LIST := {
 		"ok": "灯笼晃了晃，把前面的路照亮了一小段。", "no": "灯灭了。四周又暗了下来。", "col": Color(1.0, 0.85, 0.5)},
 	"swift": {"name": "赶夜路", "say": "钟声之前打完", "desc": "在时间用完之前打完全部敌人", "win": "强化一张攻符", "ops": [["upgrade"]],
 		"ok": "钟还没响。省下来的时间，够把符纸重新描一遍。", "no": "钟响了。算了，慢慢走吧。", "col": Color(0.65, 0.85, 1.0)},
+	"pages": {"name": "散落的书页", "say": "书页飘下来了", "desc": "小铃的书散了，书页从天上飘下来。碰到就能接住，接满 10 张", "win": "改造一张符札", "ops": [["mod"]],
+		"ok": "小铃：「一页都没少！背面的咒文，就送给你啦！」", "no": "剩下的几页被风吹走了。小铃蹲在地上数页码。", "col": Color(1.0, 0.95, 0.8)},
 }
 const CHANCE := 0.22
 const LAMP_HP := 14
 const LAMP_R := 9.0
 const THIEF_T := 26.0
 const SWIFT_T := [37.0, 41.0, 49.0, 51.0]   # 各章的时限：和机器人平时打完的时间（37、40、49、52 秒）差不多
+const PAGE_NEED := 10
+const PAGE_CD := 2.3     # 隔多久飘下来一张
 const PARADE_T := 26.0
 
 var b
@@ -30,6 +34,9 @@ var total := 0           # 夜行队伍：一共来了多少
 var hp := LAMP_HP
 var lamp := Vector2.ZERO
 var thief = null
+var pages := []         # 书页：[位置, 左右摆的相位]
+var got := 0
+var _pcd := 1.6
 var _flash := 0.0
 
 ## 生成一章的地图之后调用；第一层和有天气的节点不放
@@ -95,6 +102,23 @@ func tick(dt: float) -> void:
 			if hp <= 0:
 				b.fx.burst(lamp, Color(0.6, 0.6, 0.7), 18, 26.0)
 				_end(false)
+		"pages":
+			_pcd -= dt
+			if _pcd <= 0.0:
+				_pcd = PAGE_CD
+				pages.append([Vector2(randf_range(20.0, G.FIELD_W - 20.0), -6.0), randf() * TAU])
+			var pp: Vector2 = b.player.position
+			for p in pages:
+				p[1] += dt * 2.0
+				p[0] += Vector2(cos(p[1]) * 22.0, 40.0 + sin(p[1] * 2.0) * 12.0) * dt
+				if p[0].distance_to(pp) < (24.0 if G.has("magnet") else 15.0):
+					got += 1
+					p[0].y = 9999.0
+					Au.sfx("card", -8.0, 0.0, 1.0 + got * 0.04)
+					b.fx.text(pp + Vector2(0, -16), "%d/%d" % [got, PAGE_NEED], LIST.pages.col)
+			pages = pages.filter(func(p): return p[0].y < b.field_h + 8.0)
+			if got >= PAGE_NEED:
+				_end(true)
 		"thief":
 			if thief == null:
 				if t > 1.5:
@@ -157,10 +181,23 @@ func hud_text() -> String:
 		"parade": return "打倒 %d/%d" % [b.kills, need()]
 		"thief": return "狸猫 还有 %d 秒" % ceili(maxf(0.0, THIEF_T + 1.5 - t))
 		"lamp": return "灯 %d/%d" % [hp, LAMP_HP]
+		"pages": return "书页 %d/%d" % [got, PAGE_NEED]
 		"swift": return "还有 %d 秒" % ceili(maxf(0.0, limit() - t))
 	return ""
 
+func _draw_pages() -> void:
+	for p in pages:
+		draw_set_transform(p[0], sin(p[1]) * 0.5, Vector2(0.55 + 0.45 * absf(cos(p[1])), 1.0))   # 翻着飘
+		draw_circle(Vector2.ZERO, 11.0, Color(LIST.pages.col, 0.13))
+		draw_rect(Rect2(-5, -6.5, 10, 13), Color(0.35, 0.25, 0.2))
+		draw_rect(Rect2(-4, -5.5, 8, 11), Color(1.0, 0.97, 0.86))
+		for i in 4:
+			draw_line(Vector2(-2.5, -3.5 + i * 2.2), Vector2(2.8 if i < 3 else 0.5, -3.5 + i * 2.2), Color(0.55, 0.42, 0.4), 0.7)
+	draw_set_transform(Vector2.ZERO)
+
 func _draw() -> void:
+	if b != null and id == "pages" and not done:
+		_draw_pages()
 	if b == null or id != "lamp" or (done and not good):
 		return
 	var k := float(hp) / LAMP_HP

@@ -1745,9 +1745,10 @@ func _bot_move(dt: float) -> void:
 			tx = trial.zone.x
 			ty = trial.zone.y
 			tw = 0.5
-		if trial != null and not trial.drops.is_empty():   # 接东西：去追离自己最近、还没落过头的那个
+		var drops: Array = trial.drops if trial != null else raid.pages if raid.id == "pages" and not raid.done else []
+		if not drops.is_empty():   # 接东西：去追离自己最近、还没落过头的那个
 			var bd := 1e9
-			for dr in trial.drops:
+			for dr in drops:
 				if dr[0].y < 60.0 or dr[0].y > field_h - 14.0:
 					continue
 				var dd: float = absf(dr[0].x - pp.x) + absf(dr[0].y - pp.y) * 0.5
