@@ -86,3 +86,5 @@
 - 比较两个版本的通关率：至少各跑 100 局、换一批种子再跑一遍。60 局一组会在 8～20 之间乱跳。
 - 终章的另一位 Boss 摩多罗隐岐奈、战斗背景亮度、卡牌微调、终章 Boss 血量（详见 DECISIONS.md 的 v0.50）。角色画在 `tools/gen_art.py`；它会重写全部图片，跑完要 `git checkout -- assets`，只留新图。`--talktest --boss=okina`、`--spelltest --only=okina` 看截图；`bench.py … --eirin` 让有第二位 Boss 的章节必定换成第二位。
 - 验证：`--logictest`、`--savetest` 和其余 16 项回归测试都没有失败；整局 70 局（带终章）没有脚本错误。打包 v0.50。
+- 自选规则、两种新试炼（详见 DECISIONS.md 的 v0.51）。`--ruletest` 逐条规则、每个角色开局并检查效果，截图在 `/tmp/rules_*.png`；`bench.py … --rules=c_glass,c_dark` 让机器人带着规则跑。`--trialtest --bench=8 --human --only=tr_mai` 只量一种试炼。
+- 验证：`--logictest`、`--savetest`、`--ruletest` 和其余回归测试都没有失败。打包 v0.51。

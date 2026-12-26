@@ -51,6 +51,8 @@ func _bench(n: int) -> void:
 	G.bot = true
 	Engine.time_scale = 1.0
 	for id in Db.TRIALS:
+		if not _arg("only", id).split(",").has(id):
+			continue
 		for ch in [1, 2, 3]:
 			for hard in [false, true]:
 				var rk := [0, 0, 0]

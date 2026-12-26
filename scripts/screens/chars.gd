@@ -177,7 +177,7 @@ func _extra(sc: UI.Scroll, y: float) -> float:
 		sc.add_tap(Rect2(6, y, G.FIELD_W - 12, hh), func(): _ask_rush(true))
 	return y + hh + 6.0
 
-## 试炼场：八种弹幕试炼随便玩，记最好的牌子
+## 试炼场：每种弹幕试炼随便玩，记最好的牌子
 func _trials(sc: UI.Scroll, y: float) -> float:
 	var bg := ColorRect.new()
 	bg.color = Color(0.1, 0.26, 0.36, 0.95)

@@ -590,6 +590,23 @@ def f_futou(d, fr):
     d.poly([(10.4, 10.6), (37.6, 10.6), (36.4, 2.4), (11.6, 2.4)], c); d.ell(24, 0, 9.6, 7, c); d.ell(27, 0.4, 5.6, 5, dark(c, 0.8))
     d.poly([(10.2, 10.8), (37.8, 10.8), (37.6, 8), (10.4, 8)], (240, 186, 80)); d.ell(24, 4.4, 2.1, 2.1, (250, 214, 110)); d.line([(15, 3), (18, -2), (22, -4.6)], light(c, 0.35), 0.8)
 
+def f_eboshi(d, fr):
+    """二童子：黑色的折乌帽子，用白绳系着"""
+    c = (56, 48, 60)
+    d.poly([(12.4, 8.6), (35.6, 8.6), (34.6, 0), (29, -6.6), (20, -7.4), (13.4, -1)], c); d.poly([(28, 8.6), (35.6, 8.6), (34.6, 0), (29, -6.6), (26.4, -5)], dark(c, 0.76))
+    d.line([(14, 0), (20, -5.6), (28, -5)], light(c, 0.35), 0.8); d.poly([(12, 9), (36, 9), (36, 6.8), (12, 6.8)], (244, 240, 232))
+def f_leaf(c, kind):
+    """舞拿竹叶，里乃拿茗荷叶"""
+    def f(d, fr):
+        d.line([(39, 50), (41, 24)], (150, 176, 96) if kind == "bamboo" else (190, 140, 120), 1.1)
+        for y, m in ((26, 1), (31, -1), (36, 1)):
+            if kind == "bamboo":
+                d.poly([(40.6, y), (40.6 + m * 6, y - 5), (40.6 + m * 2.6, y + 0.8)], c)
+            else:
+                d.ell(40.6 + m * 2.8, y - 1.6, 3.2, 2, c)
+        d.poly([(41, 26), (43, 17), (39, 20)], c); d.ell(39.4, 48.6, 2.3, 2.1, SKIN)
+    return f
+
 SPECS = {
     "reimu": dict(hair=(84, 54, 52), dress=RED, sleeve=WHITE, style="long", eye=(150, 70, 60), mid=[f_collar(YEL)], front=[f_bow(RED), f_tubes, f_cuffs(RED)]),
     "fairy": dict(hair=(252, 220, 104), dress=BLUE, eye=(70, 110, 190), back=[f_wings((196, 238, 255))], mid=[f_collar(YEL)], style="bob"),
@@ -613,6 +630,8 @@ SPECS = {
     "ran": dict(hair=(250, 214, 110), dress=(250, 250, 255), top=(70, 100, 190), robe=True, eye=(210, 160, 60), back=[lambda d, fr: [d.ell(24 + math.cos(a) * 15, 40 + math.sin(a) * 13, 6.5, 4, (250, 206, 96)) for a in [math.pi + i * math.pi / 8 for i in range(9)]]], mid=[f_collar((70, 100, 190))], front=[f_mobcap((250, 250, 255)), lambda d, fr: [d.poly([(mx(13, m), 1), (mx(10, m), -7), (mx(18, m), -1)], (250, 250, 255)) for m in (1, -1)]], style="bob", bangs=2, shoe=(60, 60, 80)),
     "yukari": dict(hair=(252, 226, 130), dress=(140, 80, 190), eye=(170, 90, 200), mid=[f_collar(WHITE)], front=[f_mobcap((250, 250, 255)), f_dot(24, 9.6, 2, RED)], style="verylong", bangs=3, shoe=(90, 50, 120)),
     "okina": dict(hair=(252, 214, 104), dress=(86, 146, 104), top=(250, 246, 236), sleeve=(250, 246, 236), trim=(240, 186, 80), eye=(206, 150, 40), back=[f_seasonaura], mid=[f_tabard], front=[f_futou, f_drum], style="verylong", bangs=2, shoe=(50, 42, 54)),
+    "mai": dict(hair=(96, 178, 120), dress=(110, 190, 134), top=WHITE, sleeve=WHITE, trim=WHITE, eye=(90, 150, 90), mid=[f_collar((110, 190, 134)), f_sash((110, 190, 134))], front=[f_eboshi, f_leaf((120, 200, 100), "bamboo")], style="bob", bangs=1, shoe=(60, 50, 60)),
+    "satono": dict(hair=(150, 96, 74), dress=(244, 150, 178), top=WHITE, sleeve=WHITE, trim=WHITE, eye=(170, 90, 110), mid=[f_collar((244, 150, 178)), f_sash((244, 150, 178))], front=[f_eboshi, f_leaf((250, 160, 176), "myoga")], style="long", bangs=2, shoe=(60, 50, 60)),
     "marisa": dict(hair=(252, 222, 110), dress=(52, 46, 66), top=(52, 46, 66), sleeve=WHITE, eye=(214, 170, 60), mid=[f_collar(WHITE), f_apron], front=[f_witch_hat, f_braids((252, 222, 110), (120, 190, 110))], style="long", bangs=3, shoe=(60, 50, 60)),
     "alice": dict(hair=(250, 226, 130), dress=(80, 120, 214), sleeve=WHITE, eye=(80, 130, 220), mid=[f_capelet(WHITE)], front=[f_headband(RED)], style="bob", bangs=2, shoe=(110, 70, 60)),
     "remilia": dict(hair=(178, 196, 236), dress=(250, 214, 224), top=(252, 224, 230), trim=(222, 80, 100), eye=(222, 46, 62), back=[f_batwings((86, 48, 76))], mid=[f_collar(RED), f_brooch, f_sash(RED)], front=[f_mobcap((252, 224, 230)), f_capribbon(RED)], style="bob", bangs=3, shoe=(200, 60, 74)),
@@ -653,7 +672,7 @@ SPECS = {
     "starf": dict(hair=(70, 60, 92), dress=BLUE, eye=(130, 96, 70), back=[f_wings((214, 228, 255))], mid=[f_collar(WHITE)], front=[f_bow(BLUE)], style="long", bangs=3),
 }
 ANIM = {"fairy", "fairy_red", "bigfairy", "daiyousei", "cirno", "maid", "bamboo"}
-PORTRAITS = ["letty", "wriggle", "hina", "medicine", "kagerou", "koishi", "wakasagi", "narumi", "yuuka", "sekibanki", "yoshika", "eiki", "satori", "suwako", "reimu", "rumia", "daiyousei", "cirno", "nitori", "rinnosuke", "meiling", "patchouli", "tewi", "reisen", "sakuya", "kaguya", "eirin", "ran", "yukari", "okina", "marisa", "alice", "remilia", "flandre", "koakuma", "mokou", "keine", "mystia", "chen", "youmu", "yuyuko", "renko", "merry", "sumireko", "sanae", "kogasa", "komachi", "aya", "suika"]
+PORTRAITS = ["letty", "wriggle", "hina", "medicine", "kagerou", "koishi", "wakasagi", "narumi", "yuuka", "sekibanki", "yoshika", "eiki", "satori", "suwako", "reimu", "rumia", "daiyousei", "cirno", "nitori", "rinnosuke", "meiling", "patchouli", "tewi", "reisen", "sakuya", "kaguya", "eirin", "ran", "yukari", "okina", "mai", "satono", "marisa", "alice", "remilia", "flandre", "koakuma", "mokou", "keine", "mystia", "chen", "youmu", "yuyuko", "renko", "merry", "sumireko", "sanae", "kogasa", "komachi", "aya", "suika"]
 
 def char_img(name, k, frame=0):
     return draw_char(SPECS[name], k, frame)

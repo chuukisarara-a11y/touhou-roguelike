@@ -1,7 +1,7 @@
 class_name SpellsTrial
-## 弹幕试炼的八种题目（v0.48）。写法和 spells_ex.gd 一样。被弹不扣心，所以可以比同一章的精英再密一点。
+## 弹幕试炼的题目（v0.48，两个童子是 v0.51）。写法和 spells_ex.gd 一样。被弹不扣心，所以可以比同一章的精英再密一点。
 
-const IDS := ["tr_aya", "tr_seija", "tr_mystia", "tr_youmu", "tr_nitori", "tr_suika", "tr_nazrin", "tr_tewi"]
+const IDS := ["tr_aya", "tr_seija", "tr_mystia", "tr_youmu", "tr_nitori", "tr_suika", "tr_nazrin", "tr_tewi", "tr_mai", "tr_satono"]
 
 static func _n(e, key: String) -> int:
 	var v: int = e.tm.get(key, -1) + 1
@@ -122,6 +122,43 @@ static func run(e, id: String, dt: float, b) -> void:
 				Spells.ring(b, P, 13, 46.0, randf() * TAU, 6, 2)
 			if Spells.every(e, "c", 1.8, dt):
 				Spells.shot(b, P, Spells.aim(b, P), 82.0, 1, 4)
+		"tr_mai":  # 踩着拍子：所有的弹一起停、一起走，停的时候找好下一步的位置
+			var beat := fmod(t, 1.5)
+			var go := beat < 0.85
+			if go != e.tm.get("go", true):
+				e.tm["go"] = go
+				for bl in b.bullets.list:
+					if go and bl.hold != Vector2.ZERO:
+						bl.vel = bl.hold
+						bl.hold = Vector2.ZERO
+					elif not go and bl.hold == Vector2.ZERO:
+						bl.hold = bl.vel
+						bl.vel = Vector2.ZERO
+				Au.sfx("select" if go else "click", -9.0)
+			if go:
+				if Spells.every(e, "a", 0.42, dt):
+					var k: int = _n(e, "k")
+					Spells.ring(b, P, 11, 84.0, k * 0.21 + t * 0.3, 2 if k % 2 else 0, 2 if k % 2 else 6)
+				if Spells.every(e, "b", 0.16, dt):   # 竹叶从上面一片片落
+					Spells.shot(b, Vector2(fposmod(t * 137.0, W), -4.0), PI / 2.0 + randf_range(-0.25, 0.25), 84.0, 2, 2)
+				if Spells.every(e, "c", 1.7, dt):
+					Spells.fan(b, P, Spells.aim(b, P), 4, 0.8, 96.0, 6, 3)
+		"tr_satono":  # 背后的掌声：两侧和背后的门轮流打开，弹从身后擦过去；门框先亮再出弹
+			if Spells.every(e, "_door", 0.95, dt):
+				var k: int = _n(e, "k")
+				var x := clampf(pp.x + (-1.0 if k % 2 else 1.0) * randf_range(30.0, 58.0), 14.0, W - 14.0)
+				if k % 3 == 2:
+					SpellsOkina._door(e, b, Vector2(4.0 if k % 2 else W - 4.0, clampf(pp.y + randf_range(-60.0, 40.0), H * 0.3, H - 20.0)), 0.0 if k % 2 else PI, 0.9, 5)
+				else:
+					SpellsOkina._door(e, b, Vector2(x, H - 4.0), -PI / 2.0, 0.9, 3 if k % 2 else 0)
+			SpellsOkina._doors(e, dt, b, func(d):
+				for m in 3:
+					Spells.shot(b, d.at, d.dir + (m - 1) * 0.16, 58.0, 5 if m == 1 else 2, d.col))
+			if Spells.every(e, "b", 0.16, dt):
+				for m in 2:
+					Spells.shot(b, P, t * (1.3 if m else -1.3) + PI * m, 54.0, 0, 3 if m else 6)
+			if Spells.every(e, "c", 1.8, dt):
+				Spells.ring(b, P, 14, 46.0, randf() * TAU, 1, 3)
 		"tr_tewi":  # 兔子的运气：弹跳的兔子和四叶草一起撒下来
 			if Spells.every(e, "a", 0.3, dt):
 				var s := -1.0 if randf() < 0.5 else 1.0
