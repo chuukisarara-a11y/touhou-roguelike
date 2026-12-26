@@ -246,7 +246,8 @@ func new_run(ch := "reimu", asc_lv := 0, kit := 0) -> void:
 		"chapter": 1, "floor": 0, "pos": -1, "map": [],
 		"kills": 0, "battles": 0, "revived": false, "tea_kills": 0, "onigiri": 0,
 		"chapter_first": true,
-		"max_weapons": 4, "dolls": 0, "shield": 0, "power": 0, "shards": 0, "sh": [false, false, false],
+		"max_weapons": 4, "dolls": 0, "shield": 1 if ch == "renko" else 0,   # 莲子：每章开始时梅莉给 1 层护身结界
+		"power": 0, "shards": 0, "sh": [false, false, false],
 		"rebirth": 2 if ch == "mokou" else 0, "reborn": 0,
 		"grazes_ch": 0, "seen_ev": [], "skills": [], "max_skills": 6,
 	}
@@ -493,6 +494,8 @@ func roll_alt() -> void:
 
 func next_chapter() -> void:
 	run.chapter += 1
+	if run.char == "renko":
+		run.shield += 1
 	run.floor = 0
 	run.pos = -1
 	run.chapter_first = true

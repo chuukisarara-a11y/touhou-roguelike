@@ -437,20 +437,20 @@ const BOSSES := {
 		{"name": "苍符「博爱的法兰西人偶」", "hp": 1800.0, "pat": "alice4", "alt": 1},
 		{"name": "「猎奇剧团里的怪人」", "hp": 750.0, "pat": "lwali", "lw": 9}]},
 	"patchouli_b": {"name": "帕秋莉", "tex": "c_patchouli", "r": 9.0, "coins": 100, "phases": [
-		{"name": "火符「火神之光」", "hp": 1850.0, "pat": "patb1"},
-		{"name": "火水符「燃素之雨」", "hp": 1750.0, "pat": "pat1"},
+		{"name": "火符「火神之光」", "hp": 1850.0, "pat": "patb1", "ease": 0.85},
+		{"name": "火水符「燃素之雨」", "hp": 1750.0, "pat": "pat1", "ease": 0.88},
 		{"name": "日符「皇家烈焰」", "hp": 1600.0, "pat": "patb3", "ease": 1.2},
 		{"name": "火水木金土符「贤者之石」", "hp": 1750.0, "pat": "patb4", "alt": 1},
 		{"name": "日月符「皇家钻戒」", "hp": 1200.0, "pat": "lwpat", "lw": 6}]},
 	"sakuya_e": {"name": "十六夜咲夜", "tex": "c_sakuya", "r": 9.0, "coins": 50, "phases": [
 		{"name": "", "hp": 600.0, "pat": "saku0"},
-		{"name": "幻象「月神之钟」", "hp": 1020.0, "pat": "saku1", "ease": 0.83},
+		{"name": "幻象「月神之钟」", "hp": 1020.0, "pat": "saku1", "ease": 0.73},
 		{"name": "奇术「误导」", "hp": 1020.0, "pat": "saku4", "alt": 1}]},
 	"sakuya_r": {"name": "十六夜咲夜", "tex": "c_sakuya", "ach": "sakuya", "r": 9.0, "coins": 90, "ease": 0.78, "phases": [
 		{"name": "奇术「误导」", "hp": 1400.0, "pat": "saku4"},
 		{"name": "幻世「The World」", "hp": 1500.0, "pat": "saku2"},
 		{"name": "幻符「杀人玩偶」", "hp": 1600.0, "pat": "saku3", "ease": 0.77},
-		{"name": "幻象「月神之钟」", "hp": 1400.0, "pat": "saku1", "ease": 0.83, "alt": 0},
+		{"name": "幻象「月神之钟」", "hp": 1400.0, "pat": "saku1", "ease": 0.73, "alt": 0},
 		{"name": "「收缩的世界」", "hp": 750.0, "pat": "lwsak", "lw": 9}]},
 	"koakuma": {"name": "小恶魔", "tex": "c_koakuma", "r": 9.0, "coins": 50, "phases": [
 		{"name": "", "hp": 480.0, "pat": "koa0"},
@@ -466,7 +466,7 @@ const BOSSES := {
 		{"name": "禁忌「莱瓦汀」", "hp": 1400.0, "pat": "fla1"},
 		{"name": "禁忌「四重存在」", "hp": 1500.0, "pat": "fla2"},
 		{"name": "QED「495年的波纹」", "hp": 1600.0, "pat": "fla3"},
-		{"name": "禁弹「星弧破碎」", "hp": 1500.0, "pat": "fla4", "ease": 0.8, "alt": 1},
+		{"name": "禁弹「星弧破碎」", "hp": 1500.0, "pat": "fla4", "ease": 0.74, "alt": 1},
 		{"name": "秘弹「之后就一个人都没有了吗？」", "hp": 1200.0, "pat": "lwfla", "lw": 6}]},
 	"mystia": {"name": "米斯蒂娅", "tex": "c_mystia", "r": 9.0, "coins": 45, "phases": [
 		{"name": "", "hp": 480.0, "pat": "mys0", "ease": 0.91},
@@ -483,7 +483,7 @@ const BOSSES := {
 		{"name": "式符「飞翔晴明」", "hp": 820.0, "pat": "chen1", "ease": 1.2},
 		{"name": "鬼符「青鬼赤鬼」", "hp": 820.0, "pat": "chen2", "alt": 1}]},
 	"youmu": {"name": "魂魄妖梦", "tex": "c_youmu", "r": 9.0, "coins": 50, "phases": [
-		{"name": "", "hp": 480.0, "pat": "you0", "ease": 0.81},
+		{"name": "", "hp": 480.0, "pat": "you0", "ease": 0.73},
 		{"name": "人符「现世斩」", "hp": 820.0, "pat": "you1"},
 		{"name": "剑伎「樱花闪闪」", "hp": 820.0, "pat": "you2", "ease": 0.98, "alt": 1}]},
 	"yuyuko": {"name": "西行寺幽幽子", "tex": "c_yuyuko", "r": 9.0, "coins": 110, "phases": [
@@ -501,8 +501,8 @@ const BOSSES := {
 		{"name": "死神「彼岸归航」", "hp": 820.0, "pat": "kom1"},
 		{"name": "投钱「过夜的钱不留」", "hp": 820.0, "pat": "kom2", "alt": 1}]},
 	"sumireko": {"name": "宇佐见堇子", "tex": "c_sumireko", "r": 9.0, "coins": 90, "phases": [
-		{"name": "枪符「3D打印枪」", "hp": 1400.0, "pat": "smi1", "ease": 0.7},
-		{"name": "念力「念动力 电波塔」", "hp": 1500.0, "pat": "smi2", "ease": 0.85},
+		{"name": "枪符「3D打印枪」", "hp": 1400.0, "pat": "smi1", "ease": 0.56},
+		{"name": "念力「念动力 电波塔」", "hp": 1500.0, "pat": "smi2", "ease": 0.68},
 		{"name": "「幻视吧！异世界的狂气」", "hp": 1600.0, "pat": "smi3", "ease": 0.78},
 		{"name": "超能力「念力传送」", "hp": 1500.0, "pat": "smi4", "ease": 0.72, "alt": 1},
 		{"name": "纸符「ESP 卡手里剑」", "hp": 750.0, "pat": "lwsmi", "lw": 9}]},
@@ -539,7 +539,7 @@ const BOSSES := {
 		{"name": "飞头「无头骑士之夜」", "hp": 1500.0, "pat": "sek4", "alt": 1},
 		{"name": "飞头「第七个头」", "hp": 750.0, "pat": "lwsek", "ease": 0.79, "lw": 9}]},
 	"yoshika": {"name": "宫古芳香", "tex": "c_yoshika", "r": 9.0, "coins": 90, "phases": [
-		{"name": "毒爪「剧毒抹消」", "hp": 1400.0, "pat": "yos1", "ease": 0.98},
+		{"name": "毒爪「剧毒抹消」", "hp": 1400.0, "pat": "yos1", "ease": 0.86},
 		{"name": "回复「借由欲望的恢复」", "hp": 1500.0, "pat": "yos2", "ease": 1.1},
 		{"name": "欲灵「贪分欲吞噬者」", "hp": 1600.0, "pat": "yos3", "ease": 1.1},
 		{"name": "毒爪「不死杀人鬼」", "hp": 1500.0, "pat": "yos4", "ease": 0.75, "alt": 1},
@@ -597,7 +597,7 @@ const BOSSES := {
 	"medicine": {"name": "梅蒂欣", "tex": "c_medicine", "r": 9.0, "coins": 50, "phases": [
 		{"name": "", "hp": 480.0, "pat": "med0", "ease": 1.35},
 		{"name": "毒符「神经之毒」", "hp": 820.0, "pat": "med1"},
-		{"name": "雾符「毒气花园」", "hp": 820.0, "pat": "med2", "alt": 1}]},
+		{"name": "雾符「毒气花园」", "hp": 820.0, "pat": "med2", "ease": 0.90, "alt": 1}]},
 	"kagerou": {"name": "今泉影狼", "tex": "c_kagerou", "r": 9.0, "coins": 55, "phases": [
 		{"name": "", "hp": 480.0, "pat": "kag0"},
 		{"name": "牙符「月下的犬齿」", "hp": 820.0, "pat": "kag1", "ease": 1.12},
@@ -618,18 +618,18 @@ const BOSSES := {
 		{"name": "冰符「冰瀑」", "hp": 1400.0, "pat": "cirno1"},
 		{"name": "冻符「完美冻结」", "hp": 1500.0, "pat": "cirno2"},
 		{"name": "雪符「钻石风暴」", "hp": 1600.0, "pat": "cirno3", "ease": 0.76},
-		{"name": "雹符「冰雹暴风」", "hp": 1400.0, "pat": "cirno4", "ease": 0.94, "alt": 0},
+		{"name": "雹符「冰雹暴风」", "hp": 1400.0, "pat": "cirno4", "ease": 0.85, "alt": 0},
 		{"name": "冰王「冰霜之王」", "hp": 750.0, "pat": "lwcir", "ease": 0.93, "lw": 9}]},
 	"meiling": {"name": "红美铃", "tex": "c_meiling", "r": 9.0, "coins": 50, "phases": [
 		{"name": "", "hp": 480.0, "pat": "mei0", "ease": 0.94},
 		{"name": "华符「芳华绚烂」", "hp": 820.0, "pat": "mei1", "ease": 0.76},
-		{"name": "彩符「极彩台风」", "hp": 820.0, "pat": "mei2", "ease": 0.81, "alt": 1}]},
+		{"name": "彩符「极彩台风」", "hp": 820.0, "pat": "mei2", "ease": 0.69, "alt": 1}]},
 	"patchouli": {"name": "帕秋莉", "tex": "c_patchouli", "r": 9.0, "coins": 50, "phases": [
 		{"name": "", "hp": 480.0, "pat": "pat0", "ease": 1.29},
-		{"name": "火水符「燃素之雨」", "hp": 820.0, "pat": "pat1", "ease": 0.77},
+		{"name": "火水符「燃素之雨」", "hp": 820.0, "pat": "pat1", "ease": 0.68},
 		{"name": "木符「风灵的角笛」", "hp": 820.0, "pat": "pat2", "alt": 1}]},
 	"sakuya": {"name": "十六夜咲夜", "tex": "c_sakuya", "r": 9.0, "coins": 100, "phases": [
-		{"name": "幻象「月神之钟」", "hp": 1400.0, "pat": "saku1", "ease": 0.83},
+		{"name": "幻象「月神之钟」", "hp": 1400.0, "pat": "saku1", "ease": 0.73},
 		{"name": "幻世「The World」", "hp": 1500.0, "pat": "saku2"},
 		{"name": "幻符「杀人玩偶」", "hp": 1600.0, "pat": "saku3", "ease": 0.82},
 		{"name": "奇术「误导」", "hp": 1400.0, "pat": "saku4", "alt": 0},
@@ -645,7 +645,7 @@ const BOSSES := {
 	"kaguya": {"name": "蓬莱山辉夜", "tex": "c_kaguya", "r": 9.0, "coins": 110, "phases": [
 		{"name": "难题「佛御石之钵」", "hp": 1400.0, "pat": "kagu1", "ease": 1.35},
 		{"name": "难题「火鼠的皮衣」", "hp": 1500.0, "pat": "kagu2"},
-		{"name": "难题「蓬莱的玉枝」", "hp": 1600.0, "pat": "kagu3", "ease": 0.87},
+		{"name": "难题「蓬莱的玉枝」", "hp": 1600.0, "pat": "kagu3", "ease": 0.71},
 		{"name": "难题「龙颈之玉」", "hp": 1500.0, "pat": "kagu4", "alt": 1},
 		{"name": "「蓬莱的树海」", "hp": 1350.0, "pat": "lwkag", "lw": 3}]},
 	"eirin": {"name": "八意永琳", "tex": "c_eirin", "r": 9.0, "coins": 110, "phases": [
@@ -664,7 +664,7 @@ const BOSSES := {
 		{"name": "不死「火鸟 -凤翼天翔-」", "hp": 1400.0, "pat": "mok2"},
 		{"name": "灭罪「正直者之死」", "hp": 1300.0, "pat": "mok3"},
 		{"name": "虚人「无」", "hp": 1400.0, "pat": "mok4"},
-		{"name": "不灭「不死鸟之尾」", "hp": 1400.0, "pat": "mok5", "ease": 0.96},
+		{"name": "不灭「不死鸟之尾」", "hp": 1400.0, "pat": "mok5", "ease": 0.86},
 		{"name": "蓬莱「凯风快晴 -富士火山-」", "hp": 1500.0, "pat": "mok6"},
 		{"name": "「不死鸟附体」", "hp": 1400.0, "pat": "mok7"},
 		{"name": "「蓬莱人形」", "hp": 2000.0, "pat": "mok8", "time": 60.0}]},
@@ -672,7 +672,7 @@ const BOSSES := {
 		{"name": "神宝「耀眼的龙玉」", "hp": 1700.0, "pat": "kax1"},
 		{"name": "神宝「佛体的金刚石」", "hp": 1700.0, "pat": "kax2"},
 		{"name": "神宝「火蜥蜴之盾」", "hp": 1700.0, "pat": "kax3"},
-		{"name": "神宝「蓬莱的玉枝 -梦色之乡-」", "hp": 1700.0, "pat": "kax4"},
+		{"name": "神宝「蓬莱的玉枝 -梦色之乡-」", "hp": 1700.0, "pat": "kax4", "ease": 0.90},
 		{"name": "「蓬莱的树海」", "hp": 1700.0, "pat": "lwkag"},
 		{"name": "「永夜归返 -拂晓-」", "hp": 2200.0, "pat": "kax5", "time": 60.0}]},
 }
@@ -914,8 +914,8 @@ const CHARS := {
 		"end": "月亮落下去了。慧音头上的角不见了，正趴在桌上打瞌睡。妹红往炉子里添了一把火，等天亮。",
 		"end_normal": "把辉夜揍了一顿，心情是好了不少，月亮却还是没动。看来这次真不是她干的。"},
 	"renko": {"short": "莲子", "name": "宇佐见莲子", "title": "秘封俱乐部", "hearts": 4, "speed": 1.1, "dmg": 1.15, "start": "twin_star",
-		"traits": "4 心 · 梅莉在左右镜像的位置同行\n初始：秘封双星（两人一起射击）\n符卡：广重号（列车横穿战场）\n星屑系亲和：流星雨来得更快", "unlock": "击败终章的 Boss",
-		"kit": {"start": "rift", "traits": "4 心 · 梅莉在左右镜像的位置同行\n初始：境界裂隙（从敌人身边射出）\n符卡：境界线（横穿战场的裂缝）",
+		"traits": "4 心 · 梅莉在镜像的位置同行，\n每章开始给你 1 层护身结界\n初始：秘封双星（两人一起射击）\n符卡：广重号（列车横穿战场）\n星屑系亲和：流星雨来得更快", "unlock": "击败终章的 Boss",
+		"kit": {"start": "rift", "traits": "4 心 · 梅莉在镜像的位置同行，\n每章开始给你 1 层护身结界\n初始：境界裂隙（从敌人身边射出）\n符卡：境界线（横穿战场的裂缝）",
 			"bombs": ["", "秘封「梦违科学世纪」", "秘封「鸟船遗迹」", "秘封「伊奘诺物质」"]},
 		"bombs": ["", "秘封「广重36号」", "秘封「卯酉东海道」", "「科学世纪的少年少女」"],
 		"route": {

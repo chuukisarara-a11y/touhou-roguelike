@@ -130,7 +130,7 @@ static func run(e, id: String, dt: float, b) -> void:
 				for j in 3:
 					var bl = Spells.shot(b, P + Vector2((j - 1) * 9.0, 0), a + (j - 1) * 0.13, 78.0, 1 if j == 1 else 0, 0 if j == 1 else 3)
 					bl.w = -cos(t * 1.0) * 0.22
-			if Spells.every(e, "b", 0.17, dt):   # 羽毛
+			if Spells.every(e, "b", 0.24, dt):   # 羽毛
 				var fb = b.bullets.add(Vector2(randf() * W, -4.0), Vector2(randf_range(-16, 16), randf_range(38, 60)), 2, 6 if randf() < 0.4 else 0)
 				fb.w = randf_range(-0.35, 0.35)
 			if Spells.every(e, "c", 2.4, dt):

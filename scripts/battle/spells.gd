@@ -781,16 +781,21 @@ static func run(e, id: String, dt: float, b) -> void:
 				fan(b, P, aim(b, P), 5, 0.5, 86.0, 2, 3)
 		"kagu3":  # 难题「蓬莱的玉枝」：七色枝条不断分叉，长成一棵光之树
 			if every(e, "a", 0.85, dt):
+				var kn: int = e.tm.get("k", 0)
+				e.tm["k"] = kn + 1
+				var bare := 1 + randi() % 5   # 每棵树有一根枝条是空的，那里能走；左右轮流歪一点
 				for i in 7:
-					var a5 := PI / 2.0 + (i - 3) * 0.32
+					if i == bare:
+						continue
+					var a5 := PI / 2.0 + (i - 3) * 0.32 + (0.12 if kn % 2 else -0.12)
 					var bl = shot(b, P, a5, 52.0, 0, i)
 					bl.split = 0.55
 					bl.split_n = 2
 					bl.split_spread = 0.55
 					bl.split_depth = 2
-			if every(e, "b", 0.26, dt):   # 七条旋臂叠在树枝上太密，改成五条
-				for i in 5:
-					shot(b, P, t * 1.4 + i * TAU / 5.0, 45.0, 4, (i + int(t)) % 7)
+			if every(e, "b", 0.26, dt):   # 旋臂叠在树枝上太密，只留四条
+				for i in 4:
+					shot(b, P, t * 1.4 + i * TAU / 4.0, 45.0, 4, (i + int(t)) % 7)
 		# ---------------------------------------------------------------- 终章
 		"ran0":
 			if every(e, "a", 0.7, dt):

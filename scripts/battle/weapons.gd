@@ -155,14 +155,14 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 				opt["pierce"] = 1
 			for i in ns:
 				var o1 := (i - (ns - 1) / 2.0)
-				s.spawn("star", pos + Vector2(o1 * 8.0, -8), Vector2(o1 * 14.0, -260.0), 5.0 * m * tk, opt)
+				s.spawn("star", pos + Vector2(o1 * 8.0, -8), Vector2(o1 * 14.0, -260.0), 5.5 * m * tk, opt)
 			var tg = s.nearest(b.merry, b.enemies.list)
 			var dm: Vector2 = Vector2.UP if tg == null else (tg.pos - b.merry).normalized()
 			opt["twin"] = 2
 			opt["pierce"] = opt.get("pierce", 0) + 1   # 梅莉的星弹穿过第一个敌人
 			for i in ns:
 				var o2 := (i - (ns - 1) / 2.0)
-				s.spawn("star", b.merry + Vector2(o2 * 8.0, -8), dm.rotated(o2 * 0.05) * 240.0, 4.4 * m * tk, opt)
+				s.spawn("star", b.merry + Vector2(o2 * 8.0, -8), dm.rotated(o2 * 0.05) * 240.0, 4.9 * m * tk, opt)
 			if br == 1 and w["n"] % 10 == 0:
 				b.fams.meteor(3)
 			return 0.3
