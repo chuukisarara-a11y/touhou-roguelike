@@ -71,8 +71,11 @@ func run() -> void:
 	await wait(0.1)
 	await snap("ic_spike")
 	b.bullets.add(b.player.position + Vector2(0, -14), Vector2(0, 5), 0, 0)
-	await wait(0.5)
-	ok(b.sealfx.ice == 4, "冰凌没挡弹 %d" % b.sealfx.ice)
+	var least := 5
+	for i in 25:   # 挡掉一颗之后，冰系攻符可能马上又补回来，所以一路看最少的时候
+		await wait(0.02)
+		least = mini(least, b.sealfx.ice)
+	ok(least == 4, "冰凌没挡弹 %d" % least)
 	# 余火
 	b = start(["fire"], ["fr_ember"], "mokou")
 	await wait(2.2)
