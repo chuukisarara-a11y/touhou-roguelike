@@ -31,7 +31,7 @@ func _ready() -> void:
 		G.ach("skills6")
 	if G.run.weapons.filter(func(w): return w.lv >= 3).size() >= 4:
 		G.ach("allmax")
-	if G.run.shards >= 3:
+	if G.run.shards >= 3 and not G.rule("c_shard"):
 		G.ach("shards3")
 	var cl := UI.label(self, (G.chap(G.run.chapter).name.get_slice(" ", 1) + ("　自选" if G.is_custom() else "　每日")) if G.run.has("daily") else (G.chap(G.run.chapter).name if G.asc() == 0 else G.chap(G.run.chapter).name.get_slice(" ", 1) + "　" + G.asc_name(G.asc())), 3, 12, Color(0.85, 0.8, 1.0), 52, 84)
 	cl.size.y = 0

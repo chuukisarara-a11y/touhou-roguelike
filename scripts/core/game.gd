@@ -296,6 +296,8 @@ func rush_pool(c: int, kind: String) -> Array:
 		var d: Dictionary = Db.CHAPTERS[c].duplicate()
 		d.merge(Db.CHARS[cid].route.get(c, {}), true)
 		for id in (d.elites if kind == "elite" else ([d.boss, d.boss2] if d.has("boss2") else [d.boss])):
+			if id == "okina" and not meta.ach.has("true_end") and not bot:   # 和正常流程一样，先打赢过紫才会遇到
+				continue
 			out[id] = {"id": id, "ch": c, "kind": kind, "bg": d.bg}
 	return out.values()
 

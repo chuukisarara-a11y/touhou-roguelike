@@ -16,7 +16,7 @@ func _ready() -> void:
 		G.next_chapter()
 		G.run.weapons.append({"id": ["star", "needle", "yinyang"][G.run.chapter - 2], "lv": 2, "cd": 0.0})
 	G.run.floor = 5
-	G.main.goto("battle", {"kind": o.kind, "boss": G.chap(int(o.ch)).elites[0]} if o.kind == "elite" else {"kind": o.kind})
+	G.main.goto("battle", {"kind": o.kind, "boss": o.get("boss", G.chap(int(o.ch)).elites[0])} if o.kind == "elite" or o.has("boss") else {"kind": o.kind})
 	await get_tree().create_timer(float(o.from)).timeout
 	for i in int(o.n):
 		await get_tree().create_timer(float(o.gap)).timeout
