@@ -47,11 +47,25 @@ static func tune(parent: Node) -> void:
 
 ## 先选角色路线，再选那条路线上的精英 / Boss（同一个 Boss 在不同路线上的弹幕可能不同）
 static func _pick_boss(parent: Node) -> void:
-	var ov := UI.Overlay.new("谁的路线？", 66.0 + Db.CHARS.size() * 30.0)
+	var ov := UI.Overlay.new("谁的路线？", 96.0 + Db.CHARS.size() * 30.0)
 	parent.add_child(ov)
 	for cid in Db.CHARS:
 		var who: String = cid
 		ov.add_button(Db.CHARS[who].name, func(): ov.close(); _pick_route_boss(parent, who), 24.0)
+	ov.add_button("道中乱入的人 ▶", func(): ov.close(); _pick_mid(parent), 24.0)
+	ov.add_button("返回", func(): ov.close())
+
+static func _pick_mid(parent: Node) -> void:
+	var ids := Mids.LINES.keys()
+	var ov := UI.Overlay.new("道中乱入", 66.0 + ids.size() / 2 * 26.0)
+	parent.add_child(ov)
+	var row := Control.new()
+	row.position = Vector2(0, ov.y)
+	ov.panel.add_child(row)
+	for i in ids.size():
+		var id: String = ids[i]
+		UI.button(row, Db.BOSSES[id].name, (i / 2) * 26.0, func(): ov.close(); G.main.dev_fight(id), 23.0, false, {}, 8.0 + (i % 2) * 94.0, 90.0)
+	ov.y += ids.size() / 2 * 26.0
 	ov.add_button("返回", func(): ov.close())
 
 static func _pick_route_boss(parent: Node, who: String) -> void:
