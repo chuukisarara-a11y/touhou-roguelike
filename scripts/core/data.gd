@@ -432,7 +432,7 @@ const ENEMIES := {
 const BOSSES := {
 	"alice": {"name": "爱丽丝", "tex": "c_alice", "r": 9.0, "coins": 90, "phases": [
 		{"name": "咒符「上海人偶」", "hp": 1650.0, "pat": "alice1"},
-		{"name": "战符「小小军势」", "hp": 1800.0, "pat": "alice2", "ease": 0.94},
+		{"name": "战符「小小军势」", "hp": 1800.0, "pat": "alice2", "ease": 0.84},
 		{"name": "诅咒「魔彩光的上海人偶」", "hp": 1900.0, "pat": "alice3"},
 		{"name": "苍符「博爱的法兰西人偶」", "hp": 1800.0, "pat": "alice4", "alt": 1},
 		{"name": "「猎奇剧团里的怪人」", "hp": 750.0, "pat": "lwali", "lw": 9}]},
@@ -517,7 +517,7 @@ const BOSSES := {
 	"wakasagi": {"name": "若鹭姬", "tex": "c_wakasagi", "r": 9.0, "coins": 90, "phases": [
 		{"name": "水符「尾鳍拍击」", "hp": 1400.0, "pat": "wak1"},
 		{"name": "鳞符「鳞之波」", "hp": 1500.0, "pat": "wak2", "ease": 0.61},
-		{"name": "鳞符「逆鳞的惊涛」", "hp": 1600.0, "pat": "wak3"},
+		{"name": "鳞符「逆鳞的惊涛」", "hp": 1600.0, "pat": "wak3", "ease": 0.88},
 		{"name": "潮符「湖中的潮汐波」", "hp": 1500.0, "pat": "wak4", "alt": 1},
 		{"name": "歌符「人鱼之歌」", "hp": 750.0, "pat": "lwwak", "lw": 9}]},
 	"narumi": {"name": "矢田寺成美", "tex": "c_narumi", "r": 9.0, "coins": 90, "phases": [
@@ -539,7 +539,7 @@ const BOSSES := {
 		{"name": "飞头「无头骑士之夜」", "hp": 1500.0, "pat": "sek4", "alt": 1},
 		{"name": "飞头「第七个头」", "hp": 750.0, "pat": "lwsek", "ease": 0.79, "lw": 9}]},
 	"yoshika": {"name": "宫古芳香", "tex": "c_yoshika", "r": 9.0, "coins": 90, "phases": [
-		{"name": "毒爪「剧毒抹消」", "hp": 1400.0, "pat": "yos1", "ease": 0.86},
+		{"name": "毒爪「剧毒抹消」", "hp": 1400.0, "pat": "yos1", "ease": 0.78},
 		{"name": "回复「借由欲望的恢复」", "hp": 1500.0, "pat": "yos2", "ease": 1.1},
 		{"name": "欲灵「贪分欲吞噬者」", "hp": 1600.0, "pat": "yos3", "ease": 1.1},
 		{"name": "毒爪「不死杀人鬼」", "hp": 1500.0, "pat": "yos4", "ease": 0.75, "alt": 1},
@@ -629,10 +629,10 @@ const BOSSES := {
 		{"name": "妖精「绿野之风」", "hp": 800.0, "pat": "dai1", "ease": 1.02},
 		{"name": "妖精「湖上的轮舞」", "hp": 800.0, "pat": "dai2", "alt": 1}]},
 	"cirno": {"name": "琪露诺", "tex": "c_cirno", "anim": true, "r": 9.0, "coins": 90, "phases": [
-		{"name": "冰符「冰瀑」", "hp": 1400.0, "pat": "cirno1"},
+		{"name": "冰符「冰瀑」", "hp": 1400.0, "pat": "cirno1", "ease": 0.92},
 		{"name": "冻符「完美冻结」", "hp": 1500.0, "pat": "cirno2"},
 		{"name": "雪符「钻石风暴」", "hp": 1600.0, "pat": "cirno3", "ease": 0.76},
-		{"name": "雹符「冰雹暴风」", "hp": 1400.0, "pat": "cirno4", "ease": 0.85, "alt": 0},
+		{"name": "雹符「冰雹暴风」", "hp": 1400.0, "pat": "cirno4", "ease": 0.77, "alt": 0},
 		{"name": "冰王「冰霜之王」", "hp": 750.0, "pat": "lwcir", "ease": 0.93, "lw": 9}]},
 	"meiling": {"name": "红美铃", "tex": "c_meiling", "r": 9.0, "coins": 50, "phases": [
 		{"name": "", "hp": 480.0, "pat": "mei0", "ease": 0.94},

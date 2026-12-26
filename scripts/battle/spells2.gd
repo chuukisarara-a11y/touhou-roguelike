@@ -460,11 +460,11 @@ static func run(e, id: String, dt: float, b) -> void:
 				var ph := t * 0.75
 				for i in 18:
 					var x := 6.0 + i * 11.0
-					var dg := absf(wrapf(x / W - (0.5 + 0.36 * sin(ph)), -0.5, 0.5))
-					if dg < 0.13:
+					var dg := absf(wrapf(x / W - (0.5 + 0.31 * sin(ph)), -0.5, 0.5))
+					if dg < 0.145:
 						continue
 					b.bullets.add(Vector2(x, 16.0 + 14.0 * sin(i * 0.7 + t * 2.0)), Vector2(0, 58.0), 2, 5 if i % 2 else 2)
-			if Spells.every(e, "b", 1.5, dt):
+			if Spells.every(e, "b", 1.8, dt):
 				for bl in Spells.ring(b, P, 12, 54.0, randf() * TAU, 0, 1):
 					bl.w = 0.3
 		"wak3":  # 鳞符「逆鳞的惊涛」：两边的大浪轮流涌过来，浪头高低不同；趁浪没到，从另一边绕过去
