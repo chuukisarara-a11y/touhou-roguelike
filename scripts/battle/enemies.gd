@@ -206,7 +206,7 @@ func tick(dt: float, battle) -> void:
 		if e.burn_t > 0.0:
 			e.burn_t -= dt
 			battle.dmg_src = "burn"
-			e.hurt(e.burn_dps * dt, battle)
+			e.hurt(e.burn_dps * dt * (1.4 if G.has("fr_phoenix") else 1.0), battle)
 			e.flash = -1.0
 			if e.dead:
 				continue

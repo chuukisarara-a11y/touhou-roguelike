@@ -544,7 +544,7 @@ func _tick_renko(dt: float) -> void:
 	merry = merry.lerp(Vector2(clampf(mx, 7.0, G.FIELD_W - 7.0), pp.y), minf(1.0, dt * 12.0))
 	swap_cd -= dt
 	photo_t -= dt
-	G.place_on = G.has("h_place") and player.focus_t >= 1.5
+	G.place_on = G.has("h_place") and player.focus_t >= 1.0
 	var cars_len := 205.0
 	for tr in trains:
 		if tr[2] > 0.0:

@@ -250,7 +250,7 @@ func _on_hit(s: Shot, e, battle) -> void:
 		battle.on_graze(s.pos, false)
 	if G.has("am_stick") and Db.WEAPONS.get(s.src, {}).get("fam", "") == "amulet":
 		e.stick += 1
-		if e.stick >= 25:   # 贴符爆破
+		if e.stick >= 30:   # 贴符爆破
 			e.stick = 0
 			battle.dmg_src = "am_stick"
 			for o in battle.enemies.list:

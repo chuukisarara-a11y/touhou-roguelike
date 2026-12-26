@@ -61,7 +61,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			var spread := 0.6 + 0.08 * am_extra
 			for i in n1:
 				var a := -PI / 2.0 - spread / 2.0 + spread * i / (n1 - 1)
-				s.spawn("amulet", pos + Vector2(0, -4), Vector2.from_angle(a) * 240.0, 6.0 * m, {"rot": true, "near_bonus": true, "pierce": 1 if br == 1 else 0, "life": 1.4})
+				s.spawn("amulet", pos + Vector2(0, -4), Vector2.from_angle(a) * 240.0, 6.8 * m, {"rot": true, "near_bonus": true, "pierce": 1 if br == 1 else 0, "life": 1.4})
 			return 0.34
 		"amulet_seal":
 			var d0 := 20.0 * m * (1.4 if lv >= 2 else 1.0)
@@ -79,7 +79,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			var n2b := 2 if br == 0 else 1
 			for i in n2b:
 				var off2 := 0.0 if n2b == 1 else (i * 2 - 1) * 5.0
-				s.spawn("needle", pos + Vector2(off2, -10), Vector2(0, -300.0), 14.0 * m * line * (1.5 if lv >= 2 else 1.0) * (1.45 if br == 1 else 1.0), {"pierce": 99, "radius": 5.0, "big": true, "pen": br == 1})
+				s.spawn("needle", pos + Vector2(off2, -10), Vector2(0, -300.0), 15.5 * m * line * (1.5 if lv >= 2 else 1.0) * (1.45 if br == 1 else 1.0), {"pierce": 99, "radius": 5.0, "big": true, "pen": br == 1})
 			return 0.45
 		"needle_side":
 			var angs := [0.5] if lv < 2 else [0.4, 0.7]
@@ -218,7 +218,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			var n7: int = [0, 1, 2, 2][lv] + (1 if br == 1 else 0)
 			for i in n7:
 				var off3: float = 0.0 if n7 == 1 else (i - (n7 - 1) / 2.0) * 10.0
-				s.spawn("ice", pos + Vector2(off3, -6), Vector2(0, -220.0), 7.0 * m * (1.5 if br == 0 else 1.0), {"slow": 2.0, "frost": 1})
+				s.spawn("ice", pos + Vector2(off3, -6), Vector2(0, -220.0), 8.0 * m * (1.5 if br == 0 else 1.0), {"slow": 2.0, "frost": 1})
 			return 0.3
 		"ice_lance":
 			s.spawn("ice", pos + Vector2(0, -8), Vector2(0, -300.0), 11.0 * m * (1.5 if lv >= 2 else 1.0) * (1.7 if br == 0 else (1.25 if br == 1 else 1.0)), {"slow": 1.5, "frost": 4 if br == 1 else 2, "pierce": 99 if br == 0 else 3, "rot": true, "big": true})
@@ -273,7 +273,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 		"moon_wave":
 			var crit2: bool = randf() < 0.1 + 0.08 * b.fams.luck
 			b.fams.on_moon(crit2)
-			var ws2 := s.spawn("moon", pos + Vector2(0, -6), Vector2(0, -200.0), 7.5 * m * (1.4 if lv >= 2 else 1.0) * (1.7 if br == 0 else (1.25 if br == 1 else 1.0)) * (3.0 if crit2 else 1.0), {"wave": 2.6 if br == 0 else 1.8, "crit": crit2, "radius": 6.0 if crit2 else 4.0})
+			var ws2 := s.spawn("moon", pos + Vector2(0, -6), Vector2(0, -200.0), 8.8 * m * (1.4 if lv >= 2 else 1.0) * (1.7 if br == 0 else (1.25 if br == 1 else 1.0)) * (3.0 if crit2 else 1.0), {"wave": 2.6 if br == 0 else 1.8, "crit": crit2, "radius": 6.0 if crit2 else 4.0})
 			if crit2 and br == 1:
 				ws2.split_mod = true
 			return 0.24
@@ -300,7 +300,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			var alive3: Array = b.enemies.list.filter(func(e): return not e.dead and e.pos.y > 4)
 			if alive3.is_empty():
 				return 0.3
-			var d5 := 3.8 * m * (1.5 if lv >= 2 else 1.0)
+			var d5 := 3.5 * m * (1.5 if lv >= 2 else 1.0)
 			for i in (2 if br == 0 else 1):
 				var e4 = alive3[randi() % alive3.size()]
 				var gp2: Vector2 = Vector2(e4.pos.x, maxf(6.0, e4.pos.y - 42.0))

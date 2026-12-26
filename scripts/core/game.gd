@@ -10,7 +10,7 @@ const DIFF_SPEED := 1.25    # 敌弹速度
 const DIFF_RATE := 1.3      # 敌人射击频率
 const DIFF_HP := 1.2        # 杂鱼血量
 const DIFF_BOSS_HP := 1.25  # 精英/Boss 血量
-const BOSS_HP_CH := [1.45, 1.7, 1.8, 1.4]   # 章末 Boss 血量再乘（第 1～4 章）
+const BOSS_HP_CH := [1.45, 1.7, 1.8, 1.65]   # 章末 Boss 血量再乘（第 1～4 章）
 const ELITE_HP := 1.8       # 精英血量再乘
 
 var touch_mode := false  # 手机/平板为 true（决定是否启用松手慢动作）
@@ -713,7 +713,7 @@ func dmg_mult() -> float:
 	if has("m_speed") and not focus_on:
 		m += 0.2
 	if has("m_blaze") and combo >= 10:
-		m += 0.15
+		m += 0.2
 	if mush == 0:
 		m += 0.3
 	m *= cdef().dmg * wx_dmg()
