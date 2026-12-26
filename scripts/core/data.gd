@@ -583,10 +583,10 @@ const BOSSES := {
 		{"name": "幻巢「飞光虫之巢」", "hp": 1600.0, "pat": "yuk4", "ease": 0.9, "alt": 1},
 		{"name": "「深弹幕结界 -梦幻泡影-」", "hp": 1500.0, "pat": "lwyuk", "lw": 3}]},
 	"okina": {"name": "摩多罗隐岐奈", "tex": "c_okina", "r": 9.0, "coins": 150, "phases": [
-		{"name": "后符「秘神的后光」", "hp": 1500.0, "pat": "okn1", "ease": 1.18},
-		{"name": "秘仪「弹幕的玉茧」", "hp": 1600.0, "pat": "okn2", "ease": 1.12},
-		{"name": "「背面的暗黑猿乐」", "hp": 1800.0, "pat": "okn3", "ease": 1.15},
-		{"name": "秘仪「七星之剑」", "hp": 1600.0, "pat": "okn4", "alt": 1},
+		{"name": "后符「秘神的后光」", "hp": 1650.0, "pat": "okn1", "ease": 1.22},
+		{"name": "秘仪「弹幕的玉茧」", "hp": 1800.0, "pat": "okn2", "ease": 1.22},
+		{"name": "「背面的暗黑猿乐」", "hp": 2000.0, "pat": "okn3", "ease": 1.28},
+		{"name": "秘仪「七星之剑」", "hp": 1800.0, "pat": "okn4", "alt": 1},
 		{"name": "「Anarchy Bullet Hell」", "hp": 1500.0, "pat": "lwokn", "ease": 1.1, "lw": 3}]},
 	"letty": {"name": "蕾蒂", "tex": "c_letty", "r": 9.0, "coins": 45, "phases": [
 		{"name": "", "hp": 480.0, "pat": "let0"},
