@@ -22,7 +22,7 @@ func _ready() -> void:
 		[4.5, func(): shot("won"); print("PRAC 练习后 run 空=", G.run.is_empty(), " practice=", G.practice, " rec=", G.meta.spells["sanae:" + Db.BOSSES.sanae.phases[2].name]); print("PRAC 读档 ", G.load_run(), " 钱=", G.run.get("money"), " 角色=", G.run.get("char"))],
 		[0.1, func(): G.dev_god = false; G.main.start_practice("rumia", 1, "reimu")],
 		[2.6, func(): G.run.hearts = 1; G.main.screen._apply_hit()],
-		[2.6, func(): shot("lost"); G.new_run("renko"); G.run["stats"] = {"dmg": {"twin_star": 5000.0, "star": 3000.0, "bomb": 1500.0, "burn": 400.0, "h_cross": 900.0, "meteor": 1200.0, "wall": 100.0, "orb": 60.0}, "hits": 7, "graze": 1234, "time": 1530.0}; G.main.goto("result", {"win": false})],
+		[2.6, func(): shot("lost"); G.new_run("renko"); G.run["new_mobs"] = ["pill", "syringe", "mortar", "moonfly", "door"]; G.run["stats"] = {"dmg": {"twin_star": 5000.0, "star": 3000.0, "bomb": 1500.0, "burn": 400.0, "h_cross": 900.0, "meteor": 1200.0, "wall": 100.0, "orb": 60.0}, "hits": 7, "graze": 1234, "time": 1530.0}; G.main.goto("result", {"win": false})],
 		[0.6, func(): shot("result"); G.main.screen._stats()],
 		[0.6, func(): shot("stats"); get_tree().quit()]]
 	process_mode = Node.PROCESS_MODE_ALWAYS

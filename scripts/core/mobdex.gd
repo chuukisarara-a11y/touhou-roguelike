@@ -209,6 +209,13 @@ static func foe(f: Array) -> Array:
 				cap += 1
 	return [seen, cap, tot]
 
+static func name_of(id: String) -> String:
+	for g in GROUPS:
+		for m in g[1]:
+			if m[0] == id:
+				return m[1]
+	return ""
+
 static func total() -> int:
 	var n := 0
 	for g in GROUPS:
@@ -230,6 +237,8 @@ static func note(kind: String) -> void:
 	var first: bool = not G.meta.mobs.has(kind)
 	G.meta.mobs[kind] = int(G.meta.mobs.get(kind, 0)) + 1
 	if first:
+		if not name_of(kind).is_empty():
+			G.run.get_or_add("new_mobs", []).append(kind)   # 结算画面会说这一局新认识了谁
 		var n := found()
 		if n >= 30:
 			G.ach("mob30")

@@ -126,6 +126,9 @@ func _ready() -> void:
 	elif run.has("daily"):
 		dt = "每日异变 %s　今天最好：%s\n" % [run.daily.date.substr(5), G.daily_text(int(G.meta.get("daily", {}).get("best", 0)))]
 	var txt := dt + "击破敌人：%d\n完成战斗：%d\n持有钱：%d\n\n符札：%s\n宝具：%s" % [run.kills, run.battles, run.money, "、".join(ws), "、".join(rs) if not rs.is_empty() else "无"]
+	var nm: Array = run.get("new_mobs", []).map(MobDex.name_of)
+	if not nm.is_empty():
+		txt = txt.replace("\n\n符札：", "\n新认识的妖怪：%s%s\n\n符札：" % ["、".join(nm.slice(0, 4)), " 等 %d 种" % nm.size() if nm.size() > 4 else ""])
 	var l := UI.label(sc.content, txt, y, 12, Color(0.8, 0.8, 0.95), 10)
 	sc.content_h = y + l.size.y + 4
 	if run.has("stats"):
