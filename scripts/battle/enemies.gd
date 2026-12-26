@@ -137,6 +137,10 @@ func spawn(kind: String, move: Dictionary, hp_mult: float, opts := {}) -> Enemy:
 		"drift":
 			e.pos = move.pos
 			e.vel = move.vel
+		"curve":
+			e.pos = move.p[0]
+		"wheel":
+			e.pos = Vector2(move.cx, -14.0 - move.r) + Vector2.from_angle(move.ang) * move.r
 		"run":
 			e.pos = Vector2(-12.0 if move.dir > 0 else G.FIELD_W + 12.0, move.y)
 		"chase":
@@ -291,6 +295,24 @@ func _tick_mob(e: Enemy, dt: float, h: float, battle) -> void:
 				return
 			if e.t > 14.0:
 				e.gone = true
+		"curve":   # 沿一条弧线飞过去（三次贝塞尔曲线，p 是四个点，dur 秒飞完）
+			var k: float = e.t / e.move.dur
+			if k >= 1.0:
+				e.gone = true
+			else:
+				var p: Array = e.move.p
+				e.pos = p[0].bezier_interpolate(p[1], p[2], p[3], k)
+			can_shoot = e.pos.x > 6.0 and e.pos.x < G.FIELD_W - 6.0 and e.pos.y > 10.0 and e.pos.y < h * 0.5
+		"wheel":   # 转轮：一圈小怪转着落下来，转够 stay 秒再一起升上去
+			var top: float = -14.0 - e.move.r
+			var cy: float = minf(top + e.t * 70.0, e.move.cy)
+			var left: float = e.t - (e.move.cy - top) / 70.0 - e.move.stay
+			if left > 0.0:
+				cy -= left * 60.0
+				if cy < top:
+					e.gone = true
+			can_shoot = cy >= e.move.cy - 1.0
+			e.pos = Vector2(e.move.cx + sin(e.t * 0.7) * e.move.get("sway", 0.0), cy) + Vector2.from_angle(e.move.ang + e.t * e.move.spin) * e.move.r
 		"run":     # 逃跑型：横穿屏幕，不攻击
 			e.pos.x += e.move.dir * 62.0 * dt
 			e.pos.y = e.move.y + sin(e.t * 3.0) * 10.0

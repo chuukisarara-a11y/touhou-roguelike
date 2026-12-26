@@ -35,6 +35,9 @@ func _ready() -> void:
 					b.pending.append(Waves._hover(m, 0.1 * i, 35.0 + (i % 4) * 43.0, 60.0 + (i / 4) * 40.0, 20.0))
 					i += 1
 			b.bg.mode = rt.bg
+		if a.begins_with("--tpl="):   # --tpl=7：只放某一种编队
+			tag = "t" + a.trim_prefix("--tpl=") + "_"
+			b.pending = Waves._template(int(a.trim_prefix("--tpl=")), 4)
 	b.pending.sort_custom(func(a, c): return a.t < c.t)
 func _process(dt: float) -> void:
 	t += dt

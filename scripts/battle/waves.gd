@@ -1,8 +1,10 @@
 class_name Waves
 ## 生成一场战斗的波次。每波是 [{t, kind, move}...]；精英/Boss 战是 [{t, boss}]。
-## 每场从 6 种编队模板里随机抽 3 种，再混入本章的机制小怪，保证每场都不一样。
+## 每场从 TPL_N 种编队模板里随机抽 3 种，再混入本章的机制小怪，保证每场都不一样。
 
 static var _mobs := ["fairy", "fairy_red", "bigfairy", "kedama"]
+
+const TPL_N := 12
 
 static func build(chapter: int, floor_i: int, kind: String) -> Array:
 	var ch: Dictionary = G.chap(chapter)
@@ -21,7 +23,7 @@ static func build(chapter: int, floor_i: int, kind: String) -> Array:
 	var f := floor_i
 	_mobs = ch.mobs2 if ch.has("mobs2") and G.rng.randf() < 0.5 else ch.mobs
 	var sp: Array = ch.get("specials", [])
-	var tpl := [0, 1, 2, 3, 4, 5]
+	var tpl := range(TPL_N)
 	for i in range(tpl.size() - 1, 0, -1):
 		var j := G.rng.randi_range(0, i)
 		var tmp: int = tpl[i]; tpl[i] = tpl[j]; tpl[j] = tmp
@@ -66,7 +68,69 @@ static func _template(id: int, f: int) -> Array:
 		2: return _big(0.0) + _line(3, 4.0) + _stream(4, 7.0)
 		3: return _stream(4, 0.0, 1) + _stream(4, 0.2, -1) + _reds(3, 2.5) + _line(3, 6.0)
 		4: return _line(5, 0.0) + _reds(2, 3.0) + _stream(5, 5.5)
-	return _reds(3, 0.0) + _big(3.0) + _stream(4, 7.0)
+		5: return _reds(3, 0.0) + _big(3.0) + _stream(4, 7.0)
+		6: return _cross(4, 0.0) + _reds(2, 2.0) + _cross(4, 4.5) + _line(3, 7.0)
+		7: return _wheel(6, 0.0, G.FIELD_W / 2.0, 34.0, 9.0) + _stream(4, 3.5) + _reds(2, 6.5)
+		8: return _snake(10, 0.0) + _reds(2, 3.0) + _snake(6, 5.5) + _line(3, 7.0)
+		9: return _vee(5 + int(f >= 4) * 2, 0.0) + _arcs(4, 3.0) + _reds(2, 6.0)
+		10: return [_hover(_mobs[2], 0.0, G.FIELD_W / 2, 74.0, 11.0)] + _wheel(4, 0.6, G.FIELD_W / 2.0, 36.0, 9.0, false) + _arcs(4, 6.0)
+	return _wheel(4, 0.0, 52.0, 24.0, 8.0, false) + _wheel(4, 0.5, G.FIELD_W - 52.0, 24.0, 8.0, false) + _cross(4, 4.0) + _reds(2, 6.5)
+
+static func _curve(kind: String, t: float, p: Array, dur: float) -> Dictionary:
+	return {"t": t, "kind": kind, "move": {"type": "curve", "p": p, "dur": dur}}
+
+## 两侧交叉：左右两队同时横穿，一高一低，在中间错开
+static func _cross(n: int, t0: float) -> Array:
+	var out := []
+	var W := G.FIELD_W
+	var y := G.rng.randf_range(38, 60)
+	var up := 1.0 if G.rng.randf() < 0.5 else -1.0
+	for i in n:
+		for s in [1.0, -1.0]:
+			var a: float = -12.0 if s > 0 else W + 12.0
+			var b: float = W - a
+			var y0: float = y + 14.0 + 22.0 * s * up
+			out.append(_curve(_mobs[3], t0 + i * 0.45, [Vector2(a, y0), Vector2(lerpf(a, b, 0.35), y0 + 34.0), Vector2(lerpf(a, b, 0.65), y0 + 34.0), Vector2(b, y0)], 4.4))
+	return out
+
+## 弧线：从上方落下来，在中间拐弯，从侧边飞走；左右各半
+static func _arcs(n: int, t0: float) -> Array:
+	var out := []
+	var W := G.FIELD_W
+	var d := G.rng.randf_range(96, 124)
+	for i in n:
+		for s in [1.0, -1.0]:
+			var c := W / 2.0
+			out.append(_curve(_mobs[3], t0 + i * 0.4, [Vector2(c + s * 22.0, -12), Vector2(c + s * 14.0, d), Vector2(c + s * 50.0, d + 26.0), Vector2(c + s * (c + 14.0), d - 34.0)], 4.2))
+	return out
+
+## 长蛇：一长串左右摆着游下来，最后从侧边离开
+static func _snake(n: int, t0: float) -> Array:
+	var out := []
+	var W := G.FIELD_W
+	var s := 1.0 if G.rng.randf() < 0.5 else -1.0
+	var c := W / 2.0
+	var y := G.rng.randf_range(0, 24)
+	for i in n:
+		out.append(_curve(_mobs[3], t0 + i * 0.3, [Vector2(c - s * 74.0, -12), Vector2(c + s * 190.0, 44.0 + y), Vector2(c - s * 190.0, 96.0 + y), Vector2(c + s * (c + 14.0), 150.0 + y)], 6.0))
+	return out
+
+## 转轮：n 只围成一圈转着落下来
+static func _wheel(n: int, t0: float, cx: float, r: float, stay: float, sway := true) -> Array:
+	var out := []
+	var sp := 1.0 if G.rng.randf() < 0.5 else -1.0
+	for i in n:
+		out.append({"t": t0, "kind": _mobs[0], "move": {"type": "wheel", "cx": cx, "cy": 78.0, "r": r, "ang": i * TAU / n, "spin": sp * 1.1, "stay": stay, "sway": 26.0 if sway else 0.0}})
+	return out
+
+## 雁阵：排成 V 字压下来
+static func _vee(n: int, t0: float) -> Array:
+	var out := []
+	var m := n / 2
+	for i in n:
+		var k := i - m
+		out.append(_hover(_mobs[0], t0 + absi(k) * 0.25, G.FIELD_W / 2.0 + k * 25.0, 96.0 - absi(k) * 17.0, 8.0))
+	return out
 
 static func _hover(kind: String, t: float, x: float, y: float, stay: float) -> Dictionary:
 	return {"t": t, "kind": kind, "move": {"type": "hover", "tx": x, "ty": y, "stay": stay}}
