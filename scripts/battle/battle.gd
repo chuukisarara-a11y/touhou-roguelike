@@ -131,7 +131,7 @@ func setup(arg: Dictionary) -> void:
 		boss_override = ps.id
 	elif arg.has("forge"):   # 符卡工房
 		var ft := ForgeTrial.new()
-		ft.setup_card(self, arg.forge)
+		ft.setup_card(self, arg.forge, arg.get("hard", false))
 		trial = ft
 		boss_override = "forge"
 	elif kind == "trial":
@@ -432,6 +432,9 @@ func _process(real_dt: float) -> void:
 			if trial != null:
 				if G.bot:
 					G.main.get_children().filter(func(c): return c.has_method("note"))[0].note("trial:%s%s rank=%d hits=%d g=%d got=%d" % [trial.id, "+" if trial.hard else "", trial.rank(), hits, grazes, trial.got])
+				if trial is ForgeTrial:   # 地图上的试炼，考的是自己写的符卡
+					G.main.goto("trial", {"id": "forge", "forge": trial.card, "hard": trial.hard, "rank": trial.rank(), "text": trial.hud_text()})
+					return
 				G.main.goto("trial", {"id": trial.id, "hard": trial.hard, "rank": trial.rank(), "text": trial.hud_text() + ("　被弹 %d" % hits if trial.def.goal != "dodge" else "")})
 				return
 			_merge_stats()

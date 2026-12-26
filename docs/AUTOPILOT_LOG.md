@@ -134,3 +134,5 @@
 - 验证：15 项回归没有失败；乱配 100 场没有脚本错误；直通终章 100 局过 57（v0.73 是 68）。打包 v0.74。
 - 第六位角色「魂魄妖梦」（详见 DECISIONS.md 的 v0.75 一节）。新测试 `--youmutest [--part=dmg/skill/ui]`（截图 `/tmp/youmu/`）；`tools/curve.py` 可以加 `--chars=youmu` 和 `--kit` 只跑一个角色。
 - 验证：8 项回归没有失败，14 张秘符逐张测过；妖梦直通终章 24 局过 18（第二套 20 局过 14）；乱配 100 场没有脚本错误。打包 v0.75。
+- 符卡工房（详见 DECISIONS.md 的 v0.76 一节）。新测试 `--forgetest [--part=code/ui/play/node]`（截图 `/tmp/forge/`）；`battle/forge.gd` 是数据和出弹，`screens/forge.gd` 是编辑画面，`battle/forgetrial.gd` 是试着躲。
+- 验证：13 项回归没有失败；乱配 100 场没有脚本错误；每个角色直通终章 16 局：灵梦 11、魔理沙 10、蕾米莉亚 11、妹红 9、莲子 8，差别在误差里，没有调数值。打包 v0.76。

@@ -7,6 +7,7 @@ const MCOL := [Color(0.85, 0.55, 0.35), Color(0.8, 0.85, 0.95), Color(1.0, 0.82,
 
 var arg := {}
 var _choices := []
+var _card := {}   # 考的是符卡工房里自己写的符卡
 
 func setup(a: Dictionary) -> void:
 	arg = a
@@ -56,12 +57,19 @@ func _ask() -> void:
 	var id := pick()
 	if arg.has("id"):   # 测试用
 		id = arg.id
-	var d: Dictionary = Db.TRIALS[id]
+	var card := {}
+	if arg.has("forge"):   # 测试用
+		card = arg.forge
+	elif not arg.has("id") and G.rng.randf() < 0.3:   # 在符卡工房存过符卡的人，偶尔会被自己的符卡考
+		card = Forge.for_node(G.rng)
+	var d: Dictionary = Db.TRIALS[id] if card.is_empty() else Forge.trial_def(card)
+	if not card.is_empty():
+		_card = card
 	G.tip.call_deferred("trial")
 	_head(d)
-	UI.label(self, "弹幕试炼「%s」" % d.name, 90, 12, Color(0.75, 0.95, 1.0))
-	var l := UI.label(self, "%s：「%s」" % [d.short, d.say], 108, 12, Color(0.92, 0.92, 1.0), 10)
-	var y := 108.0 + l.size.y + 3.0
+	var hd := UI.label(self, "弹幕试炼「%s」" % d.name if card.is_empty() else "你写的符卡\n" + d.name, 90, 12 if card.is_empty() else 10, Color(0.75, 0.95, 1.0))
+	var l := UI.label(self, "%s：「%s」" % [d.short, d.say], 108.0 if card.is_empty() else 90.0 + hd.size.y + 2.0, 12, Color(0.92, 0.92, 1.0), 10)
+	var y := l.position.y + l.size.y + 3.0
 	var t := Trial.new()
 	t.id = id; t.def = d
 	var rule := ""
@@ -83,20 +91,25 @@ func _opt(txt: String, y: float, cb: Callable) -> float:
 	return y + b.size.y + 4.0
 
 func _go(id: String, hard: bool) -> void:
+	if not _card.is_empty():
+		G.main.goto("battle", {"kind": "trial", "forge": _card, "hard": hard})
+		return
 	G.main.goto("battle", {"kind": "trial", "trial": id, "hard": hard})
 
 func _result() -> void:
-	var d: Dictionary = Db.TRIALS[arg.id]
+	var own: bool = arg.has("forge")
+	var d: Dictionary = Forge.trial_def(arg.forge) if own else Db.TRIALS[arg.id]
 	_head(d)
 	var r: int = arg.rank
-	UI.label(self, "弹幕试炼「%s」" % d.name, 90, 12, Color(0.75, 0.95, 1.0))
+	UI.label(self, d.name if own else "弹幕试炼「%s」" % d.name, 90, 10 if own and d.name.length() > 15 else 12, Color(0.75, 0.95, 1.0))
 	UI.label(self, MEDAL[r] + ("（加难）" if arg.hard else ""), 106, 18, MCOL[r])
 	UI.label(self, arg.text, 130, 12, Color(0.85, 0.85, 0.95))
 	var l := UI.label(self, "%s：「%s」" % [d.short, d.win if r == 2 else d.ok if r == 1 else d.bad], 150, 12, Color(0.92, 0.92, 1.0), 10)
 	var y := 150.0 + l.size.y + 8.0
 	Au.sfx("win" if r > 0 else "click", -4.0)
 	G.run["trials"] = G.run.get("trials", 0) + 1
-	G.trial_note(arg.id, arg.hard, r)
+	if not own:
+		G.trial_note(arg.id, arg.hard, r)
 	var gl := Ops.apply(ops(r, arg.hard))
 	var got := UI.label(self, "\n".join(gl) if not gl.is_empty() else "去挑一张符札吧。", y, 12, Color(1, 0.9, 0.55), 10)
 	y += got.size.y + 10.0

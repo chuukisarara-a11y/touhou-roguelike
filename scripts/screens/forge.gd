@@ -144,7 +144,7 @@ func _rename() -> void:
 	le.position = Vector2(12, ov.y)
 	le.custom_minimum_size = Vector2(G.FIELD_W - 24, 26)
 	le.size = le.custom_minimum_size
-	le.max_length = 20
+	le.max_length = 18
 	le.text = card.name
 	ov.panel.add_child(le)
 	ov.y += 34.0

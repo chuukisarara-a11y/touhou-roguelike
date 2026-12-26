@@ -135,6 +135,19 @@ static func decode(s: String) -> Dictionary:
 
 # ---------------------------------------------------------------- 弹幕
 ## st 是这张符卡自己的计时器（每次开始都是空的），at = 从哪里放，b 要有 bullets、player、field_h
+## 地图上的试炼用：自己存的符卡里弹量够的随便挑一张；太稀的不算（不然等于白送奖励）
+const NODE_DENSE := 40
+static func for_node(r: RandomNumberGenerator) -> Dictionary:
+	var l: Array = G.meta.get("forge", []).map(func(it): return decode(it.code)).filter(func(c): return not c.is_empty() and dense(c) >= NODE_DENSE and dense(c) <= MAX_DENSE and c.who != G.run.char)
+	return {} if l.is_empty() else l[r.randi_range(0, l.size() - 1)]
+
+## 地图上的试炼页面要的资料，和 Db.TRIALS 的一项同样的格式
+static func trial_def(c: Dictionary) -> Dictionary:
+	var w := who_name(c.who)
+	return {"id": c.who, "who": w, "short": w, "tex": tex(c.who), "art": "ev_script", "pt": tex(c.who), "name": c.name, "goal": "dodge",
+		"say": "这张符卡是你写的？那你自己来躲躲看。",
+		"win": "作者本人，果然不一样。", "ok": "自己写的都会被打到啊。", "bad": "下次写之前，先想想躲的人。"}
+
 static func step(c: Dictionary, st: Dictionary, t: float, dt: float, b, at: Vector2) -> void:
 	for i in c.layers.size():
 		_layer(c.layers[i], i, st, t, dt, b, at)

@@ -1,5 +1,5 @@
 extends Node
-## 开发用：符卡工房（--forgetest [--part=code/ui/play]）→ /tmp/forge/*.png。code：符卡码来回转换、弹量估得准不准；ui：界面；play：试躲和结算
+## 开发用：符卡工房（--forgetest [--part=code/ui/play/node]）→ /tmp/forge/*.png。code：符卡码来回转换、弹量估得准不准；ui：界面；play：试躲和结算
 var bad := 0
 var shots_on := DisplayServer.get_name() != "headless"
 func ok(c: bool, s: String) -> void:
@@ -34,6 +34,8 @@ func run() -> void:
 		await ui()
 	if part in ["", "play"]:
 		await play()
+	if part in ["", "node"]:
+		await node()
 	print("FORGETEST 完成，失败 %d 条" % bad)
 	get_tree().quit()
 
@@ -96,6 +98,33 @@ func play() -> void:
 	ok(G.main.screen_name == "forge", "没有回到工房 " + G.main.screen_name)
 	ok(int(G.meta.forge_day.best) >= 1 and int(G.meta.forge_day.days) == 1, "今天的成绩 %s" % G.meta.get("forge_day"))
 	ok(G.practice.is_empty(), "练习状态没清")
+
+## 地图上的试炼：考的是自己存的符卡
+func node() -> void:
+	G.practice = {}
+	G.dev_god = true
+	G.new_run("reimu")
+	var c := Forge.random_card(RandomNumberGenerator.new(), "cirno")
+	c.name = "一二三四五六七八九十一二三四五六七八"
+	var th := {"name": "太稀的", "who": "cirno", "layers": [[0, 0, 0, 0, 0, 0, 0]]}
+	var own := {"name": "自己的", "who": "reimu", "layers": [[0, 0, 0, 4, 2, 3, 0]]}
+	var good := {"name": "好的", "who": "cirno", "layers": [[0, 0, 0, 4, 2, 3, 0]]}
+	print("FORGETEST 弹量 太稀 %d 自己 %d 好的 %d" % [Forge.dense(th), Forge.dense(own), Forge.dense(good)])
+	G.meta["forge"] = [{"code": Forge.encode(th), "best": -1}, {"code": Forge.encode(own), "best": -1}]
+	ok(Forge.for_node(G.rng).is_empty(), "太稀的、自己放的也被选上了")
+	G.meta.forge.append({"code": Forge.encode(good), "best": -1})
+	ok(Forge.for_node(G.rng).get("name", "") == "好的", "好的没被选上")
+	G.main.goto("trial", {"forge": c})
+	await wait(0.8); await snap("node_ask")
+	G.main.screen._choices[1].call()
+	await wait(8.0); await snap("node_play")
+	ok(G.main.screen.trial.hard and G.main.screen.trial is ForgeTrial, "加难没生效")
+	await wait(20.0); await snap("node_result")
+	ok(G.main.screen_name == "trial", "没有回到试炼结算 " + G.main.screen_name)
+	ok(int(G.run.get("trials", 0)) == 1, "没记次数")
+	G.main.screen._choices[-1].call()
+	await wait(0.8)
+	ok(G.main.screen_name == "reward", "没有抽奖励")
 
 class Fake:
 	var bullets := Cnt.new()
