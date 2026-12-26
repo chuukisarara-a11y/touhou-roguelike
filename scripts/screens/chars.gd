@@ -187,7 +187,7 @@ func _pick_asc(cid: String) -> void:
 			ov.close()
 			G.main.goto("chars"))
 		y += 25.0
-	var note := UI.label(sc.content, "每一级都包含它之前所有等级的词条。\n通关当前最高等级会解锁下一级。\n等级 3 以上，第三章和终章的 Boss 会多放一张压箱底的符卡；等级 6 以上，第二章的 Boss 也会。", y + 2, 10, Color(0.7, 0.7, 0.85), 12, G.FIELD_W - 24)
+	var note := UI.label(sc.content, "每一级都包含它之前所有等级的词条。\n通关当前最高等级会解锁下一级。\n章末 Boss 最后多放一张压箱底的符卡：等级 3 起第三章和终章，等级 6 起第二章，等级 9 起第一章。", y + 2, 10, Color(0.7, 0.7, 0.85), 12, G.FIELD_W - 24)
 	sc.content_h = y + note.size.y + 6
 
 func on_back() -> void:

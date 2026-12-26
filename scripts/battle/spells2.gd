@@ -1532,6 +1532,167 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "c", 1.9, dt):
 				Spells.jitter(Spells.fan(b, P, Spells.aim(b, P), 6, 0.9, 66.0, 0, 0))
 
+		# ---- Last Word（异变等级 9 以上，第一章的 Boss）
+		"lwcir":  # 冰王「冰霜之王」：一朵朵大雪花在半空结成，结好之后六根枝一起碎开
+			if Spells.every(e, "_a", 1.7, dt):
+				var ck: int = e.tm.get("k", 0)
+				e.tm["k"] = ck + 1
+				var c := Vector2(W * (0.28 if ck % 2 else 0.72) + randf_range(-16, 16), b.field_h * randf_range(0.24, 0.5))
+				var a0 := randf() * TAU
+				for k in 6:
+					var d := Vector2.from_angle(a0 + k * TAU / 6.0)
+					for j in 6:
+						var pts := [c + d * (9.0 + j * 9.0)]
+						if j == 2 or j == 4:   # 小枝
+							for s in [-1.0, 1.0]:
+								pts.append(c + d * (9.0 + j * 9.0) + d.rotated(s * 1.05) * 10.0)
+						for q in pts:
+							if q.x < 2.0 or q.x > W - 2.0 or q.distance_to(b.player.position) < 22.0:
+								continue
+							var cb = b.bullets.add(Vector2(-9, -9), (d * 26.0).rotated(randf_range(-0.5, 0.5)) + Vector2(0, 14.0), 2 if pts.size() == 1 else 0, 5 if j % 2 else 6)
+							cb.acc = Vector2(0, 14.0)
+							cb.maxs = 62.0
+							Spells.hold(cb, 1.0 + j * 0.05)
+							lay(e, cb, q, 0.04 + j * 0.07)
+			lay_tick(e, dt)
+			if Spells.every(e, "b", 0.9, dt):
+				Spells.ring(b, P, 16, 52.0, t * 0.7, 0, 1)
+			if Spells.every(e, "c", 2.2, dt):
+				Spells.fan(b, P, Spells.aim(b, P), 5, 0.7, 72.0, 1, 5)
+		"lwwak":  # 歌符「湖底的摇篮曲」：一道道歌声像水波一样起伏着落下来，每道留一个缺口；气泡从两边飘进来
+			if Spells.every(e, "_a", 1.25, dt):
+				var vk: int = e.tm.get("k", 0)
+				e.tm["k"] = vk + 1
+				var gap := randf_range(34.0, W - 34.0)
+				for i in 23:
+					var x := 4.0 + i * (W - 8.0) / 22.0
+					if absf(x - gap) < 21.0:
+						continue
+					var vb = b.bullets.add(Vector2(x, 0.0), Vector2(0, 40.0), 0, 5 if vk % 2 else 3)
+					Spells.hold(vb, 0.05 + 0.55 * (0.5 + 0.5 * sin(x * 0.075 + vk * 1.7)))
+			if Spells.every(e, "b", 0.62, dt):
+				var s := 1.0 if randf() < 0.5 else -1.0
+				var bb = b.bullets.add(Vector2(W / 2.0 - s * (W / 2.0 + 4.0), randf_range(0.35, 0.8) * b.field_h), Vector2(s * randf_range(24, 36), randf_range(-14, -4)), 1, 1)
+				bb.w = -s * 0.12
+			if Spells.every(e, "c", 1.5, dt):
+				for rb in Spells.ring(b, P, 14, 46.0, randf() * TAU, 2, 4):
+					rb.w = 0.2
+		"lwali":  # 「格兰吉涅尔座的怪人」：一圈看不见的人偶围着舞台转，轮流开花
+			if Spells.every(e, "a", 0.21, dt):
+				var ak: int = e.tm.get("k", 0)
+				e.tm["k"] = ak + 1
+				var rad := 38.0 + 22.0 * sin(t * 0.6)
+				var dp := P + Vector2.from_angle(ak * TAU * 3.0 / 8.0 + t * 0.3) * rad
+				b.fx.spark(dp, Color(1, 0.8, 0.9))
+				Spells.ring(b, dp, 10, 44.0, ak * 0.37, 2 if ak % 2 else 0, [0, 1, 3, 2][ak % 4])
+			if Spells.every(e, "b", 2.6, dt):
+				for bl in Spells.ring(b, P, 10, 50.0, randf() * TAU, 1, 6):
+					bl.split = 1.3
+					bl.split_n = 4
+					bl.split_spread = 1.6
+		"lwnar":  # 地藏「雪夜的笠地藏」：六尊地藏顶着雪排队走过，身后的雪越下越大
+			if Spells.every(e, "_a", 1.9, dt):
+				var nk: int = e.tm.get("k", 0)
+				e.tm["k"] = nk + 1
+				var s := 1.0 if nk % 2 else -1.0
+				var y: float = randf_range(0.2, 0.62) * b.field_h
+				for i in 4:   # 一尊：大弹做身子，上面一顶斗笠
+					var c := Vector2(W / 2.0 - s * (W / 2.0 - 4.0), y + i * 3.0)
+					var v := Vector2(s * 44.0, 7.0)
+					var parts := [[Vector2.ZERO, 1, 6], [Vector2(0, 11), 1, 6], [Vector2(-10, -7), 2, 3], [Vector2(0, -10), 2, 3], [Vector2(10, -7), 2, 3]]
+					for p in parts:
+						var nb = b.bullets.add(c + p[0] * Vector2(0.9, 1.0), v, p[1], p[2])
+						Spells.hold(nb, 0.5 + i * 0.95)
+			if Spells.every(e, "s", 0.11, dt):   # 雪
+				var sb = b.bullets.add(Vector2(randf() * W, -4.0), Vector2(randf_range(-12, 12), randf_range(34, 58)), 0, 6)
+				sb.w = randf_range(-0.3, 0.3)
+			if Spells.every(e, "c", 1.4, dt):
+				Spells.ring(b, P, 16, 48.0, t * 0.5, 2, 2)
+		"lwyuu":  # 花符「四季同开的花田」：春夏秋冬四种花轮流开，花瓣数各不相同，边开边转
+			if Spells.every(e, "a", 0.85, dt):
+				var yk: int = e.tm.get("k", 0)
+				e.tm["k"] = yk + 1
+				var pet: int = [5, 8, 3, 6][yk % 4]
+				var c: Vector2 = P if yk % 2 else Vector2(randf_range(40.0, W - 40.0), randf_range(50.0, b.field_h * 0.34))
+				b.fx.burst(c, Color(1, 0.8, 0.9), 14, 26.0)
+				var a0 := randf() * TAU
+				var n := pet * 7
+				for i in n:
+					var an := TAU * i / n
+					var r := 0.45 + 0.55 * absf(cos(an * pet / 2.0))
+					if c.distance_to(b.player.position) < 50.0:
+						continue
+					var fb = b.bullets.add(c + Vector2.from_angle(a0 + an) * 5.0, Vector2.from_angle(a0 + an) * 58.0 * r, 2 if i % 7 else 5, [3, 2, 0, 6][yk % 4])
+					fb.w = 0.14 if yk % 4 < 2 else -0.14
+			if Spells.every(e, "c", 1.8, dt):
+				Spells.fan(b, P, Spells.aim(b, P), 3, 0.5, 70.0, 1, 3)
+		"lwkei":  # 「日出国的天子」：太阳升到半空，光芒向四面八方转动，日冕一圈圈扩散
+			var sun := Vector2(W / 2.0, 70.0)
+			if Spells.every(e, "_a", 3.2, dt):
+				var kk: int = e.tm.get("k", 0)
+				e.tm["k"] = kk + 1
+				var off := randf() * TAU
+				for k in 11:
+					b.bullets.laser(sun, off + k * TAU / 11.0, 460.0, 6.0, 1.2, 1.2, 0 if k % 2 else 3, 0.12 if kk % 2 else -0.12)
+				b.fx.burst(sun, Color(1, 0.6, 0.3), 26, 40.0)
+			if Spells.every(e, "b", 0.7, dt):
+				var rk: int = e.tm.get("r", 0)
+				e.tm["r"] = rk + 1
+				Spells.ring(b, sun, 20, 46.0, rk * 0.11, 1 if rk % 3 == 0 else 0, 0 if rk % 2 else 6)
+			if Spells.every(e, "c", 0.16, dt):
+				Spells.shot(b, P, -t * 1.8, 58.0, 6, 0)
+		"lwsek":  # 飞头「七颗头」：七颗头绕着大圈飞，一边飞一边往回看
+			for k in 7:
+				var an := t * 0.55 + k * TAU / 7.0
+				var hp := Vector2(W / 2.0 + cos(an) * 78.0, 92.0 + sin(an) * 56.0)
+				if Spells.every(e, "_s%d" % k, 0.06, dt):
+					b.fx.spark(hp, Color(1, 0.3, 0.3))
+				if Spells.every(e, "h%d" % k, 1.5 + k * 0.07, dt):
+					Spells.fan(b, hp, Spells.aim(b, hp) + randf_range(-0.2, 0.2), 3, 0.42, 66.0, 2, 0)
+				if Spells.every(e, "t%d" % k, 0.42, dt):
+					var tb = b.bullets.add(hp, Vector2.from_angle(an + PI / 2.0) * 20.0 + Vector2(0, 24.0), 0, 1 if k % 2 else 4)
+					tb.acc = Vector2(0, 7.0)
+					tb.maxs = 54.0
+			if Spells.every(e, "c", 2.0, dt):
+				Spells.ring(b, P, 16, 44.0, randf() * TAU, 1, 0)
+		"lwsmi":  # 超能「ESP 卡片占卜」：一排排卡片背面朝上摆好，翻开的一瞬间朝你飞过来
+			if Spells.every(e, "_a", 1.8, dt):
+				var mk: int = e.tm.get("k", 0)
+				e.tm["k"] = mk + 1
+				var y: float = randf_range(40.0, b.field_h * 0.42)
+				for i in 7:
+					var c := Vector2(14.0 + i * (W - 28.0) / 6.0, y + sin(i * 1.1 + mk) * 14.0)
+					if c.distance_to(b.player.position) < 36.0:
+						continue
+					var da := Spells.aim(b, c) + randf_range(-0.35, 0.35)
+					for p in [Vector2(-5, -7), Vector2(5, -7), Vector2(-5, 0), Vector2(5, 0), Vector2(-5, 7), Vector2(5, 7)]:
+						var mb = b.bullets.add(Vector2(-9, -9), Vector2.from_angle(da) * 74.0, 6, (i + mk) % 5)
+						Spells.hold(mb, 1.0 + i * 0.07)
+						lay(e, mb, c + p, 0.04 + i * 0.05)
+			lay_tick(e, dt)
+			if Spells.every(e, "b", 0.15, dt):
+				for k in 2:
+					Spells.shot(b, P, t * 1.6 + k * PI, 54.0, 0, 4 if k else 5)
+			if Spells.every(e, "c", 1.9, dt):
+				Spells.ring(b, P, 18, 46.0, randf() * TAU, 4, 3)
+		"lwyos":  # 死灵「贪吃的墓地」：坟头一座座冒出鬼火，鬼火窜上去，再散着落下来
+			if Spells.every(e, "_a", 0.75, dt):
+				var g := Vector2(randf_range(16.0, W - 16.0), b.field_h * randf_range(0.3, 0.6))
+				if g.distance_to(b.player.position) > 46.0:
+					b.fx.burst(g, Color(0.5, 0.8, 1.0), 14, 22.0)
+					for i in 11:
+						var gb = b.bullets.add(g, Vector2((i - 5) * 8.5, -52.0 + absi(i - 5) * 4.0), 1 if i % 5 == 0 else 0, 1 if i % 2 else 5)
+						gb.acc = Vector2(0, 46.0)
+						gb.maxs = 66.0
+						Spells.hold(gb, 0.45)
+			if Spells.every(e, "b", 1.1, dt):
+				var ok: int = e.tm.get("k", 0)
+				e.tm["k"] = ok + 1
+				for rb in Spells.ring(b, P, 18, 48.0, randf() * TAU, 2, 4 if ok % 2 else 2):
+					rb.w = 0.2 if ok % 2 else -0.2
+			if Spells.every(e, "c", 1.9, dt):
+				Spells.fan(b, P, Spells.aim(b, P), 5, 0.8, 68.0, 6, 0)
+
 ## 让一颗弹在 at 秒后出现在 q（「红色的幻想乡」：大弹经过时才洒下来）
 static func lay(e, bl, q: Vector2, at: float) -> void:
 	if not e.tm.has("lay"):
