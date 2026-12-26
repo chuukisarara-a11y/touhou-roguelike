@@ -1,10 +1,10 @@
 class_name Waves
 ## 生成一场战斗的波次。每波是 [{t, kind, move}...]；精英/Boss 战是 [{t, boss}]。
-## 每场从 TPL_N 种编队模板里随机抽 3 种，再混入本章的机制小怪，保证每场都不一样。
+## 每场从 TPL_N（18）种编队模板里随机抽 3 种，再混入本章的机制小怪，保证每场都不一样。
 
 static var _mobs := ["fairy", "fairy_red", "bigfairy", "kedama"]
 
-const TPL_N := 12
+const TPL_N := 18
 
 static func build(chapter: int, floor_i: int, kind: String) -> Array:
 	var ch: Dictionary = G.chap(chapter)
@@ -75,6 +75,12 @@ static func _template(id: int, f: int) -> Array:
 		8: return _snake(10, 0.0) + _reds(2, 3.0) + _snake(6, 5.5) + _line(3, 7.0)
 		9: return _vee(5 + int(f >= 4) * 2, 0.0) + _arcs(4, 3.0) + _reds(2, 6.0)
 		10: return [_hover(_mobs[2], 0.0, G.FIELD_W / 2, 74.0, 11.0)] + _wheel(4, 0.6, G.FIELD_W / 2.0, 36.0, 9.0, false) + _arcs(4, 6.0)
+		12: return _stairs(5, 0.0) + _loop(5, 3.0) + _reds(2, 6.0)
+		13: return _grid(0.0) + _fountain(4, 4.0) + _reds(2, 6.5)
+		14: return _convoy(0.0) + _line(3, 3.5) + _convoy(6.0)
+		15: return _fountain(4, 0.0) + _reds(3, 2.0) + _loop(6, 5.5)
+		16: return _columns(4, 0.0) + _big(2.5) + _columns(3, 7.0)
+		17: return _stairs(4, 0.0, 1) + _stairs(4, 3.5, -1) + _stream(4, 6.5)
 	return _wheel(4, 0.0, 52.0, 24.0, 8.0, false) + _wheel(4, 0.5, G.FIELD_W - 52.0, 24.0, 8.0, false) + _cross(4, 4.0) + _reds(2, 6.5)
 
 static func _curve(kind: String, t: float, p: Array, dur: float) -> Dictionary:
@@ -131,6 +137,67 @@ static func _vee(n: int, t0: float) -> Array:
 	for i in n:
 		var k := i - m
 		out.append(_hover(_mobs[0], t0 + absi(k) * 0.25, G.FIELD_W / 2.0 + k * 25.0, 96.0 - absi(k) * 17.0, 8.0))
+	return out
+
+## 翻筋斗：从一侧飞进来，在中间绕一个圈，再从另一侧飞走
+static func _loop(n: int, t0: float) -> Array:
+	var out := []
+	var W := G.FIELD_W
+	var s := 1.0 if G.rng.randf() < 0.5 else -1.0
+	var y := G.rng.randf_range(34, 54)
+	for i in n:
+		out.append(_curve(_mobs[3], t0 + i * 0.32, [Vector2(W / 2.0 - s * (W / 2.0 + 12.0), y), Vector2(W / 2.0 + s * 190.0, y + 130.0), Vector2(W / 2.0 - s * 190.0, y + 130.0), Vector2(W / 2.0 + s * (W / 2.0 + 12.0), y)], 5.6))
+	return out
+
+## 喷泉：从正上方落下来，一对一对往两边洒开，一对比一对远
+static func _fountain(n: int, t0: float) -> Array:
+	var out := []
+	var c := G.FIELD_W / 2.0
+	for i in n:
+		for s in [1.0, -1.0]:
+			var x: float = 26.0 + i * 20.0
+			out.append(_curve(_mobs[3], t0 + i * 0.5, [Vector2(c, -12), Vector2(c + s * x * 0.3, 60.0), Vector2(c + s * x, 40.0), Vector2(c + s * (x + 34.0), G.field_h() + 14.0)], 5.4))
+	return out
+
+## 左右两列直直地落下来，到一半互相换边
+static func _columns(n: int, t0: float) -> Array:
+	var out := []
+	var W := G.FIELD_W
+	for i in n:
+		for s in [1.0, -1.0]:
+			var a: float = W / 2.0 - s * 72.0
+			out.append(_curve(_mobs[3], t0 + i * 0.5, [Vector2(a, -12), Vector2(a, 130.0), Vector2(W - a, 90.0), Vector2(W - a, G.field_h() + 14.0)], 6.0))
+	return out
+
+## 车队：一只火力点领头横穿过去，后面跟着三只小的
+static func _convoy(t0: float) -> Array:
+	var out := []
+	var W := G.FIELD_W
+	var s := 1.0 if G.rng.randf() < 0.5 else -1.0
+	var y := G.rng.randf_range(44, 84)
+	for i in 4:
+		out.append(_curve(_mobs[3] if i else _mobs[1], t0 + i * 0.5, [Vector2(W / 2.0 - s * (W / 2.0 + 14.0), y), Vector2(W / 2.0 - s * 30.0, y + 26.0), Vector2(W / 2.0 + s * 30.0, y - 26.0), Vector2(W / 2.0 + s * (W / 2.0 + 14.0), y)], 7.0))
+	return out
+
+## 楼梯：从高到低斜着排开
+static func _stairs(n: int, t0: float, side := 0) -> Array:
+	var out := []
+	var W := G.FIELD_W
+	var s := float(side) if side != 0 else (1.0 if G.rng.randf() < 0.5 else -1.0)
+	for i in n:
+		var k := i / (n - 1.0)
+		out.append(_hover(_mobs[0], t0 + i * 0.35, W / 2.0 + s * lerpf(-74.0, 74.0, k), 44.0 + k * 62.0, 7.0))
+	return out
+
+## 方阵：上三下二，中间夹一只火力点
+static func _grid(t0: float) -> Array:
+	var out := []
+	var c := G.FIELD_W / 2.0
+	for i in 3:
+		out.append(_hover(_mobs[0], t0 + i * 0.2, c + (i - 1) * 46.0, 48.0, 8.0))
+	for s in [1.0, -1.0]:
+		out.append(_hover(_mobs[0], t0 + 0.7, c + s * 46.0, 98.0, 8.0))
+	out.append(_hover(_mobs[1], t0 + 1.0, c, 76.0, 8.0))
 	return out
 
 static func _hover(kind: String, t: float, x: float, y: float, stay: float) -> Dictionary:
