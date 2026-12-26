@@ -2,7 +2,7 @@ extends Node
 ## 开发用：逐张测试全部秘符与宝具（--cardtest，配 --headless --fixed-fps 30）。
 ## 每张都用对应角色 + 对应系列的攻符打 9 秒：中途放符卡、挨一下打、强制擦弹，看有没有脚本错误，并和不带时比较伤害。
 ## 输出：CARDTEST 名称 伤害比 符卡格 心。比值约 1 不代表没用（很多是防御 / 条件触发类）。
-const DUR := 9.0
+var DUR := 9.0   # --dur=40：打久一点，看要攒次数的那些卡
 var jobs := []
 var cur := {}
 var t := 0.0
@@ -27,6 +27,10 @@ func _ready() -> void:
 			if not ws.has(w) and ws.size() < 4: ws.append(w)
 		jobs.append({"id": id, "ch": ch, "ws": ws, "kit": kit})
 	for a in OS.get_cmdline_user_args():   # --part=0/3：分几份并行
+		if a.begins_with("--dur="):
+			DUR = float(a.trim_prefix("--dur="))
+		if a.begins_with("--only="):   # --only=w_door,dango：只测这几张
+			jobs = jobs.filter(func(j): return j.id in a.trim_prefix("--only=").split(","))
 		if a.begins_with("--part="):
 			var p := a.trim_prefix("--part=").split("/")
 			var keep := []

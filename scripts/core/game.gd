@@ -4,7 +4,7 @@ extends Node
 const FIELD_W := 200.0
 const MAX_WEAPONS := 4
 const TEX_SCALE := 2
-const VER := "v0.69"
+const VER := "v0.67"
 # 难度系数（v0.4：整体压力约 +50%）
 const DIFF_SPEED := 1.25    # 敌弹速度
 const DIFF_RATE := 1.3      # 敌人射击频率
@@ -22,6 +22,11 @@ var beat_on := false      # 付丧神的节拍：这两秒射速翻倍
 var push_k := 0.0         # 寸步不让：离上方多近（0～1）
 var clean_t := 0.0        # 行云流水：多少秒没被弹
 var chain_n := 0          # 渐入佳境：这场放过几次符卡
+var me_pos := Vector2.ZERO   # 自机在哪（山姥的菜刀用）
+var knob_t := 0.0         # 后户的门把手：还有几秒
+var dense := 0            # 凤蝶的发夹：屏幕上的敌弹每 20 颗算一层
+var way_k := 0.0          # 岔路秘符的伤害加成（way_fx.gd 每帧写）
+var way_graze := 1.0      # 同上：擦弹充能的倍数
 var turf_on := false      # 站在同行者合欢的地盘里（战斗里每帧更新）
 var torch_on := false     # 同行者皮丝举着火把（战斗里每帧更新）
 var moon_on := false      # 「满月之夜」生效中（战斗里每帧更新）
@@ -604,6 +609,8 @@ func roll_alt() -> void:
 
 func next_chapter() -> void:
 	run.chapter += 1
+	if has("dango"):
+		heal(2)
 	if run.char == "renko":
 		run.shield += 1
 	run.floor = 0
@@ -851,6 +858,15 @@ func dmg_mult() -> float:
 		m += 0.3
 	if torch_on:
 		m += 0.3
+	m += way_k
+	if has("leaf_mark"):
+		m += 0.04 * mini(6, run.get("seen_ev", []).size())
+	if has("sprout"):
+		m += 0.04 * mini(8, run.get("sprout_n", 0))
+	if has("mokugyo"):
+		m += 0.03 * mini(10, run.get("mokugyo_n", 0))
+	if has("hairpin"):
+		m += 0.03 * mini(8, dense)
 	if turf_on:
 		m += 0.2
 	if moon_on:   # 满月之夜
@@ -875,9 +891,9 @@ func dmg_mult() -> float:
 ## 魔人经卷：这场战斗里放过几次符卡
 var sutra := 0
 
-## 制御棒：存着的整格符卡越多，攻符打得越快
+## 制御棒：存着的整格符卡越多，攻符打得越快；后户的门把手：放完符卡一阵子更快
 func nuke_cd() -> float:
-	return 1.0 - 0.07 * minf(3.0, floorf(run.bomb)) if has("l_nuke") else 1.0
+	return (1.0 - 0.07 * minf(3.0, floorf(run.bomb)) if has("l_nuke") else 1.0) * (0.7 if knob_t > 0.0 else 1.0)
 
 ## 对某个敌人的伤害倍率（银制小刀、绯想之剑）
 func target_mult(e) -> float:
@@ -892,6 +908,8 @@ func target_mult(e) -> float:
 		m += 0.25
 	if has("l_fan"):
 		m += 0.4 * clampf(1.0 - e.hp / maxf(1.0, e.max_hp), 0.0, 1.0)
+	if has("cleaver_k") and me_pos != Vector2.ZERO:   # 山姥的菜刀：40 以内满加成，220 以外没有
+		m += 0.4 * clampf((220.0 - e.pos.distance_to(me_pos)) / 180.0, 0.0, 1.0)
 	return m
 
 ## 移动速度倍率（键盘是速度，触屏是手指位移的放大倍数）

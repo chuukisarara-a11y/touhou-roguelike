@@ -51,6 +51,7 @@ var afterglow_t := 0.0
 var counter_cd := 0.0
 var phase_clean := true
 var defeat_line := ""
+var wayfx: WayFx     # 岔路上学来的秘符（way_fx.gd）
 var sealfx: SealFx   # 机制秘符（seal_fx.gd）
 var mid := ""        # 道中乱入的人（没有就是空的）
 var mid_say := 0.0   # 乱入时的台词还显示多久
@@ -176,6 +177,7 @@ func _ready() -> void:
 	player = Player.new(); add_child(player)
 	fams = FamSys.new(); add_child(fams); fams.setup(self)
 	sealfx = SealFx.new(); add_child(sealfx); sealfx.setup(self)
+	wayfx = WayFx.new(); add_child(wayfx); wayfx.setup(self)
 	player.position = Vector2(G.FIELD_W / 2, field_h - 70)
 	_ally_in()
 	merry = player.position + Vector2(18, 0)
@@ -252,6 +254,7 @@ func _next_wave() -> void:
 	wave_i += 1
 	wave_t = 0.0
 	pending = waves[wave_i].duplicate()
+	wayfx.on_wave()
 
 func _input(ev: InputEvent) -> void:
 	if ev is InputEventKey and ev.pressed and ev.keycode in [KEY_ESCAPE, KEY_P]:
@@ -345,6 +348,7 @@ func _process(real_dt: float) -> void:
 	else:
 		fams.tick(dt)
 		sealfx.tick(dt)
+		wayfx.tick(dt)
 	if ally != null:
 		ally.tick(dt)
 	if spark_t > 0.0:
@@ -1036,16 +1040,18 @@ func graze_radius() -> float:
 ## 一次擦弹的符卡充能（随连击倍率，最多 ×3；吃剃刀边缘、红茶、余韵等加成）
 func graze_charge() -> float:
 	var mult := 1.0 + 0.08 * mini(graze_combo, 25)
-	return 0.02 * mult * (2.0 if G.wx("tenkiame") else 1.0) * (1.15 if (G.run.char == "reimu" and G.has_fam("amulet")) else 1.0) * (2.0 if G.has("razor") else 1.0) * (1.4 if G.has("tea") else 1.0) * (1.3 if G.has("l_eye") else 1.0) * (2.0 if (G.has("l_fu") and G.run.hearts == 1) else 1.0) * (2.0 if afterglow_t > 0.0 else 1.0)
+	return 0.02 * mult * (2.0 if G.wx("tenkiame") else 1.0) * (1.15 if (G.run.char == "reimu" and G.has_fam("amulet")) else 1.0) * (2.0 if G.has("razor") else 1.0) * (1.4 if G.has("tea") else 1.0) * (1.3 if G.has("l_eye") else 1.0) * (2.0 if (G.has("l_fu") and G.run.hearts == 1) else 1.0) * (2.0 if afterglow_t > 0.0 else 1.0) * G.way_graze
 
 ## 敌人受到的伤害（星图按伤害计数）
 func on_dealt(d: float) -> void:
 	_dmg[dmg_src] = _dmg.get(dmg_src, 0.0) + d
 	fams.on_dealt(d)
+	wayfx.on_dealt()
 
 ## 吃到 P 点：等于 3 次擦弹的充能
 func on_power() -> void:
-	add_bomb(graze_charge() * 3.0)
+	wayfx.on_power()
+	add_bomb(graze_charge() * 3.0 * (1.8 if G.has("ladle") else 1.0))
 	if G.has("ufo"):
 		G.run["ufo_n"] = G.run.get("ufo_n", 0) + 1
 		if G.run.ufo_n >= 12:
@@ -1072,6 +1078,7 @@ func on_graze(pos: Vector2, real := true) -> void:
 	if graze_combo == 3:
 		G.tip("graze")
 	top_combo = maxi(top_combo, graze_combo)
+	wayfx.on_combo(graze_combo)
 	fams.slash.on_graze()
 	fams.bolt.on_graze()
 	if graze_combo == 50:
@@ -1139,6 +1146,7 @@ func _clear_to_points() -> int:
 func on_enemy_killed(e) -> void:
 	kills += 1
 	G.run.kills += 1
+	wayfx.on_kill(e.pos)
 	Au.sfx("bosskill" if e.is_boss else "kill", 0.0 if e.is_boss else -5.0)
 	fx.burst(e.pos, Color(0.6, 0.9, 1.0), 8 if not e.is_boss else 40, 18.0 if not e.is_boss else 50.0)
 	drop_coins_scaled(e.pos, e.coins)
@@ -1216,6 +1224,7 @@ func on_boss_phase(e) -> void:
 	if G.bot:
 		_phase_log.append("%.0f" % (_bt - (_phase_log.reduce(func(a, x): return a + float(x), 0.0) if not _phase_log.is_empty() else 0.0)))
 	_rec_phase(e.phases[e.phase_i - 1].name)
+	wayfx.on_wave()
 	_spell_result(e.phases[e.phase_i - 1])
 	hud.cutin("p_" + e.phases[e.phase_i].get("tex", e.def.tex).trim_prefix("c_"))
 	Au.sfx("phase")
@@ -1270,6 +1279,8 @@ func _spell_result(ph: Dictionary) -> void:
 		G.meta.spells[key] = rec
 	if ph.name != "" and phase_clean:
 		caps += 1
+		if G.has("mokugyo"):
+			G.run["mokugyo_n"] = G.run.get("mokugyo_n", 0) + 1
 		var bonus: int = 12 * G.run.chapter
 		if G.has("news"):
 			bonus += 15
@@ -1309,7 +1320,7 @@ func player_hit() -> void:
 		bullets.clear_near(player.position, 45.0, fx)
 		fx.text(player.position + Vector2(0, -16), "不夜城！" if by_bat else "不动明王！", Color(0.6, 0.95, 1.0))
 		return
-	if sealfx.pay():
+	if sealfx.pay() or wayfx.leaf():
 		return
 	if G.run.char == "remilia" and _remilia_dodge():
 		return
@@ -1424,6 +1435,7 @@ func use_bomb() -> void:
 	if G.has("m_final") and G.run.bomb < G.bomb_max():
 		fx.text(player.position + Vector2(0, -18), "还没存满", Color(1, 0.8, 0.5))
 		return
+	wayfx.on_bomb()
 	k = mini(k, 3)
 	if k >= 3:
 		G.ach("bomb3")
