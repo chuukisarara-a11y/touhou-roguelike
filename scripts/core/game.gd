@@ -4,7 +4,7 @@ extends Node
 const FIELD_W := 200.0
 const MAX_WEAPONS := 4
 const TEX_SCALE := 2
-const VER := "v0.46"
+const VER := "v0.47"
 # 难度系数（v0.4：整体压力约 +50%）
 const DIFF_SPEED := 1.25    # 敌弹速度
 const DIFF_RATE := 1.3      # 敌人射击频率

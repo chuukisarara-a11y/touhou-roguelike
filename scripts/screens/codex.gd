@@ -125,6 +125,8 @@ func _cards(sc: UI.Scroll, groups: Array) -> void:
 			UI.fit(nl, 26.0)
 			if got:
 				sc.add_tap(Rect2(cx, cy, 46, 78), func(): Bag.detail(self, kind, id))
+			elif kind == "relic" and Db.RELICS[id].rar == 3:   # 没拿到的战利品：告诉玩家去找谁
+				sc.add_tap(Rect2(cx, cy, 46, 78), func(): G.main.toast("打败 %s 后可以拿到" % Bag.loot_from(id)))
 		y += ceilf(ids.size() / 4.0) * 86 + 4
 	sc.content_h = y
 

@@ -74,6 +74,10 @@ static func item_name(kind: String, id: String) -> String:
 		return Db.WEAPONS[id].name
 	return (Db.SKILLS[id] if kind == "skill" else Db.RELICS[id]).name
 
+## 这件战利品是哪位 Boss 的
+static func loot_from(id: String) -> String:
+	return Db.BOSSES[Db.LOOT.find_key(id)].name
+
 ## 详情：大卡面 + 完整说明
 static func detail(parent: Node, kind: String, id: String) -> void:
 	var lines := []
@@ -100,6 +104,8 @@ static func detail(parent: Node, kind: String, id: String) -> void:
 		var d2: Dictionary = Db.SKILLS[id] if kind == "skill" else Db.RELICS[id]
 		head = "%s · %s%s" % ["秘符" if kind == "skill" else "宝具", Db.RAR[d2.rar], ("　" + d2.arch + ("系" if d2.has("fam") else "流")) if d2.has("arch") else ""]
 		lines.append(d2.desc)
+		if d2.rar == 3:
+			lines.append("（%s 留下的东西）" % loot_from(id))
 	var text := "\n".join(lines)
 	var th := UI.text_h(text, G.FIELD_W - 24.0)
 	var small: bool = 182.0 + th > G.field_h()   # 说明太长时缩小卡面，免得超出屏幕
