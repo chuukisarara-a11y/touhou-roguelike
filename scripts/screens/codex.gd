@@ -1,7 +1,7 @@
 extends Node2D
-## 图鉴与成就：成就 / 符札 / 宝具 / 符卡 / 妖怪 / 战绩 六个分页。只做记录，不影响数值。
+## 图鉴与成就：成就 / 符札 / 宝具 / 符卡 / 妖怪 / 战绩 交情 七个分页。只做记录，不影响数值。
 
-const TABS := ["成就", "符札", "宝具", "符卡", "妖怪", "战绩"]
+const TABS := ["成就", "符札", "宝具", "符卡", "妖怪", "交情", "战绩"]
 static var tab := 0
 static var prac_char := ""   # 上次练习用的角色
 var _res := {}
@@ -19,8 +19,8 @@ func _ready() -> void:
 		var ti := i
 		var b := UI.button(self, "", 24, func():
 			tab = ti
-			G.main.goto("codex"), 20.0, false, {}, 5.0 + i * 31.8, 31.0)
-		UI.label(b, TABS[i], 3, 12, Color(0.95, 0.93, 1.0), 0, 31)   # 六格并排，按钮自带的左右留白放不下两个字
+			G.main.goto("codex"), 20.0, false, {}, 4.0 + i * 27.5, 27.0)
+		UI.label(b, TABS[i], 3, 12, Color(0.95, 0.93, 1.0), 0, 27)   # 七格并排，按钮自带的左右留白放不下两个字
 		if i == tab:
 			b.modulate = Color(1.3, 1.1, 0.8)
 	var sc := UI.Scroll.new(Vector2(0, 52), Vector2(G.FIELD_W, h - 52 - 34))
@@ -31,7 +31,8 @@ func _ready() -> void:
 		2: _cards(sc, [["relic", Db.RELICS]])
 		3: _spells(sc)
 		4: _mobs(sc)
-		5: _hist(sc)
+		5: _bonds(sc)
+		6: _hist(sc)
 	UI.button(self, "返回", h - 30, func(): G.main.goto("title"), 24.0)
 	if not _res.is_empty():
 		_practice_result()
@@ -178,6 +179,61 @@ func _dex_groups(sc: UI.Scroll, y: float, groups: Array, is_got: Callable, hh: f
 				sc.add_tap(Rect2(cx, cy, 36, hh - 1.0), func(): G.main.toast(unknown + g[0]))
 		y += ceilf(ms.size() / float(per)) * hh + 6.0
 	return y
+
+## 交情：每位同行者一行，点开看一起走夜路的小事
+func _bonds(sc: UI.Scroll) -> void:
+	UI.label(sc.content, "一起走过的夜路　%d / %d 段\n同行走完 %s 程，各多一段" % [Bonds.total(), Bonds.LIST.size() * Bonds.NEED.size(), "、".join(Bonds.NEED.map(func(x): return str(x)))], 0, 10, Color(0.75, 0.72, 0.95))
+	var y := 30.0
+	var ids: Array = Bonds.LIST.keys()
+	ids.sort_custom(func(a, b): return Bonds.count(a) > Bonds.count(b))   # 走得多的排前面
+	for id in ids:
+		var n := Bonds.count(id)
+		var who: String = id
+		_row(sc, y, "　　" + (Allies.LIST[id].name if n > 0 else "？？？"), "　　 走过 %d 程" % n if n > 0 else "　　 还没有同行过", n > 0)
+		var pic := TextureRect.new()
+		pic.texture = G.tex(Allies.LIST[id].tex)
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		pic.position = Vector2(10, y + 2)
+		pic.size = Vector2(24, 27)
+		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pic.modulate = Color.WHITE if n > 0 else Color(0.03, 0.03, 0.06)
+		sc.content.add_child(pic)
+		var st := UI.label(sc.content, "♥".repeat(Bonds.open_n(id)) + "・".repeat(Bonds.NEED.size() - Bonds.open_n(id)), y + 9, 12, Color(1, 0.6, 0.7), 140, 48)
+		st.autowrap_mode = TextServer.AUTOWRAP_OFF
+		if n > 0:
+			sc.add_tap(Rect2(6, y, G.FIELD_W - 12.0, 31.0), func(): _bond_detail(who))
+		else:
+			sc.add_tap(Rect2(6, y, G.FIELD_W - 12.0, 31.0), func(): G.main.toast("在地图的「偶遇」里可能会碰到她"))
+		y += 33.0
+	sc.content_h = y
+
+func _bond_detail(id: String) -> void:
+	var d: Dictionary = Allies.LIST[id]
+	var k := Bonds.open_n(id)
+	var txt := []
+	for i in Bonds.NEED.size():
+		txt.append(Bonds.LIST[id].s[i] if i < k else "（再走 %d 程）" % (Bonds.NEED[i] - Bonds.count(id)) if i == k else "……")
+	var hh := 0.0
+	for t in txt:
+		hh += UI.text_h(t, G.FIELD_W - 24.0) + 8.0
+	var room: bool = 122.0 + hh <= G.field_h() - 12.0   # 太长时只留右上角的 ×
+	var ov := UI.Overlay.new(d.name, 84.0 + hh + (32.0 if room else 0.0))
+	add_child(ov)
+	ov.add_close()
+	var p := TextureRect.new()
+	p.texture = G.tex(d.tex)
+	p.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	p.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	p.position = Vector2(G.FIELD_W / 2.0 - 20.0, ov.y)
+	p.size = Vector2(40, 40)
+	ov.panel.add_child(p)
+	ov.y += 46.0
+	for i in txt.size():
+		ov.add_label(txt[i], Color(0.95, 0.92, 1.0) if i < k else Color(0.6, 0.58, 0.75))
+		ov.y += 2.0
+	if room:
+		ov.add_button("关闭", func(): ov.close(), 26.0)
 
 func _mob_pic(id: String, box: Rect2, got: bool) -> TextureRect:
 	var d: Dictionary = Db.ENEMIES[id] if Db.ENEMIES.has(id) else Db.BOSSES[id]

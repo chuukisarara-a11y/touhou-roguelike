@@ -132,10 +132,14 @@ func _arrive() -> void:
 	if G.run.has("ally_bye"):   # 走满了：道别
 		var by: Dictionary = Allies.LIST[G.run.ally_bye]
 		G.run.erase("ally_bye")
+		var more: String = "图鉴的「交情」里，多了一段和她走夜路的小事" if G.run.has("ally_story") else ""
+		G.run.erase("ally_story")
 		G.save_run("map", {})
-		var bov := UI.Overlay.new("%s的同行到这里" % by.name, 74.0 + UI.text_h("「%s」" % by.bye, G.FIELD_W - 24.0))
+		var bov := UI.Overlay.new("%s的同行到这里" % by.name, 74.0 + UI.text_h("「%s」" % by.bye, G.FIELD_W - 24.0) + (UI.text_h(more, G.FIELD_W - 24.0) + 6.0 if more != "" else 0.0))
 		add_child(bov)
 		bov.add_label("「%s」" % by.bye, by.col)
+		if more != "":
+			bov.add_label(more, Color(0.75, 0.72, 0.95))
 		bov.add_button("再见", func(): bov.close(), 26.0)
 		bov.tree_exited.connect(func():
 			if is_inside_tree():

@@ -258,6 +258,8 @@ static func roll(n := 3) -> Array:
 	return out
 
 static func join_line(id: String) -> String:
+	if Bonds.count(id) >= 1 and (not JOIN_BY.get(id, {}).has(G.run.char) or Bonds.count(id) >= 3):   # 老朋友了
+		return Bonds.LIST[id].again
 	return JOIN_BY.get(id, {}).get(G.run.char, LIST[id].join)
 
 static func take(id: String) -> void:
@@ -278,6 +280,10 @@ static func after_battle() -> void:
 		return
 	var seen: Dictionary = G.meta.get_or_add("allies", {})
 	seen[a.id] = int(seen.get(a.id, 0)) + 1
+	if Bonds.NEED.has(int(seen[a.id])):
+		G.run["ally_story"] = a.id   # 道别时提一句：图鉴里多了一段
+	if Bonds.open_n(a.id) >= Bonds.NEED.size():
+		G.ach("bond3")
 	G.ach("ally1")
 	if seen.size() >= LIST.size():
 		G.ach("ally_all")

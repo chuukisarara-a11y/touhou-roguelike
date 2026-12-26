@@ -122,7 +122,12 @@ func _draw() -> void:
 	for i in mx:
 		var pp := ctr + Vector2(-(mx - 1) * 4.0 + i * 8.0, -23)
 		draw_circle(pp, 2.5, Color(1, 0.4, 0.5) if i < full else Color(0.25, 0.25, 0.35, 0.8))
-	draw_string(f, ctr + Vector2(-12, 4), "符卡", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 1, 1, ka) if ready else Color(0.6, 0.6, 0.7, ka))
+	var duel: bool = ready and battle.duel_open()
+	if duel:   # 她刚宣言完：按下去就是对决，金圈收拢就过时了
+		G.tip("duel")
+		draw_arc(ctr, 17.0 + 15.0 * (1.0 - battle.boss.spell_t / battle.DUEL_T), 0, TAU, 32, Color(1, 0.85, 0.4, 0.95), 2.0)
+		draw_circle(ctr, 15.0, Color(1, 0.7, 0.2, 0.3))
+	draw_string(f, ctr + Vector2(-12, 4), "对决" if duel else "符卡", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 0.9, 0.55) if duel else Color(1, 1, 1, ka) if ready else Color(0.6, 0.6, 0.7, ka))
 	# 使魔切换按钮
 	if G.familiar_count() > 0:
 		var fc := fam_rect.get_center()

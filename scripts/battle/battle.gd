@@ -1275,6 +1275,13 @@ func _fell() -> void:
 		rec.try += 1
 		G.meta.spells[key] = rec
 
+## 对决：Boss 或精英宣言符卡之后的 DUEL_T 秒里按符卡，威力更大，她这张符卡的出弹也会变慢。代价是这张收取不了
+const DUEL_T := 1.8
+const DUEL_POWER := 1.4
+const DUEL_EASE := 0.78
+func duel_open() -> bool:
+	return boss != null and not boss.dead and state == "play" and trial == null and boss.pause <= 0.0 and boss.spell_t < DUEL_T and boss.phase_name() != "" and not boss.tm.has("duel")
+
 ## 符卡收取：本阶段没被弹、没放符卡 → 额外奖励
 func _spell_result(ph: Dictionary) -> void:
 	if not G.practice.is_empty():   # 练习：只记练习次数，不算正式收取
@@ -1474,6 +1481,16 @@ func use_bomb() -> void:
 			G.run.bomb += k * 0.5   # 返还一半进度（在下面扣除之前先加上）
 			afterglow_t = maxf(afterglow_t, 6.0)
 			fx.text(player.position + Vector2(0, -38), "决死结界", Color(1, 0.8, 0.95))
+	if duel_open():   # 对决：她刚宣言完，你也亮出符卡
+		boss.tm["duel"] = true
+		boss.ease_k *= DUEL_EASE
+		db_power *= DUEL_POWER
+		fx.text(boss.pos + Vector2(0, 30), "符卡对决！", Color(1, 0.85, 0.4))
+		fx.burst((boss.pos + player.position) / 2.0, Color(1, 0.85, 0.5), 30, 70.0)
+		G.run["duels"] = int(G.run.get("duels", 0)) + 1
+		G.ach("duel1")
+		if int(G.run.duels) >= 5:
+			G.ach("duel5")
 	G.run.bomb -= k
 	G.sutra += 1
 	phase_clean = false
