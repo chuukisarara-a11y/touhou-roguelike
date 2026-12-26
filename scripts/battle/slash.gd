@@ -68,7 +68,7 @@ func swing(o: Vector2, ang: float, r: float, half: float, dmg: float, cut: int, 
 		var me: Vector2 = b.player.position
 		can.sort_custom(func(x, y): return x.pos.distance_squared_to(me) < y.pos.distance_squared_to(me))
 	for i in mini(cut, can.size()):
-		_cut(can[i], i < (3 if src in QUIET else 6))   # 一刀砍到再多，剑意最多 +6
+		_cut(can[i], i < (3 if src in QUIET else 6), not src in QUIET)   # 一刀砍到再多，剑意最多 +6
 	if again:
 		b.youmu.echo(dmg)
 	if again and G.has("sl_back"):
@@ -92,7 +92,7 @@ func iai(o: Vector2, ang: float, width: float, dmg: float, src: String, mark := 
 	var got := intent
 	for bl in b.bullets.list:
 		if not bl.dead and absf((bl.pos - o).cross(dir)) < width / 2.0 + bl.r:
-			_cut(bl, not src in QUIET and intent - got < 4)   # 一刀砍到再多，剑意最多 +4
+			_cut(bl, not src in QUIET and intent - got < 4, not src in QUIET and intent - got < 4)   # 一刀砍到再多，剑意最多 +4
 	Au.sfx("eknife", 2.0, 0.08, 0.8)
 	if again and src != "sl_six" and G.has("sl_back"):
 		later.append([0.16, "iai", [o, ang + 0.12 * side, width, dmg * 0.6, src, 0.0]])
@@ -108,14 +108,14 @@ func _strike(e, dmg: float) -> void:
 	b.fx.spark(e.pos, COL)
 	b.youmu.on_strike(e)
 
-func _cut(bl, count := true) -> void:
+## count：攒剑意；wave：触发「断迷」的剑气
+func _cut(bl, count := true, wave := true) -> void:
 	bl.dead = true
 	b.bullets._van(bl)
 	b.fx.spark(bl.pos, Color(1, 1, 1))
-	if not count:
-		return
-	_gain(1)
-	if G.has("sl_bolt") and b.state == "play":
+	if count:
+		_gain(1)
+	if wave and G.has("sl_bolt") and b.state == "play":
 		var tg = b.shots.nearest(bl.pos, b.enemies.list)
 		var d: Vector2 = Vector2.UP if tg == null else (tg.pos - bl.pos).normalized()
 		b.shots.spawn("swave", bl.pos, d * 260.0, 9.0 * _mult(), {"rot": true, "homing": 4.0, "life": 1.6, "src": "sl_bolt"})
@@ -158,7 +158,7 @@ func tick(dt: float, play: bool) -> void:
 					e.hurt(l.dps * 0.15, b)
 			for bl in b.bullets.list:
 				if not bl.dead and absf((bl.pos - l.a).cross(dir)) < 3.0 + bl.r:
-					_cut(bl, false)
+					_cut(bl, false, false)
 	lines = lines.filter(func(l): return l.t > 0.0)
 	for x in later:
 		x[0] -= dt

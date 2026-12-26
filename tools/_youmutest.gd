@@ -116,4 +116,4 @@ func ui() -> void:
 		G.new_run("youmu"); G.run.chapter = x[1]
 		G.main.goto("talk", {"boss": x[0], "kind": "boss"}); await wait(2.0); await snap("talk_" + x[0])
 	G.new_run("youmu"); G.run.chapter = 4
-	G.main.goto("result", {"win": true}); await wait(2.0); await snap("end")
+	G.main.goto("result", {"win": true, "true_end": true}); await wait(3.5); await snap("end")

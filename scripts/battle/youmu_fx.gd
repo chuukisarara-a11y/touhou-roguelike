@@ -130,8 +130,8 @@ func guard() -> bool:
 	return true
 
 # ---------------------------------------------------------------- 结跏趺斩
-func cross(pos: Vector2, vel: Vector2, r: float, dmg: float, n: int, stop: float) -> void:
-	crosses.append({"at": pos, "vel": vel, "r": r * b.fams.slash._sharp(), "t": 0.0, "dmg": dmg, "cuts": n, "hit": {}, "stop": stop, "ang": 0.0, "met": false})
+func cross(pos: Vector2, vel: Vector2, r: float, dmg: float, n: int, stop: float, gain: int) -> void:   # gain：这一道最多攒几点剑意
+	crosses.append({"at": pos, "vel": vel, "r": r * b.fams.slash._sharp(), "t": 0.0, "dmg": dmg, "cuts": n, "hit": {}, "stop": stop, "ang": 0.0, "met": false, "gain": gain})
 
 func _tick_crosses(dt: float) -> void:
 	for c in crosses:
@@ -150,7 +150,9 @@ func _tick_crosses(dt: float) -> void:
 				continue
 			if not c.hit.has(e.id):
 				c.met = true
-				b.fams.slash._gain(1)
+				if c.gain > 0:
+					c.gain -= 1
+					b.fams.slash._gain(1)
 			elif c.t - c.hit[e.id] < 0.12:
 				continue
 			c.hit[e.id] = c.t
@@ -158,7 +160,8 @@ func _tick_crosses(dt: float) -> void:
 		for bl in b.bullets.list:
 			if c.cuts > 0 and not bl.dead and bl.pos.distance_squared_to(c.at) < c.r * c.r:
 				c.cuts -= 1
-				b.fams.slash._cut(bl)
+				b.fams.slash._cut(bl, c.gain > 0)
+				c.gain -= 1
 	crosses = crosses.filter(func(c): return c.at.y > -30.0 and c.t < 6.0)
 
 # ---------------------------------------------------------------- 第一套符卡：现世斩 / 冥想斩 / 未来永劫斩
