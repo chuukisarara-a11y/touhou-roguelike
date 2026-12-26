@@ -79,7 +79,7 @@ func temple() -> void:
 			ok(G.main.screen_name == "fork", c + " 出发时有岔路口")
 			G.save_run(G.main.screen_name, {"start": true})   # 在岔路口退出再进来，还是选第一章
 			if c == "reimu" and way == "":
-				await snap("fork_t", 4.5)
+				await snap("fork_t", 8.0)
 			G.main.screen._go(way)
 			ok(G.main.screen_name in ["map", "inter"], "选完路到地图：" + G.main.screen_name)
 			ok(G.run.chapter == 1 and G.run.way == way and G.run.pos == -1, "%s 第一章走上「%s」" % [c, way])

@@ -843,7 +843,7 @@ const BOSSES := {
 		{"name": "狱符「闪光与条纹」", "hp": 820.0, "pat": "clo2", "ease": 0.88, "alt": 1},
 		{"name": "狱炎「擦弹地狱火」", "hp": 820.0, "pat": "clo3", "ease": 0.74, "alt": 1}]},
 	# 命莲寺（第一章的另一条路）
-	"nazrin": {"name": "娜兹玲", "tex": "c_nazrin", "r": 9.0, "coins": 45, "phases": [
+	"nazrin": {"ease": 0.9, "name": "娜兹玲", "tex": "c_nazrin", "r": 9.0, "coins": 45, "phases": [
 		{"name": "", "hp": 480.0, "pat": "naz0", "ease": 1.7},
 		{"name": "棒符「忙碌探宝棒」", "hp": 800.0, "pat": "naz1"},
 		{"name": "搜符「黄金探测器」", "hp": 800.0, "pat": "naz2", "ease": 1.4, "alt": 1},
@@ -858,14 +858,14 @@ const BOSSES := {
 		{"name": "倾覆「击沉之锚」", "hp": 800.0, "pat": "mur1", "ease": 0.85},
 		{"name": "溺符「沉底漩涡」", "hp": 800.0, "pat": "mur2", "alt": 1},
 		{"name": "港符「幽灵船之港」", "hp": 800.0, "pat": "mur3", "ease": 0.6, "alt": 1}]},
-	"shou": {"name": "寅丸星", "tex": "c_shou", "r": 9.0, "coins": 90, "phases": [
+	"shou": {"ease": 0.77, "name": "寅丸星", "tex": "c_shou", "r": 9.0, "coins": 90, "phases": [
 		{"name": "宝塔「闪亮财宝」", "hp": 1400.0, "pat": "sho1", "ease": 1.55},
 		{"name": "法力「至宝之独钴杵」", "hp": 1500.0, "pat": "sho3", "ease": 1.5},
 		{"name": "光符「正义之威光」", "hp": 1600.0, "pat": "sho2", "ease": 2.1},
 		{"name": "天符「焦土曼荼罗」", "hp": 1400.0, "pat": "sho5", "ease": 0.68, "alt": 0},
 		{"name": "光符「净化之魔」", "hp": 1500.0, "pat": "sho4", "ease": 0.8, "alt": 1},
 		{"name": "「完全净化」", "hp": 750.0, "pat": "lwsho", "ease": 0.88, "lw": 9}]},
-	"byakuren": {"name": "圣白莲", "tex": "c_byakuren", "r": 9.0, "coins": 90, "phases": [
+	"byakuren": {"ease": 0.79, "name": "圣白莲", "tex": "c_byakuren", "r": 9.0, "coins": 90, "phases": [
 		{"name": "魔法「紫云之兆」", "hp": 1400.0, "pat": "bya1"},
 		{"name": "魔法「魔法之蝶」", "hp": 1500.0, "pat": "bya2", "ease": 1.6},
 		{"name": "光魔「星之漩涡」", "hp": 1600.0, "pat": "bya3", "ease": 1.8},
