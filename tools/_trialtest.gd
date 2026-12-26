@@ -84,7 +84,7 @@ func _ui() -> void:
 	G.main.goto("chars"); await wait(0.6)
 	G.main.screen._sc.content.position.y = -120.0
 	await wait(0.2); await snap("ui0")
-	G.main.screen._pick_trial(); await wait(0.5); await snap("ui1")
+	G.main.screen._pick_trial(); await wait(1.4); await snap("ui1")
 	G.main.goto("chars", {"trial": "tr_mystia", "hard": true, "rank": 2, "text": "被弹 0"}); await wait(0.6); await snap("ui2")
 	G.main.start_trial("tr_seija", true, "marisa"); await wait(1.0)
 	G.main.screen.pause(); await RenderingServer.frame_post_draw; await snap("ui3")

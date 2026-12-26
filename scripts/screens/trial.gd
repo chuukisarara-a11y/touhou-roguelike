@@ -70,7 +70,7 @@ func _ask() -> void:
 		"graze": rule = "%d 秒里尽量擦弹，被弹一次扣 3 次。\n金：%d 次　银：%d 次" % [int(Trial.TIME), t.need(), int(ceilf(t.need() * 0.6))]
 		"collect": rule = "接住掉下来的%s，被弹一次扣 1 个。\n金：%d 个　银：%d 个（共 %d 个）" % [d.item, t.need(), int(ceilf(t.need() * 0.6)), Trial.DROPS]
 	t.free()
-	l = UI.label(self, rule + "\n只躲不打，被弹不扣心。打完照样抽一次奖励。", y, 10, Color(1, 0.85, 0.55), 5)
+	l = UI.label(self, rule + "\n只躲不打，被弹不扣心。打完照样抽奖励。", y, 10, Color(1, 0.85, 0.55), 5)
 	y = maxf(y + l.size.y + 5.0, minf(G.field_h() - 112.0, 224.0))
 	y = _opt("接受\n金：加一件宝具　银：40 钱", y, func(): _go(id, false))
 	y = _opt("加难：弹幕更密\n金：稀有宝具＋强化　银：强化", y, func(): _go(id, true))
