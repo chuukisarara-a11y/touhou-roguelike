@@ -37,6 +37,8 @@ func setup(arg: Dictionary) -> void:
 		if G.run.get("kit", 0) == 1:
 			G.ach("kit_win")
 		if true_end:
+			if not G.extra_open():
+				G.main.toast("Extra 关开放了，在选择角色的界面里")
 			G.ach("true_end")
 		if ch == "marisa":
 			G.ach("marisa_win")
@@ -111,7 +113,7 @@ func _ready() -> void:
 		ws.append("〈%s〉" % Db.SKILLS[r].name)
 	var dt := ""
 	if rush:
-		dt = "%s的最好成绩：%s\n" % [G.cdef().short, G.rush_text(run.char, "extra" if G.is_extra() else "rush")]
+		dt = "%s的最好成绩\n%s\n" % [G.cdef().short, G.rush_text(run.char, "extra" if G.is_extra() else "rush")]
 	if run.has("daily"):
 		dt = "每日异变 %s　今天最好：%s\n" % [run.daily.date.substr(5), G.daily_text(int(G.meta.get("daily", {}).get("best", 0)))]
 	var txt := dt + "击破敌人：%d\n完成战斗：%d\n持有钱：%d\n\n符札：%s\n宝具：%s" % [run.kills, run.battles, run.money, "、".join(ws), "、".join(rs) if not rs.is_empty() else "无"]

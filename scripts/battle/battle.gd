@@ -1,7 +1,7 @@
 extends Node2D
 ## 战斗场景：组装各层，处理输入、时间流速、波次推进与胜负。
 
-const EX_HP := [1.0, 0.8, 0.6]   # Extra 关三场的体力
+const EX_HP := [1.0, 0.8, 0.7]   # Extra 关三场的体力
 const SLOW_MAX := 2.0
 const SLOW_SCALE := 0.3
 

@@ -71,7 +71,7 @@ func _ready() -> void:
 
 func _say(who: String, text: String) -> void:
 	var is_me := who == "reimu" or who == "me"
-	_name.text = G.cdef().name if is_me else Db.BOSSES[boss_id].name
+	_name.text = G.cdef().name if is_me else Db.BOSSES[boss_id.trim_suffix("_ex")].name if Db.BOSSES.has(boss_id.trim_suffix("_ex")) else Db.BOSSES[boss_id].name
 	UI.put(_text, text)
 	UI.fit(_text, 62.0)
 	_text.visible_ratio = 0.0
