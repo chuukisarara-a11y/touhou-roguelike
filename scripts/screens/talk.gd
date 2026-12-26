@@ -23,7 +23,7 @@ func setup(arg: Dictionary) -> void:
 	var by: Dictionary = Db.TALKS_BY.get(G.run.char, {})
 	var d: Dictionary = Moon.TALKS.get(G.run.char, {}).get(boss_id, {}) if Moon.TALKS.reimu.has(boss_id) else by.get(boss_id, Db.TALKS.get(boss_id, {"lines": [], "choices": []}))
 	if G.is_extra():
-		d = Db.EXTRA_TALKS[G.run.char]
+		d = (Db.EXTRA2_TALKS if G.rush_key() == "extra2" else Db.EXTRA_TALKS)[G.run.char]
 	lines = d.lines.duplicate()
 	choices = d.choices
 	if G.is_extra():

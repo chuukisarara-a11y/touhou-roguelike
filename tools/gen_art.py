@@ -695,6 +695,19 @@ def f_junkohat(d, fr):
     d.poly([(8, 8.6), (40, 8.6), (44, 0), (34, 2), (24, -3), (14, 2), (4, 0)], c); d.poly([(9.4, 11), (38.6, 11), (39.6, 7.6), (8.4, 7.6)], (230, 180, 80)); d.ell(24, 4.6, 2.3, 2.3, (220, 60, 76)); d.line([(6, 1.6), (14, 3.4), (24, -1.4), (34, 3.4), (42, 1.6)], (230, 180, 80), 0.7)
 def f_junkorobe(d, fr):
     d.poly([(17.4, 35.4), (30.6, 35.4), (32.4, 57), (15.6, 57)], (196, 44, 58)); d.poly([(27.6, 35.4), (30.6, 35.4), (32.4, 57), (29.6, 57)], (160, 34, 50)); d.rect(16, 43, 32, 45, (240, 196, 90)); d.line([(24, 45), (24, 54)], (240, 196, 90), 0.9); d.ell(24, 54.6, 1.4, 1.4, (240, 196, 90))
+def f_threeorbs(d, fr):
+    """赫卡提亚：黑帽子，头顶一颗、两边各一颗星球（异界、地球、月），用锁链连着"""
+    for m in (1, -1): d.line([(24, 3), (mx(5, m), 14), (mx(3, m), 26)], (150, 140, 160), 0.9)
+    c = (48, 42, 56)
+    d.ell(24, 6.4, 13.6, 6.6, c); d.poly([(9.6, 10.4), (38.4, 10.4), (37.6, 6), (10.4, 6)], c); d.poly([(10, 11.4), (38, 11.4), (38.4, 9.6), (9.6, 9.6)], (210, 60, 70))
+    for x, y, r, a, b in ((24, -3.4, 5.4, (206, 60, 66), (240, 130, 90)), (3.6, 27, 4.4, (70, 130, 220), (110, 190, 120)), (44.4, 27, 4.4, (250, 222, 120), (220, 184, 90))):
+        d.ell(x, y, r, r, a); d.ell(x - r * 0.3, y - r * 0.2, r * 0.4, r * 0.3, b); d.ell(x + r * 0.36, y + r * 0.34, r * 0.32, r * 0.24, b); d.ell(x - r * 0.36, y - r * 0.52, r * 0.2, r * 0.16, WHITE)
+def f_heltee(d, fr):
+    """黑色露肩T恤（胸口一颗红心和白字）、三色格子裙、项圈"""
+    d.poly([(16.8, 34.6), (20, 34), (19.4, 36.6), (17.4, 37)], SKIN); d.poly([(31.2, 34.6), (28, 34), (28.6, 36.6), (30.6, 37)], SKIN)
+    d.rect(20.6, 32.6, 27.4, 34.2, (170, 40, 56)); d.poly([(23, 39.4), (24, 38.4), (25, 39.4), (24, 41)], RED); d.rect(19.6, 38.8, 22, 39.8, WHITE); d.rect(26, 38.8, 28.4, 39.8, WHITE); d.rect(20.6, 42, 27.4, 43, WHITE)
+    d.poly([(17.6, 45), (30.4, 45), (34.6, 57), (13.4, 57)], (196, 56, 70)); d.poly([(17.6, 45), (21.8, 45), (20.4, 57), (13.4, 57)], (76, 150, 110)); d.poly([(26.2, 45), (30.4, 45), (34.6, 57), (27.6, 57)], (74, 104, 200))
+    for y in (48.4, 52.4): d.line([(17 - (y - 45) * 0.3, y), (31 + (y - 45) * 0.3, y)], (40, 34, 50), 0.6)
 def f_helmet(d, fr):
     c = (110, 124, 150)
     d.ell(24, 6, 14.6, 8, c); d.poly([(9, 11), (39, 11), (40.6, 8), (7.4, 8)], dark(c, 0.8)); d.ell(24, 4.6, 2.4, 2.4, (252, 226, 130)); d.ell(25, 4, 1.8, 1.8, c); d.line([(13, 3), (20, -0.6)], light(c, 0.4), 0.8)
@@ -734,6 +747,9 @@ SPECS = {
     "yorihime": dict(hair=(186, 150, 222), dress=(170, 60, 60), top=WHITE, sleeve=WHITE, trim=(170, 60, 60), eye=(130, 80, 180), back=[f_hiponytail((186, 150, 222), YEL)], mid=[f_overdress((170, 60, 60)), f_collar((170, 60, 60))], front=[f_yoriribbon, f_katana], style="bob", bangs=1, shoe=(90, 50, 50)),
     "sagume": dict(hair=(216, 218, 230), dress=(140, 96, 176), top=(140, 96, 176), sleeve=(238, 226, 206), trim=(140, 96, 176), eye=(206, 44, 60), back=[f_onewing], mid=[f_jacket((238, 226, 206))], front=[f_shh], style="bob", bangs=3, shoe=(120, 80, 60)),
     "junko": dict(hair=(250, 190, 100), dress=(48, 42, 56), top=(48, 42, 56), sleeve=(48, 42, 56), trim=(200, 50, 60), robe=True, eye=(210, 50, 60), back=[f_foxfire], mid=[f_junkorobe, f_collar((240, 196, 90))], front=[f_junkohat], style="verylong", bangs=1, shoe=(50, 42, 56)),
+    "hecatia": dict(hair=(212, 70, 76), dress=(48, 42, 56), top=(48, 42, 56), sleeve=(48, 42, 56), trim=(48, 42, 56), eye=(206, 50, 64), mid=[f_heltee], front=[f_threeorbs], style="long", bangs=2, shoe=(50, 42, 56)),
+    "hecatia_e": dict(hair=(74, 104, 196), dress=(48, 42, 56), top=(48, 42, 56), sleeve=(48, 42, 56), trim=(48, 42, 56), eye=(70, 110, 220), mid=[f_heltee], front=[f_threeorbs], style="long", bangs=2, shoe=(50, 42, 56)),
+    "hecatia_m": dict(hair=(248, 214, 116), dress=(48, 42, 56), top=(48, 42, 56), sleeve=(48, 42, 56), trim=(48, 42, 56), eye=(214, 160, 50), mid=[f_heltee], front=[f_threeorbs], style="long", bangs=2, shoe=(50, 42, 56)),
     "mrabbit": dict(hair=(196, 206, 236), dress=(84, 96, 140), top=(84, 96, 140), sleeve=(84, 96, 140), trim=WHITE, eye=(216, 60, 70), back=[f_ears(1.0)], mid=[f_collar(WHITE), f_dot(24, 40, 1.6, (252, 226, 130))], front=[f_helmet, f_rifle], style="bob", bangs=2, shoe=(50, 50, 70)),
     "marisa": dict(hair=(252, 222, 110), dress=(52, 46, 66), top=(52, 46, 66), sleeve=WHITE, eye=(214, 170, 60), mid=[f_collar(WHITE), f_apron], front=[f_witch_hat, f_braids((252, 222, 110), (120, 190, 110))], style="long", bangs=3, shoe=(60, 50, 60)),
     "alice": dict(hair=(250, 226, 130), dress=(80, 120, 214), sleeve=WHITE, eye=(80, 130, 220), mid=[f_capelet(WHITE)], front=[f_headband(RED)], style="bob", bangs=2, shoe=(110, 70, 60)),
@@ -775,7 +791,7 @@ SPECS = {
     "starf": dict(hair=(70, 60, 92), dress=BLUE, eye=(130, 96, 70), back=[f_wings((214, 228, 255))], mid=[f_collar(WHITE)], front=[f_bow(BLUE)], style="long", bangs=3),
 }
 ANIM = {"fairy", "fairy_red", "bigfairy", "daiyousei", "cirno", "maid", "bamboo"}
-PORTRAITS = ["letty", "wriggle", "hina", "medicine", "kagerou", "koishi", "wakasagi", "narumi", "yuuka", "sekibanki", "yoshika", "eiki", "satori", "suwako", "reimu", "rumia", "daiyousei", "cirno", "nitori", "rinnosuke", "meiling", "patchouli", "tewi", "reisen", "sakuya", "kaguya", "eirin", "ran", "yukari", "okina", "mai", "satono", "seiran", "iku", "doremy", "ringo", "clownpiece", "yorihime", "sagume", "junko", "marisa", "alice", "remilia", "flandre", "koakuma", "mokou", "keine", "mystia", "chen", "youmu", "yuyuko", "renko", "merry", "sumireko", "sanae", "kogasa", "komachi", "aya", "suika"]
+PORTRAITS = ["hecatia", "hecatia_e", "hecatia_m", "letty", "wriggle", "hina", "medicine", "kagerou", "koishi", "wakasagi", "narumi", "yuuka", "sekibanki", "yoshika", "eiki", "satori", "suwako", "reimu", "rumia", "daiyousei", "cirno", "nitori", "rinnosuke", "meiling", "patchouli", "tewi", "reisen", "sakuya", "kaguya", "eirin", "ran", "yukari", "okina", "mai", "satono", "seiran", "iku", "doremy", "ringo", "clownpiece", "yorihime", "sagume", "junko", "marisa", "alice", "remilia", "flandre", "koakuma", "mokou", "keine", "mystia", "chen", "youmu", "yuyuko", "renko", "merry", "sumireko", "sanae", "kogasa", "komachi", "aya", "suika"]
 
 def char_img(name, k, frame=0):
     return draw_char(SPECS[name], k, frame)
@@ -1526,8 +1542,8 @@ def b_coin(d):   # 方孔铜钱：与白芯圆形敌弹明显不同
 small("coin", 8, 8, b_coin)
 
 # ------------------------------------------------------------------ 敌弹图集（每格 16 单位）
-# 行 = 形状：0小圆 1大圆 2米粒 3小刀 4星弹 5蝴蝶 6札弹；列 = 颜色：0红 1蓝 2绿 3粉 4紫 5青 6白
-COLS = [(240, 60, 70), (70, 120, 250), (70, 210, 100), (255, 130, 200), (175, 90, 245), (90, 220, 240), (225, 228, 240)]
+# 行 = 形状：0小圆 1大圆 2米粒 3小刀 4星弹 5蝴蝶 6札弹；列 = 颜色：0红 1蓝 2绿 3粉 4紫 5青 6白 7黄
+COLS = [(240, 60, 70), (70, 120, 250), (70, 210, 100), (255, 130, 200), (175, 90, 245), (90, 220, 240), (225, 228, 240), (250, 200, 60)]   # 7黄
 atlas = Dr(16 * len(COLS), 16 * 8, S)
 for i, c in enumerate(COLS):
     ox = i * 16 + 8
@@ -1717,6 +1733,21 @@ for x in (0, 194): d.rect(x, 0, x + 6, 256, (52, 46, 86)); d.rect(x + 2, 0, x + 
 for yy in range(0, 256, 32):
     for x in (0, 194): d.rect(x - 0.5, yy, x + 6.5, yy + 2, (84, 74, 124))
 d.save("bg_moon")
+# 地狱的战斗背景：暗红的岩地、发亮的裂缝、火星，两边是黑色的尖石
+d = Dr(200, 256, S)
+d.rect(0, 0, 200, 256, (44, 18, 34)); r5 = random.Random(66)
+for i in range(240): x = r5.uniform(0, 200); y = r5.uniform(0, 255); d.rect(x, y, x + r5.uniform(2, 9), y + 0.5, r5.choice([(52, 22, 38), (36, 14, 30), (58, 26, 40)]))
+for i in range(9):
+    x = r5.uniform(26, 174); y = r5.uniform(20, 226); pts = [(x, y)]
+    for k in range(4): x += r5.uniform(-11, 11); y += r5.uniform(3, 7); pts.append((x, y))
+    d.line(pts, (92, 32, 36), 2.2); d.line(pts, (150, 62, 40), 0.8)
+for i in range(22): x = r5.uniform(14, 186); y = r5.uniform(2, 252); d.ell(x, y, 0.9, 0.9, r5.choice([(170, 80, 50), (130, 50, 50), (150, 110, 60)]))
+for k in range(8):
+    y = k * 32; w = 9 + (k * 5) % 7
+    for m in (0, 1):
+        f = (lambda v: 200 - v) if m else (lambda v: v)
+        d.poly([(f(0), y), (f(w), y + 15), (f(0), y + 31)], (24, 10, 24)); d.line([(f(0), y), (f(w), y + 15)], (84, 34, 46), 0.8)
+d.save("bg_hell")
 
 def scene(name, build):
     d = Dr(SW, SH, S)
@@ -2534,7 +2565,14 @@ def end_moon(d):
     _moonland(d, 306); _earth(d, 92, 20, 15)
     for x, h in ((8, 14), (26, 20), (44, 12), (140, 12), (158, 20), (176, 14)): d.rect(x - 7, 44 - h, x + 7, 44, (70, 62, 110)); d.poly([(x - 9, 44 - h), (x + 9, 44 - h), (x, 36 - h)], (110, 90, 150)); d.rect(x - 1.2, 48 - h, x + 1.2, 52 - h, (250, 226, 150))
     d.rect(0, 42, 56, 45, (92, 82, 134)); d.rect(128, 42, SW, 45, (92, 82, 134)); d.line([(108, 4), (103, 14), (109, 21), (104, 32)], (190, 90, 200), 1.0)
-scene("end_moon", end_moon); scene("ev_moonsea", sc_moonsea); scene("ev_peach", sc_peach); scene("ev_dream", sc_dream); scene("ev_torch", sc_torch); scene("ev_fork", sc_fork)
+def end_hell(d):
+    """Extra 关·地狱的通关画面：三个身体和皮丝一起挥手，脚下是地狱的岩地"""
+    grad(d, (30, 8, 26), (120, 34, 44)); r = random.Random(77); d.rect(0, 46, SW, SH, (52, 20, 34))
+    for i in range(12): x = r.uniform(0, SW); h = r.uniform(5, 17); d.poly([(x - 7, 47), (x + 7, 47), (x + r.uniform(-3, 3), 47 - h)], (38, 14, 30))
+    for i in range(7): x = r.uniform(6, SW - 16); y = r.uniform(49, SH - 3); d.line([(x, y), (x + 5, y + 2), (x + 11, y + 0.6)], (190, 76, 44), 0.9)
+    for i in range(26): d.ell(r.uniform(2, SW - 2), r.uniform(3, 44), 0.7, 0.7, r.choice([(250, 150, 70), (220, 90, 60)]))
+    put_char(d, "hecatia_e", 14, 5, 1.3); put_char(d, "hecatia", 54, 1, 1.45); put_char(d, "hecatia_m", 100, 5, 1.3); put_char(d, "clownpiece", 144, 11, 1.1)
+scene("end_hell", end_hell); scene("end_moon", end_moon); scene("ev_moonsea", sc_moonsea); scene("ev_peach", sc_peach); scene("ev_dream", sc_dream); scene("ev_torch", sc_torch); scene("ev_fork", sc_fork)
 def sc_moonaltar(d):
     _moonland(d, 311); _earth(d, 30, 15, 9)
     for i, w in enumerate((62, 50, 38)): y = 52 - i * 5; d.rect(92 - w, y, 92 + w, y + 5, [(150, 136, 176), (176, 162, 200), (204, 192, 224)][i]); d.rect(92 - w, y, 92 + w, y + 0.9, WHITE)

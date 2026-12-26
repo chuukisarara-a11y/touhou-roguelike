@@ -224,7 +224,7 @@ static func run(e, id: String, dt: float, b) -> void:
 			if every(e, "a", 0.8, dt):
 				e.tm["n"] = e.tm.get("n", 0) + 1
 				var n3: int = e.tm["n"]
-				for bl in ring(b, P, 26, 14.0, n3 * 0.12, 0 if n3 % 2 == 0 else 1, 0 if n3 % 2 == 0 else 3):
+				for bl in ring(b, P, 26, 14.0, n3 * 0.12, 0 if n3 % 2 == 0 else 1, 0 if n3 % 2 == 0 else 7):
 					bl.acc = bl.vel.normalized() * 34.0
 					bl.maxs = 74.0
 			if not e.tm.has("_c"):
@@ -233,7 +233,7 @@ static func run(e, id: String, dt: float, b) -> void:
 				e.tm["lr"] = -e.tm.get("lr", -0.12)
 				var off6 := randf() * TAU
 				for i in 6:
-					b.bullets.laser(P, off6 + i * TAU / 6.0, 420.0, 6.0, 1.5, 2.4, 3, e.tm["lr"], e)
+					b.bullets.laser(P, off6 + i * TAU / 6.0, 420.0, 6.0, 1.5, 2.4, 7, e.tm["lr"], e)
 		"mei0":
 			if every(e, "a", 0.45, dt):
 				e.tm["n"] = e.tm.get("n", 0) + 1
@@ -702,11 +702,11 @@ static func run(e, id: String, dt: float, b) -> void:
 				var sa := randf_range(0.0, 0.5)
 				b.fx.burst(su, Color(1, 1, 0.7), 26, 40.0)
 				for k in 6:
-					b.bullets.laser(su, sa + k * 0.52, 520.0, 6.0, 1.2, 0.8, 3 if k % 2 else 6, 0.06 if randf() < 0.5 else -0.06)
-				for bl in ring(b, su, 26, 52.0, randf() * TAU, 4, 6):
+					b.bullets.laser(su, sa + k * 0.52, 520.0, 6.0, 1.2, 0.8, 7 if k % 2 else 6, 0.06 if randf() < 0.5 else -0.06)
+				for bl in ring(b, su, 26, 52.0, randf() * TAU, 4, 7):
 					hold(bl, 1.2)
 			if every(e, "a", 0.15, dt):
-				b.bullets.add(Vector2(randf_range(4, G.FIELD_W - 4), -4), Vector2(randf_range(-12, 12), randf_range(48, 74)), 4, [2, 6, 5][randi() % 3])
+				b.bullets.add(Vector2(randf_range(4, G.FIELD_W - 4), -4), Vector2(randf_range(-12, 12), randf_range(48, 74)), 4, [7, 6, 5][randi() % 3])
 			if every(e, "b", 1.1, dt):
 				fan(b, P, aim(b, P), 7, 1.3, 62.0, 2, 2)
 		"san3":  # 准备「召请建御名方神」：左右两道符札旋臂夹出通路，神风一阵阵改变方向；御柱从天而降
@@ -788,7 +788,7 @@ static func run(e, id: String, dt: float, b) -> void:
 					if i == bare:
 						continue
 					var a5 := PI / 2.0 + (i - 3) * 0.32 + (0.12 if kn % 2 else -0.12)
-					var bl = shot(b, P, a5, 52.0, 0, i)
+					var bl = shot(b, P, a5, 52.0, 0, [0, 1, 2, 3, 4, 5, 7][i])
 					bl.split = 0.55
 					bl.split_n = 2
 					bl.split_spread = 0.55
@@ -912,6 +912,8 @@ static func run(e, id: String, dt: float, b) -> void:
 				SpellsElite2.run(e, id, dt, b)
 			elif SpellsMoon.IDS.has(id):
 				SpellsMoon.run(e, id, dt, b)
+			elif SpellsHell.IDS.has(id):
+				SpellsHell.run(e, id, dt, b)
 			elif SpellsBoss2.IDS.has(id):
 				SpellsBoss2.run(e, id, dt, b)
 			elif SpellsOkina.IDS.has(id):

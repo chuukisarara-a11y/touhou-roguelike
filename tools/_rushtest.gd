@@ -15,7 +15,7 @@ func _extra() -> void:
 	G.main.goto("chars")
 	G.main.screen._sc.content.position.y = -120.0
 	await snap("ex_chars")
-	G.main.screen._ask_rush(true)
+	G.main.screen._ask_rush("extra2")
 	await snap("ex_ask")
 	for ch in Db.CHARS:
 		G.new_extra(ch, 0)
@@ -39,6 +39,31 @@ func _extra() -> void:
 		G.main.battle_done({"kind": "boss", "no_hit": false, "earned": 60})
 		await snap("ex_win_" + ch)
 		ok(G.main.screen_name == "result" and G.meta.extra[ch].i == 3 and G.meta.ach.has("extra") and G.meta.ach.has("extra0"), "通关记录")
+	# 地狱：条件、对手、三个身体的画面、对话
+	G.meta.ach.erase("boss_junko")
+	G.meta.ach.erase("boss_sagume")
+	var dev: bool = G.meta.get("dev", false)
+	G.meta["dev"] = false
+	ok(not G.extra_open("extra2"), "没走过月都，地狱不开")
+	G.ach("boss_junko")
+	ok(G.extra_open("extra2"), "打败纯狐后开放")
+	G.meta["dev"] = dev
+	for ch in Db.CHARS:
+		G.new_extra(ch, 0, "extra2")
+		G.run.rush.i = 2
+		G.run.rush.todo = []
+		G.main.goto("rush")
+		if ch == "reimu":
+			await snap("ex2_rush")
+		G.main.rush_fight()
+		await snap("ex2_talk_" + ch)
+		ok(G.main.screen_name == "talk" and G.main.screen.boss_id == "hecatia_ex" and G.main.screen.lines == Db.EXTRA2_TALKS[ch].lines, "地狱的对话 " + ch)
+		for l in Db.EXTRA2_TALKS[ch].lines:
+			ok(UI.text_h(l[1], G.FIELD_W - 28.0) <= 62.0, "对话放得下 " + l[1])
+		G.run["stats"] = {"hits": 2, "graze": 200, "time": 421.0, "dmg": {"star": 5000.0}}
+		G.main.battle_done({"kind": "boss", "no_hit": false, "earned": 60})
+		await snap("ex2_win_" + ch)
+		ok(G.main.screen_name == "result" and G.meta.extra2[ch].i == 3 and G.meta.ach.has("extra2") and G.meta.ach.has("extra20"), "地狱通关记录")
 	G.new_extra("reimu", 0)
 	G.run["stats"] = {"hits": 4, "graze": 20, "time": 21.0, "dmg": {"star": 5000.0}}
 	G.main.game_over()

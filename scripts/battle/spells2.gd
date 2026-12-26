@@ -38,7 +38,7 @@ static func run(e, id: String, dt: float, b) -> void:
 			for k in 5:
 				var sp: Vector2 = P + Vector2.from_angle(t * 0.7 + k * TAU / 5.0) * rad
 				if Spells.every(e, "sp%d" % k, 0.07, dt):
-					b.fx.spark(sp, BulletLayer.COLORS[[0, 1, 2, 6, 4][k]])
+					b.fx.spark(sp, BulletLayer.COLORS[[0, 1, 2, 6, 7][k]])
 				var iv: float = [0.34, 0.95, 0.36, 1.15, 1.25][k]
 				if Spells.every(e, "st%d" % k, iv, dt):
 					match k:
@@ -52,7 +52,7 @@ static func run(e, id: String, dt: float, b) -> void:
 								var lf = Spells.shot(b, sp, PI / 2.0 + s * (0.3 + randf() * 1.1), 60.0, 2, 2)
 								lf.w = -s * 0.35
 						3: Spells.ring(b, sp, 16, 66.0, t, 3, 6)
-						4: Spells.ring(b, sp, 18, 42.0, -t, 4, 4)
+						4: Spells.ring(b, sp, 18, 42.0, -t, 4, 7)
 		"fla4":  # 禁弹「星弧破碎」：七色的弧一条条亮起来，停一下就碎成流星往下坠
 			if Spells.every(e, "a", 1.75, dt):
 				var tilt := randf_range(-0.35, 0.35)
@@ -80,9 +80,9 @@ static func run(e, id: String, dt: float, b) -> void:
 					for k in 3:
 						for i in 10:
 							var off: Vector2 = tp[k].lerp(tp[(k + 1) % 3], i / 10.0) * size
-							Spells.hold(b.bullets.add(P + off, off * 2.6, 2 if size == 1.0 else 0, [0, 1, 2][kc % 3] if size == 1.0 else 6), 0.4)
+							Spells.hold(b.bullets.add(P + off, off * 2.6, 2 if size == 1.0 else 0, [0, 1, 7][kc % 3] if size == 1.0 else 6), 0.4)
 				for k in 3:
-					for bl in Spells.ring(b, P + tp[k], 9, 48.0, rot, 1, [0, 1, 2][kc % 3]):
+					for bl in Spells.ring(b, P + tp[k], 9, 48.0, rot, 1, [0, 1, 7][kc % 3]):
 						Spells.hold(bl, 0.75)
 			if Spells.every(e, "b", 0.24, dt):
 				Spells.jitter([Spells.shot(b, P, Spells.aim(b, P) + randf_range(-0.6, 0.6), 66.0, 6, 3)])
@@ -972,7 +972,7 @@ static func run(e, id: String, dt: float, b) -> void:
 				order.shuffle()
 				for k in 5:
 					var jp := Vector2(20.0 + k * 40.0 + shift, 40.0 + 16.0 * sin(k * 1.3 + t))
-					var jc: int = [0, 1, 2, 6, 4][k]
+					var jc: int = [0, 1, 2, 7, 4][k]
 					var wt: float = 0.8 + order[k] * 0.2
 					b.fx.burst(jp, BulletLayer.COLORS[jc], 12, 20.0)
 					b.bullets.laser(jp, PI / 2.0 + randf_range(-0.1, 0.1), 520.0, 7.0, wt + 0.3, 0.7, jc)
@@ -1634,12 +1634,12 @@ static func run(e, id: String, dt: float, b) -> void:
 				e.tm["k"] = kk + 1
 				var off := randf() * TAU
 				for k in 11:
-					b.bullets.laser(sun, off + k * TAU / 11.0, 460.0, 6.0, 1.2, 1.2, 0 if k % 2 else 3, 0.12 if kk % 2 else -0.12)
+					b.bullets.laser(sun, off + k * TAU / 11.0, 460.0, 6.0, 1.2, 1.2, 0 if k % 2 else 7, 0.12 if kk % 2 else -0.12)
 				b.fx.burst(sun, Color(1, 0.6, 0.3), 26, 40.0)
 			if Spells.every(e, "b", 0.7, dt):
 				var rk: int = e.tm.get("r", 0)
 				e.tm["r"] = rk + 1
-				Spells.ring(b, sun, 20, 46.0, rk * 0.11, 1 if rk % 3 == 0 else 0, 0 if rk % 2 else 6)
+				Spells.ring(b, sun, 20, 46.0, rk * 0.11, 1 if rk % 3 == 0 else 0, 0 if rk % 2 else 7)
 			if Spells.every(e, "c", 0.16, dt):
 				Spells.shot(b, P, -t * 1.8, 58.0, 6, 0)
 			if Spells.every(e, "d", 1.7, dt):

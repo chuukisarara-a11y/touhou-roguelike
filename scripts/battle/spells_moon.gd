@@ -120,7 +120,7 @@ static func run(e, id: String, dt: float, b) -> void:
 						var a := off + TAU * i / 26.0
 						if absf(wrapf(a - gap, -PI, PI)) < 0.34:   # 月亮缺一口
 							continue
-						Spells.hold(b.bullets.add(P + Vector2.from_angle(a) * (8.0 + r * 7.0), Vector2.from_angle(a) * (40.0 + r * 5.0), 0, 6 if r == 3 else 5), 0.5)
+						Spells.hold(b.bullets.add(P + Vector2.from_angle(a) * (8.0 + r * 7.0), Vector2.from_angle(a) * (40.0 + r * 5.0), 0, 6 if r == 3 else 7), 0.5)
 			if Spells.every(e, "b", 1.0, dt):
 				for s in [-1.0, 1.0]:
 					_dango(b, Vector2(W / 2.0 + s * (W / 2.0 - 8.0), 34.0), PI / 2.0 - s * randf_range(0.0, 0.45) * -1.0, 58.0)
@@ -214,7 +214,7 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "_b", 1.1, dt):
 				var c := Vector2(randf_range(20.0, W - 20.0), randf_range(26.0, H * 0.28))
 				for i in 10:
-					Spells.hold(b.bullets.add(c, Vector2.from_angle(TAU * i / 10.0) * (58.0 if i % 2 else 36.0), 4, 3), 0.6)
+					Spells.hold(b.bullets.add(c, Vector2.from_angle(TAU * i / 10.0) * (58.0 if i % 2 else 36.0), 4, 7), 0.6)
 			if Spells.every(e, "c", 1.4, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 3, 0.5, 76.0, 3, 6)
 		"yor3":  # 「天照大御神」：岩户打开，日光一道道照出来，光与光之间慢慢转；日轮一圈一圈往外推
@@ -223,10 +223,10 @@ static func run(e, id: String, dt: float, b) -> void:
 				var s := 1.0 if k % 2 else -1.0
 				var a0 := Spells.aim(b, P) + PI / 7.0
 				for i in 7:
-					b.bullets.laser(P, a0 + TAU * i / 7.0, 620.0, 6.0, 1.1, 2.3, [0, 6][i % 2], s * 0.13, e)
+					b.bullets.laser(P, a0 + TAU * i / 7.0, 620.0, 6.0, 1.1, 2.3, [7, 6][i % 2], s * 0.13, e)
 			if Spells.every(e, "b", 0.9, dt):
 				var k2: int = _n(e, "k2")
-				Spells.ring(b, P, 24, 52.0, k2 * 0.16, 0 if k2 % 2 else 2, 0 if k2 % 2 else 6)
+				Spells.ring(b, P, 24, 52.0, k2 * 0.16, 0 if k2 % 2 else 2, 0 if k2 % 2 else 7)
 			if Spells.every(e, "c", 1.3, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 4, 0.7, 68.0, 4, 6)
 		# ---------------------------------------------------------------- 稀神探女
@@ -274,7 +274,7 @@ static func run(e, id: String, dt: float, b) -> void:
 				for i in 17:
 					var a := base + (i - 8) * 0.125
 					var tip := 1.0 + (0.22 if i % 4 == 0 else 0.0)   # 冠尖飞得快一点
-					Spells.hold(b.bullets.add(P + Vector2.from_angle(a) * 14.0, Vector2.from_angle(a) * 62.0 * tip, 6 if i % 4 == 0 else 0, 0 if i % 4 == 0 else 6), 0.3)
+					Spells.hold(b.bullets.add(P + Vector2.from_angle(a) * 14.0, Vector2.from_angle(a) * 62.0 * tip, 6 if i % 4 == 0 else 0, 7 if i % 4 == 0 else 6), 0.3)
 			if Spells.every(e, "b", 0.24, dt):   # 两侧垂下来的玉串
 				for s in [-1.0, 1.0]:
 					Spells.shot(b, P + Vector2(s * 24.0, 0), PI / 2.0 + s * (0.75 + sin(t * 1.3) * 0.45), 60.0, 0, 4)
@@ -303,7 +303,7 @@ static func run(e, id: String, dt: float, b) -> void:
 				for i in 20:
 					var a := TAU * i / 20.0
 					var r := 26.0 + (8.0 if i % 2 else 0.0)
-					Spells.hold(b.bullets.add(c + Vector2.from_angle(a) * r, Vector2.from_angle(a) * (-52.0 if k % 2 else 52.0), 6 if i % 2 else 0, 0 if k % 2 else 6), 0.85)
+					Spells.hold(b.bullets.add(c + Vector2.from_angle(a) * r, Vector2.from_angle(a) * (-52.0 if k % 2 else 52.0), 6 if i % 2 else 0, 7 if k % 2 else 6), 0.85)
 			if Spells.every(e, "b", 0.75, dt):
 				var k2: int = _n(e, "k2")
 				Spells.ring(b, P, 19, 54.0, k2 * 0.2, 2, 4 if k2 % 2 else 1)

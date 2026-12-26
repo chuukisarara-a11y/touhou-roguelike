@@ -429,7 +429,7 @@ func _draw_dive_warn(h: float) -> void:
 func _draw() -> void:
 	_draw_dive_warn(_h)
 	for e in list:
-		var tn: String = e.tex if not e.is_boss else e.def.tex
+		var tn: String = e.tex if not e.is_boss else e.phases[e.phase_i].get("tex", e.def.tex)
 		if (e.anim if not e.is_boss else e.def.get("anim", false)):
 			tn += "_%d" % (int(e.t * 5.0) % 2)
 		var t: Texture2D = G.tex(tn)

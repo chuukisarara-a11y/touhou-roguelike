@@ -55,7 +55,7 @@ class Laser:
 
 const RADII := [2.5, 5.0, 2.0, 2.0, 3.0, 3.2, 2.4, 3.2]   # 最后一种是人偶弹
 const ROT_SHAPES := [2, 3, 5, 6]
-const COLORS := [Color(1, 0.3, 0.35), Color(0.35, 0.55, 1), Color(0.35, 0.9, 0.5), Color(1, 0.55, 0.85), Color(0.75, 0.45, 1), Color(0.45, 0.9, 1), Color(0.9, 0.92, 1)]
+const COLORS := [Color(1, 0.3, 0.35), Color(0.35, 0.55, 1), Color(0.35, 0.9, 0.5), Color(1, 0.55, 0.85), Color(0.75, 0.45, 1), Color(0.45, 0.9, 1), Color(0.9, 0.92, 1), Color(1, 0.85, 0.35)]   # 0红 1蓝 2绿 3粉 4紫 5青 6白 7黄
 const CAP := 1400
 var list := []
 var lasers := []

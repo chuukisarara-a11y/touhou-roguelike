@@ -190,10 +190,10 @@ static func run(e, id: String, dt: float, b) -> void:
 				var off := randf() * TAU
 				var s := 1.0 if randf() < 0.5 else -1.0
 				for k in 5:
-					b.bullets.laser(P, off + k * TAU / 5.0, 520.0, 7.0, 1.1, 1.9, [0, 1, 2, 3, 4][k], s * 0.2, e)
+					b.bullets.laser(P, off + k * TAU / 5.0, 520.0, 7.0, 1.1, 1.9, [0, 1, 2, 7, 4][k], s * 0.2, e)
 			if Spells.every(e, "b", 0.5, dt):
 				var k: int = _n(e, "k")
-				Spells.ring(b, P, 20, 54.0, k * 0.19, 1 if k % 3 == 0 else 0, [0, 1, 2, 3, 4][k % 5])
+				Spells.ring(b, P, 20, 54.0, k * 0.19, 1 if k % 3 == 0 else 0, [0, 1, 2, 7, 4][k % 5])
 			if Spells.every(e, "c", 1.6, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 5, 0.6, 76.0, 4, 6)
 		"kax2":  # 神宝「佛体的金刚石」：星星排成钻石的形状，一层层张开

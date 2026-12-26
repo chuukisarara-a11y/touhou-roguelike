@@ -97,14 +97,14 @@ func _ready() -> void:
 	var pic := "end_lose"
 	var rush: bool = run.has("rush")
 	if win:
-		pic = "end_" + (run.char if true_end else "moon" if run.get("way", "") == "moon" else "normal")
+		pic = "end_hell" if G.is_extra() and G.rush_key() == "extra2" else "end_" + (run.char if true_end else "moon" if run.get("way", "") == "moon" else "normal")
 	UI.picture(sc.content, pic, 0)   # 结局插图
 	const PIC_H := 70.0
 	if win:
 		UI.label(self, "Extra 通关" if G.is_extra() else "连战全胜" if rush else "真·异变解决" if true_end else "异变解决", y, 24, Color(1, 0.9, 0.6))
 		var msg: String = Db.END_OKINA[run.char] if true_end and run.get("alt_boss", false) else G.cdef().end
 		if rush:
-			msg = "%s\n用时 %s，被弹 %d 次。" % [Db.EXTRA_END[run.char] if G.is_extra() else "七个对手全部认输了。", G.clock(run.stats.time), run.stats.hits]
+			msg = "%s\n用时 %s，被弹 %d 次。" % [(Db.EXTRA2_END if G.rush_key() == "extra2" else Db.EXTRA_END)[run.char] if G.is_extra() else "七个对手全部认输了。", G.clock(run.stats.time), run.stats.hits]
 		elif not true_end:
 			msg = (Moon.END[run.char] if run.get("way", "") == "moon" else Db.END_EIRIN[run.char] if run.get("alt_boss", false) else G.cdef().end_normal) + "\n（前三章各藏着一片境界碎片，获得方法都不一样。一局集齐 3 片，就能追到幕后的人。本局 %d/3）" % G.run.shards
 		body = UI.label(sc.content, msg, PIC_H, 12, Color(0.9, 0.9, 1.0), 10)
@@ -122,7 +122,7 @@ func _ready() -> void:
 		ws.append("〈%s〉" % Db.SKILLS[r].name)
 	var dt := ""
 	if rush:
-		dt = "%s的最好成绩\n%s\n" % [G.cdef().short, G.rush_text(run.char, "extra" if G.is_extra() else "rush")]
+		dt = "%s的最好成绩\n%s\n" % [G.cdef().short, G.rush_text(run.char, G.rush_key())]
 	if G.is_custom():
 		dt = "自选规则　挑战值 %d\n%s\n" % [G.rule_value(run.daily.rules, G.asc()), "、".join(run.daily.rules.map(func(r): return Db.rule_def(r)[0]))]
 	elif run.has("daily"):

@@ -92,19 +92,19 @@ static func run(e, id: String, dt: float, b) -> void:
 					var a := i * 2.39996 + k
 					var r := 4.6 * sqrt(float(i))
 					var out := i >= 48   # 最外面一圈是花瓣
-					Spells.hold(b.bullets.add(c + Vector2.from_angle(a) * r, Vector2.from_angle(a) * (28.0 + r * 1.0), 2 if out else 0, 3 if out else (0 if i % 2 else 2)), 1.6 - i * 0.013)
+					Spells.hold(b.bullets.add(c + Vector2.from_angle(a) * r, Vector2.from_angle(a) * (28.0 + r * 1.0), 2 if out else 0, 7 if out else (0 if i % 2 else 2)), 1.6 - i * 0.013)
 			if Spells.every(e, "b", 0.75, dt):
 				for bl in Spells.ring(b, P, 15, 52.0, t * 0.9, 2, 2):
 					bl.w = 0.3
 			if Spells.every(e, "c", 1.9, dt):
-				Spells.fan(b, P, Spells.aim(b, P), 3, 0.55, 68.0, 1, 3)
+				Spells.fan(b, P, Spells.aim(b, P), 3, 0.55, 68.0, 1, 7)
 		"kei5":  # 未来「高天原」：三面神镜绕着她转，各自往前后两边洒光；两种光转的方向相反
 			if Spells.every(e, "a", 0.11, dt):
 				var k: int = _n(e, "k")
 				for i in 3:
 					var a := t * 0.9 + TAU * i / 3.0
 					var o := P + Vector2.from_angle(a) * 26.0
-					Spells.shot(b, o, a + t * 0.55, 56.0, 2, 1)
+					Spells.shot(b, o, a + t * 0.55, 56.0, 2, 7)
 					if k % 2 == 0:
 						Spells.shot(b, o, -a * 1.4 + PI, 46.0, 0, 0)
 			if Spells.every(e, "b", 1.9, dt):

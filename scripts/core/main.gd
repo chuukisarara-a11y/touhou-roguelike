@@ -196,10 +196,10 @@ func start_run(ch := "reimu", asc_lv := 0, daily := {}, kit := 0) -> void:
 	chapter_card(1)
 
 ## 符卡连战
-func start_rush(ch: String, kit := 0, extra := false) -> void:
+func start_rush(ch: String, kit := 0, extra := "") -> void:
 	G.clear_run()
-	if extra:
-		G.new_extra(ch, kit)
+	if extra != "":
+		G.new_extra(ch, kit, extra)
 	else:
 		G.new_rush(ch, kit)
 	G.meta["last_char"] = ch

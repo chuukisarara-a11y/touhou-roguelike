@@ -273,21 +273,32 @@ func new_rush(ch: String, kit: int) -> void:
 			lst.append(x)
 	run["rush"] = {"list": lst, "i": 0, "todo": ["reward", "reward", "reward", "rush"]}
 
-## Extra 关：固定的三场，用连战的流程。开局多抽几次，直接带着像样的构筑进场
-func new_extra(ch: String, kit: int) -> void:
+## Extra 关：固定的三场，用连战的流程。开局多抽几次，直接带着像样的构筑进场。key：extra 或 extra2（地狱）
+func new_extra(ch: String, kit: int, key := "extra") -> void:
 	new_run(ch, 0, kit)
 	run.weapons[0].lv = 2
 	run.money = 150
-	var lst: Array = Db.EXTRA.duplicate(true)
-	if ch == "mokou":
+	var lst: Array = (Db.EXTRA2 if key == "extra2" else Db.EXTRA).duplicate(true)
+	if ch == "mokou" and key == "extra":
 		lst[2].id = "kaguya_ex"
-	run["rush"] = {"ex": true, "list": lst, "i": 0, "todo": ["reward", "reward", "reward", "reward", "reward", "shop", "rush"]}
+	run["rush"] = {"ex": true, "key": key, "list": lst, "i": 0, "todo": ["reward", "reward", "reward", "reward", "reward", "shop", "rush"]}
 
 func is_extra() -> bool:
 	return run.has("rush") and run.rush.get("ex", false)
 
-func extra_open() -> bool:
-	return meta.ach.get("true_end", false) or meta.dev
+## 这一局连战的成绩记在哪一项：rush / extra / extra2
+func rush_key() -> String:
+	return run.rush.get("key", "extra") if is_extra() else "rush"
+
+func extra_name() -> String:
+	return "Extra 关·地狱" if rush_key() == "extra2" else "Extra 关"
+
+func extra_open(key := "extra") -> bool:
+	if meta.dev:
+		return true
+	if key == "extra2" and not (meta.ach.has("boss_sagume") or meta.ach.has("boss_junko")):
+		return false
+	return meta.ach.get("true_end", false)
 
 ## 第 c 章在所有路线上可能遇到的 Boss 或精英：[{id, ch, kind, bg}]
 func rush_pool(c: int, kind: String) -> Array:
@@ -311,13 +322,13 @@ func rush_text(ch: String, key := "rush") -> String:
 	var r: Dictionary = meta.get(key, {}).get(ch, {})
 	if r.is_empty():
 		return "还没挑战"
-	if key == "extra":
-		return "通关　%s　被弹 %d" % [clock(r.time), r.hits] if r.i >= 3 else ["还没过第一关", "倒在慧音面前", "倒在最后一战"][r.i]
+	if key.begins_with("extra"):
+		return "通关　%s　被弹 %d" % [clock(r.time), r.hits] if r.i >= 3 else ["还没过第一关", "倒在皮丝面前" if key == "extra2" else "倒在慧音面前", "倒在最后一战"][r.i]
 	return "全胜　%s　被弹 %d" % [clock(r.time), r.hits] if r.i >= 7 else "打赢 %d 个" % r.i
 
 func rush_record(win: bool) -> void:
 	var st: Dictionary = run.get("stats", {})
-	var key := "extra" if is_extra() else "rush"
+	var key := rush_key()
 	var now := {"i": run.rush.list.size() if win else int(run.rush.i), "time": st.get("time", 0.0), "hits": st.get("hits", 0)}
 	var all: Dictionary = meta.get(key, {})
 	var old: Dictionary = all.get(run.char, {})
@@ -327,7 +338,7 @@ func rush_record(win: bool) -> void:
 	if win:
 		ach(key)
 		if is_extra() and now.hits <= 3:
-			ach("extra0")
+			ach(key + "0")
 	save_meta()
 
 # ---------- 每日异变 ----------
@@ -470,8 +481,11 @@ func asc_rate() -> float:
 func ach(id: String) -> void:
 	if meta.ach.get(id, false) or bot or not practice.is_empty():
 		return
+	var had: bool = extra_open("extra2")
 	meta.ach[id] = true
 	save_meta()
+	if main != null and extra_open("extra2") != had:
+		main.toast("「其他玩法」里多了一个 Extra 关")
 	if main != null:
 		main.toast("成就达成：" + Db.ACH[id][0])
 		Au.sfx("win", -4.0)
@@ -508,7 +522,9 @@ func chap(n: int) -> Dictionary:
 	if run.has("rush"):   # 连战：背景用那个 Boss 自己的地方
 		d.merge(run.rush.list[mini(run.rush.i, run.rush.list.size() - 1)], true)
 		if run.rush.get("ex", false):
-			d["name"] = "Extra 关"
+			d["name"] = extra_name()
+	elif practice.get("boss", "") in ["clownpiece_ex", "hecatia_ex"]:
+		d["bg"] = "hell"
 	return d
 
 ## 某个角色的第 n 章有哪几条路：[[路的 id, 数据], …]，第一条是原来的

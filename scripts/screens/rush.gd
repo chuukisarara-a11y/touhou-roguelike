@@ -6,7 +6,7 @@ func _ready() -> void:
 	var r: Dictionary = G.run.rush
 	UI.backdrop(self)
 	UI.status(self)
-	UI.label(self, "%s　%d / %d" % ["Extra 关" if G.is_extra() else "符卡连战", r.i + 1, r.list.size()], 26, 12, Color(1, 0.85, 0.55))
+	UI.label(self, "%s　%d / %d" % [G.extra_name() if G.is_extra() else "符卡连战", r.i + 1, r.list.size()], 26, 12, Color(1, 0.85, 0.55))
 	var cur: Dictionary = r.list[r.i]
 	var pic := UI.picture(self, cur.pic if cur.id == "" else "p_" + Db.BOSSES[cur.id].tex.trim_prefix("c_"), 40)
 	UI.label(self, "下一个对手：" + (cur.name if cur.id == "" else Db.BOSSES[cur.id].name), 162, 12, Color(1, 0.75, 0.8))

@@ -1149,7 +1149,7 @@ func on_boss_phase(e) -> void:
 		_phase_log.append("%.0f" % (_bt - (_phase_log.reduce(func(a, x): return a + float(x), 0.0) if not _phase_log.is_empty() else 0.0)))
 	_rec_phase(e.phases[e.phase_i - 1].name)
 	_spell_result(e.phases[e.phase_i - 1])
-	hud.cutin("p_" + e.def.tex.trim_prefix("c_"))
+	hud.cutin("p_" + e.phases[e.phase_i].get("tex", e.def.tex).trim_prefix("c_"))
 	Au.sfx("phase")
 	for en in enemies.list:   # Boss 召唤的人偶随符卡一起退场
 		if en.owner == e:

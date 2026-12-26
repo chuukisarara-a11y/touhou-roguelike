@@ -13,13 +13,13 @@ static func run(e, id: String, dt: float, b) -> void:
 		"rumia3":  # 月符「月亮光」：两道月光从左右慢慢合拢，停在你两边；月光之间撒下星屑
 			if Spells.every(e, "_a", 4.6, dt):
 				for s in [-1.0, 1.0]:
-					var l = b.bullets.laser(P, PI / 2.0 + s * 1.35, 620.0, 9.0, 1.0, 2.6, 6 if s > 0 else 1, -s * 0.42, e)
+					var l = b.bullets.laser(P, PI / 2.0 + s * 1.35, 620.0, 9.0, 1.0, 2.6, 7, -s * 0.42, e)
 					l.has_stop = true
 					l.stop_a = PI / 2.0 + s * 0.3
 			if Spells.every(e, "b", 0.7, dt):
 				Spells.ring(b, P, 17, 48.0, randf() * TAU, 0, 1)
 			if Spells.every(e, "c", 1.5, dt):
-				Spells.fan(b, P, PI / 2.0 + randf_range(-0.12, 0.12), 4, 0.62, 58.0, 4, 6)
+				Spells.fan(b, P, PI / 2.0 + randf_range(-0.12, 0.12), 4, 0.62, 58.0, 4, 7)
 		"dai3":  # 妖精「湖面捉迷藏」：她的影子在湖面上东一下西一下地冒出来，每冒一次开一朵小花
 			if Spells.every(e, "_a", 0.52, dt):
 				var k: int = _n(e, "k")
