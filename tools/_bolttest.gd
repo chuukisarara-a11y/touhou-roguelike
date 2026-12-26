@@ -21,7 +21,11 @@ func start(ws: Array, ss: Array, lv := 3, br := 0):
 	G.run.skills = ss
 	G.main.goto("battle", {"kind": "battle"})
 	var b = G.main.screen
-	await wait(1.5)
+	await wait(1.0)
+	for i in 30:   # 等到至少三个敌人进场
+		if b.enemies.list.filter(func(e): return not e.dead).size() >= 3:
+			break
+		await wait(0.2)
 	return b
 
 func dummies(b) -> Array:
