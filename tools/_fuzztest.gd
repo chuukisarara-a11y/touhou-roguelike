@@ -6,6 +6,7 @@ var n := 40
 var sd := 1
 var t := 0.0
 var did := 0
+var snap := false
 var r := RandomNumberGenerator.new()
 
 func _ready() -> void:
@@ -15,6 +16,8 @@ func _ready() -> void:
 			n = int(a.trim_prefix("--n="))
 		elif a.begins_with("--seed="):
 			sd = int(a.trim_prefix("--seed="))
+	snap = OS.get_cmdline_user_args().has("--snap")
+	DirAccess.make_dir_recursive_absolute("/tmp/fuzz")
 	_next()
 
 func note(_s: String) -> void:   # 战斗结束时会来报告成绩，这里用不着
@@ -63,13 +66,15 @@ func _next() -> void:
 		G.add_relic(id)
 	if r.randf() < 0.5:
 		Allies.take(_pick(Allies.LIST.keys(), 1)[0])
+	if r.randf() < 0.6:
+		G.run["borrow"] = _pick(Borrow.LIST.keys(), 1)[0]
 	G.run.pos = r.randi_range(0, G.run.map.size() - 2)
 	G.run.bomb = 3.0
 	G.run.hearts = G.run.max_hearts
 	var c := G.chap(chap)
 	var kind: String = ["battle", "elite", "boss"][r.randi_range(0, 2)]
 	var foe: String = "" if kind == "battle" else _pick(c.elites, 1)[0] if kind == "elite" else c.boss
-	print("FUZZ %d %s 章%d%s %s %s | %s | %s | %s | %s" % [sd, ch, chap, G.run.get("way", ""), kind, foe, G.run.weapons.map(func(w): return "%s%d%s%s" % [w.id, w.lv, w.mods, "觉" if w.get("awake", false) else ""]), G.run.skills, G.run.relics, G.run.get("ally", {}).get("id", "")])
+	print("FUZZ %d %s 章%d%s %s %s | %s | %s | %s | %s" % [sd, ch, chap, G.run.get("way", ""), kind, foe, G.run.weapons.map(func(w): return "%s%d%s%s" % [w.id, w.lv, w.mods, "觉" if w.get("awake", false) else ""]), G.run.skills, G.run.relics, G.run.get("ally", {}).get("id", "") + " 借" + G.borrowed()])
 	sd += 1
 	t = 0.0
 	did = 0
@@ -77,6 +82,10 @@ func _next() -> void:
 
 func _process(dt: float) -> void:
 	t += dt
+	if snap:   # 放符卡后不久拍一张：--snap（要有画面）→ /tmp/fuzz/种子.png
+		RenderingServer.render_loop_enabled = t > 3.45 and t < 3.65
+		if t >= 3.6 and t - dt < 3.6:
+			get_viewport().get_texture().get_image().save_png("/tmp/fuzz/%d.png" % (sd - 1))
 	var b = G.main.screen
 	if G.main.screen_name != "battle" or b == null or not ("_dmg" in b):   # 打完了、打输了，都换下一局
 		if t > 1.0:

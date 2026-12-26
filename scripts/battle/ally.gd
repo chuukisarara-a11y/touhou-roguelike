@@ -417,7 +417,7 @@ func _draw() -> void:
 		draw_arc(battle.player.position, 15.0 + sin(t * 18.0) * 1.5, 0, TAU, 26, Color(1.0, 0.55, 0.25, minf(0.6, torch)), 1.5)
 	if say_t > 0.0:
 		var w := G.font10.get_string_size(say, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
-		var p := Vector2(clampf(pos.x - w / 2.0, 4.0, G.FIELD_W - 4.0 - w), pos.y + 24.0).round()
+		var p := Vector2(clampf(pos.x - w / 2.0, 4.0, G.FIELD_W - 4.0 - w), pos.y - 20.0).round()
 		var al := minf(1.0, say_t * 2.0)
 		draw_rect(Rect2(p + Vector2(-3, -10), Vector2(w + 6, 13)), Color(0.05, 0.04, 0.12, 0.7 * al))
 		draw_string(G.font10, p, say, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(d.col, al))
