@@ -148,7 +148,7 @@ func _late(f: Font) -> void:
 		var sw: float = 60.0 * battle.slow_budget / battle.slow_max()
 		draw_rect(Rect2(G.FIELD_W / 2 - 30, battle.field_h - 10, 60, 2), Color(0, 0, 0, 0.5))
 		draw_rect(Rect2(G.FIELD_W / 2 - 30, battle.field_h - 10, sw, 2), Color(0.6, 0.9, 1.0))
-	if battle.defeat_line != "" and battle.state == "won":
+	if battle.defeat_line != "" and (battle.state == "won" or battle.mid_say > 0.0):
 		var by2: float = battle.field_h - 96.0
 		draw_rect(Rect2(4, by2, G.FIELD_W - 8, 44), Color(0.07, 0.05, 0.16, 0.9))
 		draw_rect(Rect2(4, by2, G.FIELD_W - 8, 1), Color(0.62, 0.55, 0.85))

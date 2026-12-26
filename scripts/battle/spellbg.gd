@@ -10,6 +10,8 @@ const THEME := {
 	"keine": Color(0.45, 0.9, 0.6), "mystia": Color(0.95, 0.6, 0.7), "chen": Color(1.0, 0.5, 0.35), "youmu": Color(0.55, 0.9, 0.75), "yuyuko": Color(1.0, 0.6, 0.85),
 	"sumireko": Color(0.8, 0.5, 1.0), "sanae": Color(0.45, 0.95, 0.65), "letty": Color(0.65, 0.8, 1.0), "wriggle": Color(0.6, 1.0, 0.4), "hina": Color(0.6, 0.85, 0.5), "medicine": Color(0.75, 0.45, 0.9), "kagerou": Color(1.0, 0.45, 0.4), "seiran": Color(0.45, 0.65, 1.0), "iku": Color(0.7, 0.6, 1.0), "koishi": Color(0.45, 0.9, 0.65), "wakasagi": Color(0.35, 0.75, 1.0), "narumi": Color(0.85, 0.65, 0.45), "yuuka": Color(1.0, 0.7, 0.3), "sekibanki": Color(1.0, 0.3, 0.3), "yoshika": Color(0.65, 0.5, 1.0), "eiki": Color(0.45, 0.6, 1.0), "satori": Color(1.0, 0.45, 0.75), "suwako": Color(0.55, 0.9, 0.45), "kogasa": Color(0.45, 0.75, 1.0), "komachi": Color(1.0, 0.45, 0.4), "aya": Color(1.0, 0.65, 0.35), "nitori": Color(0.4, 0.8, 1.0),
 	"doremy": Color(0.6, 0.5, 1.0), "ringo": Color(1.0, 0.8, 0.45), "clownpiece": Color(1.0, 0.45, 0.5), "yorihime": Color(0.8, 0.7, 1.0), "sagume": Color(0.8, 0.75, 0.95), "junko": Color(1.0, 0.45, 0.75), "hecatia": Color(1.0, 0.45, 0.5),
+	"lily": Color(1.0, 0.65, 0.8), "shizuha": Color(1.0, 0.5, 0.3), "minoriko": Color(1.0, 0.75, 0.3), "kyouko": Color(0.45, 0.95, 0.75), "yamame": Color(0.85, 0.6, 0.4), "parsee": Color(0.4, 0.95, 0.4),
+	"kokoro": Color(1.0, 0.6, 0.85), "seiga": Color(0.45, 0.7, 1.0), "raiko": Color(1.0, 0.4, 0.45), "tenshi": Color(1.0, 0.45, 0.35),
 	"ran": Color(1.0, 0.8, 0.35), "suika": Color(1.0, 0.55, 0.35), "yukari": Color(0.7, 0.35, 0.95), "okina": Color(1.0, 0.75, 0.3),
 }
 var battle

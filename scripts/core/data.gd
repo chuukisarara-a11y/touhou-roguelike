@@ -852,6 +852,36 @@ const BOSSES := {
 		{"name": "月「月狂冲击」", "hp": 1500.0, "pat": "hec6", "ease": 0.9, "tex": "c_hecatia_m"},
 		{"name": "「三位一体论狂想曲」", "hp": 1500.0, "pat": "hec7"},
 		{"name": "「最初与最后的无名弹幕」", "hp": 2100.0, "pat": "hec8", "time": 60.0}]},
+	# —— 道中乱入（mids.gd）：每次只放一张
+	"lily": {"name": "莉莉霍瓦特", "tex": "c_lily", "r": 9.0, "coins": 20, "mid": true, "phases": [
+		{"name": "春符「惊喜之春」", "hp": 620.0, "pat": "lily1", "ease": 1.10, "time": 30.0}]},
+	"shizuha": {"name": "秋静叶", "tex": "c_shizuha", "r": 9.0, "coins": 20, "mid": true, "phases": [
+		{"name": "叶符「纷乱的落叶」", "hp": 620.0, "pat": "shi1", "ease": 1.15, "time": 30.0},
+		{"name": "枯道「遗失的叶堆」", "hp": 620.0, "pat": "shi2", "ease": 1.10, "time": 30.0, "alt": 0}]},
+	"minoriko": {"name": "秋穰子", "tex": "c_minoriko", "r": 9.0, "coins": 20, "mid": true, "phases": [
+		{"name": "秋符「无常秋日与少女的心」", "hp": 620.0, "pat": "min1", "ease": 1.35, "time": 30.0},
+		{"name": "丰收「谷物神的允诺」", "hp": 620.0, "pat": "min2", "ease": 0.62, "time": 30.0, "alt": 0}]},
+	"kyouko": {"name": "幽谷响子", "tex": "c_kyouko", "r": 9.0, "coins": 20, "mid": true, "phases": [
+		{"name": "响符「山谷回音」", "hp": 620.0, "pat": "kyo1", "ease": 0.90, "time": 30.0},
+		{"name": "大声「激动呀呼」", "hp": 620.0, "pat": "kyo2", "ease": 0.72, "time": 30.0, "alt": 0}]},
+	"yamame": {"name": "黑谷山女", "tex": "c_yamame", "r": 9.0, "coins": 20, "mid": true, "phases": [
+		{"name": "罠符「捕捉之网」", "hp": 620.0, "pat": "yam1", "ease": 1.0, "time": 30.0},
+		{"name": "瘴气「原因不明的热病」", "hp": 620.0, "pat": "yam2", "ease": 1.0, "time": 30.0, "alt": 0}]},
+	"parsee": {"name": "水桥帕露西", "tex": "c_parsee", "r": 9.0, "coins": 20, "mid": true, "phases": [
+		{"name": "妒符「绿眼怪兽」", "hp": 620.0, "pat": "par1", "ease": 1.50, "time": 30.0},
+		{"name": "开花爷爷「小白的灰烬」", "hp": 620.0, "pat": "par2", "ease": 1.20, "time": 30.0, "alt": 0}]},
+	"kokoro": {"name": "秦心", "tex": "c_kokoro", "r": 9.0, "coins": 20, "mid": true, "phases": [
+		{"name": "忧面「杞人忧地」", "hp": 620.0, "pat": "kok1", "ease": 1.0, "time": 30.0},
+		{"name": "凭依「喜怒哀乐附体」", "hp": 620.0, "pat": "kok2", "ease": 1.0, "time": 30.0, "alt": 0}]},
+	"seiga": {"name": "霍青娥", "tex": "c_seiga", "r": 9.0, "coins": 20, "mid": true, "phases": [
+		{"name": "邪符「养小鬼」", "hp": 620.0, "pat": "sei1", "ease": 1.0, "time": 30.0},
+		{"name": "道符「道胎动」", "hp": 620.0, "pat": "sei2", "ease": 1.0, "time": 30.0, "alt": 0}]},
+	"raiko": {"name": "堀川雷鼓", "tex": "c_raiko", "r": 9.0, "coins": 20, "mid": true, "phases": [
+		{"name": "一鼓「暴乱宫太鼓」", "hp": 620.0, "pat": "rai1", "ease": 0.92, "time": 30.0},
+		{"name": "五鼓「雷电拨浪鼓」", "hp": 620.0, "pat": "rai2", "ease": 0.92, "time": 30.0, "alt": 0}]},
+	"tenshi": {"name": "比那名居天子", "tex": "c_tenshi", "r": 9.0, "coins": 20, "mid": true, "phases": [
+		{"name": "要石「天地开辟之挤压」", "hp": 620.0, "pat": "ten1", "ease": 0.90, "time": 30.0},
+		{"name": "「全人类的绯想天」", "hp": 620.0, "pat": "ten2", "ease": 1.40, "time": 30.0, "alt": 0}]},
 }
 
 ## mobs: 波次生成用的四种角色 [排成一排的, 火力点, 大型, 成串冲下来的]；mobs2、mobs3: 另外的组，每场战斗随机用其中一组
@@ -1000,6 +1030,8 @@ const ACH := {
 	"mob30": ["路上认识的家伙", "图鉴里认识 30 种小怪"],
 	"moball": ["百鬼夜行绘卷", "图鉴里认识全部小怪"],
 	"loot10": ["幻想乡失物招领处", "图鉴里集齐 10 件战利品"],
+	"mid1": ["不速之客", "赶走一位道中乱入的人"],
+	"midall": ["来者皆是客", "赶走过全部十位道中乱入的人"],
 	"reso2": ["一门心思", "同一个系列凑齐 5 张符札，达成强共鸣"],
 	"allmax": ["炉火纯青", "同时拥有 4 张 Lv3 的攻符"],
 	"shards3": ["缝隙的钥匙", "一局内集齐 3 片境界碎片"],

@@ -32,6 +32,8 @@ func _ready() -> void:
 
 ## 这个 Boss 最早在第几章出现（按各条路线）
 func _chapter(id: String) -> Array:
+	if Db.BOSSES[id].has("mid"):
+		return [Mids.chapter(id)[0], "elite"]
 	for c in Db.CHAPTERS:
 		for ch in Db.CHARS:
 			for r in G.routes(c, ch):

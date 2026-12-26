@@ -51,6 +51,8 @@ var afterglow_t := 0.0
 var counter_cd := 0.0
 var phase_clean := true
 var defeat_line := ""
+var mid := ""        # 道中乱入的人（没有就是空的）
+var mid_say := 0.0   # 乱入时的台词还显示多久
 var weather: WeatherLayer
 var aurora := false     # 天气是极光（每 9 秒换一种）
 var bomb_b: BombB        # 第二套装备的符卡
@@ -202,6 +204,10 @@ func _ready() -> void:
 		if G.is_extra():   # Extra 关：Boss 的符卡多，每张短一些
 			hp_mult *= EX_HP[G.run.rush.i]
 	waves = [[{"t": 0.0, "boss": boss_override}]] if boss_override != "" else Waves.build(G.run.chapter, G.run.floor, kind)
+	if kind == "battle" and boss_override == "":
+		mid = Mids.roll()
+		if mid != "":
+			waves.append([{"t": 0.6, "boss": mid}])
 	set_meta("hp_mult", hp_mult * G.tune("hp"))
 	if G.weather != "":
 		banner = "天气「%s」" % Db.WEATHER[G.weather][0]
@@ -349,6 +355,7 @@ func _process(real_dt: float) -> void:
 	items.tick(dt, self)
 	fx.tick(dt)
 	banner_t -= real_dt
+	mid_say -= real_dt
 	if shake > 0.0:
 		shake -= real_dt
 		position = Vector2(randf_range(-2, 2), randf_range(-2, 2)) if (shake > 0.0 and G.meta.settings.shake) else Vector2.ZERO
@@ -495,6 +502,7 @@ func _tick_timestop(real_dt: float) -> void:
 	bullets.queue_redraw()
 	fx.tick(real_dt * 0.3)
 	banner_t -= real_dt
+	mid_say -= real_dt
 	hud.tick()
 
 func _tick_tips() -> void:
@@ -516,6 +524,16 @@ func _tick_waves(dt: float) -> void:
 		var s: Dictionary = pending.pop_front()
 		if s.has("boss"):
 			boss = enemies.spawn_boss(s.boss, 1.0, trial.boss_def()) if trial != null else enemies.spawn_boss(s.boss, hp_mult * (G.BOSS_HP_CH[clampi(G.run.chapter - 1, 0, 3)] if kind == "boss" else G.ELITE_HP[clampi(G.run.chapter - 1, 0, 3)]))
+			if mid != "":
+				boss.hp_mult *= Mids.HP
+				boss.ease_ch = G.ease_ch("elite")
+				boss.load_phase()
+				boss.pause = 2.4
+				mid_say = 3.0
+				defeat_line = Mids.say(mid, "in")
+				banner = "道中乱入！"
+				banner_t = 1.8
+				_clear_to_points()
 			if not G.practice.is_empty() and trial == null:
 				boss.phases = [Db.BOSSES[s.boss].phases[G.practice.phase]]
 				boss.load_phase()
@@ -957,6 +975,15 @@ func on_spell_timeout(e) -> void:
 		banner = "时间到"
 		return
 	phase_clean = false
+	if mid != "":   # 乱入的人：时间到就自己走，不算打倒
+		_spell_result(e.phases[e.phase_i])
+		_rec_phase(e.phases[e.phase_i].name)
+		defeat_line = Mids.say(mid, "bye")
+		e.dead = true
+		fx.burst(e.pos, Color(0.8, 0.8, 1.0), 20, 40.0)
+		_win()
+		banner = "时间到"
+		return
 	banner = "时间到"
 	banner_t = 1.2
 	e.hp = 0.001
@@ -1127,6 +1154,17 @@ func on_enemy_killed(e) -> void:
 				G.ach(aid)
 			if hits == 0:
 				G.ach("nohit_boss")
+		if mid != "":
+			defeat_line = Mids.say(mid, "win")
+			var mb: int = Mids.COINS * G.run.chapter
+			G.run.money += mb
+			earned += mb
+			G.main.toast("赶走了%s　+%d 钱" % [e.def.name, mb])
+			if not G.bot:
+				G.ach("mid1")
+				G.meta.get_or_add("mids", {})[mid] = true
+				if G.meta.mids.size() >= Mids.LINES.size():
+					G.ach("midall")
 		if Db.DEFEAT.has(e.kind):
 			defeat_line = "%s：「%s」" % [e.def.name, Db.DEFEAT_BY.get(G.run.char, {}).get(e.kind, Db.DEFEAT_ANY.get(e.kind, Db.DEFEAT[e.kind]) if G.run.has("rush") else Db.DEFEAT[e.kind])]
 		_clear_to_points()

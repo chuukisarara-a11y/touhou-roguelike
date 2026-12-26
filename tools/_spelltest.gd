@@ -39,6 +39,8 @@ func _next() -> void:
 			if r[1].boss == cur[0] or r[1].get("boss2", "") == cur[0] or r[1].elites.has(cur[0]):
 				ch = c
 				way = r[0]
+	if Db.BOSSES[cur[0]].has("mid"):
+		ch = Mids.chapter(cur[0])[0]
 	G.new_run("reimu")
 	G.run["way"] = way
 	for i in range(1, ch):

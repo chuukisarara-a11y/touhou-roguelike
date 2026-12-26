@@ -131,7 +131,7 @@ func _ready() -> void:
 	cl.add_child(_fade)
 	_cl = cl
 	goto("title")
-	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest", "_perftest", "_logictest", "_dailytest", "_rewardtest", "_wxtest", "_talktest", "_playshots", "_rushtest", "_devshot", "_questtest", "_spellbench", "_tiptest", "_film", "_trialtest", "_intertest", "_ruletest", "_allytest", "_phototest", "_waytest"]:   # 开发用的自动测试脚本
+	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest", "_perftest", "_logictest", "_dailytest", "_rewardtest", "_wxtest", "_talktest", "_playshots", "_rushtest", "_devshot", "_questtest", "_spellbench", "_tiptest", "_film", "_trialtest", "_intertest", "_ruletest", "_allytest", "_midtest", "_phototest", "_waytest"]:   # 开发用的自动测试脚本
 		if OS.get_cmdline_user_args().has("--" + tn.trim_prefix("_")):
 			G.meta.tips["all"] = true   # 自动测试不弹教学提示
 			add_child(load("res://tools/%s.gd" % tn).new())
@@ -240,6 +240,9 @@ func start_practice(boss_id: String, phase: int, who: String) -> void:
 				if ch == 0 and (r[1].boss == boss_id or r[1].get("boss2", "") == boss_id or r[1].elites.has(boss_id)):
 					ch = c
 					way = r[0]
+	if Db.BOSSES[boss_id].has("mid"):
+		ch = Mids.chapter(boss_id)[0]
+		way = Mids.chapter(boss_id)[1]
 	ch = maxi(3 if boss_id.ends_with("_ex") else 1, ch)
 	G.practice = {"boss": boss_id, "phase": phase, "char": who}
 	G.new_run(who)
@@ -253,7 +256,7 @@ func start_practice(boss_id: String, phase: int, who: String) -> void:
 			G.run.weapons.append({"id": id, "lv": mini(3, ch + (1 if id == ids[0] else 0)), "cd": 0.0})
 	G.run.power = ch - 1
 	G.run.floor = 8
-	var is_boss: bool = Db.BOSSES[boss_id].phases[0].name != ""
+	var is_boss: bool = Db.BOSSES[boss_id].phases[0].name != "" and not Db.BOSSES[boss_id].has("mid")
 	goto("battle", {"kind": "boss" if is_boss else "elite", "boss": boss_id})
 
 ## 试炼场：单独玩一种弹幕试炼，不影响正在进行的那一局
@@ -297,6 +300,10 @@ func dev_start_chapter(n: int, way := "") -> void:
 func dev_fight(boss_id: String) -> void:
 	var ch := 1
 	var way := ""
+	if Db.BOSSES[boss_id].has("mid"):   # 道中乱入的人没有对话，直接打
+		G.new_run(G.meta.get("dev_char", "reimu"))
+		start_practice(boss_id, 0, G.run.char)
+		return
 	for who in [G.meta.get("dev_char", "reimu")] + Db.CHARS.keys():   # 当前角色的路线上没有这个 Boss，就换成有的角色
 		var found := false
 		for c in Db.CHAPTERS:
