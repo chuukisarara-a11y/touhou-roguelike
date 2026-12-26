@@ -89,12 +89,12 @@ static func shard_hint(ch: int) -> String:
 	match ch:
 		1: return "无伤打赢一场精英"
 		2: return "打赢两场精英（%d/2）" % mini(G.run.get("elites_ch", 0), 2)
-		3: return "竹林里的纸人在出题"
+		3: return "月海边的纸人在出题" if G.run.get("way", "") == "moon" else "竹林里的纸人在出题"
 	return ""
 
 func _shard_info() -> void:
 	var lines := ["前三章各藏着一片「境界碎片」，一局里集齐 3 片，打完第三章后会进入第四章。", ""]
-	var conds := ["第一章：被弹 0 次打赢一场精英战（失败了可以等下一场精英）", "第二章：在这一章里打赢 2 场精英（地图上必定有一条经过两个精英的路线）", "第三章：竹林事件里，纸人会问一个关于紫的问题，答对就能拿到"]
+	var conds := ["第一章：被弹 0 次打赢一场精英战（失败了可以等下一场精英）", "第二章：在这一章里打赢 2 场精英（地图上必定有一条经过两个精英的路线）", "第三章：第一个事件里，纸人会问一个关于紫的问题，答对就能拿到"]
 	for i in 3:
 		lines.append(("★ " if G.run.sh[i] else "☆ ") + conds[i])
 	if G.run.chapter > 3:

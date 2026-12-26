@@ -33,10 +33,14 @@ func _next() -> void:
 		return
 	cur = queue.pop_front()
 	var ch := 1
+	var way := ""
 	for c in Db.CHAPTERS:
-		if Db.CHAPTERS[c].boss == cur[0] or Db.CHAPTERS[c].get("boss2", "") == cur[0] or Db.CHAPTERS[c].elites.has(cur[0]):
-			ch = c
+		for r in G.routes(c, "reimu"):
+			if r[1].boss == cur[0] or r[1].get("boss2", "") == cur[0] or r[1].elites.has(cur[0]):
+				ch = c
+				way = r[0]
 	G.new_run("reimu")
+	G.run["way"] = way
 	for i in range(1, ch):
 		G.next_chapter()
 	G.run.floor = 8

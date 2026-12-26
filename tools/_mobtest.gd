@@ -30,7 +30,12 @@ func _ready() -> void:
 			b.pending.clear()
 			var i := 0
 			var rt: Dictionary = Db.CHAPTERS[int(p[1])].merged(Db.CHARS[p[0]].route.get(int(p[1]), {}), true)   # 有第三、第二组就看靠后的那组
-			for m in rt.get("mobs3", rt.get("mobs2", rt.mobs)):
+			var pick: Array = rt.get("mobs3", rt.get("mobs2", rt.mobs))
+			if p.size() > 2:   # --set=reimu:3:moon1：月都那条路的第几组
+				rt = G.routes(3, p[0])[1][1]
+				tag += p[2]
+				pick = rt[["mobs", "mobs2", "mobs3"][int(p[2].right(1)) - 1]]
+			for m in pick:
 				for k in 2:
 					b.pending.append(Waves._hover(m, 0.1 * i, 35.0 + (i % 4) * 43.0, 60.0 + (i / 4) * 40.0, 20.0))
 					i += 1

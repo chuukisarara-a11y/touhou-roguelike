@@ -4,7 +4,7 @@ extends Node
 const FIELD_W := 200.0
 const MAX_WEAPONS := 4
 const TEX_SCALE := 2
-const VER := "v0.58"
+const VER := "v0.59"
 # 难度系数（v0.4：整体压力约 +50%）
 const DIFF_SPEED := 1.25    # 敌弹速度
 const DIFF_RATE := 1.3      # 敌人射击频率
@@ -293,12 +293,14 @@ func extra_open() -> bool:
 func rush_pool(c: int, kind: String) -> Array:
 	var out := {}
 	for cid in Db.CHARS:
-		var d: Dictionary = Db.CHAPTERS[c].duplicate()
-		d.merge(Db.CHARS[cid].route.get(c, {}), true)
-		for id in (d.elites if kind == "elite" else ([d.boss, d.boss2] if d.has("boss2") else [d.boss])):
-			if id == "okina" and not meta.ach.has("true_end") and not bot:   # 和正常流程一样，先打赢过紫才会遇到
+		for r in routes(c, cid):
+			if r[0] != "" and not (meta.wins > 0 or meta.dev or bot):   # 月都那条路还没开
 				continue
-			out[id] = {"id": id, "ch": c, "kind": kind, "bg": d.bg}
+			var d: Dictionary = r[1]
+			for id in (d.elites if kind == "elite" else ([d.boss, d.boss2] if d.has("boss2") else [d.boss])):
+				if id == "okina" and not meta.ach.has("true_end") and not bot:   # 和正常流程一样，先打赢过紫才会遇到
+					continue
+				out[id] = {"id": id, "ch": c, "kind": kind, "bg": d.bg}
 	return out.values()
 
 func clock(sec: float) -> String:
@@ -500,6 +502,7 @@ func cdef() -> Dictionary:
 func chap(n: int) -> Dictionary:
 	var d: Dictionary = Db.CHAPTERS[n].duplicate()
 	d.merge(cdef().route.get(n, {}), true)
+	d.merge(Db.WAYS.get(n, {}).get(run.get("way", ""), {}), true)
 	if d.has("boss2") and run.get("alt_boss", false):   # 这一局这一章换成另一个 Boss
 		d["boss"] = d.boss2
 	if run.has("rush"):   # 连战：背景用那个 Boss 自己的地方
@@ -507,6 +510,19 @@ func chap(n: int) -> Dictionary:
 		if run.rush.get("ex", false):
 			d["name"] = "Extra 关"
 	return d
+
+## 某个角色的第 n 章有哪几条路：[[路的 id, 数据], …]，第一条是原来的
+func routes(n: int, who: String) -> Array:
+	var d: Dictionary = Db.CHAPTERS[n].duplicate()
+	d.merge(Db.CHARS[who].route.get(n, {}), true)
+	var out := [["", d]]
+	for w in Db.WAYS.get(n, {}):
+		out.append([w, d.merged(Db.WAYS[n][w], true)])
+	return out
+
+## 第三章的岔路开了没有：打赢过一次第三章（每日异变所有人走同一条路，不开）
+func way_open() -> bool:
+	return not run.has("daily") and (meta.wins > 0 or meta.dev or bot)
 
 ## 这张秘符当前角色能不能用
 func skill_ok(id: String) -> bool:
@@ -541,7 +557,7 @@ func roll_alt() -> void:
 	if not chap(run.chapter).has("boss2"):
 		return
 	var on := rng.randf() < 0.5
-	if (run.char == "mokou" and run.chapter == 3) or (run.chapter == 1 and meta.runs <= 1 and not bot) or (run.chapter == 4 and not meta.ach.has("true_end") and not bot):
+	if (run.char == "mokou" and run.chapter == 3 and run.get("way", "") == "") or (run.chapter == 1 and meta.runs <= 1 and not bot) or (run.chapter == 4 and not meta.ach.has("true_end") and not bot):
 		on = false
 	run.alt_boss = on or OS.get_cmdline_user_args().has("--eirin")
 
@@ -741,6 +757,8 @@ func dmg_mult() -> float:
 		for w in run.weapons:
 			fs[Db.WEAPONS[w.id].get("fam", w.id)] = true
 		m += 0.08 * fs.size()
+	if has("l_lily"):
+		m += maxf(0.0, 0.3 - 0.03 * run.skills.size())
 	if has("l_wing"):
 		m += 0.4
 	if has("peach"):
@@ -803,6 +821,8 @@ func speed_mult() -> float:
 		m *= 1.15
 	if has("l_cape"):
 		m *= 1.1
+	if has("l_egret"):
+		m *= 1.12
 	if has("m_blaze") and combo >= 10:
 		m *= 1.2
 	if mush == 1:

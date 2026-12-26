@@ -1,0 +1,70 @@
+extends Node
+## 开发用：第三章的岔路（--waytest）：两条路都走一遍，检查地图、对手、事件、结局，并截图到 /tmp/way_*.png
+var bad := 0
+
+func ok(c: bool, s: String) -> void:
+	if not c:
+		bad += 1
+		print("WAYTEST 失败 ", s)
+
+func snap(n: String, w := 1.5) -> void:
+	await get_tree().create_timer(w).timeout
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("/tmp/way_%s.png" % n)
+
+func _ready() -> void:
+	await get_tree().create_timer(0.4).timeout
+	G.meta.wins = maxi(1, G.meta.wins)
+	for c in Db.CHARS:
+		for way in ["", "moon"]:
+			G.new_run(c)
+			G.next_chapter()
+			G.run.pos = G.run.map.size() - 1
+			G.main.node_done()
+			ok(G.main.screen_name == "fork", c + " 打完第二章到岔路口")
+			if c == "reimu" and way == "":
+				await snap("fork")
+			G.main.screen._go(way)
+			ok(G.run.chapter == 3 and G.run.way == way, "%s 走上「%s」" % [c, way])
+			var d := G.chap(3)
+			ok(d.bg == ("moon" if way == "moon" else "bamboo"), "背景 " + d.bg)
+			var met := {}
+			for i in 40:
+				G.roll_alt()
+				met[G.chap(3).boss] = true
+			ok(met.has("sagume") == (way == "moon") and met.has("junko") == (way == "moon"), "%s 的 Boss %s" % [way, met])
+			var evs := {}
+			G.run.sh[2] = false
+			for i in 60:
+				G.run.seen_ev = G.run.seen_ev if i < 3 else [Moon.CLUE.title, Db.CLUE_EVENT.title]
+				G.main.goto("event")
+				evs[G.main.screen.ev.title] = true
+			for e in Db.EVENTS:
+				if e.has("way"):
+					ok(way == "moon" or not evs.has(e.title), "竹林里不会有 " + e.title)
+			for t in Moon.BAMBOO:
+				ok(way == "" or not evs.has(t), "月都里不会有 " + t)
+			ok(evs.has(Moon.CLUE.title) == (way == "moon"), "纸人的题 " + way)
+	for t in Moon.BAMBOO:
+		ok(Db.EVENTS.any(func(e): return e.title == t), "事件存在 " + t)
+	for c in Db.CHARS:   # 对话放得下
+		for b in Moon.TALKS[c]:
+			for l in Moon.TALKS[c][b].lines:
+				ok(UI.text_h(l[1], G.FIELD_W - 20.0) <= 62.0, "太长 " + l[1])
+		ok(Moon.TALKS[c].size() == 6, c + " 的对话齐全")
+	G.new_run("remilia")
+	G.next_chapter()
+	G.main.go_next.call_deferred()
+	G.run["way"] = "moon"
+	await get_tree().create_timer(0.2).timeout
+	G.main.goto("map")
+	await snap("map")
+	G.main.goto("event", {"id": "月都的桃林"})
+	await snap("event")
+	for b in ["sagume", "junko", "doremy"]:
+		G.main.goto("talk", {"boss": b, "kind": "elite" if b == "doremy" else "boss"})
+		await snap("talk_" + b)
+	G.main.goto("result", {"win": true})
+	await snap("end", 1.8)
+	print("WAYTEST 完成，失败 %d 条" % bad)
+	get_tree().quit()

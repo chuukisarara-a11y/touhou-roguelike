@@ -1,5 +1,5 @@
 extends "res://scripts/screens/talk.gd"
-## 幕间：两章之间的一小段对话。arg：ch = 要进入的那一章；char 不为空 = 从「幕间回顾」来的，看完回去。
+## 幕间：两章之间的一小段对话。arg：ch = 要进入的那一章（13 = 走月都那条路的第三章）；char 不为空 = 从「幕间回顾」来的，看完回去。
 
 var _char := ""
 var _ch := 2
@@ -30,8 +30,8 @@ func _right_name() -> String:
 	return Db.INTER[_char][_ch].name
 
 func _bg() -> String:   # 还在上一章的地方
-	var cd: Dictionary = Db.CHAPTERS[_ch - 1].duplicate()
-	cd.merge(Db.CHARS[_char].route.get(_ch - 1, {}), true)
+	var cd: Dictionary = Db.CHAPTERS[_ch % 10 - 1].duplicate()
+	cd.merge(Db.CHARS[_char].route.get(_ch % 10 - 1, {}), true)
 	return cd.bg
 
 func _ready() -> void:
@@ -46,4 +46,4 @@ func _finish() -> void:
 		G.main.goto("chars", {"inter": true})
 	else:
 		G.main.goto("map")
-		G.main.chapter_card(_ch)
+		G.main.chapter_card(_ch % 10)

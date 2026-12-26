@@ -22,7 +22,7 @@ func _ready() -> void:
 				if UI.text_h(l[1], G.FIELD_W - 20.0) > 62.0:
 					bad += 1
 					print("INTERTEST 失败 太长 ", l[1])
-			G.run.chapter = ch
+			G.run.chapter = ch % 10
 			G.main.goto("inter", {"ch": ch})
 			await wait(0.8)
 			await snap("%s%d" % [c, ch])

@@ -12,6 +12,7 @@ const SCREENS := {
 	"trial": "res://scripts/screens/trial.gd",
 	"ally": "res://scripts/screens/ally.gd",
 	"inter": "res://scripts/screens/inter.gd",
+	"fork": "res://scripts/screens/fork.gd",
 	"rest": "res://scripts/screens/rest.gd",
 	"rush": "res://scripts/screens/rush.gd",
 	"rules": "res://scripts/screens/rules.gd",
@@ -130,7 +131,7 @@ func _ready() -> void:
 	cl.add_child(_fade)
 	_cl = cl
 	goto("title")
-	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest", "_perftest", "_logictest", "_dailytest", "_rewardtest", "_wxtest", "_talktest", "_playshots", "_rushtest", "_devshot", "_questtest", "_spellbench", "_tiptest", "_film", "_trialtest", "_intertest", "_ruletest", "_allytest", "_phototest"]:   # 开发用的自动测试脚本
+	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest", "_perftest", "_logictest", "_dailytest", "_rewardtest", "_wxtest", "_talktest", "_playshots", "_rushtest", "_devshot", "_questtest", "_spellbench", "_tiptest", "_film", "_trialtest", "_intertest", "_ruletest", "_allytest", "_phototest", "_waytest"]:   # 开发用的自动测试脚本
 		if OS.get_cmdline_user_args().has("--" + tn.trim_prefix("_")):
 			G.meta.tips["all"] = true   # 自动测试不弹教学提示
 			add_child(load("res://tools/%s.gd" % tn).new())
@@ -150,7 +151,7 @@ func goto(name: String, arg := {}) -> void:
 		if not arg.has("rs"):
 			arg["rs"] = G.rng.randi()
 		G.rng.seed = arg.rs
-	if name in ["map", "battle", "reward", "shop", "event", "rest", "chest", "trial", "ally", "talk", "inter", "rush"]:
+	if name in ["map", "battle", "reward", "shop", "event", "rest", "chest", "trial", "ally", "talk", "inter", "rush", "fork"]:
 		G.save_run(name, arg)
 	elif name == "result":
 		G.clear_run()
@@ -232,15 +233,17 @@ func start_daily() -> void:
 ## 符卡练习：临时开一局，只打一张符卡。不影响正在进行的那一局。
 func start_practice(boss_id: String, phase: int, who: String) -> void:
 	var ch := 0
+	var way := ""
 	for cid in [who] + Db.CHARS.keys():   # 这个 Boss 出现在第几章：先看所选角色的路线，再看别人的
 		for c in Db.CHAPTERS:
-			var cd: Dictionary = Db.CHAPTERS[c].duplicate()
-			cd.merge(Db.CHARS[cid].route.get(c, {}), true)
-			if ch == 0 and (cd.boss == boss_id or cd.get("boss2", "") == boss_id or cd.elites.has(boss_id)):
-				ch = c
+			for r in G.routes(c, cid):
+				if ch == 0 and (r[1].boss == boss_id or r[1].get("boss2", "") == boss_id or r[1].elites.has(boss_id)):
+					ch = c
+					way = r[0]
 	ch = maxi(3 if boss_id.ends_with("_ex") else 1, ch)
 	G.practice = {"boss": boss_id, "phase": phase, "char": who}
 	G.new_run(who)
+	G.run["way"] = way
 	for i in range(1, ch):
 		G.next_chapter()
 	var ids := [Db.CHARS[who].start, "amulet", "star", "needle"]   # 按章节给一套中等构筑
@@ -265,6 +268,7 @@ func start_photo(page: int, idx: int) -> void:
 	G.practice = {"photo": [page, idx], "char": "reimu"}
 	G.new_run("reimu")
 	G.run.chapter = Photos.PAGES[page].ch
+	G.run["way"] = Photos.PAGES[page].get("way", "")
 	goto("battle", {"kind": "trial", "photo": [page, idx]})
 
 func continue_run() -> void:
@@ -274,8 +278,9 @@ func continue_run() -> void:
 		goto("title")
 
 ## 开发者：从第 n 章开头开始，并给一套像样的构筑
-func dev_start_chapter(n: int) -> void:
+func dev_start_chapter(n: int, way := "") -> void:
 	G.new_run(G.meta.get("dev_char", "reimu"))
+	G.run["way"] = way
 	var ids := ["amulet", "needle", "laser", "yinyang"]
 	if not ids.has(G.cdef().start):
 		ids[0] = G.cdef().start
@@ -290,22 +295,21 @@ func dev_start_chapter(n: int) -> void:
 
 ## 开发者：直接打某个 Boss / 精英
 func dev_fight(boss_id: String) -> void:
+	var ch := 1
+	var way := ""
 	for who in [G.meta.get("dev_char", "reimu")] + Db.CHARS.keys():   # 当前角色的路线上没有这个 Boss，就换成有的角色
 		var found := false
 		for c in Db.CHAPTERS:
-			var cd: Dictionary = Db.CHAPTERS[c].duplicate()
-			cd.merge(Db.CHARS[who].route.get(c, {}), true)
-			if cd.boss == boss_id or cd.get("boss2", "") == boss_id or cd.elites.has(boss_id):
-				found = true
+			for r in G.routes(c, who):
+				if not found and (r[1].boss == boss_id or r[1].get("boss2", "") == boss_id or r[1].elites.has(boss_id)):
+					found = true
+					ch = c
+					way = r[0]
 		if found:
 			G.meta["dev_char"] = who
 			G.run["char"] = who
 			break
-	var ch := 1
-	for c in Db.CHAPTERS:
-		if G.chap(c).boss == boss_id or G.chap(c).get("boss2", "") == boss_id or G.chap(c).elites.has(boss_id):
-			ch = c
-	dev_start_chapter(ch)
+	dev_start_chapter(ch, way)
 	G.run["alt_boss"] = G.chap(ch).get("boss2", "") == boss_id
 	G.run.floor = 8
 	G.run.pos = G.run.map.size() - 1
@@ -415,17 +419,24 @@ func node_done() -> void:
 		Quest.add("nodes", 1)
 	if node.type == "boss":
 		var ch: int = G.run.chapter
-		if ch < 3 or (ch == 3 and G.run.shards >= 3):
-			G.next_chapter()
-			if load(SCREENS.inter).fresh(G.run.chapter):
-				goto("inter", {"ch": G.run.chapter})
-				return
-			goto("map")
-			chapter_card(G.run.chapter)
+		if ch == 2 and G.way_open():   # 第三章有两条路
+			goto("fork")
+		elif ch < 3 or (ch == 3 and G.run.shards >= 3):
+			go_next()
 		else:
 			goto("result", {"win": true, "true_end": ch == 4})
 	else:
 		goto("map")
+
+## 进入下一章：有没看过的幕间就先放幕间
+func go_next() -> void:
+	G.next_chapter()
+	var key: int = 13 if G.run.chapter == 3 and G.run.get("way", "") == "moon" else G.run.chapter
+	if load(SCREENS.inter).fresh(key):
+		goto("inter", {"ch": key})
+		return
+	goto("map")
+	chapter_card(G.run.chapter)
 
 func game_over() -> void:
 	goto("result", {"win": false})

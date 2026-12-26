@@ -1027,6 +1027,38 @@ Bbbbbbbbbbbbbd
 .dddddddddddd.""")
 P["l_box"][0]["D"] = (40, 50, 116)
 
+P["l_egret"] = ({"w": (255, 255, 255), "s": (206, 212, 234), "d": (150, 158, 190), "p": (150, 100, 190)}, """
+..........www.
+........wwwws.
+......wwwwwss.
+.....wwwswwsd.
+....wwwswwwsd.
+...wwwswwwssd.
+...wwswwwwsd..
+..wwswwwwssd..
+..wswwwwssd...
+.wwswwsssd....
+.wswsssdd.....
+.wpdddd.......
+.p............
+p.............""")
+P["l_lily"] = ({"w": (255, 255, 255), "p": (250, 190, 220), "r": (226, 80, 130), "y": (255, 216, 100), "g": (90, 170, 110), "G": (60, 120, 90)}, """
+.w....ww....w.
+.ww..wppw..ww.
+.wpw.wppw.wpw.
+.wppwwppwwppw.
+..wppwppwppw..
+..wrppyyppRw..
+...wrpyyprw...
+wwwwrryyrrwwww
+.wpprrrrrrppw.
+..wwwwrrwwww..
+......gg......
+..gg..gg......
+...gggGg......
+......Gg......""")
+P["l_lily"][0]["R"] = (226, 80, 130)
+
 
 def icon(k):
     pal, s = P[k]

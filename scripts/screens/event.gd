@@ -25,17 +25,20 @@ func _pick() -> Dictionary:
 		if _id != "" and e.title == _id:
 			return e
 	# 第三章：还没拿到碎片时，第一个事件必定是纸人的出题
-	if _id == "clue" or (run.chapter == 3 and not run.sh[2] and not run.seen_ev.has("竹林里的纸人")):
-		run.seen_ev.append("竹林里的纸人")
-		return Db.CLUE_EVENT
-	var skip: Array = Db.EVENT_SKIP.get(run.char, [])
-	var pool := Db.EVENTS.filter(func(e): return (not e.has("ch") or e.ch.has(run.chapter)) and not run.seen_ev.has(e.title) and not skip.has(e.title))
+	var moon: bool = run.chapter == 3 and run.get("way", "") == "moon"
+	var clue: Dictionary = Moon.CLUE if moon else Db.CLUE_EVENT
+	if _id == "clue" or (run.chapter == 3 and not run.sh[2] and not run.seen_ev.has(clue.title)):
+		run.seen_ev.append(clue.title)
+		return clue
+	var skip: Array = Db.EVENT_SKIP.get(run.char, []) + (Moon.BAMBOO if moon else [])
+	var here := func(e): return (not e.has("ch") or e.ch.has(run.chapter)) and (not e.has("way") or (moon and e.way == "moon"))
+	var pool := Db.EVENTS.filter(func(e): return here.call(e) and not run.seen_ev.has(e.title) and not skip.has(e.title))
 	pool = pool.filter(func(e): return e.get("who", run.char) == run.char)
 	var own: Array = pool.filter(func(e): return e.has("who"))
 	if not own.is_empty() and G.rng.randf() < 0.5:   # 有专属事件时，一半概率遇到
 		pool = own
 	if pool.is_empty():
-		pool = Db.EVENTS.filter(func(e): return (not e.has("ch") or e.ch.has(run.chapter)) and not e.has("who"))
+		pool = Db.EVENTS.filter(func(e): return here.call(e) and not e.has("who") and not skip.has(e.title))
 	var e: Dictionary = pool[G.rng.randi_range(0, pool.size() - 1)]
 	run.seen_ev.append(e.title)
 	return e

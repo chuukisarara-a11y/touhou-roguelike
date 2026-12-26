@@ -1,6 +1,8 @@
 class_name Dev
 ## 开发者菜单：跳章、直接打 Boss、无敌、素材一览、局内作弊。
 
+const SHORT := {"tewi": "帝", "kagerou": "影狼", "doremy": "哆来", "yorihime": "依姬", "clownpiece": "皮丝", "ran": "蓝", "suika": "萃香", "koishi": "恋", "iku": "衣玖"}   # 一排四个人时的短名
+
 static func open(parent: Node) -> void:
 	var ov := UI.Overlay.new("开发者菜单", 350.0)
 	parent.add_child(ov)
@@ -55,10 +57,9 @@ static func _pick_boss(parent: Node) -> void:
 static func _pick_route_boss(parent: Node, who: String) -> void:
 	var rows := []
 	for c in Db.CHAPTERS:
-		var cd: Dictionary = Db.CHAPTERS[c].duplicate()
-		cd.merge(Db.CHARS[who].route.get(c, {}), true)
-		rows.append([cd.name, cd.elites, [cd.boss] + ([cd.boss2] if cd.has("boss2") else [])])
-	var ov := UI.Overlay.new(Db.CHARS[who].name + "的路线", 60.0 + rows.size() * 62.0)
+		for r in G.routes(c, who):
+			rows.append([r[1].name, r[1].elites, [r[1].boss] + ([r[1].boss2] if r[1].has("boss2") else [])])
+	var ov := UI.Overlay.new(Db.CHARS[who].name + "的路线", 60.0 + rows.size() * 58.0)
 	parent.add_child(ov)
 	var row := Control.new()
 	row.position = Vector2(0, ov.y)
@@ -73,13 +74,15 @@ static func _pick_route_boss(parent: Node, who: String) -> void:
 			for i in n:
 				var bid: String = ids[i]
 				var nm: String = Db.BOSSES[bid].name
+				if n >= 4 and SHORT.has(bid):
+					nm = SHORT[bid]
 				if nm.length() > 4:   # 按钮窄，只写名
 					nm = nm.right(nm.length() - 3)
 				UI.button(row, nm, y + 16 + k * 22, func():
 					ov.close()
 					G.meta["dev_char"] = who
 					G.main.dev_fight(bid), 20.0, false, {}, 8.0 + i * (w + 4.0), w)
-		y += 62.0
+		y += 58.0
 	ov.y += y
 	ov.add_button("返回", func(): ov.close())
 

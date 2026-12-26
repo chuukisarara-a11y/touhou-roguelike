@@ -1277,7 +1277,7 @@ func _apply_hit(after_window := false) -> void:
 	fx.burst(player.position, Color(1, 0.3, 0.4), 24, 36.0)
 	shake = 0.3
 	G.buzz(70)
-	player.invuln = 2.0 + (1.0 if G.has("camo") else 0.0)
+	player.invuln = 2.0 + (1.0 if G.has("camo") else 0.0) + (1.0 if G.has("l_egret") else 0.0)
 	if G.has("overload"):
 		G.run.bomb = 0.0
 	if G.has("lantern"):

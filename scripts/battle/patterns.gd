@@ -441,6 +441,70 @@ static func enemy_attack(e, b) -> void:
 		"unroll":   # 卷轴：从中间往两边摊开的一行字
 			for i in 7:
 				Spells.hold(b.bullets.add(e.pos + Vector2((i - 3) * 6.0, 4.0), Vector2((i - 3) * 9.0, 56.0), 6, 3), absi(i - 3) * 0.12)
+		# 月都的三组
+		"volley":   # 玉兔：三发一组，打两轮
+			for k in 6:
+				var vl = b.bullets.add(e.pos + Vector2(0, 4), (b.player.position - e.pos).normalized().rotated(0.16 if k >= 3 else -0.16) * 84.0, 2, 1 if k >= 3 else 0)
+				Spells.hold(vl, 0.1 + (k % 3) * 0.09 + (0.35 if k >= 3 else 0.0))
+		"stone":   # 桃子：果肉往下掉，桃核往两边弹
+			b.bullets.add(e.pos, (b.player.position - e.pos).normalized() * 56.0, 1, 3)
+			for s20 in [-1.0, 1.0]:
+				for i in 3:
+					var pc = b.bullets.add(e.pos, Vector2(s20 * (30.0 + i * 16.0), -34.0), 0, 0)
+					pc.acc = Vector2(0, 60.0)
+					pc.maxs = 74.0
+		"tracks":   # 月面车：两道平行的车辙，中间能走人
+			var td: Vector2 = (b.player.position - e.pos).normalized()
+			for i in 7:
+				for s21 in [-1.0, 1.0]:
+					var tk = b.bullets.add(e.pos + td.orthogonal() * s21 * 15.0, td * 74.0, 6, 5)
+					Spells.hold(tk, i * 0.13)
+			ring(b, e.pos, 10, 46.0, e.t, 0, 6)
+		"facet":   # 月长石：一个四角形
+			for i in 4:
+				b.bullets.add(e.pos, Vector2.from_angle((b.player.position - e.pos).angle() + PI / 2.0 * i) * 66.0, 4, 6)
+				b.bullets.add(e.pos, Vector2.from_angle((b.player.position - e.pos).angle() + PI / 2.0 * i + PI / 4.0) * 47.0, 0, 5)
+		"fleece":   # 绵羊：跳一下，羊毛掉一地
+			for i in 6:
+				var fl2 = b.bullets.add(e.pos, Vector2((i - 2.5) * 17.0, -30.0 - (6.0 if i % 2 else 0.0)), 0 if i % 2 else 1, 6)
+				fl2.acc = Vector2(0, 44.0)
+				fl2.maxs = 58.0
+		"feather":   # 枕头：羽毛左摇右摆地落
+			for i in 5:
+				var ft = b.bullets.add(e.pos, Vector2.from_angle(PI / 2.0 + (i - 2) * 0.42) * randf_range(44.0, 58.0), 5, 6)
+				ft.w = 0.35 if i % 2 else -0.35
+		"dreamball":   # 小貘：吐一颗大泡泡，泡泡破了是一圈小梦
+			for s22 in [-1.0, 1.0]:
+				var db = b.bullets.add(e.pos, (b.player.position - e.pos).normalized().rotated(s22 * 0.45) * 52.0, 1, 4)
+				db.split = 1.2
+				db.split_n = 8
+				db.split_spread = TAU * 7.0 / 8.0
+			ring(b, e.pos, 12, 44.0, e.t, 0, 3)
+		"ringing":   # 闹钟：左一下右一下，急促地响
+			for k in 4:
+				var rg = b.bullets.add(e.pos, (b.player.position - e.pos).normalized().rotated(0.3 if k % 2 else -0.3) * 78.0, 0, 0 if k % 2 else 6)
+				Spells.hold(rg, k * 0.12)
+		"stripes":   # 旗子：红白相间的五条杠，一齐往下压
+			for i in 5:
+				for j in 2:
+					var sp2 = b.bullets.add(e.pos + Vector2((i - 2) * 11.0, 0), Vector2((i - 2) * 7.0, 62.0), 2, 0 if i % 2 else 6)
+					Spells.hold(sp2, j * 0.18)
+		"scan":   # 探测器：扫一遍，照着扫到的方向打
+			for i in 7:
+				var sc = b.bullets.add(e.pos, Vector2.from_angle((b.player.position - e.pos).angle() + (i - 3) * 0.17) * 76.0, 0, 2)
+				Spells.hold(sc, 0.35 + i * 0.07)
+		"shell":   # 大炮：一发大的，飞到半路炸开
+			var sh = b.bullets.add(e.pos + Vector2(0, 8), (b.player.position - e.pos).normalized() * 76.0, 1, 0)
+			sh.split = 1.0
+			sh.split_n = 14
+			sh.split_spread = TAU * 13.0 / 14.0
+			fan(b, e.pos, PI / 2.0, 7, 130.0, 52.0, 2, 5)
+		"drape":   # 羽衣：一条弯弯的飘带
+			var ds := 1.0 if randf() < 0.5 else -1.0
+			for i in 6:
+				var dr = b.bullets.add(e.pos, (b.player.position - e.pos).normalized() * 64.0, 2, 3 if i % 2 else 6)
+				dr.w = ds * (0.5 - i * 0.16)
+				Spells.hold(dr, i * 0.08)
 		"orrery":   # 天球仪：三层轨道，转的方向不一样
 			for k in 3:
 				for i in 6:

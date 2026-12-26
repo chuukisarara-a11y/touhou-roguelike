@@ -34,6 +34,8 @@ func setup(arg: Dictionary) -> void:
 		G.save_meta()
 	if win and not G.bot:
 		G.meta.wins += 1
+		if G.meta.wins == 1:
+			G.main.toast("第三章多了一条路：寂静月都")
 		var ch: String = G.run.char
 		if G.asc() >= G.meta.asc.get(ch, 0):   # 解锁下一级异变
 			G.meta.asc[ch] = mini(10, G.asc() + 1)
@@ -95,7 +97,7 @@ func _ready() -> void:
 	var pic := "end_lose"
 	var rush: bool = run.has("rush")
 	if win:
-		pic = "end_" + (run.char if true_end else "normal")
+		pic = "end_" + (run.char if true_end else "moon" if run.get("way", "") == "moon" else "normal")
 	UI.picture(sc.content, pic, 0)   # 结局插图
 	const PIC_H := 70.0
 	if win:
@@ -104,7 +106,7 @@ func _ready() -> void:
 		if rush:
 			msg = "%s\n用时 %s，被弹 %d 次。" % [Db.EXTRA_END[run.char] if G.is_extra() else "七个对手全部认输了。", G.clock(run.stats.time), run.stats.hits]
 		elif not true_end:
-			msg = (Db.END_EIRIN[run.char] if run.get("alt_boss", false) else G.cdef().end_normal) + "\n（前三章各藏着一片境界碎片，获得方法都不一样。一局集齐 3 片，就能追到幕后的人。本局 %d/3）" % G.run.shards
+			msg = (Moon.END[run.char] if run.get("way", "") == "moon" else Db.END_EIRIN[run.char] if run.get("alt_boss", false) else G.cdef().end_normal) + "\n（前三章各藏着一片境界碎片，获得方法都不一样。一局集齐 3 片，就能追到幕后的人。本局 %d/3）" % G.run.shards
 		body = UI.label(sc.content, msg, PIC_H, 12, Color(0.9, 0.9, 1.0), 10)
 	else:
 		UI.label(self, "满身疮痍", y, 24, Color(1, 0.45, 0.55))

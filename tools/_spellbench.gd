@@ -34,10 +34,10 @@ func _ready() -> void:
 func _chapter(id: String) -> Array:
 	for c in Db.CHAPTERS:
 		for ch in Db.CHARS:
-			var d: Dictionary = Db.CHAPTERS[c].duplicate()
-			d.merge(Db.CHARS[ch].route.get(c, {}), true)
-			if d.boss == id or d.get("boss2", "") == id or d.elites.has(id):
-				return [c, "elite" if d.elites.has(id) else "boss"]
+			for r in G.routes(c, ch):
+				var d: Dictionary = r[1]
+				if d.boss == id or d.get("boss2", "") == id or d.elites.has(id):
+					return [c, "elite" if d.elites.has(id) else "boss"]
 	return [3, "boss"]   # Extra 关
 
 func _next() -> void:
