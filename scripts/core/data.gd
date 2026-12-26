@@ -485,12 +485,14 @@ const BOSSES := {
 		{"name": "战符「小小军势」", "hp": 1800.0, "pat": "alice2", "ease": 0.84},
 		{"name": "诅咒「魔彩光的上海人偶」", "hp": 1900.0, "pat": "alice3"},
 		{"name": "苍符「博爱的法兰西人偶」", "hp": 1800.0, "pat": "alice4", "alt": 1},
+		{"name": "回符「轮回的西藏人偶」", "hp": 1900.0, "pat": "alice5", "alt": 2},
 		{"name": "「猎奇剧团里的怪人」", "hp": 750.0, "pat": "lwali", "lw": 9}]},
 	"patchouli_b": {"name": "帕秋莉", "tex": "c_patchouli", "r": 9.0, "coins": 100, "phases": [
 		{"name": "火符「火神之光」", "hp": 1850.0, "pat": "patb1", "ease": 0.85},
 		{"name": "火水符「燃素之雨」", "hp": 1750.0, "pat": "pat1", "ease": 0.88},
 		{"name": "日符「皇家烈焰」", "hp": 1600.0, "pat": "patb3", "ease": 1.2},
 		{"name": "火水木金土符「贤者之石」", "hp": 1750.0, "pat": "patb4", "alt": 1},
+		{"name": "水木符「水精灵」", "hp": 1600.0, "pat": "patb5", "alt": 2},
 		{"name": "日月符「皇家钻戒」", "hp": 1200.0, "pat": "lwpat", "lw": 6}]},
 	"sakuya_e": {"name": "十六夜咲夜", "tex": "c_sakuya", "r": 9.0, "coins": 50, "phases": [
 		{"name": "", "hp": 600.0, "pat": "saku0"},
@@ -502,6 +504,7 @@ const BOSSES := {
 		{"name": "幻世「The World」", "hp": 1500.0, "pat": "saku2"},
 		{"name": "幻符「杀人玩偶」", "hp": 1600.0, "pat": "saku3", "ease": 0.77},
 		{"name": "幻象「月神之钟」", "hp": 1400.0, "pat": "saku1", "ease": 0.73, "alt": 0},
+		{"name": "时符「完美空间」", "hp": 1500.0, "pat": "saku6", "alt": 1},
 		{"name": "「收缩的世界」", "hp": 750.0, "pat": "lwsak", "lw": 9}]},
 	"koakuma": {"name": "小恶魔", "tex": "c_koakuma", "r": 9.0, "coins": 50, "phases": [
 		{"name": "", "hp": 480.0, "pat": "koa0"},
@@ -513,12 +516,14 @@ const BOSSES := {
 		{"name": "红符「绯红射击」", "hp": 1500.0, "pat": "rem2"},
 		{"name": "「红色的幻想乡」", "hp": 1600.0, "pat": "rem3"},
 		{"name": "神枪「冈格尼尔之枪」", "hp": 1500.0, "pat": "rem4", "alt": 1},
+		{"name": "冥符「红色冥界」", "hp": 1600.0, "pat": "rem5", "alt": 2},
 		{"name": "红魔「绯红恶魔」", "hp": 1200.0, "pat": "lwrem", "lw": 6}]},
 	"flandre": {"name": "芙兰朵露", "tex": "c_flandre", "r": 9.0, "coins": 110, "phases": [
 		{"name": "禁忌「莱瓦汀」", "hp": 1400.0, "pat": "fla1"},
 		{"name": "禁忌「四重存在」", "hp": 1500.0, "pat": "fla2"},
 		{"name": "QED「495年的波纹」", "hp": 1600.0, "pat": "fla3"},
 		{"name": "禁弹「星弧破碎」", "hp": 1500.0, "pat": "fla4", "ease": 0.74, "alt": 1},
+		{"name": "禁忌「恋之迷宫」", "hp": 1600.0, "pat": "fla5", "alt": 2},
 		{"name": "秘弹「之后就一个人都没有了吗？」", "hp": 1200.0, "pat": "lwfla", "lw": 6}]},
 	"mystia": {"name": "米斯蒂娅", "tex": "c_mystia", "r": 9.0, "coins": 45, "phases": [
 		{"name": "", "hp": 480.0, "pat": "mys0", "ease": 0.91},
@@ -530,6 +535,7 @@ const BOSSES := {
 		{"name": "旧史「旧秘境史」", "hp": 1500.0, "pat": "kei2"},
 		{"name": "虚史「幻想乡传说」", "hp": 1600.0, "pat": "kei3"},
 		{"name": "产灵「最初的金字塔」", "hp": 1500.0, "pat": "kei4", "alt": 1},
+		{"name": "未来「高天原」", "hp": 1600.0, "pat": "kei5", "alt": 2},
 		{"name": "「日出国之天子」", "hp": 750.0, "pat": "lwkei", "lw": 9}]},
 	"chen": {"name": "橙", "tex": "c_chen", "r": 9.0, "coins": 50, "phases": [
 		{"name": "", "hp": 480.0, "pat": "chen0"},
@@ -546,6 +552,7 @@ const BOSSES := {
 		{"name": "蝶符「凤蝶纹的死枪」", "hp": 1500.0, "pat": "yyk2"},
 		{"name": "「反魂蝶」", "hp": 1600.0, "pat": "yyk3", "ease": 0.95},
 		{"name": "死符「醉人之生、死之梦幻」", "hp": 1500.0, "pat": "yyk4", "alt": 1},
+		{"name": "樱符「完全墨染的樱花」", "hp": 1600.0, "pat": "yyk5", "alt": 2},
 		{"name": "「西行寺无余涅槃」", "hp": 1200.0, "pat": "lwyyk", "lw": 6}]},
 	"kogasa": {"name": "多多良小伞", "tex": "c_kogasa", "r": 9.0, "coins": 45, "phases": [
 		{"name": "", "hp": 480.0, "pat": "kog0", "ease": 0.98},
@@ -562,6 +569,7 @@ const BOSSES := {
 		{"name": "念力「念动力 电波塔」", "hp": 1500.0, "pat": "smi2", "ease": 0.68},
 		{"name": "「幻视吧！异世界的狂气」", "hp": 1600.0, "pat": "smi3", "ease": 0.78},
 		{"name": "超能力「念力传送」", "hp": 1500.0, "pat": "smi4", "ease": 0.72, "alt": 1},
+		{"name": "念力「精神爆发」", "hp": 1600.0, "pat": "smi5", "alt": 2},
 		{"name": "纸符「ESP 卡手里剑」", "hp": 750.0, "pat": "lwsmi", "lw": 9}]},
 	"aya": {"name": "射命丸文", "tex": "c_aya", "r": 9.0, "coins": 50, "phases": [
 		{"name": "", "hp": 480.0, "pat": "aya0"},
@@ -578,54 +586,63 @@ const BOSSES := {
 		{"name": "鳞符「鳞之波」", "hp": 1500.0, "pat": "wak2", "ease": 0.61},
 		{"name": "鳞符「逆鳞的惊涛」", "hp": 1600.0, "pat": "wak3", "ease": 0.88},
 		{"name": "潮符「湖中的潮汐波」", "hp": 1500.0, "pat": "wak4", "alt": 1},
+		{"name": "鱼符「鱼群」", "hp": 1600.0, "pat": "wak5", "alt": 2},
 		{"name": "歌符「人鱼之歌」", "hp": 750.0, "pat": "lwwak", "lw": 9}]},
 	"narumi": {"name": "矢田寺成美", "tex": "c_narumi", "r": 9.0, "coins": 90, "phases": [
 		{"name": "魔符「顷刻菩提」", "hp": 1700.0, "pat": "nar1"},
 		{"name": "魔符「弹丸魔像」", "hp": 1850.0, "pat": "nar2"},
 		{"name": "地藏「罪业救赎」", "hp": 1950.0, "pat": "nar3", "ease": 1.1},
 		{"name": "魔符「活体巨大弹宠物」", "hp": 1850.0, "pat": "nar4", "ease": 1.2, "alt": 1},
+		{"name": "地藏「菩萨践踏」", "hp": 1950.0, "pat": "nar5", "alt": 2},
 		{"name": "魔符「慈爱的地藏」", "hp": 750.0, "pat": "lwnar", "lw": 9}]},
 	"yuuka": {"name": "风见幽香", "tex": "c_yuuka", "r": 9.0, "coins": 90, "phases": [
 		{"name": "花符「幻想乡的开花」", "hp": 1700.0, "pat": "yuu1", "ease": 1.02},
 		{"name": "幻想「花鸟风月、啸风弄月」", "hp": 1850.0, "pat": "yuu2"},
 		{"name": "起源「Master Spark」", "hp": 1950.0, "pat": "yuu3"},
 		{"name": "花符「朝着你开的花田」", "hp": 1700.0, "pat": "yuu4", "alt": 0},
+		{"name": "花符「数不完的葵花籽」", "hp": 1850.0, "pat": "yuu5", "alt": 1},
 		{"name": "花符「四季同开的花田」", "hp": 750.0, "pat": "lwyuu", "lw": 9}]},
 	"sekibanki": {"name": "赤蛮奇", "tex": "c_sekibanki", "r": 9.0, "coins": 90, "phases": [
 		{"name": "飞符「飞行之头」", "hp": 1400.0, "pat": "sek1", "ease": 1.35},
 		{"name": "首符「闭目射击」", "hp": 1500.0, "pat": "sek2", "ease": 0.94},
 		{"name": "飞头「倍增之头」", "hp": 1600.0, "pat": "sek3", "ease": 0.88},
 		{"name": "飞头「无头骑士之夜」", "hp": 1500.0, "pat": "sek4", "alt": 1},
+		{"name": "眼光「地狱之光」", "hp": 1600.0, "pat": "sek5", "alt": 2},
 		{"name": "飞头「第七个头」", "hp": 750.0, "pat": "lwsek", "ease": 0.79, "lw": 9}]},
 	"yoshika": {"name": "宫古芳香", "tex": "c_yoshika", "r": 9.0, "coins": 90, "phases": [
 		{"name": "毒爪「剧毒抹消」", "hp": 1400.0, "pat": "yos1", "ease": 0.78},
 		{"name": "回复「借由欲望的恢复」", "hp": 1500.0, "pat": "yos2", "ease": 1.1},
 		{"name": "欲灵「贪分欲吞噬者」", "hp": 1600.0, "pat": "yos3", "ease": 1.1},
 		{"name": "毒爪「不死杀人鬼」", "hp": 1500.0, "pat": "yos4", "ease": 0.75, "alt": 1},
+		{"name": "毒爪「僵尸之爪」", "hp": 1600.0, "pat": "yos5", "alt": 2},
 		{"name": "欲符「赚钱欲灵招来」", "hp": 750.0, "pat": "lwyos", "lw": 9}]},
 	"eiki": {"name": "四季映姬", "tex": "c_eiki", "r": 9.0, "coins": 110, "phases": [
 		{"name": "罪符「彷徨的大罪」", "hp": 1400.0, "pat": "eik1"},
 		{"name": "审判「十王审判」", "hp": 1500.0, "pat": "eik2", "ease": 0.8},
 		{"name": "审判「最后审判」", "hp": 1600.0, "pat": "eik3"},
 		{"name": "审判「净颇梨审判」", "hp": 1500.0, "pat": "eik4", "alt": 1},
+		{"name": "谎言「狼之舌」", "hp": 1600.0, "pat": "eik5", "alt": 2},
 		{"name": "审判「有罪或无罪」", "hp": 1200.0, "pat": "lweik", "lw": 6}]},
 	"satori": {"name": "古明地觉", "tex": "c_satori", "r": 9.0, "coins": 110, "phases": [
 		{"name": "想起「恐怖的回忆」", "hp": 1400.0, "pat": "sat1"},
 		{"name": "想起「夜雾的幻影杀人鬼」", "hp": 1500.0, "pat": "sat2", "ease": 0.8},
 		{"name": "想起「二重黑死蝶」", "hp": 1600.0, "pat": "sat3"},
 		{"name": "心花「害怕相机的蔷薇」", "hp": 1500.0, "pat": "sat4", "ease": 0.85, "alt": 1},
+		{"name": "想起「波与粒的界线」", "hp": 1600.0, "pat": "sat5", "alt": 2},
 		{"name": "脑符「脑指纹」", "hp": 1200.0, "pat": "lwsat", "lw": 6}]},
 	"suwako": {"name": "洩矢诹访子", "tex": "c_suwako", "r": 9.0, "coins": 110, "phases": [
 		{"name": "开宴「二拜二拍一拜」", "hp": 1400.0, "pat": "suw1", "ease": 0.88},
 		{"name": "神具「洩矢的铁轮」", "hp": 1500.0, "pat": "suw2"},
 		{"name": "土著神「小小青蛙不输风雨」", "hp": 1600.0, "pat": "suw3", "ease": 0.6},
 		{"name": "源符「厌川的翡翠」", "hp": 1500.0, "pat": "suw4", "alt": 1},
+		{"name": "土著神「宝永四年的赤蛙」", "hp": 1600.0, "pat": "suw5", "alt": 2},
 		{"name": "祟神「赤口大人」", "hp": 1200.0, "pat": "lwsuw", "lw": 6}]},
 	"sanae": {"name": "东风谷早苗", "tex": "c_sanae", "r": 9.0, "coins": 110, "phases": [
 		{"name": "秘术「灰色奇术」", "hp": 1400.0, "pat": "san1", "ease": 1.07},
 		{"name": "奇迹「白昼的客星」", "hp": 1500.0, "pat": "san2"},
 		{"name": "准备「召请建御名方神」", "hp": 1600.0, "pat": "san3"},
 		{"name": "开海「摩西之奇迹」", "hp": 1500.0, "pat": "san4", "alt": 1},
+		{"name": "奇迹「神秘果」", "hp": 1600.0, "pat": "san5", "alt": 2},
 		{"name": "大奇迹「八坂之神风」", "hp": 1200.0, "pat": "lwsan", "ease": 0.89, "lw": 6}]},
 	"ran": {"name": "八云蓝", "tex": "c_ran", "r": 9.0, "coins": 60, "phases": [
 		{"name": "", "hp": 700.0, "pat": "ran0", "ease": 0.92},
@@ -642,12 +659,14 @@ const BOSSES := {
 		{"name": "结界「光与暗的网目」", "hp": 1600.0, "pat": "yuk2", "ease": 1.2},
 		{"name": "「弹幕结界」", "hp": 1800.0, "pat": "yuk3"},
 		{"name": "幻巢「飞光虫之巢」", "hp": 1600.0, "pat": "yuk4", "ease": 0.9, "alt": 1},
+		{"name": "罔两「八云紫的神隐」", "hp": 1800.0, "pat": "yuk5", "alt": 2},
 		{"name": "「深弹幕结界 -梦幻泡影-」", "hp": 1500.0, "pat": "lwyuk", "lw": 3}]},
 	"okina": {"name": "摩多罗隐岐奈", "tex": "c_okina", "r": 9.0, "coins": 150, "phases": [
 		{"name": "后符「秘神的后光」", "hp": 1650.0, "pat": "okn1", "ease": 1.22},
 		{"name": "秘仪「弹幕的玉茧」", "hp": 1800.0, "pat": "okn2", "ease": 1.22},
 		{"name": "「背面的暗黑猿乐」", "hp": 2000.0, "pat": "okn3", "ease": 1.28},
 		{"name": "秘仪「七星之剑」", "hp": 1800.0, "pat": "okn4", "alt": 1},
+		{"name": "秘仪「后户的狂言」", "hp": 2000.0, "pat": "okn5", "alt": 2},
 		{"name": "「Anarchy Bullet Hell」", "hp": 1500.0, "pat": "lwokn", "ease": 1.1, "lw": 3}]},
 	"letty": {"name": "蕾蒂", "tex": "c_letty", "r": 9.0, "coins": 45, "phases": [
 		{"name": "", "hp": 480.0, "pat": "let0"},
@@ -704,6 +723,7 @@ const BOSSES := {
 		{"name": "冻符「完美冻结」", "hp": 1500.0, "pat": "cirno2"},
 		{"name": "雪符「钻石风暴」", "hp": 1600.0, "pat": "cirno3", "ease": 0.76},
 		{"name": "雹符「冰雹暴风」", "hp": 1400.0, "pat": "cirno4", "ease": 0.77, "alt": 0},
+		{"name": "冻符「冷冻之神」", "hp": 1500.0, "pat": "cirno5", "alt": 1},
 		{"name": "冰王「冰霜之王」", "hp": 750.0, "pat": "lwcir", "ease": 0.93, "lw": 9}]},
 	"meiling": {"name": "红美铃", "tex": "c_meiling", "r": 9.0, "coins": 50, "phases": [
 		{"name": "", "hp": 480.0, "pat": "mei0", "ease": 0.94},
@@ -720,6 +740,7 @@ const BOSSES := {
 		{"name": "幻世「The World」", "hp": 1500.0, "pat": "saku2"},
 		{"name": "幻符「杀人玩偶」", "hp": 1600.0, "pat": "saku3", "ease": 0.82},
 		{"name": "奇术「误导」", "hp": 1400.0, "pat": "saku4", "alt": 0},
+		{"name": "时符「完美空间」", "hp": 1500.0, "pat": "saku6", "alt": 1},
 		{"name": "「收缩的世界」", "hp": 1200.0, "pat": "lwsak", "lw": 6}]},
 	"tewi": {"name": "因幡帝", "tex": "c_tewi", "r": 9.0, "coins": 55, "phases": [
 		{"name": "", "hp": 480.0, "pat": "tewi0"},
@@ -736,6 +757,7 @@ const BOSSES := {
 		{"name": "难题「火鼠的皮衣」", "hp": 1500.0, "pat": "kagu2"},
 		{"name": "难题「蓬莱的玉枝」", "hp": 1600.0, "pat": "kagu3", "ease": 0.71},
 		{"name": "难题「龙颈之玉」", "hp": 1500.0, "pat": "kagu4", "alt": 1},
+		{"name": "难题「燕的子安贝」", "hp": 1600.0, "pat": "kagu5", "alt": 2},
 		{"name": "「蓬莱的树海」", "hp": 1350.0, "pat": "lwkag", "lw": 3}]},
 	"eirin": {"name": "八意永琳", "tex": "c_eirin", "r": 9.0, "coins": 110, "phases": [
 		{"name": "天丸「壶中的天地」", "hp": 1400.0, "pat": "eir1", "ease": 1.3},
@@ -743,6 +765,7 @@ const BOSSES := {
 		{"name": "秘术「天文密葬法」", "hp": 1600.0, "pat": "eir3"},
 		{"name": "觉神「神代的记忆」", "hp": 1500.0, "pat": "eir4", "alt": 1},
 		{"name": "禁药「蓬莱之药」", "hp": 1600.0, "pat": "eir5", "alt": 2},
+		{"name": "苏活「生命游戏」", "hp": 1400.0, "pat": "eir6", "alt": 0},
 		{"name": "「天网蛛网捕蝶之法」", "hp": 1350.0, "pat": "lweir", "lw": 3}]},
 	# ---- Extra 关
 	"keine_ex": {"name": "满月的慧音", "tex": "c_keine", "r": 9.0, "coins": 60, "phases": [

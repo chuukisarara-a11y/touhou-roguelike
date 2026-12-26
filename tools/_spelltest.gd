@@ -5,16 +5,24 @@ var t := 0.0
 var cur := []
 var maxb := 0
 var fps_min := 999
+var at := 5.0   # 第几秒截图：--at=9
+var pats := []   # --pat=wak5,san5：只看这几张
 func _ready() -> void:
 	G.dev_god = true
 	var ids: Array = Db.BOSSES.keys()
 	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--at="):
+			at = float(arg.trim_prefix("--at="))
+		if arg.begins_with("--pat="):
+			pats = Array(arg.trim_prefix("--pat=").split(","))
 		if arg.begins_with("--only="):   # 例：--only=kaguya,sakuya
 			ids = Array(arg.trim_prefix("--only=").split(","))
 	for id in (["alice", "patchouli_b"] if OS.get_cmdline_user_args().has("--few") and ids.size() == Db.BOSSES.size() else ids):
 		for i in Db.BOSSES[id].phases.size():
 			var ph: Dictionary = Db.BOSSES[id].phases[i]
 			var args := OS.get_cmdline_user_args()
+			if not pats.is_empty() and not pats.has(ph.pat):
+				continue
 			if (args.has("--alt") and not ph.has("alt")) or (args.has("--lw") and not ph.has("lw")):   # --alt：只看候补符卡；--lw：只看 Last Word
 				continue
 			queue.append([id, i])
@@ -54,9 +62,9 @@ func _process(dt: float) -> void:
 	if t > 1.5:
 		maxb = maxi(maxb, b.bullets.list.size())
 		fps_min = mini(fps_min, Engine.get_frames_per_second())
-	for st in ([5.0] if not OS.get_cmdline_user_args().has("--few") else [4.0, 6.5]):
+	for st in ([at] if not OS.get_cmdline_user_args().has("--few") else [4.0, 6.5]):
 		if t > st and t < st + dt * 1.5:
-			get_viewport().get_texture().get_image().save_png("/tmp/spx/sp_%s_%d%s.png" % [cur[0], cur[1], "" if st == 5.0 else "_%d" % int(st * 10)])
-	if t > (5.3 if not OS.get_cmdline_user_args().has("--few") else 7.3):
+			get_viewport().get_texture().get_image().save_png("/tmp/spx/sp_%s_%d%s.png" % [cur[0], cur[1], "" if st == at else "_%d" % int(st * 10)])
+	if t > (at + 0.3 if not OS.get_cmdline_user_args().has("--few") else 7.3):
 		print("SPELL %s %d %s | 最多子弹 %d" % [cur[0], cur[1], b.boss.phases[0].name, maxb])
 		_next()
