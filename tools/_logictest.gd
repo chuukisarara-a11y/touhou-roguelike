@@ -124,6 +124,19 @@ func _run() -> void:
 			for i in 10:
 				var who: String = Db.TRIALS[load("res://scripts/screens/trial.gd").pick()].id
 				ok(who != c and who != cd2.boss and not cd2.elites.has(who), "%s 第 %d 章的出题人" % [c, n])
+	# 图鉴「妖怪」：会出场的小怪都有名字，图鉴里的都真的存在
+	var dex := []
+	for g in MobDex.GROUPS:
+		for m in g[1]:
+			ok(Db.ENEMIES.has(m[0]) and not dex.has(m[0]), "妖怪图鉴里的 %s 存在且不重复" % m[0])
+			dex.append(m[0])
+	var chs: Array = Db.CHAPTERS.values()
+	for c in Db.CHARS:
+		chs += Db.CHARS[c].route.values()
+	for c in chs:
+		for k in ["mobs", "mobs2", "mobs3", "specials"]:
+			for id in c.get(k, []):
+				ok(dex.has(id), "妖怪图鉴收了 %s" % id)
 	for b in Db.LOOT:   # 战利品：Boss 和宝具都存在，效果真的有
 		ok(Db.BOSSES.has(b) and Db.RELICS.get(Db.LOOT[b], {}).get("rar", 0) == 3, "战利品 " + b)
 	for c in Db.CHARS:

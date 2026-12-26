@@ -1052,6 +1052,8 @@ func on_enemy_killed(e) -> void:
 	Au.sfx("bosskill" if e.is_boss else "kill", 0.0 if e.is_boss else -5.0)
 	fx.burst(e.pos, Color(0.6, 0.9, 1.0), 8 if not e.is_boss else 40, 18.0 if not e.is_boss else 50.0)
 	drop_coins_scaled(e.pos, e.coins)
+	if not e.is_boss:
+		MobDex.note(e.kind)
 	if e.is_boss:
 		items.drop_power(e.pos, 3)
 	elif randf() < (0.16 if G.has("snake") else 0.08):

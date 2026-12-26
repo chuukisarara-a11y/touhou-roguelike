@@ -30,7 +30,12 @@ func _process(dt: float) -> void:
 		1: shot("title"); G.main.goto("codex")
 		2: shot("codex0"); G.main.screen.tab = 1; G.main.goto("codex")
 		3: shot("codex1"); Bag.detail(G.main.screen, "weapon", "amulet")
-		4: shot("codex1d"); G.main.screen.tab = 3; G.main.goto("codex")
+		4:
+			shot("codex1d"); G.main.screen.tab = 3; G.main.goto("codex")
+			for g in MobDex.GROUPS:
+				for m in g[1]:
+					if randf() < 0.8:
+						G.meta.get_or_add("mobs", {})[m[0]] = randi_range(1, 200)
 		5: shot("codex3"); G.main.goto("chars")
 		6: shot("chars"); G.main.screen._pick_asc("reimu")
 		7: shot("asc"); G.main.goto("title"); UI.tutorial(G.main.screen)
@@ -54,4 +59,13 @@ func _process(dt: float) -> void:
 		18: pass
 		19: shot("moon"); G.main.goto("codex"); G.main.screen.tab = 2; G.main.goto("codex")
 		20: shot("codex_relic"); Bag.detail(G.main.screen, "relic", "bullet_time")
-		21: shot("relic_detail"); get_tree().quit()
+		21: shot("relic_detail"); G.main.goto("codex"); G.main.screen.tab = 4; G.main.goto("codex")
+		22: pass
+		23:
+			shot("codex_mob")
+			G.meta.mobs["mortar"] = 12
+			G.main.screen._mob_detail(MobDex.GROUPS[12][1][2], 12)
+		24: pass
+		25: shot("mob_detail"); G.main.goto("title"); G.main.goto("codex"); get_tree().get_nodes_in_group("overlay"); G.main.screen.get_children().filter(func(c): return c is UI.Scroll)[0].content.position.y = -560.0
+		26: pass
+		27: shot("codex_mob2"); get_tree().quit()
