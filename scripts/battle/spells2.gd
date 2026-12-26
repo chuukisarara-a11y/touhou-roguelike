@@ -402,7 +402,7 @@ static func run(e, id: String, dt: float, b) -> void:
 					var fs := fd.rotated(PI / 2.0)
 					for r in 5:
 						for c in r + 1:
-							var k2 = b.bullets.add(P + fd * (34.0 - r * 7.5) + fs * (c - r / 2.0) * 8.0, fd * 80.0, 0, 0 if r % 2 else 6)
+							var k2 = b.bullets.add(P + fd * (34.0 - r * 7.5) + fs * (c - r / 2.0) * 8.0, fd * 72.0, 0, 0 if r % 2 else 6)
 							Spells.hold(k2, 0.55)
 							if r == 4:
 								k2.split = 2.1 + c * 0.1

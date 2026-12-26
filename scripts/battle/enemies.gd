@@ -394,6 +394,7 @@ func _tick_mob(e: Enemy, dt: float, h: float, battle) -> void:
 			Pat.enemy_attack(e, battle)
 
 func _tick_boss(e: Enemy, dt: float, battle) -> void:
+	battle.bullets.ease_v = pow(minf(1.0, e.ease_k), 0.45)   # 放慢出弹的符卡，弹也飞得稍慢一点
 	e.pos = e.pos.move_toward(e.target, 34.0 * dt)
 	if e.pause > 0.0:
 		e.pause -= dt

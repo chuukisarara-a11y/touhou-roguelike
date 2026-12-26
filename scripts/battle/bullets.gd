@@ -59,6 +59,7 @@ const COLORS := [Color(1, 0.3, 0.35), Color(0.35, 0.55, 1), Color(0.35, 0.9, 0.5
 const CAP := 1400
 var list := []
 var lasers := []
+var ease_v := 1.0   # 当前符卡的弹速倍率（enemies.gd 里按 ease 算）
 var _new := []
 var vanish := []   # 消弹动画：[pos, shape, col, t]
 
@@ -78,7 +79,7 @@ func _ready() -> void:
 	add_child(glow)
 
 func speed_mult() -> float:
-	return G.DIFF_SPEED * (1.0 + 0.05 * (G.run.get("chapter", 1) - 1)) * G.asc_speed()
+	return ease_v * G.DIFF_SPEED * (1.0 + 0.05 * (G.run.get("chapter", 1) - 1)) * G.asc_speed()
 
 ## 新敌弹：速度会乘上难度系数
 func add(pos: Vector2, vel: Vector2, shape := 0, col := 0, tag := "") -> Bullet:

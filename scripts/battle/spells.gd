@@ -614,7 +614,7 @@ static func run(e, id: String, dt: float, b) -> void:
 					var ga := aim(b, gp) + randf_range(-0.12, 0.12)
 					b.bullets.laser(gp, ga, 520.0, 3.0, 0.7, 0.12, 4)
 					for i in 6:
-						hold(shot(b, gp, ga, 80.0 + i * 11.0, 3, 6 if i % 2 else 4), 0.75)
+						hold(shot(b, gp, ga, 72.0 + i * 9.0, 3, 6 if i % 2 else 4), 0.75)
 			if every(e, "a", 0.75, dt):
 				e.tm["c"] = e.tm.get("c", 0) + 1
 				ring(b, P, 17, 48.0, t * 0.6, 0, [4, 3, 1][int(e.tm["c"]) % 3])
@@ -733,8 +733,8 @@ static func run(e, id: String, dt: float, b) -> void:
 			if every(e, "a", 0.6, dt):
 				for bl in ring(b, P, 12, 58.0, t * 0.8, 1, 3):
 					bl.bounce = 1
-			if every(e, "b", 0.3, dt):
-				shot(b, P, aim(b, P), 104.0, 0, 6)
+			if every(e, "b", 0.4, dt):
+				shot(b, P, aim(b, P), 92.0, 0, 6)
 			if every(e, "c", 1.4, dt):
 				ring(b, P, 20, 40.0, -t, 4, 6)
 		"rei0":
@@ -788,9 +788,9 @@ static func run(e, id: String, dt: float, b) -> void:
 					bl.split_n = 2
 					bl.split_spread = 0.55
 					bl.split_depth = 2
-			if every(e, "b", 0.2, dt):
-				for i in 7:
-					shot(b, P, t * 1.4 + i * TAU / 7.0, 45.0, 4, i)
+			if every(e, "b", 0.26, dt):   # 七条旋臂叠在树枝上太密，改成五条
+				for i in 5:
+					shot(b, P, t * 1.4 + i * TAU / 5.0, 45.0, 4, (i + int(t)) % 7)
 		# ---------------------------------------------------------------- 终章
 		"ran0":
 			if every(e, "a", 0.7, dt):

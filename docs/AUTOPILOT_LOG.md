@@ -76,3 +76,5 @@
 - 打包 v0.43。
 - Extra 关、道中编队、精英战时长（详见 DECISIONS.md 的 v0.44）。`bench.py … --extra` 让机器人打 Extra 关；`--mobtest --tpl=7` 只看某一种编队（6 到 11 是新的）；`--rushtest` 也会检查 Extra 关。
 - 验证：`--logictest` 2269 条、`--savetest` 64 次、`--rushtest` 和其余回归测试都没有失败。打包 v0.44。
+- 真人版机器人和难度调整（详见 DECISIONS.md 的 v0.45）。`bench.py … --human` 整局跑；`python3 tools/spellbench.py [--char=] [--only=] [--asc=] [--sharp]` 逐张量符卡，全部约两分半。单张的数字有正负一成半到两成的误差，差别小的不用追着改。
+- 验证：`--logictest` 2293 条、`--savetest` 64 次和其余回归测试都没有失败。打包 v0.45。
