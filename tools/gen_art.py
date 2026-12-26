@@ -1205,6 +1205,14 @@ im = Image.new("RGBA", (192, 240), (0, 0, 0, 0))
 for name, x, y in (("benben", -10, 6), ("yatsuhashi", 66, 34)): q = char_img(name, 2.75); im.alpha_composite(q.crop((max(0, -x), 0, min(q.width, 192 - x), min(q.height, 240 - y))), (max(0, x), y))
 im.save(os.path.join(OUT, "p_tsukumo.png"))
 
+# 光之三妖精
+im = Image.new("RGBA", (92 * S, 76 * S), (0, 0, 0, 0))
+for name, x in (("sunny", 0), ("luna", 44), ("starf", 22)): im.alpha_composite(char_img(name, S), (x * S, 0))
+im.save(os.path.join(OUT, "c_sange.png"))
+im = Image.new("RGBA", (192, 240), (0, 0, 0, 0))
+for name, x, y in (("starf", 40, 0), ("sunny", -14, 54), ("luna", 88, 60)): q = char_img(name, 2.4); im.alpha_composite(q.crop((max(0, -x), 0, min(q.width, 192 - x), min(q.height, 240 - y))), (max(0, x), y))
+im.save(os.path.join(OUT, "p_sange.png"))
+
 # 毛玉（两帧）
 def kedama(k, f):
     d = Dr(16, 16, k)

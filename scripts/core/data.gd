@@ -884,6 +884,12 @@ const BOSSES := {
 		{"name": "夜符「夜雀之歌」", "hp": 800.0, "pat": "rumia1", "ease": 0.75},
 		{"name": "暗符「境界线」", "hp": 800.0, "pat": "rumia2", "ease": 0.67, "alt": 1},
 		{"name": "月符「月亮光」", "hp": 800.0, "pat": "rumia3", "alt": 1}]},
+	"sange": {"name": "光之三妖精", "tex": "c_sange", "r": 10.0, "coins": 45, "phases": [
+		{"name": "", "hp": 460.0, "pat": "sge0"},
+		{"name": "虹光「Prism Flash」", "hp": 780.0, "pat": "sge1"},
+		{"name": "月光「Silent Flower」", "hp": 780.0, "pat": "sge2", "alt": 1},
+		{"name": "星光「Star Laser」", "hp": 780.0, "pat": "sge3", "alt": 1},
+		{"name": "协力技「Fairy Overdrive」", "hp": 780.0, "pat": "sge4", "alt": 1}]},
 	"daiyousei": {"name": "大妖精", "tex": "c_daiyousei", "anim": true, "r": 9.0, "coins": 45, "phases": [
 		{"name": "", "hp": 480.0, "pat": "dai0", "ease": 0.88},
 		{"name": "妖精「绿野之风」", "hp": 800.0, "pat": "dai1", "ease": 1.02},
@@ -1124,7 +1130,7 @@ const WAYS := {1: {"temple": {"name": "第一章 命莲寺", "bg": "temple", "el
 	"mobs": ["mrabbit", "lunapeach", "rover", "moonstone"], "mobs2": ["dsheep", "pillow", "baku", "alarm"], "mobs3": ["moonflag", "probe", "mooncannon", "robe"]}}, 4: {"back": {"name": "终章 后户之国", "bg": "backdoor", "elites": ["eternity", "nemuno", "aunn", "maisatono"], "boss": "okina", "boss2": "okina_b",
 	"mobs": ["foldfan", "dancer", "nohmask", "bambooshoot"], "mobs2": ["caterpillar", "acorn", "chrysalis", "scarecrow"], "mobs3": ["cleaver", "crystal", "komainu", "starlamp"]}}}
 const CHAPTERS := {
-	1: {"name": "第一章 雾之湖", "bg": "lake", "elites": ["rumia", "daiyousei", "letty"], "boss": "cirno", "mobs": ["fairy", "fairy_red", "bigfairy", "kedama"], "mobs2": ["drop", "icicle", "snowman", "dragonfly"], "mobs3": ["foam", "carp", "turtle", "skater"], "specials": ["m_split", "m_bomber", "m_runner", "m_shield"]},
+	1: {"name": "第一章 雾之湖", "bg": "lake", "elites": ["rumia", "daiyousei", "letty", "sange"], "boss": "cirno", "mobs": ["fairy", "fairy_red", "bigfairy", "kedama"], "mobs2": ["drop", "icicle", "snowman", "dragonfly"], "mobs3": ["foam", "carp", "turtle", "skater"], "specials": ["m_split", "m_bomber", "m_runner", "m_shield"]},
 	2: {"name": "第二章 红魔馆", "bg": "mansion", "elites": ["meiling", "patchouli", "koakuma", "prismriver"], "boss": "sakuya", "mobs": ["maid", "book", "bigbook", "bat"], "mobs2": ["teacup", "candle", "armor", "tcard"], "mobs3": ["fork", "vase", "chandelier", "quill"], "specials": ["m_shield", "m_mine", "m_sniper", "m_runner", "m_bomber"]},
 	3: {"name": "第三章 迷途竹林", "bg": "bamboo", "elites": ["tewi", "reisen", "kagerou", "seiran", "yorigami"], "boss": "kaguya", "boss2": "eirin", "mobs": ["rabbit", "bamboo", "bigghost", "ghost"], "mobs2": ["mochi", "shoot", "bigmochi", "firefly"], "mobs3": ["pill", "syringe", "mortar", "moonfly"], "specials": ["m_mirror", "m_sniper", "m_guard", "m_split", "m_mine"]},
 	4: {"name": "终章 境界的缝隙", "bg": "gap", "elites": ["ran", "suika", "koishi", "iku"], "boss": "yukari", "boss2": "okina", "mobs": ["eye", "shiki", "bigeye", "ghost"], "mobs2": ["sign", "lamp", "bigclock", "gapfly"], "mobs3": ["door", "tsuzumi", "bigdoor", "myoga"], "specials": ["m_gap", "m_gap", "m_shield", "m_mirror", "m_mine", "m_bomber", "m_guard", "m_sniper"]},
@@ -1418,7 +1424,7 @@ const CHARS := {
 			"bombs": ["", "魔符「星尘幻想」", "魔符「银河」", "星符「龙陨流星」"]},
 		"bombs": ["", "恋符「极限火花」", "恋心「二重火花」", "魔炮「终极火花」"],
 		"route": {
-			1: {"name": "第一章 魔法森林", "bg": "forest", "elites": ["rumia", "daiyousei", "wriggle"], "boss": "alice", "boss2": "narumi", "mobs": ["fairy", "shroom", "bigshroom", "kedama"], "mobs2": ["potion", "beetle", "owl", "moth"], "mobs3": ["fallstar", "webber", "stump", "broom"]},
+			1: {"name": "第一章 魔法森林", "bg": "forest", "elites": ["rumia", "daiyousei", "wriggle", "sange"], "boss": "alice", "boss2": "narumi", "mobs": ["fairy", "shroom", "bigshroom", "kedama"], "mobs2": ["potion", "beetle", "owl", "moth"], "mobs3": ["fallstar", "webber", "stump", "broom"]},
 			2: {"name": "第二章 大图书馆", "bg": "mansion", "elites": ["meiling", "sakuya_e", "koakuma", "tsukumo"], "boss": "patchouli_b", "boss2": "flandre", "mobs3": ["inkpot", "scroll", "globe", "bookmark"]}},
 		"intro": "天一直不亮。这么长的夜晚，正适合去红魔馆「借」几本书——顺便看看是谁干的好事。",
 		"end": "境界拨回去了。魔理沙抱着一摞「借来」的书，在天亮前溜回了森林。",
@@ -1429,7 +1435,7 @@ const CHARS := {
 			"bombs": ["", "红蝙蝠「吸血鬼之夜」", "蝙蝠「吸血鬼横扫」", "红魔符「血腥灾厄」"]},
 		"bombs": ["", "红符「不夜城红」", "红魔「绯红恶魔」", "「红色的幻想乡」"],
 		"route": {
-			1: {"name": "第一章 蔷薇庭院", "bg": "garden", "elites": ["meiling", "rumia", "wriggle"], "boss": "sakuya_r", "boss2": "yuuka", "mobs": ["fairy", "rose", "bigfairy", "bat"], "mobs2": ["wcan", "tulip", "hedge", "bee"], "mobs3": ["snail", "ladybug", "gargoyle", "rosefly"]},
+			1: {"name": "第一章 蔷薇庭院", "bg": "garden", "elites": ["meiling", "rumia", "wriggle", "sange"], "boss": "sakuya_r", "boss2": "yuuka", "mobs": ["fairy", "rose", "bigfairy", "bat"], "mobs2": ["wcan", "tulip", "hedge", "bee"], "mobs3": ["snail", "ladybug", "gargoyle", "rosefly"]},
 			2: {"name": "第二章 地下密室", "bg": "cellar", "elites": ["patchouli", "koakuma", "medicine", "tsukumo"], "boss": "flandre", "boss2": "satori", "mobs": ["plush", "book", "bigplush", "bat"], "mobs2": ["block", "key", "jackbox", "tcard"], "mobs3": ["tinman", "crayon", "rockhorse", "ball"]}},
 		"intro": "夜晚长一点本来是好事。可月亮停着不动，命运也看不清了——这可不行。大小姐决定亲自出门问个明白。",
 		"end": "天终于要亮了。蕾米莉亚撑开阳伞，慢悠悠地往家走：「夜晚还是有尽头的好，这样才会期待下一个。」",
@@ -1440,7 +1446,7 @@ const CHARS := {
 			"bombs": ["", "焰符「自灭火焰大旋风」", "不灭「不死鸟之尾」", "「凤凰附体」"]},
 		"bombs": ["", "不死「凤翼天翔」", "蓬莱「凯风快晴」", "「不死鸟再诞」"],
 		"route": {
-			1: {"name": "第一章 人间之里", "bg": "village", "elites": ["mystia", "rumia", "kogasa"], "boss": "keine", "boss2": "sekibanki", "mobs": ["lantern", "fairy_red", "biglantern", "kedama"], "mobs2": ["daruma", "dango", "tanuki", "sparrow"], "mobs3": ["kite", "hanabi", "yatai", "geta"]},
+			1: {"name": "第一章 人间之里", "bg": "village", "elites": ["mystia", "rumia", "kogasa", "sange"], "boss": "keine", "boss2": "sekibanki", "mobs": ["lantern", "fairy_red", "biglantern", "kedama"], "mobs2": ["daruma", "dango", "tanuki", "sparrow"], "mobs3": ["kite", "hanabi", "yatai", "geta"]},
 			2: {"name": "第二章 白玉楼", "bg": "hakugyoku", "elites": ["youmu", "chen", "komachi", "prismriver"], "boss": "yuyuko", "boss2": "eiki", "mobs": ["ghost", "flutter", "bigghost", "wisp"], "mobs2": ["sensu", "ghostsword", "toro", "sakura"], "mobs3": ["ricebowl", "chime", "zenrock", "crane"]}},
 		"intro": "满月不肯落下，慧音就一直变不回来。活了一千多年的人，对漫长的夜晚早就习惯了——可这一晚，得有人去结束它。",
 		"end": "月亮落下去了。慧音头上的角不见了，正趴在桌上打瞌睡。妹红往炉子里添了一把火，等天亮。",
@@ -1451,7 +1457,7 @@ const CHARS := {
 			"bombs": ["", "秘封「梦违科学世纪」", "秘封「鸟船遗迹」", "秘封「伊奘诺物质」"]},
 		"bombs": ["", "秘封「广重36号」", "秘封「卯酉东海道」", "「科学世纪的少年少女」"],
 		"route": {
-			1: {"name": "第一章 莲台野", "bg": "rendaino", "elites": ["kogasa", "komachi", "mystia"], "boss": "sumireko", "boss2": "yoshika", "mobs": ["wisp", "skull", "jizo", "ghost"], "mobs2": ["sotoba", "higan", "tomb", "moth"], "mobs3": ["incense", "grabhand", "bigskull", "pinwheel"]},
+			1: {"name": "第一章 莲台野", "bg": "rendaino", "elites": ["kogasa", "komachi", "mystia", "sange"], "boss": "sumireko", "boss2": "yoshika", "mobs": ["wisp", "skull", "jizo", "ghost"], "mobs2": ["sotoba", "higan", "tomb", "moth"], "mobs3": ["incense", "grabhand", "bigskull", "pinwheel"]},
 			2: {"name": "第二章 守矢神社", "bg": "moriya", "elites": ["aya", "nitori", "hina", "tsukumo"], "boss": "sanae", "boss2": "suwako", "mobs": ["frog", "fairy_red", "bigfrog", "crow"], "mobs2": ["wsnake", "gohei", "cog", "momiji"], "mobs3": ["suzu", "ema", "torii", "uchiwa"]}},
 		"intro": "莲台野的墓前，梅莉看见了境界的裂缝。再睁开眼时，天上的星星都停在同一个时刻——凌晨两点三十分，一秒也不走。",
 		"end": "两人在京都的咖啡馆里醒来，表针又开始走了。「呐，梅莉，刚才那个梦……」「我也梦到了哦。」桌上多了一枚没见过的旧铜钱。",
@@ -1462,7 +1468,7 @@ const CHARS := {
 			"bombs": ["", "魂符「幽明的苦轮」", "魂魄「幽明求闻持聪明之法」", "妄执剑「修罗之血」"]},
 		"bombs": ["", "人符「现世斩」", "断命剑「冥想斩」", "人鬼「未来永劫斩」"],
 		"route": {
-			1: {"name": "第一章 莲台野的夜路", "bg": "rendaino", "elites": ["kogasa", "mystia", "komachi"], "boss": "yoshika", "boss2": "sekibanki", "mobs": ["wisp", "skull", "jizo", "ghost"], "mobs2": ["sotoba", "higan", "tomb", "moth"], "mobs3": ["incense", "grabhand", "bigskull", "pinwheel"]},
+			1: {"name": "第一章 莲台野的夜路", "bg": "rendaino", "elites": ["kogasa", "mystia", "komachi", "sange"], "boss": "yoshika", "boss2": "sekibanki", "mobs": ["wisp", "skull", "jizo", "ghost"], "mobs2": ["sotoba", "higan", "tomb", "moth"], "mobs3": ["incense", "grabhand", "bigskull", "pinwheel"]},
 			2: {"name": "第二章 白玉楼", "bg": "hakugyoku", "elites": ["chen", "medicine", "sakuya_e", "prismriver"], "boss": "yuyuko", "boss2": "eiki", "mobs": ["ghost", "flutter", "bigghost", "wisp"], "mobs2": ["sensu", "ghostsword", "toro", "sakura"], "mobs3": ["ricebowl", "chime", "zenrock", "crane"]}},
 		"intro": "「妖梦，肚子饿了～」可是店都关着，早市也一直不开——月亮停住了。半人半灵的庭师提着灯笼出门买宵夜，走的是她最不敢走的夜路。",
 		"end": YoumuTxt.END,
@@ -1492,6 +1498,13 @@ const TALKS_BY := {"youmu": YoumuTxt.TALKS, "marisa": {
 	 "choices": [
 		{"text": "「死了就还你们自由。」", "op": "bomb", "reply": "弁弁：「我们已经很自由了。」八桥：「所以可以打你！」"},
 		{"text": "「弦上好多灰，我给你擦擦。」", "op": "heal", "reply": "弁弁：「……嗯。」八桥：「姐姐的声音变软了！」"}]},
+	"sange": {"lines": [
+		["me", "草丛里有三个人。出来吧，帽子尖都露出来了。"],
+		["boss", "桑尼：「咦，光明明拐弯了！」露娜：「声音也关掉了！」"],
+		["me", "蘑菇被你们踩出一条路来了啊。"]],
+	 "choices": [
+		{"text": "「邻居之间，就不用客气了！」", "op": "bomb", "reply": "桑尼：「上次的药钱，今天一起算！」"},
+		{"text": "「篮子里的蘑菇分你们一半。」", "op": "heal", "reply": "斯塔：「没有毒的那一半，对吧？」（挑了好一会儿。）"}]},
 	"yorigami": {"lines": [
 		["boss", "哟，黑白的。你那顶帽子，二手店能卖几个钱？"],
 		["me", "少打我帽子的主意。你姐姐怎么在后面啃竹叶？"],
@@ -1675,6 +1688,13 @@ const TALKS_BY := {"youmu": YoumuTxt.TALKS, "marisa": {
 	 "choices": [
 		{"text": "「那么，从今晚起你们归我。」", "op": "bomb", "reply": "弁弁：「道具，也是会挑主人的。」"},
 		{"text": "「弹吧，芙兰会喜欢的。」", "op": "heal", "reply": "八桥：「有人要听？姐姐，有人要听！」"}]},
+	"sange": {"lines": [
+		["me", "庭院里混进了三只小虫子。"],
+		["boss", "露娜：「被、被发现了！明明没有声音的！」"],
+		["me", "你们把虫鸣也一起关掉了。这么安静的庭院，反而可疑。"]],
+	 "choices": [
+		{"text": "「擅闯者，要陪我玩到天亮。」", "op": "bomb", "reply": "桑尼：「天不会亮耶！那不就玩不完了！」"},
+		{"text": "「正好，帮我把茶端过来。」", "op": "heal", "reply": "斯塔：「请用。……露娜，不要绊倒！」"}]},
 	"yorigami": {"lines": [
 		["boss", "哎呀，这不是红魔馆的大小姐吗！好多宝石！好大的房子！"],
 		["me", "眼睛擦亮点再说话。你后面那位，是来当佣人的？"],
@@ -1860,6 +1880,13 @@ const TALKS_BY := {"youmu": YoumuTxt.TALKS, "marisa": {
 	 "choices": [
 		{"text": "「活得久，听得多。来一首热闹的。」", "op": "bomb", "reply": "梅露兰：「交给我！捂好耳朵！」"},
 		{"text": "「来一首慢的，我坐会儿。」", "op": "heal", "reply": "露娜萨：「……那就这一首。很久没有人点它了。」"}]},
+	"sange": {"lines": [
+		["me", "这条路，我刚才走过一遍了吧。"],
+		["boss", "桑尼：「嘻嘻，迷路了吧！我把光弯过去啦！」"],
+		["me", "竹林的向导，走夜路是不看路的。"]],
+	 "choices": [
+		{"text": "「点个火，看你怎么弯。」", "op": "bomb", "reply": "露娜：「好亮！桑尼，她比你还亮！」"},
+		{"text": "「烤红薯，吃不吃。」", "op": "heal", "reply": "斯塔：「闻到了！在她左边的口袋里！」"}]},
 	"yorigami": {"lines": [
 		["boss", "竹林的向导小姐，带个路吧？钱让我姐姐付。"],
 		["me", "你姐姐口袋里只有一片竹叶。"],
@@ -2047,6 +2074,13 @@ const TALKS_BY := {"youmu": YoumuTxt.TALKS, "marisa": {
 	 "choices": [
 		{"text": "「采访时间！请问弦是谁换的？」", "op": "bomb", "reply": "八桥：「打赢我们就告诉你！」"},
 		{"text": "「能弹一首给两个听众吗？」", "op": "heal", "reply": "弁弁：「两个人，就够开一场演奏会了。」"}]},
+	"sange": {"lines": [
+		["me", "梅莉，两点三十分。那颗星星的位置，刚才往左跳了一下。"],
+		["boss", "桑尼：「她怎么连星星歪了都看得出来！」"],
+		["me", "折射率变了嘛。出来吧，光学实验室的三位。"]],
+	 "choices": [
+		{"text": "「请再弯一次，这回我带了尺子！」", "op": "bomb", "reply": "斯塔：「星星才不给你量！」"},
+		{"text": "「梅莉说她看见三对翅膀。」", "op": "heal", "reply": "露娜：「那一位也看得见？……吃饼干吗？」"}]},
 	"yorigami": {"lines": [
 		["boss", "外面来的？那身上一定有外面的钱！"],
 		["me", "学生证、车票，还有一张快到期的优惠券。"],
@@ -2546,6 +2580,7 @@ const DEFEAT := {
 	"wriggle": "呜……大家快散开，别被踩到……",
 	"hina": "……厄都散出去了。你们回去的路上，千万小心脚下。",
 	"medicine": "苏儿，我们回去吧……下次多带点毒来。",
+	"sange": "桑尼：「都怪露娜绊了一跤！」露娜：「是你先笑的！」斯塔：「我已经走远了哦。」",
 	"tsukumo": "弦松了……没关系，再调一次就好。姐姐，下次我们弹给他们听吧。",
 	"prismriver": "弦断了。……断了也好听。今晚就到这里，谢谢各位。",
 	"yorigami": "钱袋破了……！姐姐，快捡！……不要捡竹叶，捡硬币！",
@@ -2587,6 +2622,13 @@ const DEFEAT := {
 }
 
 const TALKS := {
+	"sange": {"lines": [
+		["me", "神社后面那棵大树上的三个，跑这么远来干什么。"],
+		["boss", "桑尼：「天一直不亮，就可以一直恶作剧了！」露娜：「我想睡觉……」"],
+		["me", "那就早点打完，早点回去睡。"]],
+	 "choices": [
+		{"text": "「偷过的供品，今天一起还。」", "op": "bomb", "reply": "斯塔：「被她数过数了！快躲！」"},
+		{"text": "「露娜，咖啡还有吗？」", "op": "heal", "reply": "露娜：「有的！……啊，绊倒了。只剩半杯。」"}]},
 	"tsukumo": {"lines": [
 		["me", "哪里来的琴声？……没有人在弹。"],
 		["boss", "弁弁：「我们自己弹。」八桥：「没人弹我们，就自己弹自己！」"],
