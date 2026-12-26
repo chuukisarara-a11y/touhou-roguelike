@@ -83,13 +83,12 @@ func _run() -> void:
 				if Db.SKILLS[id].has("kit") and Db.SKILLS[id].chars.has(ch):
 					ok(G.skill_ok(id) == (Db.SKILLS[id].kit == k), "%s 装备 %d 秘符 %s" % [ch, k, id])
 	# 地图：每章有宝箱，第二章有两个精英的路线，天气只在普通战斗上
-	for i in 60:
+	for i in 300:
 		for c in [1, 2, 3, 4]:
 			var mp := MapGen.generate(c)
-			ok(mp.any(func(x): return x.type == "ally"), "第 %d 章有偶遇" % c)
-			ok(mp.any(func(x): return x.type == "chest"), "第 %d 章有宝箱" % c)
-			ok(c > 3 or mp.any(func(x): return x.type == "trial"), "第 %d 章有弹幕试炼" % c)
-			ok(mp.any(func(x): return x.type == "shop") and mp.any(func(x): return x.type == "elite"), "第 %d 章有商店和精英" % c)
+			for need in ["ally", "chest", "shop"] + (["trial"] if c <= 3 else []):
+				ok(mp.any(func(x): return x.type == need), "第 %d 章的地图有 %s" % [c, need])
+			ok(mp.any(func(x): return x.type == "elite"), "第 %d 章有精英" % c)
 			ok(c != 2 or MapGen._max_elites(mp) >= 2, "第二章有两个精英的路线")
 	# 天气：只影响那一场战斗
 	G.new_run("reimu")

@@ -19,6 +19,8 @@ static func generate(chapter: int) -> Array:
 			if prev >= 0 and not nodes[prev].next.has(idx):
 				nodes[prev].next.append(idx)
 			prev = idx
+	if nodes.filter(func(n): return n.f >= 1 and n.f <= 5).size() < 8:   # 三条路几乎重合：放不下该有的房间，也没有路可选，重新来
+		return generate(chapter)
 	for n in nodes:
 		var f: int = n.f
 		if f == 0:
@@ -60,6 +62,10 @@ static func _ensure(nodes: Array, type: String, f0: int, f1: int) -> void:
 	var cands := nodes.filter(func(n): return n.f >= f0 and n.f <= f1 and n.type == "battle")
 	if cands.is_empty():
 		cands = nodes.filter(func(n): return n.f >= f0 and n.f <= f1 and n.type in ["event", "rest"])
+	if cands.is_empty():   # 还是没有空位：拿重复的商店，或者多出来的精英换
+		for t in [["shop", 1], ["elite", 2]]:
+			if cands.is_empty() and nodes.filter(func(n): return n.type == t[0]).size() > t[1]:
+				cands = nodes.filter(func(n): return n.f >= f0 and n.f <= f1 and n.type == t[0])
 	if not cands.is_empty():
 		cands[G.rng.randi_range(0, cands.size() - 1)].type = type
 
