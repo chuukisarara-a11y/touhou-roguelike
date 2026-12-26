@@ -8,6 +8,9 @@ static func apply(ops: Array) -> Array:
 			"money":
 				G.run.money = maxi(0, G.run.money + op[1])
 				lines.append("%s %d 钱" % ["获得" if op[1] > 0 else "失去", absi(op[1])])
+			"later":   # 有后续的事件：下一章开始会找上门来
+				Follow.plant(op[1])
+				lines.append("（这件事，也许还有后续。）")
 			"heal":
 				G.heal(op[1])
 				lines.append("回复了 %d 心" % op[1] if op[1] < 9 else "心回满了")

@@ -844,6 +844,11 @@ const BOSSES := {
 		{"name": "毒符「神经之毒」", "hp": 820.0, "pat": "med1"},
 		{"name": "雾符「毒气花园」", "hp": 820.0, "pat": "med2", "ease": 0.90, "alt": 1},
 		{"name": "毒符「忧郁之毒」", "hp": 820.0, "pat": "med3", "alt": 1}]},
+	"yorigami": {"name": "女苑＆紫苑", "tex": "c_yorigami", "r": 9.0, "coins": 85, "phases": [
+		{"name": "", "hp": 480.0, "pat": "yrg0"},
+		{"name": "财祸「Pluck Pigeon」", "hp": 820.0, "pat": "yrg1", "ease": 1.6},
+		{"name": "不幸「欢迎来到极端贫困的世界」", "hp": 820.0, "pat": "yrg2", "ease": 1.6, "alt": 1},
+		{"name": "「Queen of Bubble」", "hp": 820.0, "pat": "yrg3", "ease": 2.0, "alt": 1}]},
 	"kagerou": {"name": "今泉影狼", "tex": "c_kagerou", "r": 9.0, "coins": 55, "phases": [
 		{"name": "", "hp": 480.0, "pat": "kag0"},
 		{"name": "牙符「月下的犬齿」", "hp": 820.0, "pat": "kag1", "ease": 1.12},
@@ -1111,7 +1116,7 @@ const WAYS := {1: {"temple": {"name": "第一章 命莲寺", "bg": "temple", "el
 const CHAPTERS := {
 	1: {"name": "第一章 雾之湖", "bg": "lake", "elites": ["rumia", "daiyousei", "letty"], "boss": "cirno", "mobs": ["fairy", "fairy_red", "bigfairy", "kedama"], "mobs2": ["drop", "icicle", "snowman", "dragonfly"], "mobs3": ["foam", "carp", "turtle", "skater"], "specials": ["m_split", "m_bomber", "m_runner", "m_shield"]},
 	2: {"name": "第二章 红魔馆", "bg": "mansion", "elites": ["meiling", "patchouli", "koakuma"], "boss": "sakuya", "mobs": ["maid", "book", "bigbook", "bat"], "mobs2": ["teacup", "candle", "armor", "tcard"], "mobs3": ["fork", "vase", "chandelier", "quill"], "specials": ["m_shield", "m_mine", "m_sniper", "m_runner", "m_bomber"]},
-	3: {"name": "第三章 迷途竹林", "bg": "bamboo", "elites": ["tewi", "reisen", "kagerou", "seiran"], "boss": "kaguya", "boss2": "eirin", "mobs": ["rabbit", "bamboo", "bigghost", "ghost"], "mobs2": ["mochi", "shoot", "bigmochi", "firefly"], "mobs3": ["pill", "syringe", "mortar", "moonfly"], "specials": ["m_mirror", "m_sniper", "m_guard", "m_split", "m_mine"]},
+	3: {"name": "第三章 迷途竹林", "bg": "bamboo", "elites": ["tewi", "reisen", "kagerou", "seiran", "yorigami"], "boss": "kaguya", "boss2": "eirin", "mobs": ["rabbit", "bamboo", "bigghost", "ghost"], "mobs2": ["mochi", "shoot", "bigmochi", "firefly"], "mobs3": ["pill", "syringe", "mortar", "moonfly"], "specials": ["m_mirror", "m_sniper", "m_guard", "m_split", "m_mine"]},
 	4: {"name": "终章 境界的缝隙", "bg": "gap", "elites": ["ran", "suika", "koishi", "iku"], "boss": "yukari", "boss2": "okina", "mobs": ["eye", "shiki", "bigeye", "ghost"], "mobs2": ["sign", "lamp", "bigclock", "gapfly"], "mobs3": ["door", "tsuzumi", "bigdoor", "myoga"], "specials": ["m_gap", "m_gap", "m_shield", "m_mirror", "m_mine", "m_bomber", "m_guard", "m_sniper"]},
 }
 
@@ -1205,6 +1210,8 @@ const ACH := {
 	"boss_yuyuko": ["华胥的亡灵", "击败西行寺幽幽子"],
 	"rebirth3": ["不死鸟", "一局内浴火重生 3 次"],
 	"renko_win": ["秘封俱乐部", "用莲子通关"],
+	"follow1": ["种瓜得瓜", "在「？」里遇到一次前面的选择带来的后续"],
+	"follow_all": ["有因必有果", "见过「？」里全部 19 种后续"],
 	"forge1": ["符卡工匠", "在符卡工房存下第一张自己的符卡"],
 	"forge0": ["自己的弹幕自己躲", "在符卡工房无伤躲过一张符卡"],
 	"youmu_win": ["斩了就明白了", "用妖梦通关"],
@@ -1436,7 +1443,7 @@ const CHARS := {
 		"intro": "莲台野的墓前，梅莉看见了境界的裂缝。再睁开眼时，天上的星星都停在同一个时刻——凌晨两点三十分，一秒也不走。",
 		"end": "两人在京都的咖啡馆里醒来，表针又开始走了。「呐，梅莉，刚才那个梦……」「我也梦到了哦。」桌上多了一枚没见过的旧铜钱。",
 		"end_normal": "竹林里的公主也不知道时间停住的原因。莲子抬头看星星，还是两点三十分。「梅莉，你说谁能动得了境界？」"},
-	"youmu": {"short": "妖梦", "name": "魂魄妖梦", "title": "半人半灵的庭师", "hearts": 3, "speed": 1.2, "dmg": 1.05, "start": "kekka",
+	"youmu": {"short": "妖梦", "name": "魂魄妖梦", "title": "半人半灵的庭师", "hearts": 3, "speed": 1.2, "dmg": 0.95, "start": "kekka",
 		"traits": "3 心 · 移动最快\n半灵跟在身后放灵弹\n斩系亲和：六根清净斩\n只要 32 剑意（原本 40）\n初始：结跏趺斩（十字）\n符卡：现世斩（连斩）", "unlock": "击败西行寺幽幽子，或者用三个不同的角色通关",
 		"kit": {"start": "slash_iai", "traits": "3 心 · 移动最快\n半灵跟在身后放灵弹\n斩系亲和：六根清净斩\n只要 32 剑意（原本 40）\n初始：白楼剑（直线）\n符卡：幽明的苦轮（分身）",
 			"bombs": ["", "魂符「幽明的苦轮」", "魂魄「幽明求闻持聪明之法」", "妄执剑「修罗之血」"]},
@@ -1465,6 +1472,13 @@ const TALKS_BY := {"youmu": YoumuTxt.TALKS, "marisa": {
 	 "choices": [
 		{"text": "「那就看你能不能催得动。」", "op": "bomb", "reply": "请、请不要小看图书管理员！"},
 		{"text": "「先还一本，行了吧。」", "op": "heal", "reply": "真的还了？！我去泡杯茶庆祝……不对！还有四百三十六本！"}]},
+	"yorigami": {"lines": [
+		["boss", "哟，黑白的。你那顶帽子，二手店能卖几个钱？"],
+		["me", "少打我帽子的主意。你姐姐怎么在后面啃竹叶？"],
+		["boss", "……姐姐！不要在外人面前吃草！"]],
+	 "choices": [
+		{"text": "「借我的钱不还，也是可以的哦。」", "op": "bomb", "reply": "我们可是专业欠债的，跟我比？"},
+		{"text": "「分她半块饼干。」", "op": "heal", "reply": "紫苑：「好好吃……！女苑，她是好人！」女苑：「好人也要打！」"}]},
 	"kagerou": {"lines": [
 		["boss", "站住……呜，不是，你别站住，快走！不要看我！"],
 		["me", "哇，好大的狼。这毛做成围巾一定很暖和。"],
@@ -1634,6 +1648,13 @@ const TALKS_BY := {"youmu": YoumuTxt.TALKS, "marisa": {
 	 "choices": [
 		{"text": "「小小的人偶，口气倒不小。」", "op": "bomb", "reply": "毒可不分大小！"},
 		{"text": "「那你带几个回去吧。」", "op": "money", "n": 25, "reply": "真的？！……谢谢。口袋里的硬币给你，仇还是要报的！"}]},
+	"yorigami": {"lines": [
+		["boss", "哎呀，这不是红魔馆的大小姐吗！好多宝石！好大的房子！"],
+		["me", "眼睛擦亮点再说话。你后面那位，是来当佣人的？"],
+		["boss", "那是我姐姐。……工钱多少？"]],
+	 "choices": [
+		{"text": "「想要的话，用实力来拿。」", "op": "bomb", "reply": "那我可就不客气地全部收下了！"},
+		{"text": "「赏她们一杯红茶。」", "op": "bomb", "reply": "紫苑：「第一次喝到有味道的水……」"}]},
 	"kagerou": {"lines": [
 		["boss", "这股气味……是吸血鬼？糟了，偏偏是现在这副样子。"],
 		["me", "狼女啊。月亮这么好，躲在竹子后面做什么？"],
@@ -1805,6 +1826,13 @@ const TALKS_BY := {"youmu": YoumuTxt.TALKS, "marisa": {
 	 "choices": [
 		{"text": "「那我来给你找点活干。」", "op": "bomb", "reply": "哎哎，我最怕干活了！"},
 		{"text": "「船费先给你存着？」", "op": "money", "n": 30, "reply": "别别，存一千年会烂掉的。倒找你一点，换你别跟四季大人说。"}]},
+	"yorigami": {"lines": [
+		["boss", "竹林的向导小姐，带个路吧？钱让我姐姐付。"],
+		["me", "你姐姐口袋里只有一片竹叶。"],
+		["boss", "那是她今天最值钱的东西了！"]],
+	 "choices": [
+		{"text": "「身无分文的人，最不怕你们。」", "op": "bomb", "reply": "没有钱，那就拿命抵……咦，这个也抵不掉？"},
+		{"text": "「过来，烤串分你们。」", "op": "heal", "reply": "紫苑：「热的……是热的！」女苑：「……就一串哦，我才没饿。」"}]},
 	"kagerou": {"lines": [
 		["boss", "妹红小姐？太好了，是熟人……不对，熟人才更不能看！"],
 		["me", "你每个月不都这样吗，早看惯了。"],
@@ -1978,6 +2006,13 @@ const TALKS_BY := {"youmu": YoumuTxt.TALKS, "marisa": {
 	 "choices": [
 		{"text": "「我们倒霉惯了，不差这点。」", "op": "bomb", "reply": "……那我只好用力把你们推回去了。"},
 		{"text": "「刚才捡到的硬币，也算厄吗？」", "op": "money", "n": 25, "reply": "算。所以你最好快点花掉。……还有，回去的路在后面。"}]},
+	"yorigami": {"lines": [
+		["boss", "外面来的？那身上一定有外面的钱！"],
+		["me", "学生证、车票，还有一张快到期的优惠券。"],
+		["boss", "……你怎么比我姐姐还穷。"]],
+	 "choices": [
+		{"text": "「大学生就是这样的。」", "op": "bomb", "reply": "气死我了，害我白高兴一场！"},
+		{"text": "「优惠券送你们。」", "op": "bomb", "reply": "紫苑：「第二份半价……要先买得起第一份……」"}]},
 	"kagerou": {"lines": [
 		["boss", "人、人类！两个！别看这边，现在不方便！"],
 		["me", "梅莉快看，是狼人！满月变身是真的！"],
@@ -2470,6 +2505,7 @@ const DEFEAT := {
 	"wriggle": "呜……大家快散开，别被踩到……",
 	"hina": "……厄都散出去了。你们回去的路上，千万小心脚下。",
 	"medicine": "苏儿，我们回去吧……下次多带点毒来。",
+	"yorigami": "钱袋破了……！姐姐，快捡！……不要捡竹叶，捡硬币！",
 	"kagerou": "呜呜……毛都打结了……谁也不许说出去……",
 	"seiran": "呜哇，团子全滚到地上了……你要赔我一锅！",
 	"iku": "……看气氛，我该退场了。前面请小心脚下。",
@@ -2605,6 +2641,13 @@ const TALKS := {
 	 "choices": [
 		{"text": "「那就不预约了。」", "op": "bomb", "reply": "强行闯入的话，我、我也是恶魔哦！"},
 		{"text": "「我帮你扶书架，扶完让我过去。」", "op": "money", "n": 20, "reply": "谢谢！书里夹着的零钱都给您！……可是放您过去的话，我会被骂的！"}]},
+	"yorigami": {"lines": [
+		["boss", "哟，这不是没钱的巫女吗。姐姐，快看，比你还穷的人。"],
+		["me", "谁比谁穷啊。你们两个别靠近我的赛钱箱。"],
+		["boss", "里面本来就是空的，我进去看过了。"]],
+	 "choices": [
+		{"text": "「你居然进去看过了？！」", "op": "bomb", "reply": "哇，真的生气了！姐姐，挡在前面！"},
+		{"text": "「……你们也没吃晚饭吧。」", "op": "heal", "reply": "紫苑：「灵梦……」女苑：「不许感动！我们是来打架的！」"}]},
 	"kagerou": {"lines": [
 		["boss", "别过来！我现在的样子……不能给人看！"],
 		["me", "月亮一直圆着，所以毛一直退不下去？"],

@@ -24,12 +24,18 @@ func _pick() -> Dictionary:
 	for e in Db.EVENTS:   # 指定标题（开发测试用）
 		if _id != "" and e.title == _id:
 			return e
+	if _id != "" and not Follow.by_title(_id).is_empty():
+		return Follow.by_title(_id)
 	# 第三章：还没拿到碎片时，第一个事件必定是纸人的出题
 	var moon: bool = run.chapter == 3 and run.get("way", "") == "moon"
 	var clue: Dictionary = Moon.CLUE if moon else Db.CLUE_EVENT
 	if _id == "clue" or (run.chapter == 3 and not run.sh[2] and not run.seen_ev.has(clue.title)):
 		run.seen_ev.append(clue.title)
 		return clue
+	var fo := Follow.pick()   # 有后续的事件
+	if not fo.is_empty():
+		run.seen_ev.append(fo.title)
+		return fo
 	var skip: Array = Db.EVENT_SKIP.get(run.char, []) + (Moon.BAMBOO if moon else [])
 	var way: String = run.get("way", "") if Db.WAYS.get(int(run.chapter), {}).has(run.get("way", "")) else ""
 	if way == "under":   # 只在第二章出现的，说的都是原来那条路上的事
@@ -75,13 +81,22 @@ func _ready() -> void:
 	UI.status(self)
 	ev = _pick()
 	UI.picture(self, ev.art, 22)
+	if ev.has("pt"):   # 背景上再站一个人
+		var pt := Sprite2D.new()
+		pt.texture = G.tex(ev.pt)
+		var k := 58.0 / pt.texture.get_height()
+		pt.scale = Vector2(k, k)
+		pt.position = Vector2(G.FIELD_W - 44.0, 22 + 64 - 29)
+		add_child(pt)
 	if ev.art == "ev_kappa":
 		G.see("nitori")
 	elif ev.art == "ev_kourin":
 		G.see("rinnosuke")
 	UI.label(self, ev.title, 90, 12, Color(0.7, 1.0, 0.75))
 	_talk = ev.get("talk", [])
-	if G.run.char != "reimu":   # 换成当前角色的台词
+	if ev.has("line") or ev.has("after"):
+		_talk = Follow.talk_of(ev)
+	elif G.run.char != "reimu":   # 换成当前角色的台词
 		var rep: Array = Db.EVENT_LINES.get(G.run.char, {}).get(ev.title, [])
 		var k := 0
 		var out := []
@@ -115,12 +130,16 @@ func _next_line() -> void:
 	_line.visible_ratio = 1.0
 	var y: float = 130.0
 	_res_y = y
-	for ch in ev.choices:
+	for ch in choices():
 		var b := UI.button(self, ch.text, y, func(): _choose(ch), 30.0, true)
 		if ch.has("cost") and G.run.money < ch.cost:
 			UI.set_disabled(b, true)
 		_buttons.append(b)
 		y += b.size.y + 4
+
+## 能选的选项（有的只在前几章才有意义）
+func choices() -> Array:
+	return ev.choices.filter(func(c): return int(G.run.chapter) <= int(c.get("max_ch", 9)))
 
 func _choose(ch: Dictionary) -> void:
 	if _done:
@@ -132,6 +151,8 @@ func _choose(ch: Dictionary) -> void:
 	if ch.has("alt") and G.rng.randf() < 0.5:
 		ops = ch.alt
 	var lines := Ops.apply(ops)
+	if lines.is_empty() and ch.has("cost"):
+		lines.append("付了 %d 钱" % ch.cost)
 	if lines.is_empty():
 		lines.append("什么也没有得到。" if ch.has("alt") else "……")
 	if not _free:
@@ -152,5 +173,5 @@ func bot_step() -> void:
 	if _done:
 		_finish()
 		return
-	var ok: Array = ev.choices.filter(func(c): return not c.has("cost") or G.run.money >= c.cost)
+	var ok: Array = choices().filter(func(c): return not c.has("cost") or G.run.money >= c.cost)
 	_choose(ok[G.rng.randi_range(0, ok.size() - 1)])

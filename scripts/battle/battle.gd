@@ -1451,6 +1451,10 @@ func _apply_hit(after_window := false) -> void:
 	db_t = 0.0
 	hits += 1
 	G.clean_t = 0.0
+	if boss != null and not boss.dead and boss.phases[0].pat == "yrg0" and G.practice.is_empty() and G.run.money > 0:   # 疫病神：打中了就摸走钱
+		var lost := mini(12, G.run.money)
+		G.run.money -= lost
+		fx.text(player.position + Vector2(0, -24), "被摸走 %d 钱" % lost, Color(1, 0.85, 0.35))
 	phase_clean = false
 	graze_combo = 0
 	if not after_window:   # 决死窗口结束时不再响第二次（被弹瞬间已经响过）
