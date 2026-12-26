@@ -135,6 +135,45 @@ static func enemy_attack(e, b) -> void:
 				b.bullets.add(e.pos, Vector2.from_angle(e.t * 0.9) * (36.0 + k * 9.0), 2, 4)
 				if k < 3:
 					b.bullets.add(e.pos, Vector2.from_angle(PI / 2.0 - e.t * 0.35) * (36.0 + k * 11.0), 1, 4)
+		# ---- 第三章和终章的第三组小怪
+		"capsule":   # 药瓶：一颗胶囊飞到半路，拧成两半往两边分开
+			var pv: Vector2 = (b.player.position - e.pos).normalized() * 58.0
+			for s5 in [-1.0, 1.0]:
+				var cp = b.bullets.add(e.pos + pv.orthogonal().normalized() * s5 * 3.5, pv, 1, 0 if s5 < 0.0 else 6)
+				cp.w = s5 * 0.22
+		"inject":   # 注射器：对准了，停一下，三滴药水连成一线射出去
+			for k in 3:
+				var ij = b.bullets.add(e.pos + Vector2(0, 6), (b.player.position - e.pos).normalized() * 92.0, 2, 2)
+				Spells.hold(ij, 0.45 + k * 0.13)
+		"pound":   # 大药臼：一杵下去，药渣先溅上去再落下来
+			for i in 11:
+				var pd = b.bullets.add(e.pos, Vector2((i - 5) * 13.0 + randf_range(-3, 3), -58.0 + absi(i - 5) * 5.0), 1 if i % 3 == 0 else 0, 2 if i % 2 else 3)
+				pd.acc = Vector2(0, 54.0)
+				pd.maxs = 82.0
+			ring(b, e.pos, 8, 46.0, e.t, 2, 5)
+		"crescent":   # 月光蝶：弯成月牙的五粒
+			var ma: float = (b.player.position - e.pos).angle()
+			for i in 5:
+				b.bullets.add(e.pos + Vector2.from_angle(ma + (i - 2) * 0.55) * 8.0, Vector2.from_angle(ma) * 70.0, 0, 3)
+		"peek":   # 门：开一条缝，左边或右边溜出来一排弹
+			var ps := 1.0 if randf() < 0.5 else -1.0
+			for i in 5:
+				var pk = b.bullets.add(e.pos, Vector2.from_angle(PI / 2.0 + ps * (0.1 + i * 0.24)) * (62.0 - i * 4.0), 2, 4 if i % 2 else 0)
+				Spells.hold(pk, i * 0.1)
+		"beat":   # 小鼓：咚、咚两下，后一下的声波追着前一下的空档
+			for k in 2:
+				for i in 7:
+					var bt = b.bullets.add(e.pos, Vector2.from_angle(TAU * (i + k * 0.5) / 7.0 + e.t) * 56.0, 0 if k else 1, 3 if k else 0)
+					Spells.hold(bt, k * 0.4)
+		"backdoor":   # 后户：身子两边各开一扇门，斜着扫出两道扇面
+			for s6 in [-1.0, 1.0]:
+				var bp: Vector2 = e.pos + Vector2(s6 * 34.0, 8.0)
+				fan(b, bp, PI / 2.0 - s6 * 0.25, 7, 84.0, 52.0, 2, 4 if s6 < 0.0 else 2)
+			aimed(b, e.pos, 1, 0, 66.0, 1, 3)
+		"encore":   # 茗荷：跳着舞甩出来的两片叶子，交叉着落下
+			for s7 in [-1.0, 1.0]:
+				var ec = b.bullets.add(e.pos, Vector2.from_angle(PI / 2.0 + s7 * 0.6) * 60.0, 2, 2 if s7 < 0.0 else 0)
+				ec.w = -s7 * 0.4
 		# ---- 第一、二章的第二组小怪
 		"drip":   # 水滴：抛起来落下的三滴水
 			for k in 3:

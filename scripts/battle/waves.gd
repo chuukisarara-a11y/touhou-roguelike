@@ -21,7 +21,8 @@ static func build(chapter: int, floor_i: int, kind: String) -> Array:
 		G.run["elites_seen"] = seen
 		return [[{"t": 0.0, "boss": pick}]]
 	var f := floor_i
-	_mobs = ch.mobs2 if ch.has("mobs2") and G.rng.randf() < 0.5 else ch.mobs
+	var sets: Array = ["mobs", "mobs2", "mobs3"].filter(func(k): return ch.has(k))   # 每场战斗随机用一组小怪
+	_mobs = ch[sets[mini(int(G.rng.randf() * sets.size()), sets.size() - 1)]]
 	var sp: Array = ch.get("specials", [])
 	var tpl := range(TPL_N)
 	for i in range(tpl.size() - 1, 0, -1):

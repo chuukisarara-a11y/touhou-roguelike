@@ -370,6 +370,15 @@ const ENEMIES := {
 	"lamp": {"tex": "mob_lamp", "hp": 60.0, "r": 7.0, "coins": 2, "atk": "lamp", "cd": 2.4},
 	"bigclock": {"tex": "mob_clock", "hp": 320.0, "r": 11.0, "coins": 6, "atk": "clock", "cd": 0.9},
 	"gapfly": {"tex": "mob_gapfly", "hp": 26.0, "r": 6.0, "coins": 1, "atk": "flutter", "cd": 1.9},
+	# 第三章和终章的第三组小怪：永远亭的药房、后户之国
+	"pill": {"tex": "mob_pill", "hp": 44.0, "r": 7.0, "coins": 1, "atk": "capsule", "cd": 2.0},
+	"syringe": {"tex": "mob_syringe", "hp": 56.0, "r": 7.0, "coins": 2, "atk": "inject", "cd": 2.0},
+	"mortar": {"tex": "mob_mortar", "hp": 300.0, "r": 10.0, "coins": 5, "atk": "pound", "cd": 2.1},
+	"moonfly": {"tex": "mob_moonfly", "hp": 22.0, "r": 6.0, "coins": 1, "atk": "crescent", "cd": 1.8},
+	"door": {"tex": "mob_door", "hp": 46.0, "r": 7.0, "coins": 1, "atk": "peek", "cd": 2.1},
+	"tsuzumi": {"tex": "mob_tsuzumi", "hp": 60.0, "r": 7.0, "coins": 2, "atk": "beat", "cd": 2.2},
+	"bigdoor": {"tex": "mob_bigdoor", "hp": 320.0, "r": 11.0, "coins": 6, "atk": "backdoor", "cd": 2.0},
+	"myoga": {"tex": "mob_myoga", "hp": 26.0, "r": 6.0, "coins": 1, "atk": "encore", "cd": 1.9},
 	# 第一、二章的第二组小怪
 	"drop": {"tex": "mob_drop", "hp": 42.0, "r": 7.0, "coins": 1, "atk": "drip", "cd": 1.8},
 	"icicle": {"tex": "mob_icicle", "hp": 56.0, "r": 7.0, "coins": 2, "atk": "icicle", "cd": 1.9},
@@ -691,12 +700,12 @@ const BOSSES := {
 		{"name": "「永夜归返 -拂晓-」", "hp": 2200.0, "pat": "kax5", "time": 60.0}]},
 }
 
-## mobs: 波次生成用的四种角色 [排成一排的, 火力点, 大型, 成串冲下来的]；mobs2: 另一组，每场战斗随机用其中一组
+## mobs: 波次生成用的四种角色 [排成一排的, 火力点, 大型, 成串冲下来的]；mobs2、mobs3: 另外的组，每场战斗随机用其中一组
 const CHAPTERS := {
 	1: {"name": "第一章 雾之湖", "bg": "lake", "elites": ["rumia", "daiyousei", "letty"], "boss": "cirno", "mobs": ["fairy", "fairy_red", "bigfairy", "kedama"], "mobs2": ["drop", "icicle", "snowman", "dragonfly"], "specials": ["m_split", "m_bomber", "m_runner", "m_shield"]},
 	2: {"name": "第二章 红魔馆", "bg": "mansion", "elites": ["meiling", "patchouli", "koakuma"], "boss": "sakuya", "mobs": ["maid", "book", "bigbook", "bat"], "mobs2": ["teacup", "candle", "armor", "tcard"], "specials": ["m_shield", "m_mine", "m_sniper", "m_runner", "m_bomber"]},
-	3: {"name": "第三章 迷途竹林", "bg": "bamboo", "elites": ["tewi", "reisen", "kagerou", "seiran"], "boss": "kaguya", "boss2": "eirin", "mobs": ["rabbit", "bamboo", "bigghost", "ghost"], "mobs2": ["mochi", "shoot", "bigmochi", "firefly"], "specials": ["m_mirror", "m_sniper", "m_guard", "m_split", "m_mine"]},
-	4: {"name": "终章 境界的缝隙", "bg": "gap", "elites": ["ran", "suika", "koishi", "iku"], "boss": "yukari", "boss2": "okina", "mobs": ["eye", "shiki", "bigeye", "ghost"], "mobs2": ["sign", "lamp", "bigclock", "gapfly"], "specials": ["m_gap", "m_gap", "m_shield", "m_mirror", "m_mine", "m_bomber", "m_guard", "m_sniper"]},
+	3: {"name": "第三章 迷途竹林", "bg": "bamboo", "elites": ["tewi", "reisen", "kagerou", "seiran"], "boss": "kaguya", "boss2": "eirin", "mobs": ["rabbit", "bamboo", "bigghost", "ghost"], "mobs2": ["mochi", "shoot", "bigmochi", "firefly"], "mobs3": ["pill", "syringe", "mortar", "moonfly"], "specials": ["m_mirror", "m_sniper", "m_guard", "m_split", "m_mine"]},
+	4: {"name": "终章 境界的缝隙", "bg": "gap", "elites": ["ran", "suika", "koishi", "iku"], "boss": "yukari", "boss2": "okina", "mobs": ["eye", "shiki", "bigeye", "ghost"], "mobs2": ["sign", "lamp", "bigclock", "gapfly"], "mobs3": ["door", "tsuzumi", "bigdoor", "myoga"], "specials": ["m_gap", "m_gap", "m_shield", "m_mirror", "m_mine", "m_bomber", "m_guard", "m_sniper"]},
 }
 
 ## 异变等级：通关后解锁下一级，每级在之前的基础上再加一条（按角色分别记录）
