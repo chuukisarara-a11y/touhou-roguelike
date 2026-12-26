@@ -919,6 +919,10 @@ static func run(e, id: String, dt: float, b) -> void:
 				SpellsTemple.run(e, id, dt, b)
 			elif SpellsUnder.IDS.has(id):
 				SpellsUnder.run(e, id, dt, b)
+			elif SpellsTsuku.IDS.has(id):
+				SpellsTsuku.run(e, id, dt, b)
+			elif SpellsPris.IDS.has(id):
+				SpellsPris.run(e, id, dt, b)
 			elif SpellsYori.IDS.has(id):
 				SpellsYori.run(e, id, dt, b)
 			elif id == "forge":   # 符卡工房里玩家自己拼的

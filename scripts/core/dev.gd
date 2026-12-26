@@ -1,7 +1,7 @@
 class_name Dev
 ## 开发者菜单：跳章、直接打 Boss、无敌、素材一览、局内作弊。
 
-const SHORT := {"yorigami": "依神", "reisen": "铃仙", "seiran": "清兰", "tewi": "帝", "kagerou": "影狼", "doremy": "哆来", "yorihime": "依姬", "clownpiece": "皮丝", "ran": "蓝", "suika": "萃香", "koishi": "恋", "iku": "衣玖"}   # 一排四个人时的短名
+const SHORT := {"tsukumo": "九十九", "prismriver": "骚灵", "yorigami": "依神", "reisen": "铃仙", "seiran": "清兰", "tewi": "帝", "kagerou": "影狼", "doremy": "哆来", "yorihime": "依姬", "clownpiece": "皮丝", "ran": "蓝", "suika": "萃香", "koishi": "恋", "iku": "衣玖"}   # 一排四个人时的短名
 
 static func open(parent: Node) -> void:
 	var ov := UI.Overlay.new("开发者菜单", 350.0)

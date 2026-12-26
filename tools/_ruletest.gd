@@ -37,7 +37,7 @@ func _ready() -> void:
 			var base: int = Db.CHARS[c].hearts
 			match r:
 				"c_hp": ok(G.run.max_hearts == base + 2, r)
-				"c_glass": ok(G.run.max_hearts == 1 and G.dmg_mult() >= 1.8, r)
+				"c_glass": ok(G.run.max_hearts == 1 and G.dmg_mult() >= 1.79 * minf(1.0, G.cdef().dmg), r)   # 妖梦的基础伤害是 0.95
 				"c_skill": ok(G.run.skills.size() == 3, r + str(G.run.skills))
 				"c_loot": ok(G.run.relics.size() == 1, r)
 				"c_shard": ok(G.run.shards == 3 and not G.give_shard(1), r)

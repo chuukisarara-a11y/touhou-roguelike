@@ -472,6 +472,51 @@ def f_richhat(d, fr):
     d.poly([(8, 11), (40, 11), (36, 7.4), (12, 7.4)], c); d.poly([(13.6, 8), (34.4, 8), (33, -2.6), (15, -2.6)], c); d.poly([(28, 8), (34.4, 8), (33, -2.6), (28.6, -2.6)], dark(c, 0.75)); d.rect(13.8, 5.2, 34.2, 7.6, WHITE); d.poly([(31, 6), (38, 2.4), (38, 9.6)], WHITE); d.poly([(33, 6), (27, 3), (27, 9)], (226, 220, 230))
     for x in (17.4, 26.4): d.poly([(x, 1), (x + 6, 1), (x + 5, 5), (x + 1, 5)], (170, 90, 150)); d.line([(x, 1), (x + 6, 1)], (255, 214, 90), 0.7)
     d.line([(23, 1.6), (26.6, 1.6)], (255, 214, 90), 0.7)
+def f_conehat(c, kind):
+    """骚灵三姐妹：小尖帽，顶上是月亮、太阳、星星"""
+    def f(d, fr):
+        d.poly([(12, 11.4), (36, 11.4), (32.4, 6.6), (15.6, 6.6)], c); d.poly([(15.4, 7.6), (32.6, 7.6), (26, -5), (22, -5)], c); d.poly([(26, 7.6), (32.6, 7.6), (26, -5), (24.4, -5)], dark(c, 0.78))
+        d.line([(12.4, 11), (35.6, 11)], WHITE if sum(c) < 400 else dark(c, 0.8), 0.9); g = (255, 214, 90)
+        if kind == "moon": d.ell(24, -8.4, 3.6, 3.6, g); d.ell(25.8, -9.4, 3, 3, (0, 0, 0, 0))
+        elif kind == "sun":
+            for i in range(8): x, y = math.cos(i * math.tau / 8), math.sin(i * math.tau / 8); d.line([(24, -8.2), (24 + x * 4.6, -8.2 + y * 4.6)], (240, 110, 80), 0.9)
+            d.ell(24, -8.2, 2.7, 2.7, g)
+        else: d.poly([(24 + math.cos(-math.pi / 2 + i * math.pi / 5) * (4.4 if i % 2 == 0 else 1.9), -8 + math.sin(-math.pi / 2 + i * math.pi / 5) * (4.4 if i % 2 == 0 else 1.9)) for i in range(10)], g)
+    return f
+def f_violin(d, fr):
+    c = (190, 104, 52); d.line([(33, 47), (43, 33)], dark(c, 0.6), 1.6); d.ell(33.4, 47.4, 4.4, 4.2, c); d.ell(36.4, 43, 3.2, 3.2, c); d.ell(31.2, 45.4, 1, 1.4, dark(c, 0.6)); d.line([(32, 49), (38, 40.4)], (250, 236, 210), 0.6); d.line([(26, 38.6), (43.6, 47)], (240, 226, 200), 0.8)
+def f_trumpet(d, fr):
+    c = (250, 206, 90); d.line([(24, 32.6), (38, 40)], c, 1.8); d.ell(31, 38.6, 3.6, 2.4, c); d.ell(31, 38.6, 1.8, 1, (150, 100, 60)); d.poly([(36.6, 38), (45, 38.6), (41, 47), (35.6, 40.6)], c); d.poly([(45, 38.6), (41, 47), (42.4, 43.4)], dark(c, 0.7)); d.ell(24, 32.6, 1.2, 1, dark(c, 0.8))
+def f_keys(d, fr):
+    d.rect(9, 44.4, 39, 51, (120, 40, 52)); d.rect(10.4, 45.6, 37.8, 49.8, WHITE)
+    for i in range(1, 9): d.rect(10.4 + i * 3.05, 45.6, 10.8 + i * 3.05, 49.8, (150, 140, 160))
+    for i in (1, 2, 4, 5, 6, 8): d.rect(9.8 + i * 3.05, 45.6, 11.4 + i * 3.05, 47.8, K)
+    for m in (1, -1): d.ell(mx(15, m), 45, 2.2, 1.8, SKIN)
+def f_prismtrim(c):
+    def f(d, fr):   # 白衬衣外面的小马甲和裙边的纹样
+        for m in (1, -1): d.poly(mir([(16.4, 35.4), (21.6, 35.4), (21, 45), (15.4, 45)], m), c)
+        for y in (38, 41): d.ell(24, y, 0.8, 0.8, dark(c, 0.7))
+        for i in range(6): d.ell(12.6 + i * 4.6, 54.6, 1, 1, (255, 224, 140))
+    return f
+def f_biwa(d, fr):
+    c = (176, 104, 56); d.line([(30, 50), (43, 31)], dark(c, 0.62), 1.8); d.line([(43, 31), (40, 28.6)], dark(c, 0.5), 1.8); d.ell(29.6, 49.6, 6.4, 5.4, c); d.poly([(25, 46), (33, 53.4), (38, 40.6), (35.4, 38.6)], c)
+    d.ell(29, 50, 2.4, 1.8, dark(c, 0.62)); d.line([(27, 51.6), (41, 32.4)], (250, 236, 210), 0.5); d.line([(29, 53), (42.4, 33.4)], (250, 236, 210), 0.5); d.ell(20, 48, 2.2, 2, SKIN)
+def f_koto(d, fr):
+    c = (170, 100, 60); d.poly([(5, 46), (41, 43), (43, 48), (7, 52)], c); d.poly([(7, 50), (43, 46.4), (43, 48), (7, 52)], dark(c, 0.66))
+    for i in range(4): d.line([(6, 46.8 + i * 1.1), (42, 43.8 + i * 1.1)], (252, 236, 200), 0.4)
+    for i in range(5): d.poly([(12 + i * 5.6, 47.4 - i * 0.4), (13.6 + i * 5.6, 44.4 - i * 0.4), (15.2 + i * 5.6, 47.2 - i * 0.4)], WHITE)
+    for m in (1, -1): d.ell(mx(15, m), 44 if m == 1 else 42.6, 2.2, 1.8, SKIN)
+def f_stringskirt(c):
+    def f(d, fr):   # 裙子上绕着的弦
+        for i in range(3): d.line([(15 - i * 1.6, 47 + i * 3), (24, 49 + i * 3), (33 + i * 1.6, 47 + i * 3)], c, 0.6)
+    return f
+def f_hairband(c, flower=None):
+    def f(d, fr):
+        d.line([(8.6, 15), (15, 8.4), (24, 6.2), (33, 8.4), (39.4, 15)], c, 2)
+        if flower:
+            for i in range(5): d.ell(35 + math.cos(i * math.tau / 5) * 2.4, 10 + math.sin(i * math.tau / 5) * 2.4, 1.8, 1.8, flower)
+            d.ell(35, 10, 1.3, 1.3, YEL)
+    return f
 def f_finears(d, fr):
     """若鹭姬：鱼鳍一样的耳朵"""
     for m in (1, -1):
@@ -1091,6 +1136,11 @@ SPECS = {
     "nazrin": dict(hair=(136, 140, 156), dress=(96, 100, 120), sleeve=WHITE, eye=(200, 60, 70), mid=[f_collar(WHITE), f_dot(24, 40, 1.8, (90, 150, 240))], front=[f_mouse], style="bob", bangs=2, shoe=(80, 60, 60)),
     "shion": dict(hair=(70, 110, 190), dress=(70, 96, 160), top=(150, 150, 166), sleeve=(150, 150, 166), trim=(70, 96, 160), eye=(80, 150, 220), mid=[f_poorhoodie], front=[f_poorbow], style="verylong", bangs=2, shoe=SKIN),
     "joon": dict(hair=(236, 196, 110), dress=(246, 240, 244), top=(140, 76, 156), sleeve=(140, 76, 156), trim=(150, 90, 166), eye=(220, 170, 50), back=[f_drills((236, 196, 110)), f_drillbows], mid=[f_richcoat], front=[f_richhat], style="bob", bangs=1, shoe=(50, 40, 56)),
+    "lunasa": dict(hair=(246, 214, 120), dress=(62, 54, 72), top=WHITE, sleeve=WHITE, trim=WHITE, eye=(206, 160, 60), mid=[f_collar((62, 54, 72)), f_prismtrim((62, 54, 72))], front=[f_conehat((62, 54, 72), "moon"), f_violin], style="short", bangs=2, shoe=(60, 50, 70)),
+    "merlin": dict(hair=(176, 200, 240), dress=(250, 200, 214), top=WHITE, sleeve=WHITE, trim=WHITE, eye=(90, 120, 210), mid=[f_collar((244, 160, 186)), f_prismtrim((250, 190, 208))], front=[f_conehat((250, 196, 212), "sun"), f_trumpet], style="bob", bangs=3, shoe=(210, 110, 140)),
+    "lyrica": dict(hair=(196, 146, 100), dress=(214, 60, 66), top=WHITE, sleeve=WHITE, trim=WHITE, eye=(150, 90, 50), mid=[f_collar((214, 60, 66)), f_prismtrim((214, 60, 66))], front=[f_conehat((214, 60, 66), "star"), f_keys], style="bob", bangs=1, shoe=(130, 50, 56)),
+    "benben": dict(hair=(186, 150, 214), dress=(150, 98, 70), top=(250, 244, 232), sleeve=(250, 244, 232), trim=(250, 214, 120), eye=(150, 80, 170), back=[f_twin((186, 150, 214))], mid=[f_collar((150, 98, 70)), f_sash((226, 190, 110)), f_stringskirt((250, 226, 160))], front=[f_hairband((120, 74, 60), (250, 250, 250)), f_biwa], style="long", bangs=2, shoe=(110, 70, 60)),
+    "yatsuhashi": dict(hair=(214, 176, 128), dress=(84, 58, 104), top=(150, 100, 176), sleeve=(150, 100, 176), trim=(226, 190, 240), eye=(130, 80, 60), mid=[f_collar(WHITE), f_sash((60, 44, 80)), f_stringskirt((236, 206, 250))], front=[f_hairband((70, 48, 92)), f_koto], style="bob", bangs=3, shoe=(70, 50, 86)),
     "seija": dict(hair=(50, 44, 58), dress=(244, 240, 236), top=(244, 240, 236), sleeve=(244, 240, 236), trim=RED, eye=(214, 50, 60), mid=[f_collar(RED), f_sash((90, 140, 220))], front=[f_seija], style="bob", bangs=1, shoe=(190, 60, 60)),
     "kogasa": dict(hair=(126, 202, 226), dress=(126, 196, 226), top=(236, 246, 252), sleeve=(236, 246, 252), eye=(210, 70, 84), back=[f_umbrella], mid=[f_collar((126, 196, 226))], style="bob", bangs=2, shoe=(150, 100, 80)),
     "komachi": dict(hair=(226, 92, 82), dress=(80, 116, 176), top=(80, 116, 176), sleeve=WHITE, eye=(206, 60, 70), back=[f_scythe, f_twin((226, 92, 82))], mid=[f_collar(WHITE), f_sash((226, 200, 130))], bangs=1, shoe=(130, 90, 70)),
@@ -1140,6 +1190,20 @@ im = Image.new("RGBA", (76 * S, 76 * S), (0, 0, 0, 0)); im.alpha_composite(char_
 im = Image.new("RGBA", (192, 240), (0, 0, 0, 0))
 for name, x, y in (("shion", -10, 6), ("joon", 66, 34)): q = char_img(name, 2.75); im.alpha_composite(q.crop((max(0, -x), 0, min(q.width, 192 - x), min(q.height, 240 - y))), (max(0, x), y))
 im.save(os.path.join(OUT, "p_yorigami.png"))
+
+# 骚灵三姐妹：大姐站中间
+im = Image.new("RGBA", (92 * S, 76 * S), (0, 0, 0, 0))
+for name, x in (("merlin", 0), ("lyrica", 44), ("lunasa", 22)): im.alpha_composite(char_img(name, S), (x * S, 0))
+im.save(os.path.join(OUT, "c_prismriver.png"))
+im = Image.new("RGBA", (192, 240), (0, 0, 0, 0))
+for name, x, y in (("lunasa", 40, 0), ("merlin", -14, 54), ("lyrica", 88, 60)): q = char_img(name, 2.4); im.alpha_composite(q.crop((max(0, -x), 0, min(q.width, 192 - x), min(q.height, 240 - y))), (max(0, x), y))
+im.save(os.path.join(OUT, "p_prismriver.png"))
+
+# 九十九姐妹
+im = Image.new("RGBA", (76 * S, 76 * S), (0, 0, 0, 0)); im.alpha_composite(char_img("benben", S), (0, 0)); im.alpha_composite(char_img("yatsuhashi", S), (28 * S, 0)); im.save(os.path.join(OUT, "c_tsukumo.png"))
+im = Image.new("RGBA", (192, 240), (0, 0, 0, 0))
+for name, x, y in (("benben", -10, 6), ("yatsuhashi", 66, 34)): q = char_img(name, 2.75); im.alpha_composite(q.crop((max(0, -x), 0, min(q.width, 192 - x), min(q.height, 240 - y))), (max(0, x), y))
+im.save(os.path.join(OUT, "p_tsukumo.png"))
 
 # 毛玉（两帧）
 def kedama(k, f):
