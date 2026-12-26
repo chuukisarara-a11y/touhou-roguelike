@@ -70,3 +70,4 @@
 - 打包 v0.40。
 - 委托、失败画面、退出重进不重抽（详见 DECISIONS.md 的 v0.41）。新测试 `--questtest`；`--savetest` 多了 24 次「退出重进内容一样」；`bench.py` 会列出每份委托的完成 / 接下次数，每场多记了擦弹 g、最高连击 c、一次符卡抹掉几发 s、放符卡次数 b。验证：`--logictest` 2241 条、`--savetest` 64 次和其余回归测试都没有脚本错误；会死模式 80 局过 76 局，带终章 70 局过 68 局。
 - 打包 v0.41。
+- 看截图打磨、Last Word、试玩调参和战斗记录（详见 DECISIONS.md 的 v0.42）。`--devshot` 改成截开发者菜单、调参、记录四样；`--spelltest --alt` 也会截 Last Word；`--playshots --char=reimu --ch=3` 只截一章。版本号现在写在 `game.gd` 的 `VER`。

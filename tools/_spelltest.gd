@@ -13,7 +13,7 @@ func _ready() -> void:
 			ids = Array(arg.trim_prefix("--only=").split(","))
 	for id in (["alice", "patchouli_b"] if OS.get_cmdline_user_args().has("--few") and ids.size() == Db.BOSSES.size() else ids):
 		for i in Db.BOSSES[id].phases.size():
-			if not OS.get_cmdline_user_args().has("--alt") or Db.BOSSES[id].phases[i].has("alt"):   # --alt：只看候补符卡
+			if not OS.get_cmdline_user_args().has("--alt") or Db.BOSSES[id].phases[i].has("alt") or Db.BOSSES[id].phases[i].has("lw"):   # --alt：只看候补符卡
 				queue.append([id, i])
 	_next()
 func _next() -> void:

@@ -1257,6 +1257,90 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "c", 1.5, dt):
 				Spells.ring(b, P, 14, 40.0, randf() * TAU, 0, 0)
 
+		# ---- Last Word（异变等级 3 以上，第三章和终章的 Boss 最后多放一张）
+		"lwkag":  # 「蓬莱的树海」：五色的玉枝从天上长下来，长成之后向两边散成一片
+			if Spells.every(e, "_a", 3.0, dt):
+				var n: int = 5 if e.hp > e.max_hp * 0.5 else 6
+				var off := randf_range(-12.0, 12.0)
+				var c0 := randi() % 5
+				for k in n:
+					var x: float = W * (k + 0.5) / n + off
+					var lean := randf_range(-0.22, 0.22)
+					var steps := int(b.field_h * 0.9 / 13.0)
+					for i in steps:
+						var q := Vector2(x + sin(i * 0.33 + k) * 7.0 + lean * i * 5.0, 4.0 + i * 13.0)
+						if q.x < 2.0 or q.x > W - 2.0:
+							continue
+						var at := 0.05 + i * 0.045
+						var s := -1.0 if i % 2 else 1.0
+						var bl = b.bullets.add(Vector2(-9, -9), Vector2(s * randf_range(9.0, 13.0), 12.0), 1 if i % 6 == 0 else 0, [0, 3, 5, 2, 4][(k + c0) % 5])
+						Spells.hold(bl, at + maxf(0.35, 1.75 - i * 0.02))
+						bl.acc = Vector2(s * 7.0, 11.0)
+						bl.maxs = 46.0
+						lay(e, bl, q, at)
+			lay_tick(e, dt)
+			if Spells.every(e, "b", 1.5, dt):
+				Spells.ring(b, P, 18, 48.0, randf() * TAU, 4, 6)
+		"lweir":  # 「天网蛛网捕蝶之法」：张开一张蛛网，网丝收紧之后，关在里面的蝴蝶四散飞走
+			if Spells.every(e, "_a", 3.1, dt):
+				var c := Vector2(randf_range(60.0, W - 60.0), b.field_h * randf_range(0.3, 0.42))
+				var a0 := randf() * TAU
+				for k in 8:
+					b.bullets.laser(c, a0 + k * TAU / 8.0, 460.0, 4.5, 1.2, 1.3, 6 if k % 2 else 5)
+				for rr in 4:
+					var rad := 34.0 + rr * 34.0
+					for k in 8:   # 网丝：两根辐条之间的横丝，中间留一格
+						var p0 := c + Vector2.from_angle(a0 + k * TAU / 8.0) * rad
+						var p1 := c + Vector2.from_angle(a0 + (k + 1) * TAU / 8.0) * rad
+						var m := 2 + rr
+						for i in m:
+							var q2 := p0.lerp(p1, (i + 1.0) / (m + 1.0))
+							if q2.x < 1.0 or q2.x > W - 1.0 or q2.y > b.field_h or q2.distance_to(b.player.position) < 24.0:
+								continue
+							var wb = b.bullets.add(q2, (q2 - c).normalized() * (20.0 + rr * 4.0), 0, 6 if rr % 2 else 5)
+							Spells.hold(wb, 1.5 + rr * 0.25)
+							wb.acc = Vector2(0, 9.0)
+							wb.maxs = 48.0
+				for i in 22:   # 蝴蝶
+					var fb = b.bullets.add(c, Vector2.from_angle(a0 + TAU * i / 22.0) * (46.0 if i % 2 else 34.0), 5, 3 if i % 2 else 4)
+					Spells.hold(fb, 2.3)
+					fb.w = 0.3 if i % 2 else -0.3
+			if Spells.every(e, "b", 0.9, dt):
+				Spells.fan(b, P, Spells.aim(b, P) + randf_range(-0.15, 0.15), 7, 1.1, 64.0, 2, 1)
+		"lwyuk":  # 「深弹幕结界 -梦幻泡影-」：两层结界沿着四周合拢，再错着身穿过去；中间总有一小块空地，但会挪动
+			if Spells.every(e, "_a", 2.4, dt):
+				var ly: int = e.tm.get("k", 0)
+				e.tm["k"] = ly + 1
+				var ctr := Vector2(W / 2.0 + sin(ly * 1.3) * 26.0, b.field_h * 0.62 + cos(ly * 0.9) * 26.0)
+				var half: bool = e.hp < e.max_hp * 0.5
+				var sw := (0.5 if ly % 2 else -0.5)
+				for lay2 in (3 if half else 2):
+					var n2 := 44
+					var s2: float = sw * (-1.0 if lay2 == 1 else 1.0) * (0.55 if lay2 == 2 else 1.0)
+					for i in n2:
+						var an := TAU * i / n2 + ly * 0.7
+						var q3 := ctr + Vector2(cos(an) * 122.0, sin(an) * b.field_h * 0.42)
+						q3 = Vector2(clampf(q3.x, 3.0, W - 3.0), clampf(q3.y, 3.0, b.field_h - 3.0))
+						if q3.distance_to(b.player.position) < 30.0:
+							continue
+						var at2 := 0.02 + i * 0.022
+						var dir := (ctr - q3).normalized().rotated(s2)
+						var yb = b.bullets.add(Vector2(-9, -9), dir * 24.0, [0, 6, 2][ly % 3], [4, 1, 0, 3][(ly + lay2 * 2) % 4])
+						Spells.hold(yb, 1.25 + lay2 * 0.4)
+						yb.acc = dir * 16.0
+						yb.maxs = 56.0
+						lay(e, yb, q3, at2)
+			lay_tick(e, dt)
+			if Spells.every(e, "b", 0.17, dt):   # 梦幻泡影：蝴蝶左右打着旋飘下来
+				for k in 2:
+					var yf = Spells.shot(b, P, t * 1.7 * (1.0 if k else -1.0) + k * PI, 44.0, 5, 4 if k else 3)
+					yf.w = 0.12 if k else -0.12
+			if Spells.every(e, "c", 4.0, dt):   # 泡影：几个大泡，飘到一半破掉
+				for bb in Spells.ring(b, P, 9, 38.0, randf() * TAU, 1, 6):
+					bb.split = randf_range(1.8, 2.6)
+					bb.split_n = 4
+					bb.split_spread = TAU * 0.75
+
 ## 让一颗弹在 at 秒后出现在 q（「红色的幻想乡」：大弹经过时才洒下来）
 static func lay(e, bl, q: Vector2, at: float) -> void:
 	if not e.tm.has("lay"):

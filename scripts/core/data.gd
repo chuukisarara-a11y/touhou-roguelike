@@ -401,6 +401,7 @@ const ENEMIES := {
 	"bigeye": {"tex": "eye_big", "hp": 320.0, "r": 10.0, "coins": 6, "atk": "ringaim", "cd": 1.9},
 }
 
+## phases 里带 "lw": n 的是「Last Word」：异变等级 n 以上才会接在最后放出来。
 ## phases 里带 "alt": n 的是候补符卡：每局有一半机会换掉第 n 张（见 enemies.pick_phases）
 const BOSSES := {
 	"alice": {"name": "爱丽丝", "tex": "c_alice", "r": 9.0, "coins": 90, "phases": [
@@ -536,7 +537,8 @@ const BOSSES := {
 		{"name": "境符「四重结界」", "hp": 1500.0, "pat": "yuk1"},
 		{"name": "结界「光与暗的网目」", "hp": 1600.0, "pat": "yuk2"},
 		{"name": "「弹幕结界」", "hp": 1800.0, "pat": "yuk3"},
-		{"name": "幻巢「飞光虫之巢」", "hp": 1600.0, "pat": "yuk4", "alt": 1}]},
+		{"name": "幻巢「飞光虫之巢」", "hp": 1600.0, "pat": "yuk4", "alt": 1},
+		{"name": "「深弹幕结界 -梦幻泡影-」", "hp": 1500.0, "pat": "lwyuk", "lw": 3}]},
 	"letty": {"name": "蕾蒂", "tex": "c_letty", "r": 9.0, "coins": 45, "phases": [
 		{"name": "", "hp": 480.0, "pat": "let0"},
 		{"name": "寒符「挥之不去的寒意」", "hp": 800.0, "pat": "let1"},
@@ -599,13 +601,15 @@ const BOSSES := {
 		{"name": "难题「佛御石之钵」", "hp": 1400.0, "pat": "kagu1"},
 		{"name": "难题「火鼠的皮衣」", "hp": 1500.0, "pat": "kagu2"},
 		{"name": "难题「蓬莱的玉枝」", "hp": 1600.0, "pat": "kagu3"},
-		{"name": "难题「龙颈之玉」", "hp": 1500.0, "pat": "kagu4", "alt": 1}]},
+		{"name": "难题「龙颈之玉」", "hp": 1500.0, "pat": "kagu4", "alt": 1},
+		{"name": "「蓬莱的树海」", "hp": 1350.0, "pat": "lwkag", "lw": 3}]},
 	"eirin": {"name": "八意永琳", "tex": "c_eirin", "r": 9.0, "coins": 110, "phases": [
 		{"name": "天丸「壶中的天地」", "hp": 1400.0, "pat": "eir1"},
 		{"name": "天咒「阿波罗13」", "hp": 1500.0, "pat": "eir2"},
 		{"name": "秘术「天文密葬法」", "hp": 1600.0, "pat": "eir3"},
 		{"name": "觉神「神代的记忆」", "hp": 1500.0, "pat": "eir4", "alt": 1},
-		{"name": "禁药「蓬莱之药」", "hp": 1600.0, "pat": "eir5", "alt": 2}]},
+		{"name": "禁药「蓬莱之药」", "hp": 1600.0, "pat": "eir5", "alt": 2},
+		{"name": "「天网蛛网捕蝶之法」", "hp": 1350.0, "pat": "lweir", "lw": 3}]},
 }
 
 ## mobs: 波次生成用的四种角色 [排成一排的, 火力点, 大型, 成串冲下来的]；mobs2: 另一组，每场战斗随机用其中一组
@@ -697,6 +701,7 @@ const ACH := {
 	"capture50": ["弹幕收藏家", "累计收取 50 次符卡"],
 	"daily1": ["今日事今日毕", "解决一次每日异变"],
 	"daily7": ["一周的夜行", "在 7 天里解决过每日异变"],
+	"lastword": ["Last Word", "收取一张异变等级 3 以上才会出现的压箱底符卡"],
 	"timestop": ["我的世界", "收取幻世「The World」"],
 	"bomb3": ["憋个大的", "一次用掉 3 格符卡"],
 	"deathbomb": ["千钧一发", "第一次决死成功"],

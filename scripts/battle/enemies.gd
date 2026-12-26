@@ -149,10 +149,13 @@ func spawn(kind: String, move: Dictionary, hp_mult: float, opts := {}) -> Enemy:
 
 ## 这一场用哪几张符卡：候补的有一半机会换掉它对应的那张
 static func pick_phases(all: Array) -> Array:
-	var out := all.filter(func(p): return not p.has("alt"))
+	var out := all.filter(func(p): return not p.has("alt") and not p.has("lw"))
 	for p in all:
 		if p.has("alt") and (randf() < 0.5 or G.rule("d_alt") or OS.get_cmdline_user_args().has("--alt")):   # --alt：测试时必出候补
 			out[p.alt] = p
+	for p in all:
+		if p.has("lw") and G.asc() >= p.lw:
+			out.append(p)
 	return out
 
 func spawn_boss(bid: String, hp_mult: float) -> Enemy:

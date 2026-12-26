@@ -4,7 +4,7 @@ extends Node
 const FIELD_W := 200.0
 const MAX_WEAPONS := 4
 const TEX_SCALE := 2
-const VER := "v0.41"
+const VER := "v0.42"
 # 难度系数（v0.4：整体压力约 +50%）
 const DIFF_SPEED := 1.25    # 敌弹速度
 const DIFF_RATE := 1.3      # 敌人射击频率
@@ -164,7 +164,9 @@ func load_run() -> bool:
 const CODE_HEAD := "THYK1:"
 
 func export_code() -> String:
-	var d := {"v": 1, "meta": meta}
+	var m := meta.duplicate()
+	m.erase("log")   # 战斗记录不放进存档码，免得太长
+	var d := {"v": 1, "meta": m}
 	if has_save():
 		var f := FileAccess.open(RUN_PATH, FileAccess.READ)
 		if f != null:
