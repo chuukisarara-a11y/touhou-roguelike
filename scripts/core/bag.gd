@@ -98,7 +98,7 @@ static func detail(parent: Node, kind: String, id: String) -> void:
 				lines.append("已觉醒：伤害 +60%")
 	else:
 		var d2: Dictionary = Db.SKILLS[id] if kind == "skill" else Db.RELICS[id]
-		head = "%s · %s%s" % ["秘符" if kind == "skill" else "宝具", ["普通", "稀有", "史诗"][d2.rar], ("　" + d2.arch + ("系" if d2.has("fam") else "流")) if d2.has("arch") else ""]
+		head = "%s · %s%s" % ["秘符" if kind == "skill" else "宝具", Db.RAR[d2.rar], ("　" + d2.arch + ("系" if d2.has("fam") else "流")) if d2.has("arch") else ""]
 		lines.append(d2.desc)
 	var text := "\n".join(lines)
 	var th := UI.text_h(text, G.FIELD_W - 24.0)

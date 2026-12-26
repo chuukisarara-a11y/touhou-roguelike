@@ -612,7 +612,7 @@ class Scroll extends Control:
 
 # ---------------------------------------------------------------- 物品卡面
 const ARCH_KEY := {"高速": "burst", "擦弹": "graze", "符卡": "bomb", "爆发": "burst", "使魔": "fam", "低速": "slow"}
-const RAR_COL := [Color(0.72, 0.75, 0.9), Color(0.4, 0.7, 1.0), Color(1.0, 0.82, 0.35)]
+const RAR_COL := [Color(0.72, 0.75, 0.9), Color(0.4, 0.7, 1.0), Color(1.0, 0.82, 0.35), Color(1.0, 0.45, 0.5)]
 
 ## 一张物品卡：kind = weapon / skill / relic。任意尺寸都能画（行囊里的小卡、详情页的大卡）
 class Card extends Control:

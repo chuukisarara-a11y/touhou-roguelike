@@ -21,6 +21,8 @@ static func fire_at(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> flo
 		cd *= 2.0
 	if G.has("gear"):
 		cd *= 0.88
+	if G.has("l_ring"):
+		cd *= 0.85
 	if G.wx("souten"):
 		cd *= 1.12
 	return cd

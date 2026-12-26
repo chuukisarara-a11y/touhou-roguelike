@@ -151,7 +151,32 @@ const RELICS := {
 	"ufo": {"g": "碟", "name": "飞碟碎片", "rar": 1, "desc": "每吃到 12 个 P 点回 1 心"},
 	"hisou": {"g": "绯", "name": "绯想之剑", "rar": 2, "desc": "敌人体力低于 40% 时，对它的伤害 +50%"},
 	"jewel": {"g": "珠", "name": "五色的弹枝", "rar": 2, "desc": "每拥有一件宝具，伤害 +4%"},
+	# ---- 战利品：章末 Boss 自己的东西，只从 Boss 那里拿得到（rar 3）
+	"l_ice": {"g": "冰", "name": "冰之翼", "rar": 3, "desc": "敌弹速度 -8%"},
+	"l_scale": {"g": "珠", "name": "湖底的宝珠", "rar": 3, "desc": "心的上限 +2"},
+	"l_ribbon": {"g": "结", "name": "人偶师的缎带", "rar": 3, "desc": "攻符的等级加起来，每一级伤害 +3%"},
+	"l_hat": {"g": "笠", "name": "笠地藏的斗笠", "rar": 3, "desc": "专注状态下，伤害 +15%，擦弹范围 +30%"},
+	"l_watch": {"g": "表", "name": "女仆长的银表", "rar": 3, "desc": "敌人的出弹间隔 +12%"},
+	"l_flower": {"g": "葵", "name": "不谢的向日葵", "rar": 3, "desc": "之后每打完一场战斗，伤害 +3%（最多 +30%）"},
+	"l_book": {"g": "课", "name": "寺子屋的课本", "rar": 3, "desc": "每带着一张秘符，伤害 +4%"},
+	"l_cape": {"g": "披", "name": "红色的披风", "rar": 3, "desc": "移动速度 +10%；移动中伤害 +15%"},
+	"l_esp": {"g": "卡", "name": "ESP 卡片", "rar": 3, "desc": "每场战斗开始时符卡槽 +1 格"},
+	"l_fu": {"g": "贴", "name": "额头上的符", "rar": 3, "desc": "只剩 1 心时，伤害 +60%，擦弹充能翻倍"},
+	"l_cup": {"g": "杯", "name": "绯红之杯", "rar": 3, "desc": "每击破 30 个敌人回 1 心"},
+	"l_seven": {"g": "曜", "name": "七曜魔导书", "rar": 3, "desc": "攻符每有一个不同的系列，伤害 +8%"},
+	"l_wing": {"g": "翼", "name": "七色的羽翼", "rar": 3, "desc": "伤害 +40%；但心的上限 -1"},
+	"l_eye": {"g": "眼", "name": "第三只眼", "rar": 3, "desc": "擦弹范围 +30%，擦弹充能 +30%"},
+	"l_fan": {"g": "蝶", "name": "反魂蝶的扇子", "rar": 3, "desc": "敌人体力越低，对它的伤害越高（最多 +40%）"},
+	"l_rod": {"g": "笏", "name": "悔悟棒", "rar": 3, "desc": "对精英和 Boss 的伤害 +25%"},
+	"l_moriya": {"g": "巫", "name": "守矢的御币", "rar": 3, "desc": "战斗里掉的钱 +50%；香霖堂再打 9 折"},
+	"l_ring": {"g": "轮", "name": "洩矢的铁轮", "rar": 3, "desc": "所有攻符的发射间隔 -15%"},
+	"l_scroll": {"g": "题", "name": "难题的卷轴", "rar": 3, "desc": "符卡的伤害 +50%"},
+	"l_box": {"g": "药", "name": "八意的药箱", "rar": 3, "desc": "心的上限 +1；打完一场战斗回 1 心"},
 }
+
+## 哪位 Boss 给哪件战利品
+const LOOT := {"cirno": "l_ice", "wakasagi": "l_scale", "alice": "l_ribbon", "narumi": "l_hat", "sakuya": "l_watch", "yuuka": "l_flower", "keine": "l_book", "sekibanki": "l_cape", "sumireko": "l_esp", "yoshika": "l_fu", "remilia": "l_cup", "patchouli_b": "l_seven", "flandre": "l_wing", "satori": "l_eye", "yuyuko": "l_fan", "eiki": "l_rod", "sanae": "l_moriya", "suwako": "l_ring", "kaguya": "l_scroll", "eirin": "l_box", "sakuya_r": "l_watch"}
+const RAR := ["普通", "稀有", "史诗", "战利品"]
 
 ## 秘符：不攻击、但会改变打法的符札。和攻符一样从战斗奖励里抓取，最多带 6 张（可在商店扩充）
 const SKILLS := {
@@ -751,6 +776,8 @@ const ACH := {
 	"combo100": ["弹幕中的舞者", "擦弹连击达到 100"],
 	"rich": ["赛钱箱满了", "同时持有 500 钱"],
 	"skills6": ["六符齐备", "带满 6 张秘符"],
+	"loot1": ["雁过拔毛", "从 Boss 那里拿到一件战利品"],
+	"loot10": ["幻想乡失物招领处", "图鉴里集齐 10 件战利品"],
 	"reso2": ["一门心思", "同一个系列凑齐 5 张符札，达成强共鸣"],
 	"allmax": ["炉火纯青", "同时拥有 4 张 Lv3 的攻符"],
 	"shards3": ["缝隙的钥匙", "一局内集齐 3 片境界碎片"],

@@ -78,6 +78,8 @@ func _show_relics(y: float) -> void:
 	var cy := 0.0
 	for i in 3:
 		var rid := G.roll_relic(1, 2, picked)
+		if i == 0 and info.get("loot", "") != "" and not G.has(info.loot):   # 第一件是这位 Boss 的战利品
+			rid = info.loot
 		if rid == "":
 			rid = G.roll_relic(0, 2, picked)
 		if rid == "":

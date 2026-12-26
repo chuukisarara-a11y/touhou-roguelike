@@ -14,7 +14,7 @@ func _ready() -> void:
 		G.add_relic("tea")
 		if i in [1, 3, 4]: G.add_relic("lucky")
 		if i == 3: G.add_relic("clover")
-		G.main.goto("reward", {"kind": ["battle", "battle", "battle", "battle", "elite", "boss"][i], "no_hit": true, "earned": 14, "shard": i == 4})
+		G.main.goto("reward", {"kind": ["battle", "battle", "battle", "battle", "elite", "boss"][i], "no_hit": true, "earned": 14, "shard": i == 4, "loot": "l_watch" if i == 5 else ""})
 		await get_tree().create_timer(0.5).timeout
 		var s = G.main.screen
 		if i in [2, 3]:

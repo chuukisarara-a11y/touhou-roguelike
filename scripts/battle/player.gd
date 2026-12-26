@@ -45,7 +45,7 @@ func hit_r() -> float:
 	return HIT_RADIUS * (0.5 if speed_s > 60.0 and G.has("b_fly") else 1.0)
 
 func graze_radius() -> float:
-	return GRAZE_RADIUS * (1.5 if G.has("gohei") else 1.0) * (2.0 if G.has("razor") else 1.0) * (1.5 if (G.has("slow_graze") and G.focus_on) else 1.0)
+	return GRAZE_RADIUS * (1.5 if G.has("gohei") else 1.0) * (2.0 if G.has("razor") else 1.0) * (1.5 if (G.has("slow_graze") and G.focus_on) else 1.0) * (1.3 if (G.has("l_hat") and G.focus_on) else 1.0) * (1.3 if G.has("l_eye") else 1.0)
 
 func tick(dt: float, real_dt: float, battle) -> void:
 	_t += dt

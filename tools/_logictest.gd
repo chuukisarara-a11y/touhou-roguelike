@@ -111,6 +111,34 @@ func _run() -> void:
 	G.add_relic("peach")
 	ok(G.run.max_hearts == mh + 2, "桃子心上限 +2")
 	ok(G.roll_relic(0, 0, Db.RELICS.keys().filter(func(x): return x != "doll_box")) == "", "没有使魔时不出人偶师的木箱")
+	for b in Db.LOOT:   # 战利品：Boss 和宝具都存在，效果真的有
+		ok(Db.BOSSES.has(b) and Db.RELICS.get(Db.LOOT[b], {}).get("rar", 0) == 3, "战利品 " + b)
+	for c in Db.CHARS:
+		for n in [1, 2, 3]:
+			var cd: Dictionary = Db.CHAPTERS[n].duplicate()
+			cd.merge(Db.CHARS[c].route.get(n, {}), true)
+			ok(Db.LOOT.has(cd.boss) and (not cd.has("boss2") or Db.LOOT.has(cd.boss2)), "%s 第 %d 章的 Boss 有战利品" % [c, n])
+	for t in [["l_ribbon", 0.03], ["l_wing", 0.4], ["l_seven", 0.08], ["l_book", 0.04]]:
+		G.new_run("reimu")
+		G.add_skill("counter")
+		var b0 := G.dmg_mult()
+		G.add_relic(t[0])
+		ok(G.dmg_mult() > b0 + t[1] * 0.9, "战利品加伤害 " + t[0])
+	G.new_run("reimu")
+	var sp0 := G.asc_speed()
+	var rt0 := G.asc_rate()
+	G.add_relic("l_ice")
+	G.add_relic("l_watch")
+	ok(G.asc_speed() < sp0 and G.asc_rate() < rt0, "冰之翼、银表")
+	G.add_relic("l_flower")
+	var f0 := G.dmg_mult()
+	G.run.battles += 4
+	ok(is_equal_approx(G.dmg_mult(), f0 + 0.12), "向日葵每场 +3%")
+	var mh2: int = G.run.max_hearts
+	G.add_relic("l_scale")
+	G.add_relic("l_box")
+	G.add_relic("l_wing")
+	ok(G.run.max_hearts == mh2 + 2, "宝珠、药箱、羽翼的心上限")
 	for id in Db.RELICS:
 		ok(ResourceLoader.exists("res://assets/sprites/relic_%s.png" % id), "宝具图标 " + id)
 	# 存档：写坏了用备份恢复

@@ -399,7 +399,7 @@ func wx_dmg() -> float:
 	return 1.0
 
 func asc_speed() -> float:
-	return {"kaisei": 1.08, "hyou": 0.85, "fuuu": 1.1, "hisouten": 1.1}.get(weather, 1.0) * (0.85 if asc() < 0 else 1.0) * (1.08 if asc() >= 1 else 1.0) * (1.08 if asc() >= 9 else 1.0) * (1.15 if rule("d_fast") else 1.0)
+	return {"kaisei": 1.08, "hyou": 0.85, "fuuu": 1.1, "hisouten": 1.1}.get(weather, 1.0) * (0.92 if has("l_ice") else 1.0) * (0.85 if asc() < 0 else 1.0) * (1.08 if asc() >= 1 else 1.0) * (1.08 if asc() >= 9 else 1.0) * (1.15 if rule("d_fast") else 1.0)
 
 func asc_name(n: int) -> String:
 	return "轻松" if n < 0 else ("异变%d" % n if n > 0 else "")
@@ -408,7 +408,7 @@ func asc_hp() -> float:
 	return 1.15 if asc() >= 2 else 1.0
 
 func asc_rate() -> float:
-	return (1.15 if weather in ["kirisame", "hisouten"] else 1.0) * (0.87 if asc() < 0 else 1.0) * (1.15 if asc() >= 5 else 1.0) * (1.2 if rule("d_rate") else 1.0)
+	return (1.15 if weather in ["kirisame", "hisouten"] else 1.0) * (0.89 if has("l_watch") else 1.0) * (0.87 if asc() < 0 else 1.0) * (1.15 if asc() >= 5 else 1.0) * (1.2 if rule("d_rate") else 1.0)
 
 ## 达成成就（已达成过的不会重复提示）
 func ach(id: String) -> void:
@@ -526,7 +526,7 @@ func remove_skill(id: String) -> void:
 		if run.has("mh_lost"):
 			run.max_hearts += run.mh_lost
 		else:   # 旧存档没有记录，按角色重新算
-			run.max_hearts = maxi(1, cdef().hearts - (1 if asc() >= 3 else 0) + (2 if asc() < 0 else 0) + (1 if has("charm") else 0) + (2 if has("peach") else 0) - (2 if has("greed") else 0))
+			run.max_hearts = maxi(1, cdef().hearts - (1 if asc() >= 3 else 0) + (2 if asc() < 0 else 0) + (1 if has("charm") else 0) + (2 if has("peach") else 0) - (2 if has("greed") else 0) + (2 if has("l_scale") else 0) + (1 if has("l_box") else 0) - (1 if has("l_wing") else 0))
 		run["mh_lost"] = 0
 		cap_hearts()
 
@@ -662,6 +662,26 @@ func dmg_mult() -> float:
 		m += 0.04 * run.relics.size()
 	if has("geta") and not focus_on:
 		m += 0.2
+	if has("l_ribbon"):
+		for w in run.weapons:
+			m += 0.03 * w.lv
+	if has("l_hat") and focus_on:
+		m += 0.15
+	if has("l_flower"):
+		m += 0.03 * mini(10, run.battles - run.get("bloom", run.battles))
+	if has("l_book"):
+		m += 0.04 * run.skills.size()
+	if has("l_cape") and not focus_on:
+		m += 0.15
+	if has("l_fu") and run.hearts == 1:
+		m += 0.6
+	if has("l_seven"):
+		var fs := {}
+		for w in run.weapons:
+			fs[Db.WEAPONS[w.id].get("fam", w.id)] = true
+		m += 0.08 * fs.size()
+	if has("l_wing"):
+		m += 0.4
 	if has("peach"):
 		m -= 0.1
 	if has("hold"):
@@ -709,6 +729,10 @@ func target_mult(e) -> float:
 		m += 0.15
 	if e.hp < e.max_hp * 0.4 and has("hisou"):
 		m += 0.5
+	if e.is_boss and has("l_rod"):
+		m += 0.25
+	if has("l_fan"):
+		m += 0.4 * clampf(1.0 - e.hp / maxf(1.0, e.max_hp), 0.0, 1.0)
 	return m
 
 ## 移动速度倍率（键盘是速度，触屏是手指位移的放大倍数）
@@ -716,6 +740,8 @@ func speed_mult() -> float:
 	var m: float = cdef().speed
 	if has("fan"):
 		m *= 1.15
+	if has("l_cape"):
+		m *= 1.1
 	if has("m_blaze") and combo >= 10:
 		m *= 1.2
 	if mush == 1:
@@ -738,6 +764,10 @@ func familiar_dmg() -> float:
 func bomb_max() -> int:
 	return 2 + (1 if has("stock3") else 0) + (2 if has("overload") else 0)
 
+## 符卡伤害的宝具加成
+func bomb_dmg() -> float:
+	return (1.4 if has("bomb_big") else 1.0) * (1.5 if has("l_scroll") else 1.0)
+
 func fill_bomb() -> void:
 	run.bomb = float(bomb_max())
 
@@ -753,6 +783,10 @@ func add_relic(id: String) -> void:
 	codex(id)
 	if Db.RELICS.has(id) and Db.RELICS[id].rar == 2:
 		ach("epic")
+	if Db.RELICS.has(id) and Db.RELICS[id].rar == 3:
+		ach("loot1")
+		if Db.RELICS.keys().filter(func(x): return Db.RELICS[x].rar == 3 and meta.codex.get(x, false)).size() >= 10:
+			ach("loot10")
 	if id == "charm":
 		run.max_hearts += 1
 		run.hearts += 1
@@ -761,6 +795,16 @@ func add_relic(id: String) -> void:
 		run.max_hearts += 2
 		run.hearts += 2
 		cap_hearts()
+	elif id == "l_scale" or id == "l_box":
+		var up := 2 if id == "l_scale" else 1
+		run.max_hearts += up
+		run.hearts += up
+		cap_hearts()
+	elif id == "l_wing":
+		run.max_hearts = maxi(1, run.max_hearts - 1)
+		run.hearts = mini(run.hearts, run.max_hearts)
+	elif id == "l_flower":
+		run["bloom"] = run.battles
 	elif id == "greed":
 		run.max_hearts = maxi(1, run.max_hearts - 2)
 		run.hearts = mini(run.hearts, run.max_hearts)
@@ -874,7 +918,7 @@ func card_text(c: Dictionary) -> String:
 		return "赛钱袋\n获得 25 钱"
 	if c.kind == "skill":
 		var sd: Dictionary = Db.SKILLS[c.id]
-		return "秘符·%s〔%s·%s〕\n%s" % [sd.name, sd.get("arch", "通用"), ["普通", "稀有", "史诗"][sd.rar], sd.desc]
+		return "秘符·%s〔%s·%s〕\n%s" % [sd.name, sd.get("arch", "通用"), Db.RAR[sd.rar], sd.desc]
 	var d: Dictionary = Db.WEAPONS[c.id]
 	if c.kind == "mod":
 		return "改造·%s〔%s〕\n%s" % [d.name, Db.MODS[c.mod].name, Db.MODS[c.mod].desc]
@@ -912,7 +956,7 @@ func synergy(c: Dictionary) -> String:
 
 func relic_text(id: String) -> String:
 	var d: Dictionary = Db.RELICS[id]
-	return "宝具·%s〔%s〕\n%s" % [d.name, ["普通", "稀有", "史诗"][d.rar], d.desc]
+	return "宝具·%s〔%s〕\n%s" % [d.name, Db.RAR[d.rar], d.desc]
 
 func card_icon(c: Dictionary) -> Dictionary:
 	if c.kind == "money":
@@ -922,7 +966,7 @@ func card_icon(c: Dictionary) -> Dictionary:
 	return {"tile": "tile_1" if c.kind == "mod" else "tile_w", "tex": Db.WEAPON_ICON.get(c.id, c.id)}
 
 func relic_icon(id: String) -> Dictionary:
-	return {"tile": "tile_%d" % Db.RELICS[id].rar, "tex": "relic_" + id, "full": true}
+	return {"tile": "tile_%d" % mini(2, Db.RELICS[id].rar), "tex": "relic_" + id, "full": true}
 
 ## 给随机一张符札装上随机改造；返回说明文字（没有可装的返回 ""）
 func random_mod() -> String:

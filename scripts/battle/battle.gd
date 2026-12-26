@@ -131,6 +131,8 @@ func _ready() -> void:
 	slow_budget = slow_max()
 	if G.has("bomb_start"):
 		add_bomb(0.5)
+	if G.has("l_esp"):
+		add_bomb(1.0)
 	G.mush = -1
 	if G.has("m_mushroom"):
 		G.mush = randi() % 3
@@ -908,7 +910,7 @@ func graze_radius() -> float:
 ## 一次擦弹的符卡充能（随连击倍率，最多 ×3；吃剃刀边缘、红茶、余韵等加成）
 func graze_charge() -> float:
 	var mult := 1.0 + 0.08 * mini(graze_combo, 25)
-	return 0.02 * mult * (2.0 if G.wx("tenkiame") else 1.0) * (1.15 if (G.run.char == "reimu" and G.has_fam("amulet")) else 1.0) * (2.0 if G.has("razor") else 1.0) * (1.4 if G.has("tea") else 1.0) * (2.0 if afterglow_t > 0.0 else 1.0)
+	return 0.02 * mult * (2.0 if G.wx("tenkiame") else 1.0) * (1.15 if (G.run.char == "reimu" and G.has_fam("amulet")) else 1.0) * (2.0 if G.has("razor") else 1.0) * (1.4 if G.has("tea") else 1.0) * (1.3 if G.has("l_eye") else 1.0) * (2.0 if (G.has("l_fu") and G.run.hearts == 1) else 1.0) * (2.0 if afterglow_t > 0.0 else 1.0)
 
 ## 敌人受到的伤害（星图按伤害计数）
 func on_dealt(d: float) -> void:
@@ -928,7 +930,7 @@ func on_power() -> void:
 
 ## 掉钱：整体掉率只有原来的 30%（按概率取整）
 func drop_coins_scaled(pos: Vector2, n: int) -> void:
-	var f := n * 0.3
+	var f := n * 0.3 * (1.5 if G.has("l_moriya") else 1.0)
 	var k := int(f) + (1 if randf() < f - int(f) else 0)
 	if k > 0:
 		items.drop_coins(pos, k)
@@ -1051,6 +1053,12 @@ func on_enemy_killed(e) -> void:
 		G.run.tea_kills += 1
 		if G.run.tea_kills >= 40:
 			G.run.tea_kills = 0
+			G.heal(1)
+			fx.text(player.position + Vector2(0, -14), "+1 心", Color(1, 0.5, 0.6))
+	if G.has("l_cup"):
+		G.run["cup"] = G.run.get("cup", 0) + 1
+		if G.run.cup >= 30:
+			G.run.cup = 0
 			G.heal(1)
 			fx.text(player.position + Vector2(0, -14), "+1 心", Color(1, 0.5, 0.6))
 
@@ -1272,24 +1280,24 @@ func use_bomb() -> void:
 		afterglow_t = 4.0
 	var kb: bool = G.run.get("kit", 0) == 1
 	if kb:   # 第二套装备的符卡
-		bomb_b.start(k, G.dmg_mult() * (1.4 if G.has("bomb_big") else 1.0) * db_power)
+		bomb_b.start(k, G.dmg_mult() * G.bomb_dmg() * db_power)
 	elif G.run.char == "marisa":
 		var fin := 1.5 if G.has("m_final") else 1.0
 		var plus := G.has("m_spark_plus")
 		spark_t = [0.0, 2.0, 3.0, 4.2][k] * (1.6 if plus else 1.0) * fin
 		spark_w = [0.0, 30.0, 42.0, 58.0][k] * (1.3 if plus else 1.0) * fin
-		spark_dps = [0.0, 150.0, 190.0, 240.0][k] * G.dmg_mult() * (1.4 if G.has("bomb_big") else 1.0) * (3.0 if G.has("m_final") else 1.0) * db_power
+		spark_dps = [0.0, 150.0, 190.0, 240.0][k] * G.dmg_mult() * G.bomb_dmg() * (3.0 if G.has("m_final") else 1.0) * db_power
 		player.invuln = maxf(player.invuln, spark_t + 0.5)
 	elif G.run.char == "remilia":
 		var rc := G.has("r_cross")
 		cross_t = [0.0, 1.8, 2.6, 3.6][k] * (1.6 if rc else 1.0)
 		cross_w = [0.0, 26.0, 34.0, 46.0][k] * (1.3 if rc else 1.0)
-		cross_dps = [0.0, 140.0, 180.0, 225.0][k] * G.dmg_mult() * (1.4 if G.has("bomb_big") else 1.0) * db_power
+		cross_dps = [0.0, 140.0, 180.0, 225.0][k] * G.dmg_mult() * G.bomb_dmg() * db_power
 		player.invuln = maxf(player.invuln, cross_t + 0.5)
 	elif G.run.char == "mokou":
 		var nb: int = int([0, 4, 8, 13][k] * (1.5 if G.has("k_flock") else 1.0))
 		for i in nb:
-			birds.append([player.position, Vector2.from_angle(-PI / 2.0 + randf_range(-0.9, 0.9)) * randf_range(230.0, 290.0), 0.02 + i * 0.16, 85.0 * G.dmg_mult() * (1.4 if G.has("bomb_big") else 1.0) * db_power, {}, 0.0])
+			birds.append([player.position, Vector2.from_angle(-PI / 2.0 + randf_range(-0.9, 0.9)) * randf_range(230.0, 290.0), 0.02 + i * 0.16, 85.0 * G.dmg_mult() * G.bomb_dmg() * db_power, {}, 0.0])
 	elif G.run.char == "renko":
 		var nt: int = [0, 2, 4, 7][k] + (2 if G.has("h_train") else 0)
 		for i in nt:
@@ -1298,11 +1306,11 @@ func use_bomb() -> void:
 			var alive: Array = enemies.list.filter(func(x): return not x.dead)
 			if not alive.is_empty() and i % 3 != 2:
 				tx = clampf(alive[randi() % alive.size()].pos.x + randf_range(-8, 8), 15.0, G.FIELD_W - 15.0)
-			trains.append([tx, field_h + 10.0 if up else -10.0, 0.05 + i * 0.35, 400.0 * G.dmg_mult() * (1.4 if G.has("bomb_big") else 1.0) * db_power, -430.0 if up else 430.0, {}])
+			trains.append([tx, field_h + 10.0 if up else -10.0, 0.05 + i * 0.35, 400.0 * G.dmg_mult() * G.bomb_dmg() * db_power, -430.0 if up else 430.0, {}])
 	fams.on_bomb(k)
 	var orbs: int = [0, 8, 14, 22][k] if G.run.char == "reimu" and not kb else 0
 	G.after_t = 5.0
-	var dmg: float = [0.0, 60.0, 75.0, 90.0][k] * G.dmg_mult() * (1.4 if G.has("bomb_big") else 1.0) * db_power
+	var dmg: float = [0.0, 60.0, 75.0, 90.0][k] * G.dmg_mult() * G.bomb_dmg() * db_power
 	if G.has("bomb_shock"):
 		dmg_src = "bomb_shock"
 		for en in enemies.list:
