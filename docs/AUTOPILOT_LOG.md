@@ -88,3 +88,4 @@
 - 验证：`--logictest`、`--savetest` 和其余 16 项回归测试都没有失败；整局 70 局（带终章）没有脚本错误。打包 v0.50。
 - 自选规则、两种新试炼（详见 DECISIONS.md 的 v0.51）。`--ruletest` 逐条规则、每个角色开局并检查效果，截图在 `/tmp/rules_*.png`；`bench.py … --rules=c_glass,c_dark` 让机器人带着规则跑。`--trialtest --bench=8 --human --only=tr_mai` 只量一种试炼。
 - `--ruletest` 抓到一个问题：「满腹秘策」会抽到重复的秘符，有时只给两张，已修。修完后 `--ruletest` 连跑 3 遍没有失败；其余 17 项回归测试是修之前跑的，也没有失败。打包 v0.51。
+- 两位新精英（详见 DECISIONS.md 的 v0.52）。`--film … --boss=okina --kind=boss` 可以指定拍哪个 Boss 或精英。

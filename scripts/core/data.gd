@@ -608,6 +608,14 @@ const BOSSES := {
 		{"name": "", "hp": 480.0, "pat": "kag0"},
 		{"name": "牙符「月下的犬齿」", "hp": 820.0, "pat": "kag1", "ease": 1.12},
 		{"name": "变身「三角齿」", "hp": 820.0, "pat": "kag2", "ease": 0.83, "alt": 1}]},
+	"seiran": {"name": "清兰", "tex": "c_seiran", "r": 9.0, "coins": 55, "phases": [
+		{"name": "", "hp": 480.0, "pat": "sei0", "ease": 1.35},
+		{"name": "弹符「鹰已击中」", "hp": 820.0, "pat": "sei1"},
+		{"name": "铳符「Lunatic Gun」", "hp": 820.0, "pat": "sei2", "ease": 1.12, "alt": 1}]},
+	"iku": {"name": "永江衣玖", "tex": "c_iku", "r": 9.0, "coins": 60, "phases": [
+		{"name": "", "hp": 700.0, "pat": "iku0", "ease": 0.92},
+		{"name": "龙鱼「龙宫使者的游泳弹」", "hp": 1200.0, "pat": "iku1"},
+		{"name": "棘符「雷云棘鱼」", "hp": 1200.0, "pat": "iku2", "ease": 1.25, "alt": 1}]},
 	"koishi": {"name": "古明地恋", "tex": "c_koishi", "r": 9.0, "coins": 60, "phases": [
 		{"name": "", "hp": 700.0, "pat": "koi0", "ease": 1.36},
 		{"name": "本能「本我的解放」", "hp": 1200.0, "pat": "koi1", "ease": 1.09},
@@ -687,8 +695,8 @@ const BOSSES := {
 const CHAPTERS := {
 	1: {"name": "第一章 雾之湖", "bg": "lake", "elites": ["rumia", "daiyousei", "letty"], "boss": "cirno", "mobs": ["fairy", "fairy_red", "bigfairy", "kedama"], "mobs2": ["drop", "icicle", "snowman", "dragonfly"], "specials": ["m_split", "m_bomber", "m_runner", "m_shield"]},
 	2: {"name": "第二章 红魔馆", "bg": "mansion", "elites": ["meiling", "patchouli", "koakuma"], "boss": "sakuya", "mobs": ["maid", "book", "bigbook", "bat"], "mobs2": ["teacup", "candle", "armor", "tcard"], "specials": ["m_shield", "m_mine", "m_sniper", "m_runner", "m_bomber"]},
-	3: {"name": "第三章 迷途竹林", "bg": "bamboo", "elites": ["tewi", "reisen", "kagerou"], "boss": "kaguya", "boss2": "eirin", "mobs": ["rabbit", "bamboo", "bigghost", "ghost"], "mobs2": ["mochi", "shoot", "bigmochi", "firefly"], "specials": ["m_mirror", "m_sniper", "m_guard", "m_split", "m_mine"]},
-	4: {"name": "终章 境界的缝隙", "bg": "gap", "elites": ["ran", "suika", "koishi"], "boss": "yukari", "boss2": "okina", "mobs": ["eye", "shiki", "bigeye", "ghost"], "mobs2": ["sign", "lamp", "bigclock", "gapfly"], "specials": ["m_gap", "m_gap", "m_shield", "m_mirror", "m_mine", "m_bomber", "m_guard", "m_sniper"]},
+	3: {"name": "第三章 迷途竹林", "bg": "bamboo", "elites": ["tewi", "reisen", "kagerou", "seiran"], "boss": "kaguya", "boss2": "eirin", "mobs": ["rabbit", "bamboo", "bigghost", "ghost"], "mobs2": ["mochi", "shoot", "bigmochi", "firefly"], "specials": ["m_mirror", "m_sniper", "m_guard", "m_split", "m_mine"]},
+	4: {"name": "终章 境界的缝隙", "bg": "gap", "elites": ["ran", "suika", "koishi", "iku"], "boss": "yukari", "boss2": "okina", "mobs": ["eye", "shiki", "bigeye", "ghost"], "mobs2": ["sign", "lamp", "bigclock", "gapfly"], "specials": ["m_gap", "m_gap", "m_shield", "m_mirror", "m_mine", "m_bomber", "m_guard", "m_sniper"]},
 }
 
 ## 异变等级：通关后解锁下一级，每级在之前的基础上再加一条（按角色分别记录）
@@ -987,6 +995,13 @@ const TALKS_BY := {"marisa": {
 	 "choices": [
 		{"text": "「开玩笑的，别咬我。」", "op": "bomb", "reply": "晚了！我现在很生气！"},
 		{"text": "「掉下来的毛能给我一点吗？」", "op": "money", "n": 30, "reply": "掉毛的事不许说出去！……这是封口费，拿好！"}]},
+	"seiran": {"lines": [
+		["boss", "呀，来偷团子的？"],
+		["me", "话别说得那么难听，是试吃。"],
+		["boss", "试吃一串，要付十串的钱！"]],
+	 "choices": [
+		{"text": "「太黑了吧！」", "op": "bomb", "reply": "嫌贵就用子弹付！"},
+		{"text": "「拿蘑菇跟你换。」", "op": "heal", "reply": "……这蘑菇能放进团子里吗？先收下了。"}]},
 	"koishi": {"lines": [
 		["boss", "魔法使的帽子，和我的好像。"],
 		["me", "哇！你从哪冒出来的？"],
@@ -994,6 +1009,13 @@ const TALKS_BY := {"marisa": {
 	 "choices": [
 		{"text": "「帽子可不外借。」", "op": "bomb", "reply": "真小气。你自己不是老借别人的吗？"},
 		{"text": "「那你的也给我戴一下。」", "op": "heal", "reply": "好呀。……嗯，不太适合你。"}]},
+	"iku": {"lines": [
+		["boss", "请留步。前面在打雷。"],
+		["me", "打雷的不就是你吗？"],
+		["boss", "是的，所以前面在打雷。"]],
+	 "choices": [
+		{"text": "「比比谁更亮！」", "op": "bomb", "reply": "那么，请小心触电。"},
+		{"text": "「羽衣借我挡挡雨？」", "op": "heal", "reply": "不外借。不过站到旁边来是可以的。"}]},
 	"flandre": {"lines": [
 		["boss", "啊，是魔理沙！又来借书吗？"],
 		["me", "被你抢先说了。帕秋莉呢？"],
@@ -1142,6 +1164,13 @@ const TALKS_BY := {"marisa": {
 	 "choices": [
 		{"text": "「夜之眷属要抬头挺胸。」", "op": "bomb", "reply": "说得轻巧！那就让你看看我的牙！"},
 		{"text": "「红魔馆的浴室借你梳毛。」", "op": "heal", "reply": "……真的可以吗？那打完再去！"}]},
+	"seiran": {"lines": [
+		["boss", "这么晚还有客人。红色的团子，要不要？"],
+		["me", "红色的？是用什么染的？"],
+		["boss", "是浆果啦！别用那种眼神看我的杵！"]],
+	 "choices": [
+		{"text": "「真扫兴。陪我玩一会儿吧。」", "op": "bomb", "reply": "玩可以，别弄脏我的摊子！"},
+		{"text": "「包十串，给咲夜带回去。」", "op": "heal", "reply": "谢谢惠顾！这一串算送的！"}]},
 	"koishi": {"lines": [
 		["boss", "姐姐说，你家地下室也住着一个妹妹。"],
 		["me", "……你见过芙兰？"],
@@ -1149,6 +1178,13 @@ const TALKS_BY := {"marisa": {
 	 "choices": [
 		{"text": "「有不认识的家伙进了我家？！」", "op": "bomb", "reply": "每天都进去呀，没有人发现。"},
 		{"text": "「……她玩得开心吗？」", "op": "heal", "reply": "很开心。她说姐姐最近常来看她。"}]},
+	"iku": {"lines": [
+		["boss", "晚上好。空气里有一点铁锈味，原来是您。"],
+		["me", "天上的使者，也会迷路到这种缝隙里来？"],
+		["boss", "云停住了，我只能随波逐流。请多包涵。"]],
+	 "choices": [
+		{"text": "「那就跳一支舞给我看。」", "op": "bomb", "reply": "龙宫的舞，会有一点麻。"},
+		{"text": "「站着不累吗？坐吧。」", "op": "heal", "reply": "承蒙关照。您也请歇一歇。"}]},
 	"meiling": {"lines": [
 		["boss", "呼……呼……啊！大、大小姐！我没有睡着！"],
 		["me", "我什么都没说。门开一下，我要出去。"],
@@ -1299,6 +1335,13 @@ const TALKS_BY := {"marisa": {
 	 "choices": [
 		{"text": "「活动活动就舒服了。」", "op": "bomb", "reply": "那我就不客气了，你反正打不死！"},
 		{"text": "「过来，给你烤烤火。」", "op": "heal", "reply": "别烧到毛就行……呼，好暖和。"}]},
+	"seiran": {"lines": [
+		["boss", "啊，烤鳗鱼摊的常客！要不要换换口味？"],
+		["me", "你把摊子摆到竹林里，永远亭那边知道吗？"],
+		["boss", "……你不说，他们就不知道。"]],
+	 "choices": [
+		{"text": "「那就看我心情了。」", "op": "bomb", "reply": "想封口？那就先让你开不了口！"},
+		{"text": "「借你的火，帮我烤一下。」", "op": "heal", "reply": "团子还能烤着吃？！……真香！"}]},
 	"koishi": {"lines": [
 		["boss", "你活了好久好久。那你记得我吗？"],
 		["me", "……不记得。我们见过？"],
@@ -1306,6 +1349,13 @@ const TALKS_BY := {"marisa": {
 	 "choices": [
 		{"text": "「这次一定记住。」", "op": "bomb", "reply": "上次你也是这么说的。来吧！"},
 		{"text": "「第六次了，坐下烤个火吧。」", "op": "heal", "reply": "好温暖。这次说不定真的能记住呢。"}]},
+	"iku": {"lines": [
+		["boss", "请不要在这里点火，云会散的。"],
+		["me", "散了不是正好？月亮就看得见了。"],
+		["boss", "散了的话，我就没有地方站了。"]],
+	 "choices": [
+		{"text": "「那你飘着吧。」", "op": "bomb", "reply": "您真不会读气氛呢。"},
+		{"text": "「好吧，火先收小一点。」", "op": "heal", "reply": "谢谢。作为回礼，请暖暖身子。"}]},
 	"mystia": {"lines": [
 		["boss", "夜盲啦～夜盲啦～今晚的客人看不见路啦～"],
 		["me", "我自己就是灯。老板娘，今晚没出摊？"],
@@ -1458,6 +1508,13 @@ const TALKS_BY := {"marisa": {
 	 "choices": [
 		{"text": "「能不能吼一声来听听？」", "op": "bomb", "reply": "呜——！你满意了吧！"},
 		{"text": "「梅莉说，毛色很漂亮。」", "op": "heal", "reply": "……是、是吗？谢谢。但是笔记要交出来！"}]},
+	"seiran": {"lines": [
+		["boss", "人类的客人，还是两位！赏月团子，半价！"],
+		["me", "月亮上的兔子真的会捣年糕啊，梅莉！"],
+		["boss", "在月亮上捣的是药，团子是到了地上才学的。"]],
+	 "choices": [
+		{"text": "「能让我们看看那根杵吗？」", "op": "bomb", "reply": "看可以，要用身体来感受哦！"},
+		{"text": "「两串，谢谢。」", "op": "heal", "reply": "好嘞！吃饱了再走夜路。"}]},
 	"koishi": {"lines": [
 		["boss", "那边那位姐姐，一直在看我呢。"],
 		["me", "哪里？我什么都没……啊，真的有人。"],
@@ -1465,6 +1522,13 @@ const TALKS_BY := {"marisa": {
 	 "choices": [
 		{"text": "「秘封俱乐部，欢迎新社员。」", "op": "bomb", "reply": "入社考试是打架吗？好呀！"},
 		{"text": "「拍张合照留念吧。」", "op": "heal", "reply": "拍了也会忘记的哦。不过，我很高兴。"}]},
+	"iku": {"lines": [
+		["boss", "两位是从外面的世界来的吧。这里的气压不适合人类。"],
+		["me", "梅莉，她的披肩在自己发光！是静电吗？"],
+		["boss", "是羽衣。请不要用手摸，会麻。"]],
+	 "choices": [
+		{"text": "「就摸一下！」", "op": "bomb", "reply": "我提醒过您了。"},
+		{"text": "「请问哪边是出口？」", "op": "heal", "reply": "再往前就是。走之前，请先歇一会儿。"}]},
 	"kogasa": {"lines": [
 		["boss", "恨～呀～！"],
 		["me", "……梅莉，你看，会说话的雨伞。"],
@@ -1822,6 +1886,8 @@ const DEFEAT := {
 	"hina": "……厄都散出去了。你们回去的路上，千万小心脚下。",
 	"medicine": "苏儿，我们回去吧……下次多带点毒来。",
 	"kagerou": "呜呜……毛都打结了……谁也不许说出去……",
+	"seiran": "呜哇，团子全滚到地上了……你要赔我一锅！",
+	"iku": "……看气氛，我该退场了。前面请小心脚下。",
 	"koishi": "啊，输了。……你马上就会忘记我的，不过没关系。",
 	"wakasagi": "呜……不过，打完一架心情好多了。月亮的事，就拜托你啦。",
 	"narumi": "够结实了。去吧，走夜路记得看脚下。",
@@ -1961,6 +2027,13 @@ const TALKS := {
 	 "choices": [
 		{"text": "「我正要去修月亮，让开。」", "op": "bomb", "reply": "修好之前先让我发泄一下！"},
 		{"text": "「毛茸茸的，挺可爱啊。」", "op": "heal", "reply": "可、可爱？！……谢谢。但是还是要打！"}]},
+	"seiran": {"lines": [
+		["boss", "欢迎光临！刚捣好的团子……啊，是巫女！"],
+		["me", "大半夜在竹林里卖团子？"],
+		["boss", "月亮一直圆着，赏月团子就能一直卖。你要是把月亮修好了，我可就亏大了！"]],
+	 "choices": [
+		{"text": "「我非修不可。」", "op": "bomb", "reply": "那就没办法了，尝尝我的子弹！"},
+		{"text": "「先来一串。」", "op": "heal", "reply": "好嘞！……吃完还是要打的哦？"}]},
 	"koishi": {"lines": [
 		["boss", "你好呀。你刚才从我身边走过去三次了。"],
 		["me", "……完全没发现。你什么时候在的？"],
@@ -1968,6 +2041,13 @@ const TALKS := {
 	 "choices": [
 		{"text": "「现在看见了，然后呢？」", "op": "bomb", "reply": "然后就可以一起玩啦！"},
 		{"text": "「一个人不无聊吗？」", "op": "heal", "reply": "不无聊。不过你问我了，我好高兴。"}]},
+	"iku": {"lines": [
+		["boss", "打扰了。我是龙宫的使者，永江衣玖。"],
+		["me", "地震预报？现在没空听。"],
+		["boss", "不，云海停住了，我也就停在这里了。看气氛，这时候我应该拦你一下。"]],
+	 "choices": [
+		{"text": "「你读气氛的本事有问题。」", "op": "bomb", "reply": "是吗？可是您已经举起御币了。"},
+		{"text": "「那能不能读读，我很累。」", "op": "heal", "reply": "失礼了。请先歇一口气。"}]},
 	"wakasagi": {"lines": [
 		["boss", "别、别过来！今晚的水面一直不动，月亮掉在湖里，怎么捞都捞不走……"],
 		["me", "那是倒影。"],
