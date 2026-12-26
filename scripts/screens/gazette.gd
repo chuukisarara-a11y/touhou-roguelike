@@ -14,7 +14,7 @@ const ADS := [
 	"【广告】夜雀的烤八目鳗，对夜盲症有效。夜盲症也由本店提供。",
 	"【更正】昨日本报称「天亮在即」，与事实不符，特此致歉。",
 ]
-const REF := {"reimu": "博丽的巫女", "marisa": "普通的魔法使", "remilia": "红魔馆的大小姐", "mokou": "竹林的向导", "renko": "秘封俱乐部的两人"}
+const REF := {"reimu": "博丽的巫女", "marisa": "普通的魔法使", "remilia": "红魔馆的大小姐", "mokou": "竹林的向导", "renko": "秘封俱乐部的两人", "youmu": "白玉楼的庭师"}
 
 ## [标题, [段落, …], 广告]
 static func compose(win: bool, true_end: bool, who_did: String, src_name: Callable) -> Array:

@@ -3,6 +3,7 @@ extends Node2D
 ## 斩系：近身挥刀、砍掉敌弹；攒「剑意」，满了自动放出「六根清净斩」。由 FamSys 创建和驱动。
 
 const NEED := 40
+const QUIET := ["sl_six", "bomb"]   # 这些刀不攒剑意
 const COL := Color(0.55, 1.0, 0.85)
 
 var b
@@ -20,6 +21,10 @@ var _hit_t := 0.0
 
 func setup(battle) -> void:
 	b = battle
+
+## 攒满要多少：妖梦只要 32
+func need() -> int:
+	return 32 if b.youmu.on else NEED
 
 func on_graze() -> void:
 	if G.has("sl_see"):
@@ -63,7 +68,9 @@ func swing(o: Vector2, ang: float, r: float, half: float, dmg: float, cut: int, 
 		var me: Vector2 = b.player.position
 		can.sort_custom(func(x, y): return x.pos.distance_squared_to(me) < y.pos.distance_squared_to(me))
 	for i in mini(cut, can.size()):
-		_cut(can[i])
+		_cut(can[i], i < (3 if src in QUIET else 6))   # 一刀砍到再多，剑意最多 +6
+	if again:
+		b.youmu.echo(dmg)
 	if again and G.has("sl_back"):
 		later.append([0.13, "swing", [o, ang, r, half, dmg * 0.6, maxi(1, cut / 2), src, follow]])
 
@@ -78,12 +85,14 @@ func iai(o: Vector2, ang: float, width: float, dmg: float, src: String, mark := 
 	for e in b.enemies.list:
 		if not e.dead and absf((e.pos - o).cross(dir)) < width / 2.0 + e.radius:
 			_strike(e, dmg)
-			if six <= 0 and src != "sl_six":
+			if six <= 0 and not src in QUIET:
 				_gain(1)
+	if again:
+		b.youmu.echo(dmg)
 	var got := intent
 	for bl in b.bullets.list:
 		if not bl.dead and absf((bl.pos - o).cross(dir)) < width / 2.0 + bl.r:
-			_cut(bl, src != "sl_six" and intent - got < 4)   # 一刀砍到再多，剑意最多 +4
+			_cut(bl, not src in QUIET and intent - got < 4)   # 一刀砍到再多，剑意最多 +4
 	Au.sfx("eknife", 2.0, 0.08, 0.8)
 	if again and src != "sl_six" and G.has("sl_back"):
 		later.append([0.16, "iai", [o, ang + 0.12 * side, width, dmg * 0.6, src, 0.0]])
@@ -97,6 +106,7 @@ func _strike(e, dmg: float) -> void:
 			b.fx.text(e.pos + Vector2(0, -12), "斩", Color(1, 0.6, 0.6))
 	e.hurt(dmg, b)
 	b.fx.spark(e.pos, COL)
+	b.youmu.on_strike(e)
 
 func _cut(bl, count := true) -> void:
 	bl.dead = true
@@ -113,14 +123,15 @@ func _cut(bl, count := true) -> void:
 func _gain(n: int) -> void:
 	if six > 0 or b.state != "play":
 		return
-	intent += n
-	if intent >= NEED:
+	intent += n * (2 if G.has("yb_soul") and b.youmu.clone_on() else 1)
+	if intent >= need():
 		intent = 0
 		six = 12 if G.has("sl_epic") else 6
 		six_n = 0
 		six_cd = 0.0
 		b.player.invuln = maxf(b.player.invuln, 0.8)
 		b.fx.text(b.player.position + Vector2(0, -30), "六根清净斩", COL)
+		b.youmu.on_six()
 		if G.has("sl_epic"):
 			b.freeze_bullets(1.4)
 		if G.pair("swordknife"):

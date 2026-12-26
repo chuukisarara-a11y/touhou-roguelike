@@ -8,7 +8,7 @@ const FORK := {
 }
 
 ## 每个角色对每个对手的战前对话
-const TALKS := {
+const TALKS := {"youmu": YoumuTxt.TEMPLE, 
 "reimu": {
 	"nazrin": {"lines": [["boss", "站住。探宝棒指着你，你身上有值钱的东西。"], ["me", "有的话我自己早就花掉了。"], ["boss", "……也是，是你。那就是坏掉了。"]],
 	 "choices": [{"text": "「修好它的办法，我知道。」", "op": "bomb", "reply": "用符打可不算修理！"}, {"text": "「那边的草丛里有响声哦。」", "op": "money", "n": 20, "reply": "真的有！……好吧，发现者分两成。"}]},

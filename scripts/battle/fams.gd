@@ -945,7 +945,7 @@ func _draw() -> void:
 	if G.has_fam("moon") and luck > 0:
 		lines.append(["月运 %d" % luck, Color(1, 0.6, 0.65)])
 	if G.has_fam("slash"):
-		lines.append(["剑意 %d/%d" % [slash.intent, SlashSys.NEED], Color(0.75, 1.0, 0.9)])
+		lines.append(["剑意 %d/%d" % [slash.intent, slash.need()], Color(0.75, 1.0, 0.9)])
 	var box := Rect2(0, y - 11.0 * lines.size(), 78.0, 11.0 * lines.size() + 6.0).grow(14.0)   # 人物走进来时变淡，免得和身边的子弹混在一起
 	_gauge_a = move_toward(_gauge_a, 0.25 if box.has_point(b.player.position) else 0.85, get_process_delta_time() * 3.0)
 	for ln in lines:

@@ -60,10 +60,14 @@ func setup(arg: Dictionary) -> void:
 			G.ach("mokou_win")
 		elif ch == "renko":
 			G.ach("renko_win")
+		elif ch == "youmu":
+			G.ach("youmu_win")
 		if G.cleared_n() >= 2 and G.unlock_char("mokou"):
 			G.main.toast("新角色解锁：藤原妹红")
 		if true_end and G.unlock_char("renko"):
 			G.main.toast("新角色解锁：宇佐见莲子")
+		if G.youmu_ok() and G.unlock_char("youmu"):
+			G.main.toast("新角色解锁：魂魄妖梦")
 		if G.asc() >= 1:
 			G.ach("asc1")
 		if G.asc() >= 5:
@@ -171,7 +175,7 @@ func _fell_phase() -> int:
 	return -1
 
 ## 伤害来源的显示名（攻符、秘符以外的来源在这里起名）
-const SRC := {"bomb": "符卡", "ally": "同行者", "burn": "燃烧", "orb": "灵力光球", "meteor": "流星", "wall": "御柱", "yy_return": "阴阳玉·反击", "yy_skill": "阴阳玉·鸣动", "gapshot": "黑洞·反射", "sl_six": "六根清净斩", "swave": "剑气", "bolt_dis": "放电", "p_rod": "搭配「引雷」", "p_knife": "搭配「刀剑乱舞」", "p_card": "搭配「式神符札」", "coin": "铜钱", "weather": "天气「烈日」", "": "其他"}
+const SRC := {"bomb": "符卡", "ally": "同行者", "burn": "燃烧", "orb": "灵力光球", "meteor": "流星", "wall": "御柱", "yy_return": "阴阳玉·反击", "yy_skill": "阴阳玉·鸣动", "gapshot": "黑洞·反射", "sl_six": "六根清净斩", "soulshot": "半灵", "swave": "剑气", "bolt_dis": "放电", "p_rod": "搭配「引雷」", "p_knife": "搭配「刀剑乱舞」", "p_card": "搭配「式神符札」", "coin": "铜钱", "weather": "天气「烈日」", "": "其他"}
 func _src_name(k: String) -> String:
 	k = {"yinyang_yy": "yinyang", "yinyang_met": "yinyang_meteor"}.get(k, k)
 	if Db.WEAPONS.has(k):

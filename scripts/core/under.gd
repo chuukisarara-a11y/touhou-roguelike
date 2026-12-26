@@ -8,7 +8,7 @@ const FORK := {
 }
 
 ## 每个角色对每个对手的战前对话
-const TALKS := {
+const TALKS := {"youmu": YoumuTxt.UNDER, 
 "reimu": {
 	"kisume": {"lines": [["boss", "……"], ["me", "井里怎么有个桶？桶里怎么有个人？"], ["boss", "……（往下缩了缩，只露出眼睛。）"], ["me", "你不让开，我就把绳子剪了。"]],
 	 "choices": [{"text": "「我数到三。」", "op": "bomb", "reply": "……！（桶开始摇晃了。）"}, {"text": "「搭个便桶，送我下去。」", "op": "heal", "reply": "……（她往旁边挪了挪，空出一小块地方。）"}]},

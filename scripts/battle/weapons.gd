@@ -316,6 +316,14 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			b.fams.slash.swing(pos, -PI / 2.0, r1, 1.25, (24.0 if lv < 2 else 34.0) * m, (3 if lv < 2 else 5) * (2 if br == 1 else 1), "slash", true)
 			s.spawn("swave", pos + Vector2(0, -14), Vector2(0, -250.0), (11.0 if lv < 2 else 17.0) * m * (1.7 if br == 0 else 1.0), {"pierce": 99, "rot": true, "radius": 15.0 if br == 0 else 9.0, "big": br == 0})
 			return 0.42
+		"kekka":   # 妖梦：十字形的斩击慢慢往前飞，一路切碎敌弹
+			var kd := (11.0 if lv < 2 else 14.5) * m * (0.62 if br == 0 else (0.62 if br == 1 else 1.0))
+			for i in (2 if br == 1 else 1):
+				var kx := 0.0 if br != 1 else (i * 2 - 1) * 1.0
+				b.youmu.cross(pos + Vector2(kx * 8.0, -12), Vector2(kx * 26.0, -135.0), 18.0 if lv < 2 else 21.0, kd, 5 if lv < 2 else 8, 1.3 if br == 0 else 0.0)
+			b.youmu.echo(kd * 3.0)
+			Au.sfx("eknife", -8.0, 0.1, 1.2)
+			return 0.8
 		"slash_iai":   # 白楼剑：斩过最近敌人的一条直线
 			var t1 = s.nearest(pos, b.enemies.list)
 			if t1 == null or t1.pos.y < 0.0:

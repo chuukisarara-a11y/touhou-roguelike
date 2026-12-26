@@ -18,7 +18,7 @@ static func roll() -> void:
 	var seen: Array = run.get("quest_seen", [])
 	var pool := Db.QUESTS.keys().filter(func(id):
 		var q: Dictionary = Db.QUESTS[id]
-		return not here.has(id) and not seen.has(id) and not q.get("skip", []).has(run.char) and (q.type != "wx" or wx))
+		return id != run.char and not here.has(id) and not seen.has(id) and not q.get("skip", []).has(run.char) and (q.type != "wx" or wx))
 	for i in 2:
 		if pool.is_empty():
 			break

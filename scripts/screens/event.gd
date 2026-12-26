@@ -54,6 +54,8 @@ func _pick() -> Dictionary:
 func _me(t: String) -> String:
 	if G.run.char == "marisa":
 		return t.replace("巫女大人", "魔法使小姐").replace("巫女姐姐", "魔法使姐姐").replace("博丽的巫女", "黑白的魔法使").replace("巫女", "魔法使")
+	if G.run.char == "youmu":
+		return t.replace("巫女大人", "庭师小姐").replace("巫女姐姐", "拿刀的姐姐").replace("博丽的巫女", "白玉楼的庭师").replace("巫女", "庭师")
 	if G.run.char == "renko":
 		return t.replace("巫女大人", "外来人小姐").replace("巫女姐姐", "戴帽子的姐姐").replace("博丽的巫女", "外面来的大学生").replace("巫女", "外来人")
 	if G.run.char == "mokou":

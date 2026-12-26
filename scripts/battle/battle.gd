@@ -51,6 +51,7 @@ var afterglow_t := 0.0
 var counter_cd := 0.0
 var phase_clean := true
 var defeat_line := ""
+var youmu: YoumuFx   # 妖梦的半灵、符卡、专属秘符（youmu_fx.gd）
 var wayfx: WayFx     # 岔路上学来的秘符（way_fx.gd）
 var aura: Aura         # 精英的妖气（aura.gd）
 var sealfx: SealFx   # 机制秘符（seal_fx.gd）
@@ -191,9 +192,11 @@ func _ready() -> void:
 		if ar.begins_with("--aura=") and kind == "elite":
 			aura.id = ar.trim_prefix("--aura=")
 	wayfx = WayFx.new(); add_child(wayfx); wayfx.setup(self)
+	youmu = YoumuFx.new(); add_child(youmu)
 	player.position = Vector2(G.FIELD_W / 2, field_h - 70)
 	_ally_in()
 	merry = player.position + Vector2(18, 0)
+	youmu.setup(self)
 	bullets = BulletLayer.new(); add_child(bullets)
 	if G.rule("c_dark") and trial == null:
 		var night := NightLayer.new()
@@ -268,6 +271,7 @@ func _next_wave() -> void:
 	wave_t = 0.0
 	pending = waves[wave_i].duplicate()
 	wayfx.on_wave()
+	youmu.on_wave()
 
 func _input(ev: InputEvent) -> void:
 	if ev is InputEventKey and ev.pressed and ev.keycode in [KEY_ESCAPE, KEY_P]:
@@ -362,6 +366,7 @@ func _process(real_dt: float) -> void:
 		fams.tick(dt)
 		sealfx.tick(dt)
 		wayfx.tick(dt)
+		youmu.tick(dt)
 		aura.tick(dt)
 	if ally != null:
 		ally.tick(dt)
@@ -1134,6 +1139,7 @@ func on_graze(pos: Vector2, real := true) -> void:
 	top_combo = maxi(top_combo, graze_combo)
 	wayfx.on_combo(graze_combo)
 	fams.slash.on_graze()
+	youmu.on_graze()
 	fams.bolt.on_graze()
 	if graze_combo == 50:
 		G.ach("combo50")
@@ -1283,6 +1289,7 @@ func on_boss_phase(e) -> void:
 		_phase_log.append("%.0f" % (_bt - (_phase_log.reduce(func(a, x): return a + float(x), 0.0) if not _phase_log.is_empty() else 0.0)))
 	_rec_phase(e.phases[e.phase_i - 1].name)
 	wayfx.on_wave()
+	youmu.on_wave()
 	_spell_result(e.phases[e.phase_i - 1])
 	hud.cutin("p_" + e.phases[e.phase_i].get("tex", e.def.tex).trim_prefix("c_"))
 	Au.sfx("phase")
@@ -1396,6 +1403,8 @@ func player_hit() -> void:
 	if G.run.char == "remilia" and _remilia_dodge():
 		return
 	if G.run.char == "renko" and _renko_dodge():
+		return
+	if youmu.guard():
 		return
 	if G.has("fr_fujiwara"):
 		fams.fujiwara()
@@ -1575,6 +1584,8 @@ func use_bomb() -> void:
 		var nb: int = int([0, 4, 8, 13][k] * (1.5 if G.has("k_flock") else 1.0))
 		for i in nb:
 			birds.append([player.position, Vector2.from_angle(-PI / 2.0 + randf_range(-0.9, 0.9)) * randf_range(230.0, 290.0), 0.02 + i * 0.16, 85.0 * G.dmg_mult() * G.bomb_dmg() * db_power, {}, 0.0])
+	elif G.run.char == "youmu":
+		youmu.bomb_cuts(k, G.dmg_mult() * G.bomb_dmg() * db_power)
 	elif G.run.char == "renko":
 		var nt: int = [0, 2, 4, 7][k] + (2 if G.has("h_train") else 0)
 		for i in nt:

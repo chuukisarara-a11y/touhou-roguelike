@@ -1175,7 +1175,7 @@ d.save("bg_gap")
 # ------------------------------------------------------------------ 字符画小图（自机弹、图标），按密度放大
 P = {"R": RED, "r": (150, 30, 48), "W": WHITE, "w": (200, 204, 220), "Y": YEL, "B": BLUE, "b": (40, 80, 170),
      "c": (170, 230, 250), "O": (250, 150, 50), "K": K, "S": SKIN, "V": (170, 100, 240), "v": (110, 60, 180), "G": (90, 200, 110),
-     "o": (200, 140, 30), "D": (120, 80, 20)}
+     "o": (200, 140, 30), "D": (120, 80, 20), "P": (250, 170, 205)}
 def spr(name, rows, outline=False):
     h, w = len(rows), max(len(r) for r in rows)
     im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
@@ -1203,6 +1203,9 @@ spr("ic_laser", ["...cc...", "...WW...", "...WW...", "...WW...", "...WW...", "..
 spr("ic_pillar", ["OOOOOOOO", ".oYYYYo.", ".oYYYYo.", ".oYYYYo.", ".oYYYYo.", ".oYYYYo.", ".oYYYYo.", "OOOOOOOO"])
 spr("ic_katana", [".......WW", "......WWc", ".....WWc.", "....WWc..", "...WWc...", ".Y.Wc....", "..YY.....", ".BbY.....", "Bb......."], True)
 spr("swave", [".....cWWWWWc.....", "...cWWWWWWWWWc...", "..cWWWWWWWWWWWc..", ".cWWWcc...ccWWWc.", ".WWc.........cWW.", "cWc...........cWc", "c...............c"])
+spr("ic_kekka", ["c.......c", "cW.....Wc", ".cW...Wc.", "..cW.Wc..", "...WWW...", "..cW.Wc..", ".cW...Wc.", "YW.....WY", ".Y.....Y."], True)
+spr("soulshot", [".ww..", "wWWw.", "wWWWw", ".wWWw", "...ww"])
+spr("petalshot", [".PP..", "PWPP.", "PPPPP", ".PPP.", "..P.."])
 spr("ic_bolt", ["....YYY", "...YWY.", "..YWY..", ".YWWYY.", "...YWY.", "..YWY..", ".YWY...", ".YY....", "Y......"], True)
 spr("ic_drum", ["..ccc..", ".cYYYc.", "cYWWWYc", "cYWbWYc", "cYWWWYc", ".cYYYc.", "..ccc.."], True)
 spr("ic_arrow", ["...c...", "..cWc..", "...W...", "..YWY..", "...WY..", "..YW...", "...WY..", "..YWY..", "..Y.Y.."], True)
@@ -2837,6 +2840,20 @@ def end_renko(d):
     d.rect(62, 48, 124, 52, (190, 140, 96)); d.rect(90, 52, 96, SH, (130, 92, 66))
     for x in (74, 110): d.rect(x - 4, 42, x + 4, 48, WHITE); d.rect(x + 4, 43.4, x + 6, 46, WHITE); d.rect(x - 3, 42.6, x + 3, 43.8, (110, 70, 50)); d.ell(x, 38, 0.9, 0.9, WHITE); d.ell(x + 1.6, 35, 0.8, 0.8, WHITE)
     d.ell(92, 46.6, 3.4, 1.8, (196, 150, 60)); d.rect(91.2, 46, 92.8, 47.2, (110, 76, 30))
+def end_youmu(d):
+    dawn(d, 371, 92, 34); hills(d, 44, 3, (150, 130, 160), 372)
+    d.rect(0, 46, SW, SH, (176, 166, 176))   # 白玉楼的石阶
+    for i in range(4): d.rect(0, 46 + i * 4.5, SW, 47 + i * 4.5, (206, 198, 206)); d.rect(0, 49.6 + i * 4.5, SW, 50.4 + i * 4.5, (142, 132, 150))
+    for x in (6, 170): d.rect(x, 8, x + 5, 52, (92, 70, 84))   # 两边的樱树
+    r = random.Random(373)
+    for i in range(46):
+        x = r.choice([r.uniform(-4, 34), r.uniform(150, 188)]); y = r.uniform(-2, 20); d.ell(x, y, r.uniform(3, 6), r.uniform(2.4, 4.4), r.choice([(250, 206, 222), (240, 180, 206), (255, 226, 236)]))
+    put_char(d, "youmu", 24, -4, 1.65); put_char(d, "yuyuko", 116, -4, 1.65)
+    d.ell(16, 20, 4.4, 3.6, (244, 250, 255)); d.poly([(18, 21), (14, 31), (13, 21)], (226, 238, 250))   # 半灵
+    d.rect(80, 42, 108, 45, (128, 84, 66)); d.rect(83, 45, 86, 52, (104, 66, 54)); d.rect(102, 45, 105, 52, (104, 66, 54))   # 早饭
+    d.ell(88, 40, 5, 3, (90, 60, 80)); d.ell(88, 37.6, 4.4, 3.4, WHITE); d.ell(100, 40.4, 4, 2.4, (190, 70, 70)); d.ell(100, 39.6, 3, 1.4, (222, 170, 110))
+    for x in (86, 90, 100): d.line([(x, 33), (x + 1.4, 30), (x, 27)], (255, 255, 255), 0.7)
+    for i in range(16): x = r.uniform(30, 160); y = r.uniform(6, 58); d.ell(x, y, 1.2, 0.8, (250, 200, 218))
 def end_normal(d):
     grad(d, (10, 10, 34), (56, 44, 96)); stars(d, 70, 44, 351); moon(d, 92, 30, 24); hills(d, 56, 3, (26, 30, 54), 352)
     for i in range(12):
@@ -2855,7 +2872,7 @@ def end_lose(d):
         d.poly(pts, (226, 214, 206)); d.line([(x - 4 * ca, y - 4 * sa * 0.6), (x + 4 * ca, y + 4 * sa * 0.6)], (190, 50, 60), 1.4)
     moon(d, 150, 14, 7)
     for i in range(10): x = r.uniform(10, 174); y = r.uniform(8, 44); d.rect(x, y, x + 2.4, y + 1.4, (200, 70, 80))
-for n, f in (("reimu", end_reimu), ("marisa", end_marisa), ("remilia", end_remilia), ("mokou", end_mokou), ("renko", end_renko), ("normal", end_normal), ("lose", end_lose)):
+for n, f in (("reimu", end_reimu), ("marisa", end_marisa), ("remilia", end_remilia), ("mokou", end_mokou), ("renko", end_renko), ("youmu", end_youmu), ("normal", end_normal), ("lose", end_lose)):
     scene("end_" + n, f)
 
 # 标题画面背景（立绘由游戏叠加）

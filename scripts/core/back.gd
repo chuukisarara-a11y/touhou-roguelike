@@ -8,7 +8,7 @@ const FORK := {
 }
 
 ## 每个角色对每个对手的战前对话（摩多罗隐岐奈的在 data.gd 里，和缝隙那边共用；okina_b 是她换了一套弹幕的样子）
-const TALKS := {
+const TALKS := {"youmu": YoumuTxt.BACK, 
 "reimu": {
 	"eternity": {"lines": [["boss", "啊，巫女！这里一直是夏天哦，好开心！"], ["me", "旁边三尺就在下雪。你没发现吗？"], ["boss", "发现了！所以我只在这三尺里飞！"]],
 	 "choices": [{"text": "「让开，不然收进虫笼。」", "op": "bomb", "reply": "我是神明哦？……大概是！"}, {"text": "「分我一点花蜜。」", "op": "heal", "reply": "好呀！不过要用吸管！"}]},

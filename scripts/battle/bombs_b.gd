@@ -2,7 +2,7 @@ class_name BombB
 extends Node2D
 ## 第二套装备的符卡：每个角色一张，和第一套的打法不同。battle.use_bomb() 调 start()，battle 每帧调 tick()。
 ## 灵梦「封魔阵」方阵 + 光柱 / 魔理沙「星尘幻想」螺旋飞散的大星星 / 蕾米莉亚「吸血鬼之夜」把敌弹变成蝙蝠
-## 妹红「自灭火焰大旋风」飞到敌人身边吸走敌弹 / 莲子「境界线」锁定敌人高度的横线
+## 妹红「自灭火焰大旋风」飞到敌人身边吸走敌弹 / 莲子「境界线」锁定敌人高度的横线 / 妖梦「幽明的苦轮」半灵化成人形（写在 youmu_fx.gd）
 
 var b
 var who := ""
@@ -56,6 +56,8 @@ func start(k: int, m: float) -> void:
 			dur = [0.0, 3.0, 4.0, 5.2][k] * (1.3 if big else 1.0)
 			r = [0.0, 40.0, 52.0, 66.0][k] * (1.35 if big else 1.0)
 			t = dur
+		"youmu":
+			b.youmu.bomb_clone(k, m)
 		"renko":
 			for i in [0, 3, 5, 8][k] + (2 if G.has("hb_more") else 0):
 				lines.append([0.05 + i * 0.28, 1.1, null, 0.0, randf_range(-0.28, 0.28)])

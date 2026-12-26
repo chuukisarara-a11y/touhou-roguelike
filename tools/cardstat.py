@@ -9,7 +9,7 @@ GODOT = os.environ.get("GODOT", "/home/claude/tools/godot")
 pos = [a for a in sys.argv[1:] if not a.startswith("--")]
 opt = dict(a[2:].split("=", 1) for a in sys.argv[1:] if a.startswith("--") and "=" in a)
 n = int(pos[0]) if pos else 40
-chars = pos[1].split(",") if len(pos) > 1 else ["reimu", "marisa", "remilia", "mokou", "renko"]
+chars = pos[1].split(",") if len(pos) > 1 else ["reimu", "marisa", "remilia", "mokou", "renko", "youmu"]
 seed0 = int(opt.get("seed0", 2000))
 out = opt.get("out", "/tmp/cs.txt")
 

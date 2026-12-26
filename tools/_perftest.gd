@@ -7,6 +7,7 @@ const BUILDS := {
 	"remilia": ["gungnir:3", "bat_swarm:3", "bat:3", "knife:3", "ice:3"],
 	"mokou": ["flame_claw:3", "fire_bird:3", "fire:3", "needle:3", "pillar:3"],
 	"renko": ["twin_star:3", "star:3", "moon_wave:3", "rift:3", "amulet:3"],
+	"youmu": ["kekka:3", "slash:3", "slash_iai:3", "slash_ghost:3", "knife:3"],
 }
 const DUR := 14.0
 var jobs := []

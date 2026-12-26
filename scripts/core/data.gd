@@ -54,6 +54,7 @@ const WEAPONS := {
 	"moon": {"name": "月之弹", "fam": "moon", "tag": "随机", "desc": ["弹道弯曲，伤害在0.5~2.5倍间浮动（2倍以上算暴击）", "同时发射2颗"], "br": [["满月", "15%概率造成5倍伤害"], ["双月", "增加到3颗"]]},
 	"moon_wave": {"name": "波长弹", "fam": "moon", "tag": "随机", "desc": ["左右摇摆前进的波长弹，覆盖面大；有概率暴击（3倍）", "伤害+40%"], "br": [["大波", "摆动幅度更大、伤害再+70%"], ["共振", "暴击时分裂出2颗，伤害+25%"]]},
 	# —— 斩系（近身流）：砍掉敌弹、砍中敌人都攒「剑意」，满了自动放出六根清净斩
+	"kekka": {"chars": ["youmu"], "name": "结跏趺斩", "fam": "slash", "tag": "斩击", "desc": ["放出一道十字形的斩击，慢慢往前飞：碰到的敌人连续挨刀，沿途最多切碎5发敌弹", "十字变大，伤害+30%，最多切碎8发"], "br": [["业风", "碰到敌人后停在那里转1.3秒，每一下伤害-38%"], ["双十字", "一次放出左右两道，每一下伤害-38%"]]},
 	"slash": {"name": "楼观剑", "fam": "slash", "tag": "斩击", "desc": ["向身前挥刀，砍掉刀下的敌弹（一刀最多3发），并飞出一道贯穿的剑气；贴近敌人时刀和剑气一起命中", "伤害+40%，一刀最多砍掉5发"], "br": [["大剑气", "剑气变大，伤害+70%"], ["长刀", "刀的范围+30%，砍掉的敌弹数量×2"]]},
 	"slash_iai": {"name": "白楼剑", "fam": "slash", "tag": "斩击", "desc": ["每2秒拔刀一次：斩过最近敌人所在的整条直线，线上的敌人和敌弹一起斩断", "间隔缩短到1.35秒"], "br": [["十字", "再以那个敌人为中心横斩一刀（60%伤害）"], ["断念", "目标体力低于35%时，伤害×2"]]},
 	"slash_ghost": {"name": "半灵", "fam": "slash", "tag": "斩击", "desc": ["半灵飞到最近的敌人身边转圈挥刀，每刀最多砍掉2发敌弹", "伤害+50%，每刀最多砍掉3发"], "br": [["双灵", "变成2个半灵，各找一个敌人（每个75%伤害）"], ["幽明", "刀的范围+60%，每刀多砍掉2发敌弹"]]},
@@ -66,7 +67,7 @@ const WEAPONS := {
 ## 系列的显示名
 const FAMS := {"amulet": "符札", "yinyang": "阴阳玉", "needle": "封魔针", "laser": "镭射", "star": "星屑", "familiar": "使魔", "pillar": "御柱", "rift": "境界裂隙", "knife": "飞刀", "bat": "蝙蝠", "fire": "火", "ice": "冰", "moon": "月", "slash": "斩", "bolt": "雷"}
 
-const WEAPON_ICON := {"twin_star": "star", "flame_claw": "fire", "laser": "ic_laser", "pillar": "ic_pillar", "starmap": "ic_starmap", "rift": "gap", "amulet_fan": "amulet", "amulet_seal": "amulet", "yinyang_big": "yinyang", "yinyang_meteor": "yinyang", "needle_wide": "needle", "needle_side": "needle", "laser_diag": "ic_laser", "laser_sweep": "ic_laser", "star_tail": "star", "familiar": "doll", "pillar_side": "ic_pillar", "shimenawa": "ic_pillar", "rift_gate": "gap", "knife_phantom": "knife", "bat_vamp": "bat", "bat_swarm": "bat", "ice_lance": "ice", "ice_mist": "ice", "fire_bird": "fire", "moon_wave": "moon", "slash": "ic_katana", "slash_iai": "ic_katana", "slash_ghost": "halfghost", "bolt": "ic_bolt", "bolt_drum": "ic_drum", "bolt_arrow": "ic_arrow"}
+const WEAPON_ICON := {"kekka": "ic_kekka", "twin_star": "star", "flame_claw": "fire", "laser": "ic_laser", "pillar": "ic_pillar", "starmap": "ic_starmap", "rift": "gap", "amulet_fan": "amulet", "amulet_seal": "amulet", "yinyang_big": "yinyang", "yinyang_meteor": "yinyang", "needle_wide": "needle", "needle_side": "needle", "laser_diag": "ic_laser", "laser_sweep": "ic_laser", "star_tail": "star", "familiar": "doll", "pillar_side": "ic_pillar", "shimenawa": "ic_pillar", "rift_gate": "gap", "knife_phantom": "knife", "bat_vamp": "bat", "bat_swarm": "bat", "ice_lance": "ice", "ice_mist": "ice", "fire_bird": "fire", "moon_wave": "moon", "slash": "ic_katana", "slash_iai": "ic_katana", "slash_ghost": "halfghost", "bolt": "ic_bolt", "bolt_drum": "ic_drum", "bolt_arrow": "ic_arrow"}
 
 ## 符札改造：装在某一张符札上，每张最多 2 个。shot=true 表示只能装在发射子弹的符札上
 const MODS := {
@@ -291,6 +292,21 @@ const SKILLS := {
 	"kb_feather": {"kit": 1, "chars": ["mokou"], "g": "散", "name": "火羽纷飞", "rar": 1, "arch": "符卡", "desc": "火焰大旋风每吸进 6 发敌弹，就甩出一根追踪的火羽"},
 	"hb_more": {"kit": 1, "chars": ["renko"], "g": "线", "name": "境界的重叠", "rar": 1, "arch": "符卡", "desc": "使用符卡时，多出现 2 条境界线"},
 	"hb_back": {"kit": 1, "chars": ["renko"], "g": "归", "name": "星之归还", "rar": 1, "arch": "符卡", "desc": "境界线每抹掉 4 发敌弹，就有一颗星星飞向敌人"},
+	# —— 妖梦专属（v0.75）。手感在 battle/youmu_fx.gd
+	"y_soul": {"chars": ["youmu"], "g": "半", "name": "半灵的修行", "rar": 0, "arch": "斩", "desc": "半灵每次多放 1 发灵弹，灵弹伤害 +50%"},
+	"y_half": {"chars": ["youmu"], "g": "幽", "name": "半生半死", "rar": 1, "desc": "被弹时由半灵替你挨这一下（之后它要休息 30 秒）"},
+	"y_see": {"chars": ["youmu"], "g": "眼", "name": "心眼", "rar": 0, "arch": "擦弹", "desc": "每次擦弹，剑意 +1（一秒最多 4 点）"},
+	"y_wait": {"chars": ["youmu"], "g": "静", "name": "明镜止水", "rar": 0, "arch": "专注", "desc": "停留或慢速移动时，剑意每秒 +3"},
+	"y_first": {"chars": ["youmu"], "g": "先", "name": "先手必胜", "rar": 0, "arch": "斩", "desc": "每来一波敌人、Boss 每换一张符卡，剑意 +16"},
+	"y_fear": {"chars": ["youmu"], "g": "怕", "name": "其实怕黑", "rar": 1, "arch": "擦弹", "desc": "身边的敌弹越多越拼命：每 3 发伤害 +6%，最多 +36%"},
+	"y_petal": {"chars": ["youmu"], "g": "樱", "name": "闪闪散华", "rar": 1, "arch": "斩", "desc": "每斩中敌人 8 次，就从那里飞散 8 片追踪的樱花"},
+	"y_wind": {"chars": ["youmu"], "g": "业", "name": "业风闪影阵", "rar": 1, "arch": "符卡", "desc": "每次放出六根清净斩，符卡充能 +20%"},
+	"y_two": {"chars": ["youmu"], "g": "双", "name": "二刀一流", "rar": 2, "arch": "斩", "desc": "你每挥一刀，半灵也在最近的敌人身边挥一刀（50% 伤害）"},
+	"y_eter": {"chars": ["youmu"], "g": "脱", "name": "成佛得脱斩", "rar": 2, "arch": "斩", "desc": "放出六根清净斩的那一刻，全屏的敌弹都被斩成灵点"},
+	"ya_more": {"kit": 0, "chars": ["youmu"], "g": "圆", "name": "圆心流转斩", "rar": 1, "arch": "符卡", "desc": "使用符卡时，多斩 3 刀"},
+	"ya_wind": {"kit": 0, "chars": ["youmu"], "g": "风", "name": "西行春风斩", "rar": 1, "arch": "符卡", "desc": "符卡的每一刀都在场上留下 2 秒刀痕，持续伤害敌人，并斩断碰到的敌弹"},
+	"yb_long": {"kit": 1, "chars": ["youmu"], "g": "契", "name": "幽明的契约", "rar": 1, "arch": "符卡", "desc": "半灵化成人形的时间 +50%"},
+	"yb_soul": {"kit": 1, "chars": ["youmu"], "g": "聪", "name": "求闻持", "rar": 1, "arch": "符卡", "desc": "半灵化成人形时，攒到的剑意翻倍"},
 	# —— 灵梦专属（v0.26 补到 12 张）
 	"b_fly": {"chars": ["reimu"], "g": "飞", "name": "飞行的程度", "rar": 1, "arch": "高速", "desc": "快速移动时，自机的判定点缩小一半"},
 	"b_scatter": {"kit": 0, "chars": ["reimu"], "g": "散", "name": "梦想封印·散", "rar": 0, "arch": "符卡", "desc": "符卡的灵力光球命中时，消除那个敌人身边的敌弹"},
@@ -1189,6 +1205,7 @@ const ACH := {
 	"boss_yuyuko": ["华胥的亡灵", "击败西行寺幽幽子"],
 	"rebirth3": ["不死鸟", "一局内浴火重生 3 次"],
 	"renko_win": ["秘封俱乐部", "用莲子通关"],
+	"youmu_win": ["斩了就明白了", "用妖梦通关"],
 	"boss_sumireko": ["初代会长", "击败宇佐见堇子"],
 	"boss_sanae": ["现代的现人神", "击败东风谷早苗"],
 	"boss_cirno": ["最强？", "击败琪露诺"],
@@ -1417,10 +1434,21 @@ const CHARS := {
 		"intro": "莲台野的墓前，梅莉看见了境界的裂缝。再睁开眼时，天上的星星都停在同一个时刻——凌晨两点三十分，一秒也不走。",
 		"end": "两人在京都的咖啡馆里醒来，表针又开始走了。「呐，梅莉，刚才那个梦……」「我也梦到了哦。」桌上多了一枚没见过的旧铜钱。",
 		"end_normal": "竹林里的公主也不知道时间停住的原因。莲子抬头看星星，还是两点三十分。「梅莉，你说谁能动得了境界？」"},
+	"youmu": {"short": "妖梦", "name": "魂魄妖梦", "title": "半人半灵的庭师", "hearts": 4, "speed": 1.2, "dmg": 1.1, "start": "kekka",
+		"traits": "4 心 · 移动最快\n半灵跟在身后放灵弹\n斩系亲和：六根清净斩\n只要 32 剑意（原本 40）\n初始：结跏趺斩（十字斩）\n符卡：现世斩（一闪连斩）", "unlock": "击败西行寺幽幽子，或者用三个不同的角色通关",
+		"kit": {"start": "slash_iai", "traits": "4 心 · 移动最快\n半灵跟在身后放灵弹\n斩系亲和：六根清净斩\n只要 32 剑意（原本 40）\n初始：白楼剑（斩一条线）\n符卡：幽明的苦轮（分身）",
+			"bombs": ["", "魂符「幽明的苦轮」", "魂魄「幽明求闻持聪明之法」", "妄执剑「修罗之血」"]},
+		"bombs": ["", "人符「现世斩」", "断命剑「冥想斩」", "人鬼「未来永劫斩」"],
+		"route": {
+			1: {"name": "第一章 莲台野的夜路", "bg": "rendaino", "elites": ["kogasa", "mystia", "komachi"], "boss": "yoshika", "boss2": "sekibanki", "mobs": ["wisp", "skull", "jizo", "ghost"], "mobs2": ["sotoba", "higan", "tomb", "moth"], "mobs3": ["incense", "grabhand", "bigskull", "pinwheel"]},
+			2: {"name": "第二章 白玉楼", "bg": "hakugyoku", "elites": ["chen", "medicine", "sakuya_e"], "boss": "yuyuko", "boss2": "eiki", "mobs": ["ghost", "flutter", "bigghost", "wisp"], "mobs2": ["sensu", "ghostsword", "toro", "sakura"], "mobs3": ["ricebowl", "chime", "zenrock", "crane"]}},
+		"intro": "「妖梦，肚子饿了～」可是店都关着，早市也一直不开——月亮停住了。半人半灵的庭师提着灯笼出门买宵夜，走的是她最不敢走的夜路。",
+		"end": YoumuTxt.END,
+		"end_normal": YoumuTxt.END_NORMAL},
 }
 
 ## 其他角色的 Boss 战前对话（没写的沿用灵梦的）。说话人 "me" = 自机
-const TALKS_BY := {"marisa": {
+const TALKS_BY := {"youmu": YoumuTxt.TALKS, "marisa": {
 	"wriggle": {"lines": [
 		["boss", "又是你！上次用扫帚把我的萤火虫吹散了一地！"],
 		["me", "那是起飞，不是打扫。"],
@@ -2131,6 +2159,14 @@ const TALK_FAM := {
 }
 
 const TALK_EXTRA := [
+	{"char": "youmu", "boss": "yuyuko", "need": "y_petal", "lines": [["boss", "哎呀，樱花。是你切出来的？"], ["me", "是。……我会自己扫干净的。"]]},
+	{"char": "youmu", "boss": "yuyuko", "need": "y_fear", "lines": [["boss", "妖梦，后面～"], ["me", "呀啊！……幽幽子大人！"]]},
+	{"char": "youmu", "boss": "komachi", "need": "y_half", "lines": [["boss", "让半灵替你挡，算不算减了半条命？"], ["me", "它说不算。"], ["boss", "它说了不算。"]]},
+	{"char": "youmu", "boss": "yorihime", "need": "y_wait", "lines": [["boss", "心静下来了。这不是练得很好吗。"], ["me", "其实在想早饭吃什么。"]]},
+	{"char": "youmu", "boss": "yukari", "need": "y_two", "lines": [["boss", "一个人用两把刀，再加半个人用两把刀。一共几把？"], ["me", "两把。……不对，三把？"], ["boss", "呵呵，境界真是有趣呢。"]]},
+	{"char": "youmu", "boss": "eiki", "need": "y_soul", "lines": [["boss", "半灵练得不错。你自己呢？"], ["me", "……我们是一起练的。"]]},
+	{"char": "youmu", "boss": "nemuno", "need": "slash", "lines": [["boss", "这把长的，谁打的？"], ["me", "听说是妖怪。"], ["boss", "那人手艺不赖。"]]},
+	{"char": "youmu", "boss": "junko", "need": "y_eter", "lines": [["boss", "一刀，就什么都不剩了。……真干净。"], ["me", "剩下的，都变成灵点了。"]]},
 	{"char": "renko", "boss": "yukari", "need": "rf_train", "lines": [["boss", "那列旧电车，是我停在那边的。你们怎么开走了？"], ["me", "没有锁，也没有驾驶员。"], ["boss", "本来就没有驾驶员哦。"]]},
 	{"char": "reimu", "boss": "yukari", "need": "rf_train", "lines": [["boss", "哎呀，连我的电车都借去了。会开吗？"], ["me", "它自己会往前冲。够用了。"]]},
 	{"char": "remilia", "boss": "sakuya_r", "need": "kn_back", "lines": [["boss", "大小姐，刀往回飞的时候，请当心后脑勺。"], ["me", "这种事，要在我学之前说。"]]},
@@ -2185,7 +2221,7 @@ const TALK_EXTRA := [
 ]
 
 ## 其他角色在事件里替换灵梦的台词（按出现顺序）；没列的事件会略过灵梦的那几句
-const EVENT_LINES := {"marisa": {
+const EVENT_LINES := {"youmu": YoumuTxt.EVENT_LINES, "marisa": {
 	"挂满短册的竹子": ["「想要魔导书」……这张不会是我以前写的吧？"],
 	"兔子们的赌局": ["出老千之前，先把手洗干净啊。"],
 	"月光下的药圃": ["割多少都归我？那我可带了麻袋。"],
@@ -2318,7 +2354,7 @@ const EVENT_LINES := {"marisa": {
 	"忘在缝隙里的东西": ["这个吊环是卯酉东海道的。梅莉，我们来过这里？"],
 	"打瞌睡的式神的式神": ["式神还能装式神……是递归呢。"],
 }}
-const EVENT_SKIP := {"marisa": ["魔法使的箩筐"], "remilia": ["红魔馆的酒窖"], "mokou": ["女仆的茶歇", "红魔馆的酒窖", "图书馆的禁书"], "renko": ["女仆的茶歇", "红魔馆的酒窖", "图书馆的禁书"]}
+const EVENT_SKIP := {"youmu": ["女仆的茶歇", "红魔馆的酒窖", "图书馆的禁书"], "marisa": ["魔法使的箩筐"], "remilia": ["红魔馆的酒窖"], "mokou": ["女仆的茶歇", "红魔馆的酒窖", "图书馆的禁书"], "renko": ["女仆的茶歇", "红魔馆的酒窖", "图书馆的禁书"]}
 
 ## Boss 战前对话。choices 的 op: bomb 符卡槽充满 / heal 回1心 / money 得 n 钱
 ## 精英 / Boss 被击破时说的一句话
@@ -2327,6 +2363,7 @@ const DEFEAT_BY := {   # 某个角色专用的台词，没写的用 DEFEAT
 	"remilia": {"yukari": "好啦好啦，境界拨回去就是了。天要亮了哦，吸血鬼小姐，阳伞带了吗？", "okina": "不愧是坐惯了王座的人。境界这就拨回去，走之前记得撑伞。"},
 	"mokou": {"yukari": "好啦好啦，境界拨回去就是了。对你来说，也不过是一千年里的一个晚上吧。", "okina": "好火！境界我来拨回去。去吧，别让等你的人等太久。"},
 	"renko": {"yukari": "好啦好啦，境界拨回去就是了。……梅莉就拜托你了。路上小心。", "okina": "门票我收到了。从这扇门出去，就是你们的早晨。别回头看哦。"},
+	"youmu": YoumuTxt.DEFEAT,
 }
 ## 幕间：打完一章、进入下一章之前的一小段对话。每个角色每章只放一次，之后在「幕间回顾」里看
 const INTER := {
@@ -2375,6 +2412,7 @@ const INTER := {
 		13: {"who": "merry", "name": "梅莉", "lines": [["it", "莲子，倒影里的月亮，是朝上的。"], ["me", "月面旅行要花多少钱来着？"], ["it", "我们打工三年都不够。"], ["me", "那今晚就是秘封俱乐部的免费月面旅行！抓紧我的手，要跳了哦。"]]},
 		14: {"who": "merry", "name": "梅莉", "lines": [["it", "莲子，这道裂口，我从后面看，是一扇门。"], ["me", "后面？我怎么看都只有一面。"], ["it", "你把手给我，闭上眼睛，往后退一步。"], ["me", "……真的，摸到门把手了。凉的。"], ["it", "要开吗？"], ["me", "秘封俱乐部，什么时候有过不开的门。"]]},
 	},
+	"youmu": YoumuTxt.INTER,
 }
 
 ## 符卡连战里谁都可能遇到谁：原来的台词是说给某个角色听的，就换成这几句
@@ -2652,6 +2690,7 @@ const EXTRA_END := {
 	"remilia": "「不会死的人类啊。要不要来红魔馆当厨师？火候一定很好。」「我只会烤鸡肉串。」「那就烤鸡肉串。」",
 	"mokou": "两个人并排躺在烧秃了一片的竹林里。「今晚算我赢。」「嗯，今晚算你赢。明天再来吧。」",
 	"renko": "「梅莉，你看，她真的又站起来了！」「莲子，这时候应该先道歉吧……」妹红笑了一声，送她们走出了竹林。",
+	"youmu": YoumuTxt.EXTRA_END,
 }
 ## 第二个 Extra 关：走过月都、又打败过终章的 Boss 之后开放
 const EXTRA2 := [
@@ -2665,6 +2704,7 @@ const EXTRA2_END := {
 	"remilia": "「你的品位实在糟糕。」「哎呀，你的帽子也不差。」两个人互相打量了很久，最后各自觉得是自己赢了。",
 	"mokou": "「地狱欢迎你，随时。」「我去不了，你知道的。」「所以才欢迎呀。」妹红愣了一下，笑出了声。",
 	"renko": "「梅莉，我买到纪念品了！」「莲子，那件衣服你打算在哪里穿？」「……社团活动的时候？」",
+	"youmu": YoumuTxt.EXTRA2_END,
 }
 const EXTRA2_TALKS := {
 	"reimu": {"lines": [
@@ -2709,6 +2749,7 @@ const EXTRA2_TALKS := {
 	 "choices": [
 		{"text": "「那就让我们亲眼见识一下！」", "op": "bomb", "reply": "好！回去记得告诉大家，要写得可怕一点！"},
 		{"text": "「我们信。衣服上写着呢。」", "op": "heal", "reply": "……我决定了，这两个孩子我要好好招待。"}]},
+	"youmu": YoumuTxt.EXTRA2,
 }
 ## 第三个 Extra 关：走过命莲寺、又打败过终章的 Boss 之后开放
 const EXTRA3 := [
@@ -2722,6 +2763,7 @@ const EXTRA3_END := {
 	"remilia": "「千年前，整座京城都怕你？」「当然。」「我五百岁，整个幻想乡都怕我。」猯藏在旁边咳了一声，两个人一起转开了脸。",
 	"mokou": "「平安京的晚上，我记得。那时候天皇睡不着，全城都在找你。」「……你该不会见过我吧？」「没看清。大家都没看清。」鵺满意地笑了。",
 	"renko": "「梅莉，我拍到了！清清楚楚！」「莲子，照片里什么都没有。」「所以才是不明飞行物啊！」天上传来一阵得意的笑声。",
+	"youmu": YoumuTxt.EXTRA3_END,
 }
 const EXTRA3_TALKS := {
 	"reimu": {"lines": [
@@ -2764,6 +2806,7 @@ const EXTRA3_TALKS := {
 	 "choices": [
 		{"text": "「秘封俱乐部，今晚揭开真相！」", "op": "bomb", "reply": "揭得开就试试！真相可是有刺的！"},
 		{"text": "「能合影吗？不会洗出来的。」", "op": "money", "n": 60, "reply": "不会洗出来那还照什么！……给你钱，去买卷好点的胶卷。"}]},
+	"youmu": YoumuTxt.EXTRA3,
 }
 ## Extra 关开打前的对话
 const EXTRA_TALKS := {
@@ -2808,6 +2851,7 @@ const EXTRA_TALKS := {
 	 "choices": [
 		{"text": "「秘封俱乐部，开始活动！」", "op": "bomb", "reply": "名字倒是挺响亮。接好了！"},
 		{"text": "「请问可以采访一下吗？」", "op": "heal", "reply": "……你们胆子真大。先坐下歇口气吧。"}]},
+	"youmu": YoumuTxt.EXTRA,
 }
 
 ## 终章对上隐岐奈时的结局
@@ -2817,6 +2861,7 @@ const END_OKINA := {
 	"remilia": "天终于要亮了。蕾米莉亚回到馆里，吩咐咲夜把王座垫高三寸：「不能输给那把椅子。」",
 	"mokou": "月亮落下去了。慧音趴在桌上打瞌睡，头上的角不见了。妹红添了一把火，觉得后背比平时暖和一点。",
 	"renko": "推开那扇门，外面是京都的早晨，表针又开始走了。两人回头去看，身后只有一面普通的墙。「呐，梅莉，今晚再来一次？」",
+	"youmu": YoumuTxt.END_OKINA,
 }
 
 const END_EIRIN := {
@@ -2825,6 +2870,7 @@ const END_EIRIN := {
 	"remilia": "月之头脑也说不出答案，月亮还是停在那里。真正动手的人，藏在命运的缝隙后面。",
 	"mokou": "和永琳打完一场，心情没有变好，月亮也没有动。看来这次真不是永远亭干的。",
 	"renko": "那位医生替两人量了体温，说「梦还没到醒的时候」。抬头看星星，还是两点三十分。",
+	"youmu": YoumuTxt.END_EIRIN,
 }
 
 ## 事件。ops: ["money",n] ["heal",n] ["hurt",n] ["bomb"] ["relic",最低稀有度] ["upgrade"] ["maxhp",n]
@@ -3178,6 +3224,55 @@ const EVENTS := [
 		{"text": "上车睡一会儿（回 3 心）", "say": "（醒来的时候，车没有动，头发却被编成了辫子。）", "ops": [["heal", 3]]},
 		{"text": "捡起座位上的行李（失去 1 心，获得稀有宝具）", "say": "梅莉：「莲子，行李牌上写的是你的名字。」", "ops": [["hurt", 1], ["relic", 1]]},
 		{"text": "把车次记下来（花 60 钱，秘符栏位 +1）", "cost": 60, "say": "（笔记本多了一页。那一页摸起来是温的。）", "ops": [["slot"]]}]},
+	# 妖梦的专属事件（v0.75）
+	{"title": "会走路的灯笼", "art": "ev_grave", "who": "youmu", "ch": [1],
+	 "talk": [["旁白", "前面的墓碑中间，有一点绿光，一晃一晃地朝你飘过来。"], ["妖梦", "呀啊啊——！……咦，这是我自己的灯笼照在碑上？"]],
+	 "choices": [
+		{"text": "当作什么都没发生（回 1 心，符卡槽充满）", "say": "（半灵一直看着你。请不要告诉别人。）", "ops": [["heal", 1], ["bomb"]]},
+		{"text": "闭着眼睛一路斩过去（获得一张专属秘符）", "say": "（睁开眼时，已经走出墓地了。原来是这样挥的。）", "ops": [["skill"]]},
+		{"text": "扫干净这块墓（获得 50 钱）", "say": "（碑前的供盘里，多了几枚旧钱。……谢、谢谢！）", "ops": [["money", 50]]}]},
+	{"title": "二百由旬的庭院", "art": "ev_haku", "who": "youmu", "ch": [2],
+	 "talk": [["旁白", "离开了几个时辰，石阶上又积了一层花瓣。"], ["妖梦", "……出门前明明扫过的。不扫完的话，会一直惦记着。"]],
+	 "choices": [
+		{"text": "从头扫一遍（心的上限 +1，失去 1 心）", "say": "（扫到第二百级，腰酸了。不过，心里很静。）", "ops": [["maxhp", 1], ["hurt", 1]]},
+		{"text": "一刀扫干净（强化一张符札）", "say": "（花瓣一起飞了起来，又整整齐齐地落在路边。）", "ops": [["upgrade"]]},
+		{"text": "拜托其他幽灵（花 40 钱，获得宝具）", "cost": 40, "say": "（幽灵们推推搡搡地去了，还带回来一件捡到的东西。）", "ops": [["relic", 0]]}]},
+	{"title": "祖父的脚印", "art": "ev_bamboo", "who": "youmu", "ch": [3],
+	 "talk": [["旁白", "竹子齐齐地断了一排，切口像镜子一样平。旁边有一行很旧的脚印。"], ["妖梦", "这个刀路……祖父大人？"]],
+	 "choices": [
+		{"text": "照着切口练一遍（获得一张专属秘符）", "say": "（差一点点。那一点点，大概要再练五十年。）", "ops": [["skill"]]},
+		{"text": "顺着脚印追过去（一半概率稀有宝具，一半概率失去 1 心）", "say": "（脚印在一口井边停了。井沿上，放着……）", "ops": [["relic", 1]], "alt": [["hurt", 1]]},
+		{"text": "朝着那个方向行个礼（回 2 心）", "say": "（竹叶响了一下，像有人哼了一声。）", "ops": [["heal", 2]]}]},
+	{"title": "两位大人的茶会", "art": "ev_gap", "who": "youmu", "ch": [4],
+	 "talk": [["旁白", "缝隙里摆着一张小桌，两只茶杯，其中一只还冒着热气。"], ["妖梦", "这只杯子……是幽幽子大人的。她刚才还在这里？"]],
+	 "choices": [
+		{"text": "把茶杯洗干净收好（秘符栏位 +1，花 60 钱）", "cost": 60, "say": "（杯底写着一行小字：「妖梦，加油～」）", "ops": [["slot"]]},
+		{"text": "尝一口剩下的点心（回 3 心）", "say": "（是您爱吃的那一家。……原来是从这里买的。）", "ops": [["heal", 3]]},
+		{"text": "看看桌下（伤害永久 +10%）", "say": "（一张字条：「紫说，你一定会来。我赌你会赢。」）", "ops": [["power"]]}]},
+	{"title": "本堂的磨刀石", "art": "ev_whetstone", "who": "youmu", "ch": [1], "way": "temple",
+	 "talk": [["旁白", "廊下放着一块磨刀石，中间磨得凹了下去。旁边的木牌写着：请随意。"], ["妖梦", "寺里为什么会有这个……啊，是厨房用的。"]],
+	 "choices": [
+		{"text": "好好磨一次（强化一张符札）", "say": "（磨到水变清。刀映出了你的脸，也映出了半灵。）", "ops": [["upgrade"]]},
+		{"text": "替厨房把菜刀都磨了（回 2 心）", "say": "（一轮端来了素斋。云山说，请多吃一点。）", "ops": [["heal", 2]]},
+		{"text": "把短刀也磨了（获得一个改造，失去 1 心）", "say": "（白楼剑斩断的是迷惘。……顺便也斩到了手指。）", "ops": [["mod"], ["hurt", 1]]}]},
+	{"title": "一筐温泉蛋", "art": "ev_onsen", "who": "youmu", "ch": [2], "way": "under",
+	 "talk": [["阿燐", "喵！你家主人订的温泉蛋，一百二十个！"], ["妖梦", "一、一百二十……她跟我说的是一筐。"], ["阿燐", "就是一筐呀。你看，这么大的筐。"]],
+	 "choices": [
+		{"text": "先尝一个（回 2 心）", "say": "（少了一个，应该不会被发现……不，一定会被发现。）", "ops": [["heal", 2]]},
+		{"text": "让半灵帮忙孵着保温（获得一张专属秘符）", "say": "（它把自己绕成了一个圈，很认真。）", "ops": [["skill"]]},
+		{"text": "分给路过的鬼（获得宝具）", "say": "鬼：「好丫头！这个给你，别客气！」", "ops": [["relic", 0]]}]},
+	{"title": "月海的武士", "art": "ev_moonbeach", "who": "youmu", "ch": [3], "way": "moon",
+	 "talk": [["旁白", "没有浪的海边，一个玉兔对着假人练突刺，动作全是错的。"], ["妖梦", "……请问，可以让我纠正一下您的脚吗？"]],
+	 "choices": [
+		{"text": "陪她练一百次（获得一张专属秘符）", "say": "玉兔：「一百零三……教官，您数错了！」", "ops": [["skill"]]},
+		{"text": "只示范一次（符卡槽充满，伤害永久 +10%，失去 1 心）", "say": "（假人慢慢地滑成了两半。你的手也麻了。）", "ops": [["bomb"], ["power"], ["hurt", 1]]},
+		{"text": "收下谢礼（获得 70 钱）", "say": "（月都的钱币上，印着一只很严肃的兔子。）", "ops": [["money", 70]]}]},
+	{"title": "春天那扇门", "art": "ev_fourdoors", "who": "youmu", "ch": [4], "way": "back",
+	 "talk": [["旁白", "春天的门里，满树的花开着。树下好像有个人在睡觉。"], ["妖梦", "西行妖……不会开花的那棵树。原来在这里，它是开着的。"]],
+	 "choices": [
+		{"text": "轻轻关上门（心的上限 +1）", "say": "（没有回头。今天看见的事，不会告诉任何人。）", "ops": [["maxhp", 1]]},
+		{"text": "捡一片花瓣（获得稀有宝具，失去 1 心）", "say": "（花瓣很轻，胸口却忽然很重。）", "ops": [["relic", 1], ["hurt", 1]]},
+		{"text": "在门口站一会儿（回 3 心）", "say": "（风是暖的。半灵也安静了下来。）", "ops": [["heal", 3]]}]},
 	{"title": "付丧神的打铁铺", "art": "ev_smith", "ch": [2, 3, 4],
 	 "talk": [["小伞", "欢迎光临！吓人不行，打铁可是我的拿手好戏！"], ["灵梦", "雨伞还会打铁？"]],
 	 "choices": [

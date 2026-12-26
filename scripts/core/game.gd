@@ -25,6 +25,7 @@ var chain_n := 0          # 渐入佳境：这场放过几次符卡
 var me_pos := Vector2.ZERO   # 自机在哪（山姥的菜刀用）
 var knob_t := 0.0         # 后户的门把手：还有几秒
 var dense := 0            # 凤蝶的发夹：屏幕上的敌弹每 20 颗算一层
+var youmu_k := 0.0        # 妖梦「其实怕黑」的伤害加成（youmu_fx.gd 每帧写）
 var way_k := 0.0          # 岔路秘符的伤害加成（way_fx.gd 每帧写）
 var way_graze := 1.0      # 同上：擦弹充能的倍数
 var turf_on := false      # 站在同行者合欢的地盘里（战斗里每帧更新）
@@ -123,6 +124,8 @@ func load_meta() -> void:
 		meta.chars["mokou"] = true
 	if meta.ach.has("true_end"):   # 到过真结局：解锁莲子
 		meta.chars["renko"] = true
+	if youmu_ok():
+		meta.chars["youmu"] = true
 
 ## 符卡改过译名：旧名字下的记录并到新名字
 func _rename_spells() -> void:
@@ -602,6 +605,10 @@ func cleared(ch: String) -> bool:
 func cleared_n() -> int:
 	return Db.CHARS.keys().filter(cleared).size()
 
+## 妖梦的解锁条件：打赢过幽幽子，或者三个角色通关过
+func youmu_ok() -> bool:
+	return meta.ach.has("boss_yuyuko") or cleared_n() >= 3
+
 func unlock_char(id: String) -> bool:
 	if meta.chars.get(id, false):
 		return false
@@ -908,7 +915,7 @@ func dmg_mult() -> float:
 		m += 0.3
 	if torch_on:
 		m += 0.3
-	m += way_k
+	m += way_k + youmu_k
 	if has("leaf_mark"):
 		m += 0.04 * mini(6, run.get("seen_ev", []).size())
 	if has("sprout"):
