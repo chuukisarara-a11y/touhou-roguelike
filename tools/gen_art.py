@@ -977,7 +977,7 @@ def f_tanukihead(d, fr):   # 圆耳朵、头顶一片叶子、圆眼镜
     for cx in (18, 30): d.ring(cx, 25.4, 4.4, 4.2, (96, 70, 60), 0.8) if hasattr(d, "ring") else d.line([(cx + 4.4 * math.cos(i / 12 * math.tau), 25.4 + 4.2 * math.sin(i / 12 * math.tau)) for i in range(13)], (96, 70, 60), 0.7)
     d.line([(22.4, 25), (25.6, 25)], (96, 70, 60), 0.7)
 def f_tanukicoat(d, fr):   # 浅粉的围裙和披肩，手里一杆烟管，腰上吊着酒瓶和账本
-    d.poly([(17.6, 35), (30.4, 35), (33, 41), (15, 41)], (246, 214, 206)); d.poly([(19, 44), (29, 44), (31, 56), (17, 56)], (248, 226, 218)); d.line([(17, 44.4), (31, 44.4)], (190, 120, 90), 1.2)
+    d.poly([(17.6, 35), (30.4, 35), (33, 41), (15, 41)], (236, 156, 160)); d.poly([(19, 44), (29, 44), (31, 56), (17, 56)], (252, 246, 228)); d.line([(17, 44.4), (31, 44.4)], (190, 120, 90), 1.2)
     d.ell(32.6, 50, 3, 3.6, (120, 84, 60)); d.rect(31.6, 44.6, 33.6, 47.4, (120, 84, 60)); d.rect(12.6, 47, 16.4, 53, (90, 120, 170)); d.rect(13.4, 48, 15.6, 49.4, WHITE)
 def f_kiseru(d, fr):   # 烟管和一缕烟
     d.line([(8.6, 46), (2, 33)], (120, 70, 50), 1.2); d.ell(1.8, 31.6, 1.8, 1.4, (222, 184, 90)); d.ell(8.8, 47, 2.3, 2, SKIN)
@@ -985,7 +985,7 @@ def f_kiseru(d, fr):   # 烟管和一缕烟
 
 SPECS = {
     "nue": dict(hair=(40, 40, 58), dress=(38, 34, 50), top=(38, 34, 50), sleeve=(38, 34, 50), trim=(206, 48, 62), eye=(226, 44, 60), back=[f_nuewings], mid=[f_nuedress], front=[f_nuehair, f_trident], style="bob", bangs=3, shoe=(206, 48, 62)),
-    "mamizou": dict(hair=(160, 96, 58), dress=(142, 72, 52), top=(246, 214, 206), sleeve=(246, 214, 206), trim=(190, 120, 90), eye=(150, 80, 50), back=[f_tanukitail], mid=[f_tanukicoat], front=[f_tanukihead, f_kiseru], style="bob", bangs=2, shoe=(150, 110, 70)),
+    "mamizou": dict(hair=(160, 96, 58), dress=(142, 72, 52), top=(214, 120, 128), sleeve=(214, 120, 128), trim=(190, 120, 90), eye=(150, 80, 50), back=[f_tanukitail], mid=[f_tanukicoat], front=[f_tanukihead, f_kiseru], style="bob", bangs=2, shoe=(150, 110, 70)),
     "eternity": dict(hair=(130, 206, 236), dress=(110, 196, 150), top=(140, 214, 170), sleeve=(140, 214, 170), trim=WHITE, eye=(230, 130, 60), back=[f_swallowtail], mid=[f_collar((250, 210, 110)), f_leafskirt], front=[f_antennae], style="bob", bangs=2, shoe=(90, 140, 90)),
     "nemuno": dict(hair=(232, 232, 240), dress=(240, 156, 70), top=(240, 156, 70), sleeve=(250, 206, 100), trim=(180, 70, 60), eye=(210, 80, 50), mid=[f_patchdress, f_beadneck], front=[f_bigcleaver], style="verylong", bangs=1, shoe=(130, 86, 60)),
     "aunn": dict(hair=(110, 186, 130), dress=WHITE, top=(214, 62, 66), sleeve=(214, 62, 66), trim=WHITE, eye=(200, 120, 50), back=[f_curls((110, 186, 130))], mid=[f_flowershirt], front=[f_komaears((96, 168, 116))], style="long", bangs=3, shoe=(150, 110, 80)),
