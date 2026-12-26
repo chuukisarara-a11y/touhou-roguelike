@@ -501,6 +501,17 @@ def f_prismtrim(c):
 def f_biwa(d, fr):
     c = (176, 104, 56); d.line([(30, 50), (43, 31)], dark(c, 0.62), 1.8); d.line([(43, 31), (40, 28.6)], dark(c, 0.5), 1.8); d.ell(29.6, 49.6, 6.4, 5.4, c); d.poly([(25, 46), (33, 53.4), (38, 40.6), (35.4, 38.6)], c)
     d.ell(29, 50, 2.4, 1.8, dark(c, 0.62)); d.line([(27, 51.6), (41, 32.4)], (250, 236, 210), 0.5); d.line([(29, 53), (42.4, 33.4)], (250, 236, 210), 0.5); d.ell(20, 48, 2.2, 2, SKIN)
+def f_apron_y(d, fr):
+    d.poly([(18, 38.5), (30, 38.5), (32, 54), (16, 54)], (250, 226, 150)); d.line([(16.6, 52.6), (31.4, 52.6)], (222, 186, 110), 0.6); d.rect(21, 44, 27, 47, (232, 200, 122))
+def f_suzubell(d, fr):   # 小铃头发两边的铃铛
+    for m in (1, -1):
+        x = mx(6.4, m); d.ell(x, 21.4, 2.3, 2.3, (255, 212, 92)); d.ell(x - 0.7, 20.7, 0.8, 0.7, (255, 248, 208)); d.line([(x, 22), (x, 23.6)], (120, 84, 40), 0.6)
+def f_ichimatsu(a, b):   # 市松格子的和服
+    def f(d, fr):
+        for iy in range(3):
+            for ix in range(6):
+                if (ix + iy) % 2 == 0: d.rect(15.4 + ix * 3, 34 + iy * 2.8, 18.4 + ix * 3, 36.8 + iy * 2.8, a if ix % 4 else b)
+    return f
 def f_koto(d, fr):
     c = (170, 100, 60); d.poly([(5, 46), (41, 43), (43, 48), (7, 52)], c); d.poly([(7, 50), (43, 46.4), (43, 48), (7, 52)], dark(c, 0.66))
     for i in range(4): d.line([(6, 46.8 + i * 1.1), (42, 43.8 + i * 1.1)], (252, 236, 200), 0.4)
@@ -1139,6 +1150,7 @@ SPECS = {
     "lunasa": dict(hair=(246, 214, 120), dress=(62, 54, 72), top=WHITE, sleeve=WHITE, trim=WHITE, eye=(206, 160, 60), mid=[f_collar((62, 54, 72)), f_prismtrim((62, 54, 72))], front=[f_conehat((62, 54, 72), "moon"), f_violin], style="short", bangs=2, shoe=(60, 50, 70)),
     "merlin": dict(hair=(176, 200, 240), dress=(250, 200, 214), top=WHITE, sleeve=WHITE, trim=WHITE, eye=(90, 120, 210), mid=[f_collar((244, 160, 186)), f_prismtrim((250, 190, 208))], front=[f_conehat((250, 196, 212), "sun"), f_trumpet], style="bob", bangs=3, shoe=(210, 110, 140)),
     "lyrica": dict(hair=(196, 146, 100), dress=(214, 60, 66), top=WHITE, sleeve=WHITE, trim=WHITE, eye=(150, 90, 50), mid=[f_collar((214, 60, 66)), f_prismtrim((214, 60, 66))], front=[f_conehat((214, 60, 66), "star"), f_keys], style="bob", bangs=1, shoe=(130, 50, 56)),
+    "kosuzu": dict(hair=(238, 142, 74), dress=(110, 150, 96), top=(214, 84, 84), sleeve=(214, 84, 84), trim=(250, 232, 200), eye=(196, 74, 60), back=[f_twin((238, 142, 74))], mid=[f_ichimatsu((248, 226, 206), (238, 160, 140)), f_apron_y], front=[f_suzubell], style="bob", bangs=3, shoe=(120, 70, 60)),
     "benben": dict(hair=(186, 150, 214), dress=(150, 98, 70), top=(250, 244, 232), sleeve=(250, 244, 232), trim=(250, 214, 120), eye=(150, 80, 170), back=[f_twin((186, 150, 214))], mid=[f_collar((150, 98, 70)), f_sash((226, 190, 110)), f_stringskirt((250, 226, 160))], front=[f_hairband((120, 74, 60), (250, 250, 250)), f_biwa], style="long", bangs=2, shoe=(110, 70, 60)),
     "yatsuhashi": dict(hair=(214, 176, 128), dress=(84, 58, 104), top=(150, 100, 176), sleeve=(150, 100, 176), trim=(226, 190, 240), eye=(130, 80, 60), mid=[f_collar(WHITE), f_sash((60, 44, 80)), f_stringskirt((236, 206, 250))], front=[f_hairband((70, 48, 92)), f_koto], style="bob", bangs=3, shoe=(70, 50, 86)),
     "seija": dict(hair=(50, 44, 58), dress=(244, 240, 236), top=(244, 240, 236), sleeve=(244, 240, 236), trim=RED, eye=(214, 50, 60), mid=[f_collar(RED), f_sash((90, 140, 220))], front=[f_seija], style="bob", bangs=1, shoe=(190, 60, 60)),
@@ -1206,6 +1218,7 @@ for name, x, y in (("benben", -10, 6), ("yatsuhashi", 66, 34)): q = char_img(nam
 im.save(os.path.join(OUT, "p_tsukumo.png"))
 
 # 光之三妖精
+char_img("luna", S).save(os.path.join(OUT, "c_luna.png"))   # 单独出场的露娜（有后续的事件）
 im = Image.new("RGBA", (92 * S, 76 * S), (0, 0, 0, 0))
 for name, x in (("sunny", 0), ("luna", 44), ("starf", 22)): im.alpha_composite(char_img(name, S), (x * S, 0))
 im.save(os.path.join(OUT, "c_sange.png"))
@@ -3418,7 +3431,40 @@ def sc_forest0(d):
     d.line([(102, 32), (113, 20)], (206, 122, 84), 3.4); d.ell(114, 13, 12, 11, (78, 104, 140)); d.ell(114, 13, 8, 8, (112, 150, 180)); d.rect(111, 8, 117, 19, (30, 32, 44)); d.rect(112, 9, 116, 17, (196, 236, 255))
     for k in range(3): d.rect(124 + k * 3.4, 12 - k * 2.4, 126 + k * 3.4, 15, (110, 118, 150))
     d.line([(122, 6), (134, 17)], (240, 90, 84), 1.4)
-for n, f in (("nest", sc_nest), ("chick", sc_chick), ("envelope", sc_envelope), ("buried", sc_buried), ("sprout", sc_sprout), ("sunflower", sc_sunflower), ("trap", sc_trap), ("forest0", sc_forest0)): scene("ev_" + n, f)
+def sc_suzunaan(d):   # 铃奈庵：小铃的贷本屋
+    grad(d, (58, 40, 38), (104, 70, 54)); r = random.Random(97)
+    for sy in (16, 31, 46):
+        x = 3
+        while x < 108:
+            w = r.uniform(2.6, 5.4); h = r.uniform(8, 12.4)
+            d.rect(x, sy - h, x + w, sy, r.choice([(176, 82, 72), (84, 112, 150), (214, 178, 104), (96, 140, 98), (150, 104, 150), (226, 214, 190)])); d.rect(x + 0.8, sy - h * 0.7, x + w - 0.8, sy - h * 0.7 + 0.8, (250, 236, 200))
+            x += w + 0.5
+        d.rect(0, sy, 112, sy + 1.8, (134, 90, 60))
+    d.rect(112, 0, 115, 56, (84, 54, 42)); d.rect(118, 6, SW, 24, (30, 30, 66)); moon(d, 170, 13, 4)
+    for x in (134, 150, 166): d.rect(x, 6, x + 1, 24, (84, 54, 42))
+    for i, c in enumerate(((60, 88, 120), (60, 88, 120), (60, 88, 120))): d.rect(120 + i * 21, 0, 139 + i * 21, 8, c); d.ell(129.5 + i * 21, 4, 2, 2, (240, 230, 206))
+    d.rect(0, 52, SW, SH, (92, 60, 46)); d.rect(28, 44, 98, 54, (160, 112, 70)); d.rect(28, 44, 98, 46, (196, 144, 92))
+    for i, c in enumerate(((176, 82, 72), (84, 112, 150), (96, 140, 98))): d.rect(34, 41.4 - i * 2.6, 48 - i, 44 - i * 2.6, c); d.rect(46 - i, 42 - i * 2.6, 48 - i, 43.4 - i * 2.6, WHITE)
+    d.ell(72, 38, 13, 9, (84, 56, 104)); d.poly([(62, 43), (72, 41), (82, 43), (81, 35), (72, 36.6), (63, 35)], (244, 232, 206)); d.line([(72, 36.6), (72, 41.4)], (160, 130, 110), 0.7)
+    for x, y in ((66, 31), (74, 28), (80, 33)): d.ell(x, y, 1, 1, (216, 160, 255))
+    put_char(d, "kosuzu", 118, -10)
+def sc_biwa(d):   # 旧货摊上的琵琶
+    grad(d, (18, 20, 52), (86, 62, 96)); stars(d, 50, 30, 45); moon(d, 160, 13, 7); hills(d, 44, 3, (34, 38, 62), 42)
+    d.rect(0, 52, SW, SH, (70, 60, 62)); d.rect(30, 18, 32, 56, (92, 68, 56)); d.rect(126, 18, 128, 56, (92, 68, 56))
+    for i in range(10): d.poly([(26 + i * 10.6, 12), (36.6 + i * 10.6, 12), (36.6 + i * 10.6, 21), (31.3 + i * 10.6, 23.6), (26 + i * 10.6, 21)], (150, 64, 60) if i % 2 else (222, 208, 186))
+    d.rect(28, 44, 130, 58, (112, 82, 64)); d.rect(28, 44, 130, 46.4, (150, 110, 82))
+    d.ell(40, 40, 5, 5, (84, 112, 128)); d.ell(40, 36, 2.6, 1.4, (50, 66, 84)); d.rect(108, 34, 119, 44, (142, 96, 62)); d.rect(110, 36, 117, 42, (90, 60, 48))
+    d.ell(76, 33, 20, 12, (92, 70, 98)); c = (176, 104, 56)
+    d.line([(84, 32), (100, 20)], dark(c, 0.6), 2.6); d.line([(100, 20), (97, 16.4)], dark(c, 0.5), 2.4); d.ell(70, 38, 11, 7, c); d.poly([(62, 33.4), (76, 44), (90, 30), (86, 26.6)], c); d.ell(69, 38, 4, 2.8, dark(c, 0.62))
+    d.line([(66, 40.6), (99, 19.4)], (250, 236, 210), 0.6); d.line([(64, 38.6), (97.6, 17.8)], (250, 236, 210), 0.6)
+    for x, y in ((58, 26), (92, 40), (104, 28)): d.line([(x, y), (x + 2, y - 5)], (255, 236, 170), 0.8); d.ell(x - 0.8, y, 1.7, 1.3, (255, 236, 170))
+def sc_lunacry(d):   # 树下没有声音的露娜
+    grad(d, (12, 16, 40), (40, 56, 84)); stars(d, 40, 24, 33); moon(d, 150, 14, 8); hills(d, 46, 3, (22, 34, 50), 9); trees(d, 52, 16, (18, 44, 44), 11)
+    d.rect(0, 53, SW, SH, (38, 58, 52)); d.poly([(26, 0), (44, 0), (46, 54), (52, 58), (18, 58), (24, 54)], (70, 52, 50)); d.ell(30, 2, 34, 10, (26, 66, 54)); d.ell(52, 8, 16, 7, (34, 80, 62))
+    for k in (22, 30, 38): d.ring(88, 34, k, k * 0.62, (170, 190, 255, 70), 0.6) if hasattr(d, "ring") else None
+    put_char(d, "luna", 66, -6, 1.6)
+    d.ell(120, 57, 3, 2, (90, 60, 50)); d.rect(117, 51, 123, 57, (206, 196, 180)); d.rect(117, 53, 123, 55, (120, 76, 54))
+for n, f in (("nest", sc_nest), ("suzunaan", sc_suzunaan), ("biwa", sc_biwa), ("lunacry", sc_lunacry), ("chick", sc_chick), ("envelope", sc_envelope), ("buried", sc_buried), ("sprout", sc_sprout), ("sunflower", sc_sunflower), ("trap", sc_trap), ("forest0", sc_forest0)): scene("ev_" + n, f)
 def _cave(d, seed, warm=0):
     grad(d, (22, 14, 30), (70 + warm, 34, 44)); r = random.Random(seed)
     for i in range(15): x = r.uniform(0, SW); h = r.uniform(4, 15); d.poly([(x - 5, 0), (x + 5, 0), (x + r.uniform(-1, 1), h)], (34, 22, 42))
