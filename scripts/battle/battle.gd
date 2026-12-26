@@ -70,6 +70,7 @@ var _dbf: ColorRect      # 决死窗口的白闪
 var db_t := 0.0          # 决死窗口剩余时间（真实秒）
 var db_power := 1.0      # 这次符卡是决死放出的：威力倍率
 var _bt := 0.0
+var _peak := 0   # 测试用：同屏敌弹最多时几发
 var dmg_src := ""        # 当前这次伤害来自哪里（自动测试统计用）
 var _dmg := {}
 var birds := []         # 妹红的符卡火鸟：[位置, 速度, 延迟, 伤害, 已命中, 年龄]
@@ -303,6 +304,8 @@ func _process(real_dt: float) -> void:
 	_dim.color.a = move_toward(_dim.color.a, 0.12 if slowmo_active else 0.0, real_dt * 0.8)
 	if G.bot:
 		_bt += dt
+		if G.bot:
+			_peak = maxi(_peak, bullets.list.size())
 		_bot_move(dt)
 		if G.run.bomb >= 2.0 and bullets.list.size() > 120:
 			use_bomb()
@@ -390,7 +393,7 @@ func _process(real_dt: float) -> void:
 				G.save_meta()
 			if G.bot:
 				var at = G.main.get_children().filter(func(c): return c.has_method("note"))
-				at[0].note("%s%s hits=%d kills=%d t=%.0fs%s g=%d c=%d s=%d b=%d" % [kind, "" if boss == null else ":" + boss.kind, hits, kills, _bt, "" if _phase_log.is_empty() else " " + "/".join(_phase_log), grazes, top_combo, top_sweep, bombs])
+				at[0].note("%s%s hits=%d kills=%d t=%.0fs%s g=%d c=%d s=%d b=%d p=%d" % [kind, "" if boss == null else ":" + boss.kind, hits, kills, _bt, "" if _phase_log.is_empty() else " " + "/".join(_phase_log), grazes, top_combo, top_sweep, bombs, _peak])
 				at[0].add_dmg(_dmg)
 			if state == "won":
 				Quest.on_battle(self)

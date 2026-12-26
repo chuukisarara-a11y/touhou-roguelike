@@ -187,7 +187,10 @@ func spawn_boss(bid: String, hp_mult: float, own := {}) -> Enemy:   # own：弹�
 
 var _h := 356.0
 
+var _crowd := 1.0   # 场上敌弹太多时，小怪出弹自动放慢（180 发以内不变，420 发以上只剩四分之一）
+
 func tick(dt: float, battle) -> void:
+	_crowd = clampf(1.0 - (battle.bullets.list.size() - 180) / 320.0, 0.25, 1.0)
 	var h: float = battle.field_h
 	_h = h
 	var pp: Vector2 = battle.player.position
@@ -395,7 +398,7 @@ func _tick_mob(e: Enemy, dt: float, h: float, battle) -> void:
 		if e.pos.y > h + 14:
 			e.gone = true
 	if can_shoot and e.def.atk != "":
-		e.atk_t -= dt
+		e.atk_t -= dt * _crowd
 		if e.atk_t <= 0.0:
 			e.atk_t = e.def.cd / (G.DIFF_RATE * G.asc_rate() * G.ease_ch("mob")) * randf_range(0.85, 1.15)
 			Pat.enemy_attack(e, battle)
