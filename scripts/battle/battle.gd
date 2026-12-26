@@ -1020,7 +1020,7 @@ func on_enemy_killed(e) -> void:
 			if hits == 0:
 				G.ach("nohit_boss")
 		if Db.DEFEAT.has(e.kind):
-			defeat_line = "%s：「%s」" % [e.def.name, Db.DEFEAT_BY.get(G.run.char, {}).get(e.kind, Db.DEFEAT[e.kind])]
+			defeat_line = "%s：「%s」" % [e.def.name, Db.DEFEAT_BY.get(G.run.char, {}).get(e.kind, Db.DEFEAT_ANY.get(e.kind, Db.DEFEAT[e.kind]) if G.run.has("rush") else Db.DEFEAT[e.kind])]
 		_clear_to_points()
 		shake = 0.4
 		G.buzz(45)

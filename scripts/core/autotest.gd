@@ -81,6 +81,7 @@ func finish(why: String) -> void:
 	ks.sort_custom(func(a, c): return dmg[a] > dmg[c])
 	print("DMG ", " ".join(ks.map(func(k): return "%s=%.0f%%" % [k, 100.0 * dmg[k] / maxf(tot, 1.0)])))
 	print("PATS ", " ".join(G.bot_pat.keys().map(func(k): return "%s=%.0f/%d" % [k, G.bot_pat[k][0], G.bot_pat[k][1]])))
+	print("BUILD ", G.run.get("char", ""), " ", " ".join(G.run.get("weapons", []).map(func(w): return "%s:%d:%d" % [w.id, w.lv, w.get("br", -1)]) + G.run.get("skills", []) + G.run.get("relics", [])))
 	G.bot_pat.clear()
 	dmg.clear()
 	t = 0.0

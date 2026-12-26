@@ -200,7 +200,7 @@ static func run(e, id: String, dt: float, b) -> void:
 					b.bullets.add(Vector2((i + 0.5 + xo) / 11.0 * G.FIELD_W, -4), Vector2(0, sp), 6, 1 if int(e.tm["row"]) % 2 == 0 else 5)
 			if every(e, "b", 1.6, dt):
 				fan(b, P, aim(b, P), 3, 0.4, 84.0, 3, 3)
-		"alice3":  # 咒诅「魔彩光的上海人偶」：五个人偶各自射出缓缓转动的彩色激光
+		"alice3":  # 诅咒「魔彩光的上海人偶」：五个人偶各自射出缓缓转动的彩色激光
 			_dolls(b, e, 5, 42.0, dt)
 			if not e.tm.has("_las"):
 				e.tm["_las"] = 1.0

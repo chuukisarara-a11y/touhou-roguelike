@@ -30,7 +30,7 @@ static func run(e, id: String, dt: float, b) -> void:
 			Spells2.lay_tick(e, dt)
 			if Spells.every(e, "c", 1.5, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 5, 0.7, 76.0, 1, 4)
-		"kex2":  # 新史「新幻想史 -未来史-」：一行行写好的文字从左右两边错开着合拢，再各自翻页
+		"kex2":  # 新史「新幻想史 -现代史-」：一行行写好的文字从左右两边错开着合拢，再各自翻页
 			if Spells.every(e, "_a", 1.0, dt):
 				var k: int = _n(e, "k")
 				var s := 1.0 if k % 2 else -1.0

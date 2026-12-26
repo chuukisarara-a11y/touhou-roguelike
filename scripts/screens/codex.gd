@@ -166,14 +166,15 @@ func _spells(sc: UI.Scroll) -> void:
 			var rec: Dictionary = r[1]
 			var pi: int = r[0]
 			if rec.is_empty():
-				_row(sc, y, "？？？", "还没遇到过", false)
+				var lw: int = Db.BOSSES[kind].phases[pi].get("lw", 0)
+				_row(sc, y, "？？？", "Last Word：异变等级 %d 以上才会放" % lw if lw > 0 else "还没遇到过", false)
 			else:
 				_row(sc, y, Db.BOSSES[kind].phases[pi].name, "收取 %d / 挑战 %d%s" % [rec.cap, rec.try, ("　练习 %d / %d" % [rec.get("pc", 0), rec.p]) if rec.has("p") else ""], rec.cap > 0)
 				sc.add_tap(Rect2(6, y, G.FIELD_W - 12, 28), func(): _practice(kind, pi))
 			y += 30.0
 		y += 5.0
 	if not unmet.is_empty():
-		_row(sc, y, "还有 %d 位对手没遇到过" % unmet.size(), "换条路线、换个角色去找找看", false)
+		_row(sc, y, "还有 %d 位对手没遇到过" % unmet.size(), "换条路线、换个角色去找找看；有的在 Extra 关", false)
 		y += 32.0
 	sc.content_h = y
 
