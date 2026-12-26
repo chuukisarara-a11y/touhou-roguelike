@@ -79,7 +79,7 @@ func pw(id: String) -> float:
 	if w == null:
 		return 1.0
 	var ms: Array = w.get("mods", [])
-	return (1.6 if w.get("awake", false) else 1.0) * (0.85 if ms.has("rapid") else 1.0) * (1.45 if ms.has("heavy") else 1.0)
+	return G.reso_mult(Db.WEAPONS[id].get("fam", "")) * (1.6 if w.get("awake", false) else 1.0) * (0.85 if ms.has("rapid") else 1.0) * (1.45 if ms.has("heavy") else 1.0)
 
 func rate(id: String) -> float:
 	var w = G.weapon(id)
@@ -108,7 +108,7 @@ func rf_need() -> int:
 
 func sm_need() -> float:
 	var w = G.weapon("starmap")
-	return 260.0 * pow(1.55, G.run.chapter - 1) * (0.65 if (w != null and G.br("starmap") == 0) else 1.0) / rate("starmap") * (0.75 if G.run.char == "renko" else 1.0)   # 莲子与星屑系亲和
+	return 220.0 * pow(1.55, G.run.chapter - 1) * (0.65 if (w != null and G.br("starmap") == 0) else 1.0) / rate("starmap") * (0.75 if G.run.char == "renko" else 1.0)   # 莲子与星屑系亲和
 
 func st_need() -> float:
 	return 900.0 * (0.65 if G.has("st_grav") else 1.0) * (0.75 if G.run.char == "renko" else 1.0)
@@ -165,7 +165,7 @@ func tick(dt: float) -> void:
 		if p.speed_s > 50.0 and tail_cd <= 0.0:
 			tail_cd = 0.07 / rate("star_tail")
 			var big: bool = tw.lv >= 2
-			b.shots.spawn("star", p.position + Vector2(0, 6), Vector2(0, -95.0), (7.5 if big else 5.0) * mult() * pw("star_tail"),
+			b.shots.spawn("star", p.position + Vector2(0, 6), Vector2(0, -95.0), (9.5 if big else 6.5) * mult() * pw("star_tail"),
 				{"pierce": 99 if G.br("star_tail") == 0 else 2, "life": 5.0 if G.br("star_tail") == 0 else 2.6, "homing": 0.9 if G.br("star_tail") == 1 else 0.0, "radius": 5.0 if big else 4.0, "src": "star_tail"})
 	# 使魔
 	_tick_familiars(dt, play)
@@ -756,7 +756,7 @@ func _tick_ice(dt: float, play: bool) -> void:
 	b.dmg_src = "ice_mist"
 	if not b.enemies.list.is_empty():   # 寒雾里凝出的冰晶，自己飞向敌人
 		for i in (2 if G.br("ice_mist") == 1 else 1):
-			b.shots.spawn("ice", pp + Vector2.from_angle(randf() * TAU) * r * 0.7, Vector2(0, -150.0), (8.0 if G.weapon("ice_mist").lv < 2 else 12.0) * (1.5 if G.br("ice_mist") == 0 else 1.0) * mult() * pw("ice_mist"), {"homing": 6.0, "frost": 1, "slow": 1.0, "src": "ice_mist"})
+			b.shots.spawn("ice", pp + Vector2.from_angle(randf() * TAU) * r * 0.7, Vector2(0, -150.0), (9.5 if G.weapon("ice_mist").lv < 2 else 14.0) * (1.5 if G.br("ice_mist") == 0 else 1.0) * mult() * pw("ice_mist"), {"homing": 6.0, "frost": 1, "slow": 1.0, "src": "ice_mist"})
 	for en in b.enemies.list:
 		if not en.dead and en.pos.distance_to(pp) < r + en.radius:
 			en.hurt(6.0 * mult() * pw("ice_mist"), b)

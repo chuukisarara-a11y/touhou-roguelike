@@ -10,7 +10,7 @@ const DIFF_SPEED := 1.25    # 敌弹速度
 const DIFF_RATE := 1.3      # 敌人射击频率
 const DIFF_HP := 1.2        # 杂鱼血量
 const DIFF_BOSS_HP := 1.25  # 精英/Boss 血量
-const BOSS_HP_CH := [1.45, 1.6, 1.7, 1.3]   # 章末 Boss 血量再乘（第 1～4 章）
+const BOSS_HP_CH := [1.45, 1.7, 1.8, 1.4]   # 章末 Boss 血量再乘（第 1～4 章）
 const ELITE_HP := 1.8       # 精英血量再乘
 
 var touch_mode := false  # 手机/平板为 true（决定是否启用松手慢动作）
@@ -540,6 +540,45 @@ func has_fam(f: String) -> bool:
 			return true
 	return false
 
+## 系列共鸣：同系列的攻符 + 秘符凑够张数，这个系列的攻符伤害提升
+const RESO_NEED := [3, 5]
+const RESO_DMG := [0.0, 0.10, 0.25]
+
+func fam_n(f: String) -> int:
+	if f == "":
+		return 0
+	var n := 0
+	for w in run.get("weapons", []):
+		if Db.WEAPONS[w.id].get("fam", "") == f:
+			n += 1
+	for s in run.get("skills", []):
+		if Db.SKILLS[s].get("fam", "") == f:
+			n += 1
+	return n
+
+func reso(f: String) -> int:
+	var n := fam_n(f)
+	return 2 if n >= RESO_NEED[1] else (1 if n >= RESO_NEED[0] else 0)
+
+func reso_mult(f: String) -> float:
+	return 1.0 + RESO_DMG[reso(f)]
+
+## 正在共鸣的系列（强的在前）；没有攻符的系列不算
+func reso_fams() -> Array:
+	var out := Db.FAMS.keys().filter(func(f): return has_fam(f) and reso(f) > 0)
+	out.sort_custom(func(a, b): return fam_n(a) > fam_n(b))
+	return out
+
+func reso_name(f: String, lv: int) -> String:
+	return "%s共鸣%s" % [Db.FAMS[f], "·强" if lv >= 2 else ""]
+
+## 拿到这张卡会触发或增强共鸣时的提示；不会就返回 ""
+func reso_hint(f: String) -> String:
+	if f == "" or not (fam_n(f) + 1) in RESO_NEED:
+		return ""
+	var lv := RESO_NEED.find(fam_n(f) + 1) + 1
+	return "%s：伤害 +%d%%" % [reso_name(f, lv), int(RESO_DMG[lv] * 100)]
+
 ## 第 lv3 分支：没有分支的攻符返回 -1
 func br(id: String) -> int:
 	var w = weapon(id)
@@ -827,6 +866,8 @@ func synergy(c: Dictionary) -> String:
 		var sd: Dictionary = Db.SKILLS[c.id]
 		if sd.has("fam"):
 			var ns: Array = run.weapons.filter(func(w): return Db.WEAPONS[w.id].get("fam", "") == sd.fam).map(func(w): return Db.WEAPONS[w.id].name)
+			if not ns.is_empty() and reso_hint(sd.fam) != "":
+				return reso_hint(sd.fam)
 			return "" if ns.is_empty() else "配合「%s」" % "」「".join(ns.slice(0, 2))
 		var ar: String = sd.get("arch", "")
 		if ar == "" or ar == "通用":
@@ -841,7 +882,7 @@ func synergy(c: Dictionary) -> String:
 		var f: String = Db.WEAPONS[c.id].get("fam", "")
 		for w in run.weapons:
 			if Db.WEAPONS[w.id].get("fam", "") == f:
-				return "和「%s」同系列" % Db.WEAPONS[w.id].name
+				return reso_hint(f) if reso_hint(f) != "" else "和「%s」同系列" % Db.WEAPONS[w.id].name
 	return ""
 
 func relic_text(id: String) -> String:

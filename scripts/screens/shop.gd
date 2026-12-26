@@ -17,18 +17,18 @@ func _ready() -> void:
 	UI.backdrop(self)
 	UI.status(self)
 	G.see("rinnosuke")
-	UI.label(self, "香霖堂", 20, 12, Color(1, 0.85, 0.5))
+	UI.label(self, "香霖堂", 17, 12, Color(1, 0.85, 0.5))
 	var rs := Sprite2D.new()
 	rs.texture = G.tex("c_rinnosuke")
 	rs.position = Vector2(18, 44)
 	add_child(rs)
-	var g := UI.label(self, "「%s」" % GREET[G.rng.randi_range(0, GREET.size() - 1)], 34, 10, Color(0.85, 0.85, 0.98), 36, G.FIELD_W - 42)
+	var g := UI.label(self, "「%s」" % GREET[G.rng.randi_range(0, GREET.size() - 1)], 32, 10, Color(0.85, 0.85, 0.98), 36, G.FIELD_W - 42)
 	g.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_stock()
 	for i in TABS.size():
 		var ti := i
-		_tabs.append(UI.button(self, TABS[i], 62, func(): tab = ti; _show(), 22.0, false, {}, 6 + i * 47.5, 45))
-	sc = UI.Scroll.new(Vector2(0, 88), Vector2(G.FIELD_W, h - 88 - 34))
+		_tabs.append(UI.button(self, TABS[i], 65, func(): tab = ti; _show(), 22.0, false, {}, 6 + i * 47.5, 45))
+	sc = UI.Scroll.new(Vector2(0, 91), Vector2(G.FIELD_W, h - 91 - 34))
 	add_child(sc)
 	UI.button(self, "离开", h - 30, func(): G.main.node_done(), 24.0, false, {}, 6, 90)
 	_rb = UI.button(self, "", h - 30, _restock, 24.0, false, {}, 104, 90)

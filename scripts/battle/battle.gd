@@ -183,6 +183,15 @@ func _ready() -> void:
 	if G.weather != "":
 		banner = "天气「%s」" % Db.WEATHER[G.weather][0]
 		banner_t = 2.4
+	if G.practice.is_empty():   # 系列共鸣：新达成、或者变强了才提示
+		var said: Dictionary = G.run.get_or_add("reso", {})
+		for f in G.reso_fams():
+			var rl := G.reso(f)
+			if rl > said.get(f, 0):
+				said[f] = rl
+				G.main.toast("%s：伤害 +%d%%" % [G.reso_name(f, rl), int(G.RESO_DMG[rl] * 100)])
+			if rl >= 2:
+				G.ach("reso2")
 	_next_wave()
 
 func _next_wave() -> void:
@@ -1230,7 +1239,7 @@ func use_bomb() -> void:
 		G.ach("deathbomb")
 		if G.has("db_refund"):
 			G.run.bomb += k * 0.5   # 返还一半进度（在下面扣除之前先加上）
-			afterglow_t = maxf(afterglow_t, 4.0)
+			afterglow_t = maxf(afterglow_t, 6.0)
 			fx.text(player.position + Vector2(0, -38), "决死结界", Color(1, 0.8, 0.95))
 	G.run.bomb -= k
 	phase_clean = false

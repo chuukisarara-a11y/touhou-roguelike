@@ -14,6 +14,20 @@ static func open(parent: Node) -> void:
 	var run: Dictionary = G.run
 	y = _section(sc, ov, "攻符　%d / %d" % [run.weapons.size(), run.max_weapons], run.weapons.map(func(w): return ["weapon", w.id]), y)
 	y = _section(sc, ov, "秘符　%d / %d" % [run.skills.size(), run.max_skills], run.skills.map(func(s): return ["skill", s]), y)
+	var rs := []   # 系列共鸣
+	for f in Db.FAMS:
+		var n := G.fam_n(f)
+		if n < 2 or not G.has_fam(f):
+			continue
+		var lv := G.reso(f)
+		var next: String = "" if lv == 2 else "%d 张 +%d%%" % [G.RESO_NEED[lv], int(G.RESO_DMG[lv + 1] * 100)]
+		rs.append("%s系 %d 张　%s" % [Db.FAMS[f], n, "满 " + next if lv == 0 else "+%d%%%s" % [int(G.RESO_DMG[lv] * 100), "" if next == "" else "（%s）" % next]])
+	if not rs.is_empty():
+		var t := UI.label(sc.content, "共鸣（同系列攻符的伤害）", y, 12, Color(1, 0.85, 0.55), 10)
+		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var rl := UI.label(sc.content, "\n".join(rs), y + 16, 12, Color(0.8, 0.85, 1.0), 10)
+		rl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		y += 16.0 + UI.text_h("\n".join(rs), G.FIELD_W - 20.0, 12) + 6.0
 	y = _section(sc, ov, "宝具　%d" % run.relics.size(), run.relics.map(func(r): return ["relic", r]), y)
 	var ex := []
 	if run.has("daily"):

@@ -32,6 +32,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 	var lv: int = w.lv
 	var br: int = w.get("br", -1) if lv >= 3 else -1
 	var fam: String = Db.WEAPONS[w.id].get("fam", "")
+	m *= G.reso_mult(fam)
 	if fam == "needle":   # 集中：每层 +12%
 		m *= 1.0 + 0.12 * b.fams.nd_stack
 	elif fam == "laser":   # 过热
@@ -103,10 +104,10 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 				b.fams.beam(pos + Vector2(o, -10), -PI / 2.0, lw, d2)
 			if br == 1:   # 棱镜：两侧细激光
 				for o2 in [-16.0, 16.0]:
-					b.fams.beam(pos + Vector2(o2, -6), -PI / 2.0, 2.0, d2 * 0.5, Color(1, 0.85, 1.0))
+					b.fams.beam(pos + Vector2(o2, -6), -PI / 2.0, 2.0, d2 * 0.65, Color(1, 0.85, 1.0))
 			return 0.1
 		"laser_diag":
-			var dd := 2.4 * m * (1.4 if lv >= 2 else 1.0) * (1.5 if br == 1 else 1.0)
+			var dd := 2.75 * m * (1.4 if lv >= 2 else 1.0) * (1.5 if br == 1 else 1.0)
 			var wd := 5.0 if br == 1 else 3.0
 			for side2 in [-1.0, 1.0]:
 				b.fams.beam_bounce(pos + Vector2(side2 * 5, -8), -PI / 2.0 + side2 * deg_to_rad(38.0), wd, dd * 2.4)
@@ -120,7 +121,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			if tg0 != null:
 				aim = clampf(wrapf((tg0.pos - pos).angle() + PI / 2.0, -PI, PI), -deg_to_rad(35.0), deg_to_rad(35.0))
 			var sw := sin(b.fams.t * spd) * deg_to_rad(18.0)
-			var ds := 11.0 * m * (1.4 if lv >= 2 else 1.0) * (1.5 if br == 1 else 1.0)
+			var ds := 12.5 * m * (1.4 if lv >= 2 else 1.0) * (1.5 if br == 1 else 1.0)
 			var ws := 7.0 if br == 1 else 4.0
 			b.fams.beam(pos + Vector2(0, -10), -PI / 2.0 + aim + sw, ws, ds)
 			if br == 0:
@@ -204,7 +205,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			var n6: int = [0, 1, 2, 2][lv] + (2 if br == 1 else 0)
 			for i in n6:
 				var a6: float = -PI / 2.0 + randf_range(-0.12, 0.12) + (0.0 if n6 == 1 else (i - (n6 - 1) / 2.0) * 0.13)
-				s.spawn("fire", pos + Vector2(0, -6), Vector2.from_angle(a6) * 210.0, 9.0 * m, {"burn": (28.0 if br == 0 else 17.0) * m})
+				s.spawn("fire", pos + Vector2(0, -6), Vector2.from_angle(a6) * 210.0, 9.0 * m, {"burn": (34.0 if br == 0 else 17.0) * m})
 			return 0.35
 		"fire_bird":
 			for i in (2 if br == 1 else 1):
@@ -315,7 +316,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			if t1 == null or t1.pos.y < 0.0:
 				return 0.2
 			var a1: float = (t1.pos - pos).angle()
-			var di: float = 56.0 * m * (2.0 if br == 1 and t1.hp < t1.max_hp * 0.35 else 1.0)
+			var di: float = 52.0 * m * (2.0 if br == 1 and t1.hp < t1.max_hp * 0.35 else 1.0)
 			b.fams.slash.iai(pos, a1, 12.0, di, "slash_iai")
 			if br == 0:   # 十字：以敌人为中心再横着斩一刀
 				b.fams.slash.iai(t1.pos, a1 + PI / 2.0, 12.0, di * 0.6, "slash_iai", 0.0, false)

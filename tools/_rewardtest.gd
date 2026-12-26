@@ -24,5 +24,21 @@ func _ready() -> void:
 			print("REWARDTEST 重抽 花 %d（标价 %d），下一次 %d" % [m - G.run.money, c, s.reroll_price()])
 		await get_tree().create_timer(1.0).timeout
 		get_viewport().get_texture().get_image().save_png("/tmp/rw_%d.png" % (i + 1))
+	for n in 2:   # 系列共鸣：行囊里的说明、开战时的提示
+		G.new_run("reimu")
+		G.run.pos = 0
+		G.run.weapons = [{"id": "amulet", "lv": 2, "cd": 0.0}, {"id": "amulet_fan", "lv": 1, "cd": 0.0}, {"id": "needle", "lv": 1, "cd": 0.0}, {"id": "needle_wide", "lv": 1, "cd": 0.0}]
+		for k in Db.SKILLS:
+			if Db.SKILLS[k].get("fam", "") == "amulet" and G.fam_n("amulet") < 3 + n * 2 and G.skill_ok(k):
+				G.add_skill(k)
+		G.main.goto("map" if n == 0 else "battle", {} if n == 0 else {"kind": "battle"})
+		if n == 0:
+			Bag.open(G.main.screen)
+			for sc in G.main.screen.find_children("*", "Control", true, false):
+				if sc is UI.Scroll:
+					sc.scroll_by(-999.0)
+		await get_tree().create_timer(1.2).timeout
+		get_viewport().get_texture().get_image().save_png("/tmp/rw_%d.png" % (7 + n))
+		print("REWARDTEST 共鸣 ", G.reso_fams(), " 倍率 ", G.reso_mult("amulet"), " 提示 ", G.synergy({"kind": "new", "id": "needle_side"}))
 	print("REWARDTEST 完成")
 	get_tree().quit()
