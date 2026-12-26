@@ -102,12 +102,13 @@ func _run() -> void:
 	ok(is_equal_approx(G.dmg_mult(), plain) and G.weather == "", "精英战没有天气")
 	# v0.30 宝具
 	G.new_run("reimu")
+	var cm: float = Db.CHARS[G.run.char].dmg   # 角色自己的伤害倍率，乘在宝具加成的总和上
 	var d0 := G.dmg_mult()
 	G.run.money = 1000
 	G.add_relic("pagoda")
-	ok(is_equal_approx(G.dmg_mult(), d0 + 0.24), "宝塔最多 +24%")
+	ok(is_equal_approx(G.dmg_mult(), d0 + 0.24 * cm), "宝塔最多 +24%")
 	G.add_relic("jewel")
-	ok(is_equal_approx(G.dmg_mult(), d0 + 0.32), "弹枝按宝具数量加伤害")
+	ok(is_equal_approx(G.dmg_mult(), d0 + 0.32 * cm), "弹枝按宝具数量加伤害")
 	var mh: int = G.run.max_hearts
 	G.add_relic("peach")
 	ok(G.run.max_hearts == mh + 2, "桃子心上限 +2")
@@ -162,7 +163,7 @@ func _run() -> void:
 	G.add_relic("l_flower")
 	var f0 := G.dmg_mult()
 	G.run.battles += 4
-	ok(is_equal_approx(G.dmg_mult(), f0 + 0.12), "向日葵每场 +3%")
+	ok(is_equal_approx(G.dmg_mult(), f0 + 0.12 * Db.CHARS[G.run.char].dmg), "向日葵每场 +3%")
 	var mh2: int = G.run.max_hearts
 	G.add_relic("l_scale")
 	G.add_relic("l_box")
