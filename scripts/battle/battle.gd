@@ -111,7 +111,12 @@ var _prac_clean := false  # 练习的这张符卡是不是无伤、没放符卡�
 func setup(arg: Dictionary) -> void:
 	kind = arg.get("kind", "battle")
 	boss_override = arg.get("boss", "")
-	if kind == "trial":
+	if arg.has("photo"):
+		var ps := PhotoShoot.new()
+		ps.setup_photo(self, arg.photo[0], arg.photo[1])
+		trial = ps
+		boss_override = ps.id
+	elif kind == "trial":
 		trial = Trial.new()
 		trial.setup(self, arg.trial, arg.get("hard", false))
 		boss_override = arg.trial
@@ -349,6 +354,9 @@ func _process(real_dt: float) -> void:
 		end_t -= real_dt
 		if end_t <= 0.0:
 			set_process(false)
+			if G.practice.has("photo"):   # 从「文花帖」来的
+				G.main.goto("photos", trial.result())
+				return
 			if trial != null and G.practice.has("trial"):   # 从「试炼场」来的
 				G.main.goto("chars", {"trial": trial.id, "hard": trial.hard, "rank": trial.rank(), "text": trial.hud_text()})
 				return
@@ -426,6 +434,9 @@ func pause() -> void:
 		pv.add_button("继续", unpause, 28.0)
 		pv.add_button("重新开始", func():
 			get_tree().paused = false
+			if G.practice.has("photo"):
+				G.main.start_photo(G.practice.photo[0], G.practice.photo[1])
+				return
 			if trial != null:
 				G.main.start_trial(trial.id, trial.hard, G.practice.char)
 				return
@@ -435,7 +446,7 @@ func pause() -> void:
 			pv.add_button("试玩调参", func(): Dev.tune(pv))
 		pv.add_button("结束练习", func():
 			get_tree().paused = false
-			G.main.goto("codex" if trial == null else "chars"))
+			G.main.goto("photos" if G.practice.has("photo") else "codex" if trial == null else "chars"))
 		return
 	var wid := "kyokkou" if aurora else G.weather
 	var wt: String = "" if wid == "" else "天气「%s」：%s" % [Db.WEATHER[wid][0], Db.WEATHER[wid][1]]
@@ -933,6 +944,9 @@ func ram(e) -> bool:
 
 ## 符卡限时到了：直接进入下一阶段（不算收取）；最后一张则算击破
 func on_spell_timeout(e) -> void:
+	if trial is PhotoShoot:
+		trial.lose("截稿时间到")
+		return
 	if trial != null:   # 试炼：时间到就结束
 		e.dead = true
 		boss = null
@@ -1206,6 +1220,8 @@ func player_hit() -> void:
 		G.buzz(40)
 		bullets.clear_near(player.position, 48.0, fx)
 		fx.burst(player.position, Color(1, 0.5, 0.5), 14, 28.0)
+		if trial is PhotoShoot:
+			trial.on_hit()
 		return
 	if G.bot and boss != null and not boss.dead and boss.pause <= 0.0:
 		G.bot_pat.get_or_add(boss.phases[boss.phase_i].pat, [0.0, 0])[1] += 1
@@ -1314,6 +1330,9 @@ func _apply_hit(after_window := false) -> void:
 ## 符卡：一次用掉所有存满的格数，格数越多越强（憋大放小）
 const BOMB_NAMES := ["", "灵符「梦想封印」", "神灵「梦想封印·瞬」", "「梦想天生」"]
 func use_bomb() -> void:
+	if trial is PhotoShoot:
+		trial.shutter()
+		return
 	if trial != null:
 		return
 	var k := int(floorf(G.run.bomb))
@@ -1486,6 +1505,9 @@ func _bot_move(dt: float) -> void:
 		var tw := 0.12
 		var ty := field_h - 85.0
 		var want_graze: bool = trial != null and trial.def.goal == "graze"
+		if trial is PhotoShoot and boss != null and trial.film > 0.8:   # 胶卷快好了：凑上去把对手装进框里
+			ty = clampf(boss.pos.y + PhotoShoot.AHEAD + 14.0, 90.0, field_h - 20.0)
+			tw = 0.4
 		if trial != null and not trial.drops.is_empty():   # 接东西：去追离自己最近、还没落过头的那个
 			var bd := 1e9
 			for dr in trial.drops:

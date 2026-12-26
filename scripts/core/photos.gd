@@ -1,0 +1,107 @@
+class_name Photos
+## 文花帖：用射命丸文给对手的符卡拍照。每一页五张，拍成三张就开下一页。
+## 每一张 [对手, 弹幕 id, 登报的标题, 出弹快慢（可省略）]；符卡名、弹幕快慢都跟着 BOSSES 里的那一张走。
+
+const PAGES := [
+	{"name": "湖边晨报", "ch": 1, "need": 4, "list": [
+		["rumia", "rumia3", "湖畔惊现两根光柱，附近居民以为天亮了"],
+		["daiyousei", "dai3", "妖精捉迷藏大会，参赛者自己也找不到自己"],
+		["letty", "let3", "冬天的妖怪种花？花期只有两秒"],
+		["wriggle", "wri3", "虫群龙卷来袭，请关好门窗"],
+		["cirno", "cirno2", "独家：完美冻结的完美之处"]]},
+	{"name": "人里晚报", "ch": 1, "need": 4, "list": [
+		["mystia", "mys3", "烤八目鳗的摊子，为什么总在掉粉"],
+		["kogasa", "kog3", "唐伞成功吓到人！本报记者表示并没有"],
+		["wakasagi", "wak4", "湖水涨潮，罪魁祸首正在唱歌"],
+		["sekibanki", "sek3", "目击证词：“我看到了九个头”"],
+		["keine", "kei1", "寺子屋公开课，学生全部迟到"]]},
+	{"name": "红魔馆特辑", "ch": 2, "need": 4, "list": [
+		["meiling", "mei3", "门卫的七彩一刻（非睡眠时间）"],
+		["koakuma", "koa3", "图书馆催书新手段，借书人连夜搬家"],
+		["patchouli", "pat3", "魔女室内放水，地下室已成泳池"],
+		["sakuya_e", "saku5", "女仆长的钟，一天有几个小时？"],
+		["remilia", "rem2", "夜之王接受采访：“拍好看一点”"]]},
+	{"name": "妖怪之山内参", "ch": 2, "need": 5, "list": [
+		["nitori", "nit3", "河童的黄瓜太大了，运不下山"],
+		["hina", "hin3", "流放人偶漂流记，请勿打捞"],
+		["komachi", "kom3", "三途河今日有雨，渡船照常停运"],
+		["sanae", "san2", "白昼现客星，守矢神社称是奇迹"],
+		["suwako", "suw3", "青蛙合唱团彻夜排练，邻居投诉"]]},
+	{"name": "彼岸副刊", "ch": 2, "need": 5, "list": [
+		["youmu", "you3", "一刀二百由旬，实测十五米"],
+		["chen", "chen3", "凤凰？不，是猫", 0.7],
+		["medicine", "med3", "铃兰田一日游，本报不承担医药费"],
+		["yuyuko", "yyk2", "亡灵公主的蝴蝶，一只也没有数清", 0.6],
+		["satori", "sat4", "“你在想头版标题。”——她猜对了"]]},
+	{"name": "永夜竹林号外", "ch": 3, "need": 5, "list": [
+		["tewi", "tewi3", "祖传蒲穗疗法，治好了一只兔子"],
+		["reisen", "rei3", "近视患者请勿观看本版照片"],
+		["kagerou", "kag3", "狼女远吠扰民，本人称毛发问题"],
+		["seiran", "sei3", "团子摊老板的副业曝光"],
+		["kaguya", "kagu1", "难题悬赏：请拍清楚这只会发光的碗"]]},
+	{"name": "缝隙增刊", "ch": 4, "need": 5, "list": [
+		["ran", "ran3", "九尾狐的计算题，答案是全都要炸", 0.8],
+		["suika", "sui3", "地面温度异常，附近有酒气"],
+		["koishi", "koi3", "照片里明明有人，记者却毫无印象"],
+		["iku", "iku3", "天气预报：雷，雷，雷，雷"],
+		["yukari", "yuk2", "缝隙里的眼睛，也在拍我们", 0.6]]},
+	{"name": "记者的私房照", "ch": 4, "need": 5, "list": [
+		["flandre", "fla4", "地下室的星星，每一颗都会碎", 0.8],
+		["yuuka", "yuu3", "近距离拍摄向日葵的惨痛教训"],
+		["eirin", "eir2", "登月火箭发射成功，记者差点一起上去", 0.65],
+		["okina", "okn3", "背后的门开了，相机里多了一张自己"],
+		["mokou_ex", "mok2", "不死鸟的正面照，底片已经烤焦", 0.55]]},
+]
+
+static func key(p: int, i: int) -> String:
+	return PAGES[p].list[i][1]
+
+static func phase(p: int, i: int) -> Dictionary:
+	for ph in Db.BOSSES[PAGES[p].list[i][0]].phases:
+		if ph.pat == PAGES[p].list[i][1]:
+			return ph
+	return {}
+
+static func who(p: int, i: int) -> String:
+	return Db.BOSSES[PAGES[p].list[i][0]].name
+
+## 最好成绩：{"s": 分数, "g": 拍成且没被弹}；没拍成过是空的
+static func best(k: String) -> Dictionary:
+	return G.meta.get("photos", {}).get(k, {})
+
+static func done(p: int) -> int:
+	return range(PAGES[p].list.size()).filter(func(i): return not best(key(p, i)).is_empty()).size()
+
+static func open(p: int) -> bool:
+	return p == 0 or G.dev_god or done(p - 1) >= 3
+
+static func total() -> int:
+	var n := 0
+	for p in PAGES.size():
+		n += done(p)
+	return n
+
+static func path(k: String) -> String:
+	return "user://photos/%s.png" % k
+
+## 拍成了：记分，新纪录就把这次最好的一张照片留下来。返回是不是新纪录
+static func note(k: String, score: int, clean: bool, img: Image) -> bool:
+	if G.bot:
+		return false
+	var all: Dictionary = G.meta.get_or_add("photos", {})
+	var b: Dictionary = all.get(k, {})
+	var fresh: bool = score > b.get("s", 0)
+	all[k] = {"s": maxi(score, b.get("s", 0)), "g": clean or b.get("g", false)}
+	if (fresh or not FileAccess.file_exists(path(k))) and img != null:
+		DirAccess.make_dir_recursive_absolute("user://photos")
+		img.save_png(path(k))
+	G.ach("photo1")
+	if total() >= 20:
+		G.ach("photo20")
+	var n := 0
+	for p in PAGES.size():
+		n += PAGES[p].list.size()
+	if total() >= n:
+		G.ach("photo_all")
+	G.save_meta()
+	return fresh

@@ -94,6 +94,12 @@ func _draw() -> void:
 	if battle.trial != null:   # 试炼：没有符卡按钮，写着现在的成绩
 		var tc: Color = [Color(0.95, 0.75, 0.6), Color(0.85, 0.9, 1.0), Color(1, 0.85, 0.4)][battle.trial.rank()]
 		draw_string(f, Vector2(4, 54), battle.trial.hud_text(), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, tc)
+		if battle.trial is PhotoShoot:   # 快门：外圈是胶卷
+			var sc := bomb_rect.get_center()
+			var fl: float = battle.trial.film
+			draw_circle(sc, 18, Color(0, 0, 0, 0.35))
+			draw_arc(sc, 16, -PI / 2, -PI / 2 + TAU * fl, 32, Color(1, 0.85, 0.35, 0.95) if fl >= 1.0 else Color(0.5, 0.7, 0.85, 0.8), 2.0)
+			draw_string(f, sc + Vector2(-6, 5), "拍", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE if fl >= 1.0 else Color(0.6, 0.6, 0.7))
 		_late(f)
 		return
 	# 符卡按钮：外圈是下一格的充能进度，上方的小点是已存满的格数

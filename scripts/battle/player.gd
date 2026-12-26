@@ -33,7 +33,7 @@ var _t := 0.0
 
 func _ready() -> void:
 	_sprite = Sprite2D.new()
-	_sprite.texture = G.tex("c_" + G.run.char)
+	_sprite.texture = G.tex("c_aya" if G.practice.has("photo") else "c_" + G.run.char)
 	add_child(_sprite)
 	_hit = Sprite2D.new()
 	_hit.texture = G.tex("hitbox")

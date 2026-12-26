@@ -131,6 +131,13 @@ func _run() -> void:
 		for m in g[1]:
 			ok(Db.ENEMIES.has(m[0]) and not dex.has(m[0]), "妖怪图鉴里的 %s 存在且不重复" % m[0])
 			dex.append(m[0])
+	var pk := {}
+	for p in Photos.PAGES.size():
+		ok(Photos.PAGES[p].list.size() == 5, "文花帖第 %d 页有五张" % (p + 1))
+		for i in 5:
+			ok(not Photos.phase(p, i).is_empty() and Photos.phase(p, i).name != "", "文花帖第 %d 页第 %d 张有这张符卡" % [p + 1, i + 1])
+			ok(not pk.has(Photos.key(p, i)), "文花帖没有重复 " + Photos.key(p, i))
+			pk[Photos.key(p, i)] = true
 	for a in Allies.CHAT:
 		ok(Allies.LIST.has(a), "同行者插话：有 %s 这个人" % a)
 		ok(ResourceLoader.exists("res://assets/sprites/p_%s.png" % a), "同行者 %s 有立绘" % a)

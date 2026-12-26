@@ -20,6 +20,7 @@ const SCREENS := {
 	"gallery": "res://scripts/screens/gallery.gd",
 	"chars": "res://scripts/screens/chars.gd",
 	"codex": "res://scripts/screens/codex.gd",
+	"photos": "res://scripts/screens/photos.gd",
 	"assets": "res://scripts/screens/assets.gd",
 }
 
@@ -129,7 +130,7 @@ func _ready() -> void:
 	cl.add_child(_fade)
 	_cl = cl
 	goto("title")
-	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest", "_perftest", "_logictest", "_dailytest", "_rewardtest", "_wxtest", "_talktest", "_playshots", "_rushtest", "_devshot", "_questtest", "_spellbench", "_tiptest", "_film", "_trialtest", "_intertest", "_ruletest", "_allytest"]:   # 开发用的自动测试脚本
+	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest", "_perftest", "_logictest", "_dailytest", "_rewardtest", "_wxtest", "_talktest", "_playshots", "_rushtest", "_devshot", "_questtest", "_spellbench", "_tiptest", "_film", "_trialtest", "_intertest", "_ruletest", "_allytest", "_phototest"]:   # 开发用的自动测试脚本
 		if OS.get_cmdline_user_args().has("--" + tn.trim_prefix("_")):
 			G.meta.tips["all"] = true   # 自动测试不弹教学提示
 			add_child(load("res://tools/%s.gd" % tn).new())
@@ -153,7 +154,7 @@ func goto(name: String, arg := {}) -> void:
 		G.save_run(name, arg)
 	elif name == "result":
 		G.clear_run()
-	if name in ["title", "codex", "chars"] and not G.practice.is_empty():   # 离开练习（临时局留着不要紧，「继续游戏」总是从存档读）
+	if name in ["title", "codex", "chars", "photos"] and not G.practice.is_empty():   # 离开练习（临时局留着不要紧，「继续游戏」总是从存档读）
 		G.practice = {}
 	_pick_bgm(name, arg)
 	if screen.has_method("setup"):
@@ -166,7 +167,7 @@ func goto(name: String, arg := {}) -> void:
 ## 各界面对应的 BGM 槽位（文件放在 assets/music/ 下，缺文件则静音）
 func _pick_bgm(name: String, arg: Dictionary) -> void:
 	match name:
-		"title", "gallery", "assets", "chars", "codex", "rules":
+		"title", "gallery", "assets", "chars", "codex", "rules", "photos":
 			Au.bgm("title")
 		"talk", "inter":
 			Au.bgm("")
@@ -258,6 +259,13 @@ func start_trial(id: String, hard: bool, who: String) -> void:
 	G.new_run(who)
 	G.run.chapter = 2
 	goto("battle", {"kind": "trial", "trial": id, "hard": hard})
+
+## 文花帖：用射命丸文拍一张符卡，不影响正在进行的那一局
+func start_photo(page: int, idx: int) -> void:
+	G.practice = {"photo": [page, idx], "char": "reimu"}
+	G.new_run("reimu")
+	G.run.chapter = Photos.PAGES[page].ch
+	goto("battle", {"kind": "trial", "photo": [page, idx]})
 
 func continue_run() -> void:
 	if G.load_run():

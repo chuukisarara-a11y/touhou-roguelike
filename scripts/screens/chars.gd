@@ -7,7 +7,7 @@ static var tab := 0   # 0 角色，1 其他玩法（每日异变、符卡连战�
 
 func setup(arg: Dictionary) -> void:
 	_back = arg
-	if arg.has("inter"):
+	if arg.has("inter") or arg.has("tab"):
 		tab = 1
 	if arg.has("trial"):
 		tab = 1
@@ -28,7 +28,7 @@ func _ready() -> void:
 	_sc = sc
 	UI.button(self, "返回", h - 30, func(): G.main.goto("title"), 24.0)
 	if tab == 1:
-		sc.content_h = _inters(sc, _trials(sc, _extra(sc, _rush(sc, _custom(sc, _daily(sc))))))
+		sc.content_h = _inters(sc, _photos(sc, _trials(sc, _extra(sc, _rush(sc, _custom(sc, _daily(sc)))))))
 		if _back.has("inter"):
 			_pick_inter.call_deferred()
 		if _back.has("trial"):
@@ -192,6 +192,22 @@ func _trials(sc: UI.Scroll, y: float) -> float:
 	var hh := 23.0 + l.size.y + 6.0
 	bg.size = Vector2(G.FIELD_W - 12, hh)
 	sc.add_tap(Rect2(6, y, G.FIELD_W - 12, hh), _pick_trial)
+	return y + hh + 6.0
+
+## 文花帖：用射命丸文给符卡拍照
+func _photos(sc: UI.Scroll, y: float) -> float:
+	var bg := ColorRect.new()
+	bg.color = Color(0.36, 0.24, 0.14, 0.95)
+	bg.position = Vector2(6, y)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sc.content.add_child(bg)
+	var a := UI.label(sc.content, "文花帖", y + 5, 12, Color(1.0, 0.86, 0.55), 12, G.FIELD_W - 24)
+	a.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var l := UI.label(sc.content, "用射命丸文给对手的符卡拍照，照片会贴进相册。\n拍到 %d / %d 张" % [Photos.total(), Photos.PAGES.size() * 5], y + 23, 10, Color(1, 0.95, 0.88), 12, G.FIELD_W - 24)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var hh := 23.0 + l.size.y + 6.0
+	bg.size = Vector2(G.FIELD_W - 12, hh)
+	sc.add_tap(Rect2(6, y, G.FIELD_W - 12, hh), func(): G.main.goto("photos"))
 	return y + hh + 6.0
 
 ## 幕间回顾：看过的幕间对话可以再看
