@@ -28,7 +28,7 @@ func _ready() -> void:
 	_sc = sc
 	UI.button(self, "返回", h - 30, func(): G.main.goto("title"), 24.0)
 	if tab == 1:
-		sc.content_h = _inters(sc, _trials(sc, _extra(sc, _rush(sc, _daily(sc)))))
+		sc.content_h = _inters(sc, _trials(sc, _extra(sc, _rush(sc, _custom(sc, _daily(sc))))))
 		if _back.has("inter"):
 			_pick_inter.call_deferred()
 		if _back.has("trial"):
@@ -122,6 +122,24 @@ func _daily(sc: UI.Scroll) -> float:
 	if open:
 		sc.add_tap(Rect2(6, 0, G.FIELD_W - 12, hh), func(): _ask_daily(info))
 	return hh + 6.0
+
+## 自选规则：通关一次后开放
+func _custom(sc: UI.Scroll, y: float) -> float:
+	var open: bool = G.meta.wins > 0 or G.meta.dev
+	var bg := ColorRect.new()
+	bg.color = Color(0.14, 0.28, 0.22, 0.95)
+	bg.position = Vector2(6, y)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sc.content.add_child(bg)
+	var a := UI.label(sc.content, "自选规则", y + 5, 12, Color(0.7, 1.0, 0.8), 12, G.FIELD_W - 24)
+	a.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var l := UI.label(sc.content, "从 %d 条规则里随便挑，占便宜的、加难的都有。记每个角色通关过的最高挑战值。" % Db.RULE_PT.size() if open else "通关一次后开放：自己挑规则开一局。", y + 23, 10, Color(0.88, 1.0, 0.92), 12, G.FIELD_W - 24)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var hh := 23.0 + l.size.y + 6.0
+	bg.size = Vector2(G.FIELD_W - 12, hh)
+	if open:
+		sc.add_tap(Rect2(6, y, G.FIELD_W - 12, hh), func(): G.main.goto("rules"))
+	return y + hh + 6.0
 
 ## 符卡连战：通关一次后开放
 func _rush(sc: UI.Scroll, y: float) -> float:

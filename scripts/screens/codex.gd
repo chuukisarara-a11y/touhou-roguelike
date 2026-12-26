@@ -65,7 +65,7 @@ func _hist(sc: UI.Scroll) -> void:
 	for h in hist:
 		var win: bool = h.score >= 1000
 		var rush: int = h.get("rush", -1)
-		var mode := "每日" if h.daily else G.asc_name(h.asc)
+		var mode := "自选" if h.get("custom", false) else "每日" if h.daily else G.asc_name(h.asc)
 		var ws := []
 		for w in h.weapons:
 			if Db.WEAPONS.has(w[0]):

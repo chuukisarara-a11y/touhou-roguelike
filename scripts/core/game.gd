@@ -340,17 +340,38 @@ func daily_info(date: String) -> Dictionary:
 
 ## 同一天同一章的地图固定
 func daily_seed() -> void:
-	if run.has("daily"):
+	if run.has("daily") and not is_custom():
 		rng.seed = hash("%s-%d" % [run.daily.date, run.chapter])
+
+## 自选规则的局（借用每日异变的框架，但地图随机，也不记当天成绩）
+func is_custom() -> bool:
+	return run.has("daily") and run.daily.get("custom", false)
+
+func rule_value(rules: Array, asc_lv: int) -> int:
+	var v := -3 if asc_lv < 0 else asc_lv
+	for r in rules:
+		v += Db.RULE_PT.get(r, 0)
+	return v
+
+## 会改地图的规则：在生成一章的地图之后调用
+func _rule_map() -> void:
+	for n in run.map:
+		if n.type == "battle" and n.f > 0 and rule("c_elite") and rng.randf() < 0.5:
+			n.type = "elite"
+			n.erase("wx")
+		if n.type == "battle" and rule("c_sky") and n.get("wx", "") == "":
+			var ids := Db.WEATHER.keys()
+			n["wx"] = ids[_weighted(ids.map(func(x): return Db.WEATHER[x][2]))]
 
 func rule(id: String) -> bool:
 	return run.has("daily") and run.daily.rules.has(id)
 
 func new_daily(info: Dictionary) -> void:
-	new_run(info.char)
+	new_run(info.char, info.get("asc", 0), info.get("kit", 0))
 	run["daily"] = info
 	daily_seed()
 	run.map = MapGen.generate(1)
+	_rule_map()
 	roll_alt()
 	run.erase("quest_seen")   # 同一天的委托也固定
 	Quest.roll()
@@ -369,7 +390,37 @@ func new_daily(info: Dictionary) -> void:
 		var wid: String = ws[rng.randi_range(0, ws.size() - 1)]
 		run.weapons.append({"id": wid, "lv": 2, "cd": 0.0})
 		codex(wid)
+	if rule("c_hp"):
+		run.max_hearts += 2
+		run.hearts += 2
+	if rule("c_glass"):
+		run.max_hearts = 1
+		run.hearts = 1
+	if rule("c_duo"):
+		run.max_weapons = 2
+	if rule("c_shard"):
+		run.shards = 3
+		run.sh = [true, true, true]
+	if rule("c_loot"):
+		var loots := Db.LOOT.values()
+		add_relic(loots[rng.randi_range(0, loots.size() - 1)])
+	if rule("c_skill"):
+		for i in 3:
+			var sp := Db.SKILLS.keys().filter(func(k): return Db.SKILLS[k].rar <= 1 and skill_ok(k) and (not Db.SKILLS[k].has("fam") or has_fam(Db.SKILLS[k].fam)))
+			add_skill(sp[rng.randi_range(0, sp.size() - 1)])
 	rng.randomize()   # 地图固定，之后的奖励和商店仍然随机
+
+## 自选规则通关：记这个角色的最高挑战值
+func rule_note() -> int:
+	var v := rule_value(run.daily.rules, asc())
+	var m: Dictionary = meta.get_or_add("custom", {})
+	var best: Dictionary = m.get_or_add("best", {})
+	best[run.char] = maxi(int(best.get(run.char, -99)), v)
+	ach("rule1")
+	if v >= 8:
+		ach("rule8")
+	save_meta()
+	return v
 
 ## 记录今天的最好成绩（章 × 100 + 层；通关 1000，真结局 2000）
 func daily_score(win: bool, true_end: bool) -> int:
@@ -504,6 +555,7 @@ func next_chapter() -> void:
 	run["elites_seen"] = []
 	daily_seed()
 	run.map = MapGen.generate(run.chapter)
+	_rule_map()
 	roll_alt()
 	Quest.roll()
 	if run.has("daily"):
@@ -656,6 +708,10 @@ func dmg_mult() -> float:
 	if has("laevatein") and run.hearts >= run.max_hearts:
 		m += 0.5
 	m += 0.1 * run.power
+	if rule("c_duo"):
+		m += 0.7
+	if rule("c_glass"):
+		m += 0.8
 	m += 0.05 * spirit_lv
 	if has("gourd"):   # 伊吹瓢
 		m += 0.05 * mini(6, int(battle_t / 10.0))

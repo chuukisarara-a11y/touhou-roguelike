@@ -163,6 +163,10 @@ func _ready() -> void:
 	player.position = Vector2(G.FIELD_W / 2, field_h - 70)
 	merry = player.position + Vector2(18, 0)
 	bullets = BulletLayer.new(); add_child(bullets)
+	if G.rule("c_dark") and trial == null:
+		var night := NightLayer.new()
+		add_child(night)
+		night.setup(self)
 	if trial != null:
 		add_child(trial)
 	fx = FxLayer.new(); add_child(fx)
@@ -934,6 +938,8 @@ func add_bomb(v: float) -> void:
 		v *= 0.75
 	if G.rule("d_charge") and v > 0.0 and v < 1.0:
 		v *= 1.6
+	if G.rule("c_bomb") and v > 0.0 and v < 1.0:
+		v *= 0.5
 	G.run.bomb = minf(float(G.bomb_max()), G.run.bomb + v)
 
 func graze_radius() -> float:
@@ -1250,7 +1256,7 @@ func _apply_hit(after_window := false) -> void:
 		G.run.shield -= 1
 		fx.text(player.position + Vector2(0, -16), "护身结界！", Color(0.6, 0.9, 1.0))
 		return
-	G.run.hearts -= 1
+	G.run.hearts -= 2 if G.rule("c_double") else 1
 	if G.run.hearts <= 0:
 		if _rebirth():
 			pass

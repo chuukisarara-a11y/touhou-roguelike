@@ -32,8 +32,7 @@ static func open(parent: Node) -> void:
 	var ex := []
 	if run.has("daily"):
 		for r in run.daily.rules:
-			var d: Array = Db.DAILY_GOOD.get(r, Db.DAILY_BAD.get(r, ["", ""]))
-			ex.append("每日异变·%s：%s" % d)
+			ex.append(("规则·" if G.is_custom() else "每日异变·") + "%s：%s" % Db.rule_def(r))
 	if run.power > 0:
 		ex.append("灵力结晶 ×%d（伤害 +%d%%）" % [run.power, run.power * 10])
 	if run.dolls > 0:

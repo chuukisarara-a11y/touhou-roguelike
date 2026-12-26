@@ -729,10 +729,37 @@ const DAILY_BAD := {
 	"d_frail": ["带病出门", "心的上限 -1"],
 	"d_norest": ["神社关门", "不能在神社休息回心，只能祈愿和求签"],
 }
+## 只有「自选规则」里才有的规则（每日异变不会抽到）
+const RULES_MORE := {
+	"c_hp": ["铁打的身子", "心的上限 +2"],
+	"c_skill": ["满腹秘策", "开局就有三张秘符"],
+	"c_loot": ["顺手牵羊", "开局就有一件章末 Boss 的战利品"],
+	"c_shard": ["捷径", "开局集齐 3 片境界碎片，打完第三章一定能到终章"],
+	"c_sky": ["天有不测", "每场普通战斗都有天气"],
+	"c_duo": ["少而精", "攻符栏位只有 2 个；你的伤害 +70%"],
+	"c_glass": ["玻璃人偶", "开局心的上限只有 1；你的伤害 +80%"],
+	"c_dark": ["伸手不见五指", "战斗里只看得清身边一圈"],
+	"c_elite": ["强敌环伺", "普通战斗有一半换成精英"],
+	"c_lw": ["压箱底的一张", "章末 Boss 一定会放 Last Word"],
+	"c_bomb": ["灵力枯竭", "符卡充能减半"],
+	"c_double": ["雪上加霜", "每次被弹扣 2 颗心"],
+}
+## 自选规则的挑战值：负数是占便宜，正数是加难。异变等级每级另加 1，轻松 -3
+const RULE_PT := {
+	"d_money": -1, "d_epic": -1, "d_relic": -1, "d_charge": -1, "d_graze": -1, "d_arms": -2, "c_hp": -2, "c_skill": -2, "c_loot": -1,
+	"c_shard": 0, "c_sky": 0, "c_duo": 0,
+	"d_shop": 1, "d_frail": 1, "d_norest": 1, "d_alt": 1, "c_bomb": 1, "d_fast": 2, "d_rate": 2, "c_dark": 2, "c_elite": 2, "c_lw": 2, "c_glass": 3, "c_double": 3,
+}
+const RULE_NOT := [["c_hp", "c_glass"], ["d_frail", "c_glass"], ["c_double", "c_glass"], ["c_hp", "d_frail"], ["d_charge", "c_bomb"]]
+
+static func rule_def(id: String) -> Array:
+	return DAILY_GOOD.get(id, DAILY_BAD.get(id, RULES_MORE.get(id, [])))
 
 ## 成就：只做记录，不给数值奖励
 const ACH := {
 	"kit_win": ["另一种解法", "用第二套装备通关"],
+	"rule1": ["自己定的规矩", "用「自选规则」通关"],
+	"rule8": ["自讨苦吃", "用「自选规则」通关，挑战值 8 以上"],
 	"hisouten": ["绯想天之下", "在天气「绯想天」里无伤打赢一场战斗"],
 	"seal": ["不该打开的东西", "打开一个贴着封条的箱子"],
 	"first_win": ["异变解决", "第一次通关"],

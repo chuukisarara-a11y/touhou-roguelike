@@ -13,6 +13,7 @@ const SCREENS := {
 	"inter": "res://scripts/screens/inter.gd",
 	"rest": "res://scripts/screens/rest.gd",
 	"rush": "res://scripts/screens/rush.gd",
+	"rules": "res://scripts/screens/rules.gd",
 	"result": "res://scripts/screens/result.gd",
 	"talk": "res://scripts/screens/talk.gd",
 	"gallery": "res://scripts/screens/gallery.gd",
@@ -127,7 +128,7 @@ func _ready() -> void:
 	cl.add_child(_fade)
 	_cl = cl
 	goto("title")
-	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest", "_perftest", "_logictest", "_dailytest", "_rewardtest", "_wxtest", "_talktest", "_playshots", "_rushtest", "_devshot", "_questtest", "_spellbench", "_tiptest", "_film", "_trialtest", "_intertest"]:   # 开发用的自动测试脚本
+	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest", "_perftest", "_logictest", "_dailytest", "_rewardtest", "_wxtest", "_talktest", "_playshots", "_rushtest", "_devshot", "_questtest", "_spellbench", "_tiptest", "_film", "_trialtest", "_intertest", "_ruletest"]:   # 开发用的自动测试脚本
 		if OS.get_cmdline_user_args().has("--" + tn.trim_prefix("_")):
 			G.meta.tips["all"] = true   # 自动测试不弹教学提示
 			add_child(load("res://tools/%s.gd" % tn).new())
@@ -164,7 +165,7 @@ func goto(name: String, arg := {}) -> void:
 ## 各界面对应的 BGM 槽位（文件放在 assets/music/ 下，缺文件则静音）
 func _pick_bgm(name: String, arg: Dictionary) -> void:
 	match name:
-		"title", "gallery", "assets", "chars", "codex":
+		"title", "gallery", "assets", "chars", "codex", "rules":
 			Au.bgm("title")
 		"talk", "inter":
 			Au.bgm("")

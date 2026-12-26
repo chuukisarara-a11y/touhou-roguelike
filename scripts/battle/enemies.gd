@@ -160,7 +160,7 @@ static func pick_phases(all: Array) -> Array:
 		if p.has("alt") and (randf() < 0.5 or G.rule("d_alt") or OS.get_cmdline_user_args().has("--alt")):   # --alt：测试时必出候补
 			out[p.alt] = p
 	for p in all:
-		if p.has("lw") and G.asc() >= p.lw:
+		if p.has("lw") and (G.asc() >= p.lw or G.rule("c_lw")):
 			out.append(p)
 	return out
 

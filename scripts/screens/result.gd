@@ -13,6 +13,10 @@ func setup(arg: Dictionary) -> void:
 		if not G.bot:
 			G.rush_record(win)
 		return
+	if G.is_custom():   # 自选规则：只记挑战值，不解锁别的
+		if win and not G.bot:
+			G.rule_note()
+		return
 	if G.run.has("daily") and not G.bot:
 		var sc := G.daily_score(win, true_end)
 		var rec: Dictionary = G.meta.get("daily", {})
@@ -71,7 +75,7 @@ func _history() -> void:
 		ws.append([w.id, w.lv])
 	var hist: Array = G.meta.get("hist", [])
 	hist.push_front({
-		"date": G.today(), "char": run.char, "kit": run.get("kit", 0), "asc": G.asc(), "daily": run.has("daily"), "rush": run.rush.i if run.has("rush") else -1, "ex": G.is_extra(),
+		"date": G.today(), "char": run.char, "kit": run.get("kit", 0), "asc": G.asc(), "daily": run.has("daily"), "custom": G.is_custom(), "rush": run.rush.i if run.has("rush") else -1, "ex": G.is_extra(),
 		"score": G.daily_score(win, true_end), "weapons": ws, "skills": run.skills.duplicate(), "relics": run.relics.size(),
 		"kills": run.kills, "hits": run.get("stats", {}).get("hits", 0), "time": run.get("stats", {}).get("time", 0.0),
 	})
@@ -117,7 +121,9 @@ func _ready() -> void:
 	var dt := ""
 	if rush:
 		dt = "%s的最好成绩\n%s\n" % [G.cdef().short, G.rush_text(run.char, "extra" if G.is_extra() else "rush")]
-	if run.has("daily"):
+	if G.is_custom():
+		dt = "自选规则　挑战值 %d\n%s\n" % [G.rule_value(run.daily.rules, G.asc()), "、".join(run.daily.rules.map(func(r): return Db.rule_def(r)[0]))]
+	elif run.has("daily"):
 		dt = "每日异变 %s　今天最好：%s\n" % [run.daily.date.substr(5), G.daily_text(int(G.meta.get("daily", {}).get("best", 0)))]
 	var txt := dt + "击破敌人：%d\n完成战斗：%d\n持有钱：%d\n\n符札：%s\n宝具：%s" % [run.kills, run.battles, run.money, "、".join(ws), "、".join(rs) if not rs.is_empty() else "无"]
 	var l := UI.label(sc.content, txt, y, 12, Color(0.8, 0.8, 0.95), 10)
