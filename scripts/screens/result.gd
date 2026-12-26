@@ -33,12 +33,15 @@ func setup(arg: Dictionary) -> void:
 		var ch: String = G.run.char
 		if G.asc() >= G.meta.asc.get(ch, 0):   # 解锁下一级异变
 			G.meta.asc[ch] = mini(10, G.asc() + 1)
+		if G.asc() < 0:
+			var ew: Dictionary = G.meta.get_or_add("easy_win", {})
+			ew[ch] = true
 		G.ach("first_win")
 		if G.run.get("kit", 0) == 1:
 			G.ach("kit_win")
 		if true_end:
 			if not G.extra_open():
-				G.main.toast("Extra 关开放了，在选择角色的界面里")
+				G.main.toast("Extra 关开放了，在「其他玩法」里")
 			G.ach("true_end")
 		if ch == "marisa":
 			G.ach("marisa_win")
@@ -48,7 +51,7 @@ func setup(arg: Dictionary) -> void:
 			G.ach("mokou_win")
 		elif ch == "renko":
 			G.ach("renko_win")
-		if G.meta.asc.size() >= 2 and G.unlock_char("mokou"):
+		if G.cleared_n() >= 2 and G.unlock_char("mokou"):
 			G.main.toast("新角色解锁：藤原妹红")
 		if true_end and G.unlock_char("renko"):
 			G.main.toast("新角色解锁：宇佐见莲子")
@@ -101,7 +104,7 @@ func _ready() -> void:
 		body = UI.label(sc.content, msg, PIC_H, 12, Color(0.9, 0.9, 1.0), 10)
 	else:
 		UI.label(self, "满身疮痍", y, 24, Color(1, 0.45, 0.55))
-		body = UI.label(sc.content, "打赢了 %d 场，倒在了%s面前。\n下次会更顺利的。" % [run.rush.i, _by(run.rush.list[run.rush.i].name if run.rush.list[run.rush.i].id == "" else Db.BOSSES[run.rush.list[run.rush.i].id].name)] if rush else ("在%s的第 %d 层倒下了。" % [G.chap(run.chapter).name, run.floor] if not run.has("fell") else "在%s倒在了%s面前。" % [G.chap(run.chapter).name, _by("")]) + "\n下次会更顺利的。", PIC_H, 12, Color(0.9, 0.9, 1.0), 10)
+		body = UI.label(sc.content, "打赢了 %d 场，倒在了%s面前。\n下次会更顺利的。" % [run.rush.i, _by(run.rush.list[run.rush.i].name if run.rush.list[run.rush.i].id == "" else Db.BOSSES[run.rush.list[run.rush.i].id].name)] if rush else ("在%s的第 %d 层倒下了。" % [G.chap(run.chapter).name, run.floor] if not run.has("fell") else "在%s倒在了%s面前。" % [G.chap(run.chapter).name, _by("")]) + ("\n下次会更顺利的。" if G.asc() != 0 or G.meta.wins > 0 or G.meta.runs < 3 else "\n觉得太难的话，选角色时可以把难度换成「轻松」。"), PIC_H, 12, Color(0.9, 0.9, 1.0), 10)
 	y = body.position.y + body.size.y + 10
 	var ws := []
 	for w in run.weapons:

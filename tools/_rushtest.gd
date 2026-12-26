@@ -11,6 +11,7 @@ func _ready() -> void:
 ## Extra 关：三场的顺序、对话、存读档、成绩
 func _extra() -> void:
 	G.meta.ach["true_end"] = true
+	load("res://scripts/screens/chars.gd").tab = 1
 	G.main.goto("chars")
 	G.main.screen._sc.content.position.y = -120.0
 	await snap("ex_chars")
@@ -48,6 +49,7 @@ func run() -> void:
 	G.meta.wins = maxi(G.meta.wins, 1)
 	for c in Db.CHARS:
 		G.meta.chars[c] = true
+	load("res://scripts/screens/chars.gd").tab = 1
 	G.main.goto("chars")
 	await snap("chars")
 	G.main.screen._ask_rush()

@@ -105,7 +105,7 @@ func load_meta() -> void:
 		_rename_spells()
 	if meta.wins > 0:   # 已经通关过的旧存档，直接解锁蕾米莉亚
 		meta.chars["remilia"] = true
-	if meta.asc.size() >= 2:   # 两个角色通关过：解锁妹红
+	if cleared_n() >= 2:   # 两个角色通关过：解锁妹红
 		meta.chars["mokou"] = true
 	if meta.ach.has("true_end"):   # 到过真结局：解锁莲子
 		meta.chars["renko"] = true
@@ -239,7 +239,7 @@ func tune(k: String) -> float:
 func new_run(ch := "reimu", asc_lv := 0, kit := 0) -> void:
 	var cd: Dictionary = Db.CHARS[ch]
 	var st: String = cd.kit.start if kit == 1 else cd.start
-	var hp: int = cd.hearts - (1 if asc_lv >= 3 else 0)
+	var hp: int = cd.hearts - (1 if asc_lv >= 3 else 0) + (2 if asc_lv < 0 else 0)
 	run = {
 		"char": ch, "kit": kit, "asc": asc_lv, "hearts": hp, "max_hearts": hp, "money": 0, "bomb": 0.0 if asc_lv >= 10 else 1.0,
 		"weapons": [{"id": st, "lv": 1, "cd": 0.0}], "relics": [],
@@ -380,6 +380,7 @@ func daily_text(sc: int) -> String:
 	return "真·异变解决" if sc >= 2000 else ("异变解决" if sc >= 1000 else "第 %d 章第 %d 层" % [sc / 100, sc % 100])
 
 # ---------- 异变等级 / 成就 / 图鉴 ----------
+## 异变等级：0 普通，1～10 更难，-1 是「轻松」（心 +2，敌弹慢、稀；不解锁异变等级）
 func asc() -> int:
 	return run.get("asc", 0)
 
@@ -398,13 +399,16 @@ func wx_dmg() -> float:
 	return 1.0
 
 func asc_speed() -> float:
-	return {"kaisei": 1.08, "hyou": 0.85, "fuuu": 1.1, "hisouten": 1.1}.get(weather, 1.0) * (1.08 if asc() >= 1 else 1.0) * (1.08 if asc() >= 9 else 1.0) * (1.15 if rule("d_fast") else 1.0)
+	return {"kaisei": 1.08, "hyou": 0.85, "fuuu": 1.1, "hisouten": 1.1}.get(weather, 1.0) * (0.85 if asc() < 0 else 1.0) * (1.08 if asc() >= 1 else 1.0) * (1.08 if asc() >= 9 else 1.0) * (1.15 if rule("d_fast") else 1.0)
+
+func asc_name(n: int) -> String:
+	return "轻松" if n < 0 else ("异变%d" % n if n > 0 else "")
 
 func asc_hp() -> float:
 	return 1.15 if asc() >= 2 else 1.0
 
 func asc_rate() -> float:
-	return (1.15 if weather in ["kirisame", "hisouten"] else 1.0) * (1.15 if asc() >= 5 else 1.0) * (1.2 if rule("d_rate") else 1.0)
+	return (1.15 if weather in ["kirisame", "hisouten"] else 1.0) * (0.87 if asc() < 0 else 1.0) * (1.15 if asc() >= 5 else 1.0) * (1.2 if rule("d_rate") else 1.0)
 
 ## 达成成就（已达成过的不会重复提示）
 func ach(id: String) -> void:
@@ -461,7 +465,14 @@ func kit_def() -> Dictionary:
 
 ## 第二套装备：用这个角色通关一次后解锁
 func kit_open(ch: String) -> bool:
-	return meta.asc.get(ch, 0) > 0 or meta.dev
+	return cleared(ch) or meta.dev
+
+## 用这个角色通关过（「轻松」难度也算）
+func cleared(ch: String) -> bool:
+	return meta.asc.get(ch, 0) > 0 or meta.get("easy_win", {}).get(ch, false)
+
+func cleared_n() -> int:
+	return Db.CHARS.keys().filter(cleared).size()
 
 func unlock_char(id: String) -> bool:
 	if meta.chars.get(id, false):
@@ -515,7 +526,7 @@ func remove_skill(id: String) -> void:
 		if run.has("mh_lost"):
 			run.max_hearts += run.mh_lost
 		else:   # 旧存档没有记录，按角色重新算
-			run.max_hearts = maxi(1, cdef().hearts - (1 if asc() >= 3 else 0) + (1 if has("charm") else 0) + (2 if has("peach") else 0) - (2 if has("greed") else 0))
+			run.max_hearts = maxi(1, cdef().hearts - (1 if asc() >= 3 else 0) + (2 if asc() < 0 else 0) + (1 if has("charm") else 0) + (2 if has("peach") else 0) - (2 if has("greed") else 0))
 		run["mh_lost"] = 0
 		cap_hearts()
 

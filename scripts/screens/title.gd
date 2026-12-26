@@ -5,6 +5,7 @@ var top := 0.0
 var _moon := Vector2.ZERO
 
 func _ready() -> void:
+	load("res://scripts/screens/chars.gd").tab = 0
 	var h := G.field_h()
 	UI.backdrop(self)
 	top = maxf(0.0, (h - 356.0) * 0.3)

@@ -2,18 +2,32 @@ extends Node2D
 ## 角色选择：每个角色的立绘、特点和开场白；没解锁的显示解锁条件。
 
 var _sc: UI.Scroll
+static var tab := 0   # 0 角色，1 其他玩法（每日异变、符卡连战、Extra 关）
 
 func _ready() -> void:
 	var h := G.field_h()
 	UI.backdrop(self)
-	UI.label(self, "选择角色", 8, 12, Color(1, 0.85, 0.55))
-	var sc := UI.Scroll.new(Vector2(0, 28), Vector2(G.FIELD_W, h - 28 - 34))
+	for i in 2:
+		var ti: int = i
+		var tb := UI.button(self, ["选择角色", "其他玩法"][i], 4, func():
+			tab = ti
+			G.main.goto("chars"), 22.0, false, {}, 6 + i * 95, 93)
+		tb.self_modulate = Color(2.2, 1.6, 2.2) if tab == i else Color.WHITE
+		tb.modulate = Color.WHITE if tab == i else Color(0.65, 0.65, 0.75)
+	var sc := UI.Scroll.new(Vector2(0, 32), Vector2(G.FIELD_W, h - 32 - 34))
 	add_child(sc)
 	_sc = sc
-	var y := _daily(sc)
-	y = _rush(sc, y)
-	y = _extra(sc, y)
-	for id in Db.CHARS:
+	UI.button(self, "返回", h - 30, func(): G.main.goto("title"), 24.0)
+	if tab == 1:
+		sc.content_h = _extra(sc, _rush(sc, _daily(sc)))
+		return
+	var y := 0.0
+	var ids := Db.CHARS.keys()   # 上次用的角色排在最前面
+	var last: String = G.meta.get("last_char", "reimu")
+	if ids.has(last):
+		ids.erase(last)
+		ids.push_front(last)
+	for id in ids:
 		var cid: String = id
 		var d: Dictionary = Db.CHARS[id]
 		var open: bool = G.meta.chars.get(id, false)
@@ -57,23 +71,18 @@ func _ready() -> void:
 			sc.content.add_child(go)
 			UI.label(sc.content, "出发", yy + 4, 12, Color.WHITE, G.FIELD_W - 62, 52)
 			yy += 26
-			var top_asc: int = G.meta.asc.get(cid, 0)
-			if top_asc > 0:   # 通关过才有异变等级可选
-				yy += 22
-				var al := UI.label(sc.content, "异变等级 %d ▶ 更换" % _asc(cid), yy - 22, 10, Color(1, 0.6, 0.6), 12, 120)
-				al.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-				sc.add_tap(Rect2(6, yy - 26, 124, 24), func(): _pick_asc(cid))
-				sc.add_tap(Rect2(G.FIELD_W - 66, yy - 50, 60, 48), func(): _go(cid))
-				sc.add_tap(Rect2(6, y, G.FIELD_W - 12, yy - y - 50), func(): _go(cid))
-			else:
-				sc.add_tap(Rect2(6, y, G.FIELD_W - 12, yy - y), func(): _go(cid))
+			yy += 22
+			var al := UI.label(sc.content, ("难度：%s ▶ 更换" % ("轻松" if _asc(cid) < 0 else "普通" if _asc(cid) == 0 else "异变等级 %d" % _asc(cid))), yy - 22, 10, Color(1, 0.6, 0.6), 12, 120)
+			al.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			sc.add_tap(Rect2(6, yy - 26, 124, 24), func(): _pick_asc(cid))
+			sc.add_tap(Rect2(G.FIELD_W - 66, yy - 50, 60, 48), func(): _go(cid))
+			sc.add_tap(Rect2(6, y, G.FIELD_W - 12, yy - y - 50), func(): _go(cid))
 		else:
 			var ul := UI.label(sc.content, "解锁条件：\n" + d.unlock, y + 30, 10, Color(0.7, 0.7, 0.85), 72, 118)
 			ul.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		bg.size = Vector2(G.FIELD_W - 12, yy - y)
 		y = yy + 6
 	sc.content_h = y
-	UI.button(self, "返回", h - 30, func(): G.main.goto("title"), 24.0)
 
 ## 每日异变：通关一次后开放
 func _daily(sc: UI.Scroll) -> float:
@@ -181,15 +190,15 @@ func _go(cid: String) -> void:
 
 func _pick_asc(cid: String) -> void:
 	var top_asc: int = G.meta.asc.get(cid, 0)
-	var ov := UI.Overlay.new("异变等级", G.field_h() - 40.0)
+	var ov := UI.Overlay.new("难度", G.field_h() - 40.0)
 	add_child(ov)
 	ov.add_close()
 	var sc := UI.Scroll.new(Vector2(0, ov.y), Vector2(G.FIELD_W, G.field_h() - 40.0 - ov.y - 8))
 	ov.panel.add_child(sc)
 	var y := 0.0
-	for i in top_asc + 1:
+	for i in range(-1, top_asc + 1):
 		var lv := i
-		var txt := "等级 0　没有额外词条" if i == 0 else "等级 %d　%s" % [i, Db.ASC[i - 1]]
+		var txt := "轻松　心 +2，敌弹更慢更少" if i < 0 else "普通　没有额外词条" if i == 0 else "等级 %d　%s" % [i, Db.ASC[i - 1]]
 		var bg := ColorRect.new()
 		bg.color = Color(0.5, 0.25, 0.4) if i == _asc(cid) else Color(0.2, 0.16, 0.34)
 		bg.position = Vector2(8, y)
@@ -206,7 +215,8 @@ func _pick_asc(cid: String) -> void:
 			ov.close()
 			G.main.goto("chars"))
 		y += 25.0
-	var note := UI.label(sc.content, "每一级都包含它之前所有等级的词条。\n通关当前最高等级会解锁下一级。\n章末 Boss 最后多放一张压箱底的符卡：等级 3 起第三章和终章，等级 6 起第二章，等级 9 起第一章。", y + 2, 10, Color(0.7, 0.7, 0.85), 12, G.FIELD_W - 24)
+	var note := UI.label(sc.content, "用「轻松」通关不会解锁异变等级，其他都一样。\n\n用普通难度通关，会解锁等级 1；再通关等级 1，会解锁等级 2，以此类推。高等级包含前面所有的词条。\n\n等级 3 起，第三章和终章的 Boss 会多放一张 Last Word；等级 6 起第二章也有，等级 9 起第一章也有。", y + 2, 10, Color(0.7, 0.7, 0.85), 12, G.FIELD_W - 24)
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	sc.content_h = y + note.size.y + 6
 
 func on_back() -> void:

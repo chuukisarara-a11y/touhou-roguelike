@@ -6,6 +6,8 @@ var battle
 var bomb_rect := Rect2()
 var fam_rect := Rect2()   # 使魔跟随/原地切换按钮（有使魔时才显示）
 var cutin_t := 0.0
+var _tick_s := -1
+var _btn_a := 1.0   # 人物走到按钮底下时，按钮变淡
 var cutin_tex: Texture2D
 
 func cutin(tex_name: String) -> void:
@@ -60,7 +62,14 @@ func _draw() -> void:
 		var lim: float = boss.time_limit()
 		if lim > 0.0 and boss.pause <= 0.0:
 			var left := maxf(0.0, lim - boss.spell_t)
-			draw_string(f, Vector2(G.FIELD_W - 26, 54), "%02d" % int(ceilf(left)), HORIZONTAL_ALIGNMENT_RIGHT, 20, 12, Color(1, 0.4, 0.4) if left < 10.0 else Color(1, 1, 1, 0.85))
+			var sec := int(ceilf(left))
+			if sec <= 5 and sec > 0 and sec != _tick_s and battle.state == "play":   # 最后五秒：一秒响一声，数字放大跳一下
+				Au.sfx("click", -4.0, 0.0, 1.5 if sec > 1 else 2.0)
+			_tick_s = sec
+			var fz := 12
+			if left < 5.0 and left - floorf(left) > 0.7:
+				fz = 18
+			draw_string(f, Vector2(G.FIELD_W - 36, 54), "%02d" % sec, HORIZONTAL_ALIGNMENT_RIGHT, 30, fz, Color(1, 0.4, 0.4) if left < 10.0 else Color(1, 1, 1, 0.85))
 		for i in boss.phases.size() - boss.phase_i - 1:
 			draw_rect(Rect2(8 + i * 6, 26, 4, 3), Color(1, 0.8, 0.85))
 		var ttl: String = boss.def.name + ("  " + boss.phase_name() if boss.phase_name() != "" else "")
@@ -85,14 +94,16 @@ func _draw() -> void:
 	var frac: float = run.bomb - full if full < mx else 1.0
 	var ready := full >= 1
 	var ctr := bomb_rect.get_center()
-	draw_circle(ctr, 18, Color(0, 0, 0, 0.35))
-	draw_arc(ctr, 16, -PI / 2, -PI / 2 + TAU * frac, 32, Color(0.95, 0.35, 0.45, 0.9) if ready else Color(0.45, 0.45, 0.65, 0.7), 2.0)
+	_btn_a = move_toward(_btn_a, 0.35 if battle.player.position.distance_to(ctr) < 30.0 else 1.0, get_process_delta_time() * 4.0)
+	var ka := _btn_a
+	draw_circle(ctr, 18, Color(0, 0, 0, 0.35 * ka))
+	draw_arc(ctr, 16, -PI / 2, -PI / 2 + TAU * frac, 32, Color(0.95, 0.35, 0.45, 0.9 * ka) if ready else Color(0.45, 0.45, 0.65, 0.7 * ka), 2.0)
 	if ready:
-		draw_arc(ctr, 12, 0, TAU, 24, Color(1, 0.9, 0.9, 0.5 + 0.4 * sin(Time.get_ticks_msec() / 120.0)), 1.0)
+		draw_arc(ctr, 12, 0, TAU, 24, Color(1, 0.9, 0.9, (0.5 + 0.4 * sin(Time.get_ticks_msec() / 120.0)) * ka), 1.0)
 	for i in mx:
 		var pp := ctr + Vector2(-(mx - 1) * 4.0 + i * 8.0, -23)
 		draw_circle(pp, 2.5, Color(1, 0.4, 0.5) if i < full else Color(0.25, 0.25, 0.35, 0.8))
-	draw_string(f, ctr + Vector2(-12, 4), "符卡", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE if ready else Color(0.6, 0.6, 0.7))
+	draw_string(f, ctr + Vector2(-12, 4), "符卡", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 1, 1, ka) if ready else Color(0.6, 0.6, 0.7, ka))
 	# 使魔切换按钮
 	if G.familiar_count() > 0:
 		var fc := fam_rect.get_center()
@@ -104,6 +115,8 @@ func _draw() -> void:
 	if battle.graze_combo >= 5:
 		var pc: Vector2 = battle.player.position + Vector2(10, -16)
 		var a := clampf(battle.combo_t * 2.0, 0.0, 1.0)
+		if pc.x > G.FIELD_W - 44.0:   # 靠右边时写到左上方，免得出屏幕
+			pc.x -= 60.0
 		draw_string(f, pc, "擦×%d" % battle.graze_combo, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 1, 0.75, a))
 	# 灵压
 	if battle.spirit > 0:

@@ -21,7 +21,7 @@ static func open(parent: Node) -> void:
 			continue
 		var lv := G.reso(f)
 		var next: String = "" if lv == 2 else "%d 张 +%d%%" % [G.RESO_NEED[lv], int(G.RESO_DMG[lv + 1] * 100)]
-		rs.append("%s系 %d 张　%s" % [Db.FAMS[f], n, "满 " + next if lv == 0 else "+%d%%%s" % [int(G.RESO_DMG[lv] * 100), "" if next == "" else "（%s）" % next]])
+		rs.append("%s系 %d 张 %s" % [Db.FAMS[f], n, "满 " + next if lv == 0 else "+%d%%%s" % [int(G.RESO_DMG[lv] * 100), "" if next == "" else "（%s）" % next]])
 	if not rs.is_empty():
 		var t := UI.label(sc.content, "共鸣（同系列攻符的伤害）", y, 12, Color(1, 0.85, 0.55), 10)
 		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT

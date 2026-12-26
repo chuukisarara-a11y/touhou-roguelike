@@ -31,6 +31,7 @@ func _ready() -> void:
 		G.next_chapter()
 		ok(JSON.stringify(G.run.map) == m2, "第二章地图不同")
 	print("DAILY 分布 ", cnt)
+	load("res://scripts/screens/chars.gd").tab = 1
 	G.main.goto("chars")
 	await get_tree().create_timer(0.8).timeout
 	snap("chars")

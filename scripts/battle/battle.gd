@@ -344,7 +344,7 @@ func _play_log() -> void:
 	if boss != null and state == "lost":
 		_rec_phase("倒在 " + boss.phase_name())
 	var s := "%s %s%s%s %s 第%d层 %s %s %d秒 被弹%d 擦弹%d 符卡%d 剩%d心" % [
-		G.today().substr(5), G.cdef().short, "乙" if run.get("kit", 0) == 1 else "", (" 异变%d" % G.asc()) if G.asc() > 0 else "",
+		G.today().substr(5), G.cdef().short, "乙" if run.get("kit", 0) == 1 else "", (" " + G.asc_name(G.asc())) if G.asc() != 0 else "",
 		"Extra" if G.is_extra() else "连战" if run.has("rush") else "第%d章" % run.chapter, run.floor, "战斗" if boss == null else boss.def.name,
 		"胜" if state == "won" else "败", int(G.battle_t), hits, grazes, bombs, maxi(0, run.hearts)]
 	if G.weather != "":
