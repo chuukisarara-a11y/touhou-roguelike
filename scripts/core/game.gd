@@ -16,6 +16,10 @@ const EASE_CH := {"elite": [0.87, 0.97, 1.45, 1.45], "boss": [0.84, 0.96, 1.4, 1
 
 var touch_mode := false  # 手机/平板为 true（决定是否启用松手慢动作）
 var place_on := false     # 「看月知位」生效中
+var beat_on := false      # 付丧神的节拍：这两秒射速翻倍
+var push_k := 0.0         # 寸步不让：离上方多近（0～1）
+var clean_t := 0.0        # 行云流水：多少秒没被弹
+var chain_n := 0          # 渐入佳境：这场放过几次符卡
 var torch_on := false     # 同行者皮丝举着火把（战斗里每帧更新）
 var moon_on := false      # 「满月之夜」生效中（战斗里每帧更新）
 var bot := false         # 自动测试模式
@@ -806,6 +810,10 @@ func dmg_mult() -> float:
 		m += 0.5
 	if has("k_rage"):   # 烈火之怨
 		m += 0.15 * run.get("reborn", 0)
+	if has("n_push"):
+		m += 0.4 * push_k
+	if has("n_clean"):
+		m += 0.06 * mini(6, int(clean_t / 10.0))
 	if place_on:   # 看月知位
 		m += 0.3
 	if torch_on:
@@ -890,7 +898,7 @@ func trial_note(id: String, hard: bool, rank: int) -> void:
 
 ## 符卡伤害的宝具加成
 func bomb_dmg() -> float:
-	return (1.4 if has("bomb_big") else 1.0) * (1.5 if has("l_scroll") else 1.0)
+	return (1.0 + 0.3 * mini(4, chain_n) if has("n_chain") else 1.0) * (1.4 if has("bomb_big") else 1.0) * (1.5 if has("l_scroll") else 1.0)
 
 func fill_bomb() -> void:
 	run.bomb = float(bomb_max())

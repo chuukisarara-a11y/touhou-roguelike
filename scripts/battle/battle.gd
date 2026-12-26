@@ -51,6 +51,7 @@ var afterglow_t := 0.0
 var counter_cd := 0.0
 var phase_clean := true
 var defeat_line := ""
+var sealfx: SealFx   # 机制秘符（seal_fx.gd）
 var mid := ""        # 道中乱入的人（没有就是空的）
 var mid_say := 0.0   # 乱入时的台词还显示多久
 var weather: WeatherLayer
@@ -171,6 +172,7 @@ func _ready() -> void:
 	bomb_b = BombB.new(); add_child(bomb_b); bomb_b.setup(self)
 	player = Player.new(); add_child(player)
 	fams = FamSys.new(); add_child(fams); fams.setup(self)
+	sealfx = SealFx.new(); add_child(sealfx); sealfx.setup(self)
 	player.position = Vector2(G.FIELD_W / 2, field_h - 70)
 	_ally_in()
 	merry = player.position + Vector2(18, 0)
@@ -322,6 +324,7 @@ func _process(real_dt: float) -> void:
 		shots.list.clear()
 	else:
 		fams.tick(dt)
+		sealfx.tick(dt)
 	if ally != null:
 		ally.tick(dt)
 	if spark_t > 0.0:
@@ -1094,6 +1097,7 @@ func on_graze(pos: Vector2, real := true) -> void:
 ## 灵点：提升本场战斗的灵压等级
 func on_point() -> void:
 	spirit += 1
+	sealfx.on_point()
 	var lv := mini(5, spirit / 40)
 	if lv > G.spirit_lv:
 		G.spirit_lv = lv
@@ -1141,6 +1145,8 @@ func on_enemy_killed(e) -> void:
 	if e.ice_mark or e.frozen_t > 0.0:   # 冻住的敌人碎裂，消除附近敌弹
 		bullets.clear_near(e.pos, 45.0 * (1.5 if G.has("ic_fairy") else 1.0), fx)
 		fx.burst(e.pos, Color(0.7, 0.95, 1.0), 14, 30.0)
+	if e.burn_t > 0.0 and G.has("fr_ember"):
+		sealfx.ember(e.pos)
 	if e.burn_t > 0.0 and G.has("k_ember"):
 		add_bomb(0.05)
 	if e.burn_t > 0.0 and G.has_fam("fire") and (not e.fire_chain or G.has("fr_phoenix")):
@@ -1280,6 +1286,8 @@ func player_hit() -> void:
 		bullets.clear_near(player.position, 45.0, fx)
 		fx.text(player.position + Vector2(0, -16), "不夜城！" if by_bat else "不动明王！", Color(0.6, 0.95, 1.0))
 		return
+	if sealfx.pay():
+		return
 	if G.run.char == "remilia" and _remilia_dodge():
 		return
 	if G.run.char == "renko" and _renko_dodge():
@@ -1311,6 +1319,7 @@ func _can_deathbomb() -> bool:
 func _apply_hit(after_window := false) -> void:
 	db_t = 0.0
 	hits += 1
+	G.clean_t = 0.0
 	phase_clean = false
 	graze_combo = 0
 	if not after_window:   # 决死窗口结束时不再响第二次（被弹瞬间已经响过）
@@ -1478,6 +1487,7 @@ func use_bomb() -> void:
 	G.buzz(25 + 15 * k)
 	banner = G.kit_def().bombs[k]
 	banner_t = 1.0 + 0.3 * k
+	G.chain_n += 1   # 渐入佳境：从下一次开始更强
 
 func bot_step() -> void:
 	pass

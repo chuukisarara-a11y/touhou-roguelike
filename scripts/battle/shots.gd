@@ -62,6 +62,8 @@ func spawn(kind: String, pos: Vector2, vel: Vector2, dmg: float, opts := {}) -> 
 		s.set(k, opts[k])
 	if G.nd_full and kind == "needle" and G.has("nd_epic"):
 		s.cut = 2
+	if kind == "knife" and G.has("kn_back"):
+		s.back = true
 	if not ctx.is_empty():
 		if ctx.has("pierce"):
 			s.pierce += 2
@@ -262,6 +264,8 @@ func _on_hit(s: Shot, e, battle) -> void:
 			battle.dmg_src = s.src
 			if e.dead:
 				return
+	if G.has("st_const") and Db.WEAPONS.get(s.src, {}).get("fam", "") == "star":
+		battle.sealfx.on_star(e.pos)
 	if s.rift:
 		battle.fams.on_rift_hit()
 	if s.pen and (e.armor or (e.mech == "shield" and e.shield_n > 0)):

@@ -91,7 +91,7 @@ func rate(id: String) -> float:
 
 ## 河童的齿轮箱、苍天：影响所有攻符的射速（其他攻符在 Weapons.fire_at 里算）
 func gear() -> float:
-	return (1.0 / 0.88 if G.has("gear") else 1.0) * (1.0 / 0.85 if G.has("l_ring") else 1.0) / (1.12 if G.wx("souten") else 1.0)
+	return (2.0 if G.beat_on else 1.0) * (1.0 / 0.88 if G.has("gear") else 1.0) * (1.0 / 0.85 if G.has("l_ring") else 1.0) / (1.12 if G.wx("souten") else 1.0)
 
 func setup(battle) -> void:
 	b = battle
@@ -647,6 +647,8 @@ func _tick_hole(dt: float) -> void:
 		b.bullets.clear_near(c, rad, b.fx)   # 还没吸进去的弹已经被拖得几乎停住，不清掉会一直留在场上
 		b.fx.burst(c, Color(0.8, 0.5, 1.0), 30, 50.0)
 		Au.sfx("bomb", -6.0)
+		if G.has("rf_train"):
+			b.sealfx.train(c.x)
 		hole = {}
 
 # ---------------------------------------------------------------- 飞刀
@@ -727,6 +729,7 @@ func add_frost(e, n: int) -> void:
 		e.frozen_t = 1.6
 		e.stun_t = maxf(e.stun_t, 1.6 * (0.3 if e.is_boss else 1.0))
 		b.fx.burst(e.pos, Color(0.7, 0.95, 1.0), 10, 18.0)
+		b.sealfx.on_freeze()
 		Au.sfx("graze", -6.0, 0.0, 0.7)
 		if G.has("ic_epic"):   # 绝对零度：附近的敌弹变成追踪冰晶
 			var n2 := 0

@@ -25,6 +25,8 @@ static func fire_at(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> flo
 		cd *= 0.85
 	if G.wx("souten"):
 		cd *= 1.12
+	if G.beat_on:
+		cd *= 0.5
 	return cd
 
 static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float:
