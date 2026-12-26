@@ -1,0 +1,199 @@
+class_name AllyLayer
+extends Node2D
+## 同行者（见 core/allies.gd）：跟在自机旁边，自己开火，隔一会儿使一次本事。不会被弹，也不挡视线。
+var battle
+var id := ""
+var d := {}
+var pos := Vector2.ZERO
+var side := 1.0
+var t := 0.0
+var cd := 0.6
+var sk := 2.5        # 本事的倒数
+var k := 1.0         # 伤害倍率：跟着章节的敌人体力走
+var guard := 4       # 美铃还能挡几发
+var dash := 0.0      # 妖梦冲出去的剩余时间
+var dash_to := Vector2.ZERO
+var say := ""
+var say_t := 0.0
+var beam := 0.0      # 魔理沙的光柱：前 0.45 秒是预告线
+var beam_x := 0.0
+var pulse := 0.0     # 使出本事时的圆环
+
+func setup(b, who: String) -> void:
+	battle = b
+	id = who
+	d = Allies.LIST[who]
+	k = pow(1.55, G.run.chapter - 1) * (1.0 + G.run.floor * 0.05)
+	pos = b.player.position + Vector2(24, 60)
+	say = d.start[randi() % d.start.size()]
+	say_t = 2.2
+	if id == "sanae" and G.run.shield <= 0:
+		G.run.shield = 1
+
+func shot(kind: String, v: Vector2, dmg: float, opts := {}) -> void:
+	battle.shots.spawn(kind, pos + Vector2(0, -6), v, dmg * k, opts).src = "ally"
+
+func near():
+	var best = null
+	for e in battle.enemies.list:
+		if not e.dead and e.pos.y > -4.0 and (best == null or e.pos.distance_squared_to(pos) < best.pos.distance_squared_to(pos)):
+			best = e
+	return best
+
+func tick(dt: float) -> void:
+	t += dt
+	say_t -= dt
+	pulse -= dt
+	queue_redraw()
+	var pp: Vector2 = battle.player.position
+	if dash > 0.0:
+		dash -= dt
+		pos = pos.lerp(dash_to, minf(1.0, dt * 22.0))
+		for bl in battle.bullets.list:
+			if not bl.dead and bl.pos.distance_squared_to(pos) < 484.0:
+				bl.dead = true
+				battle.fx.spark(bl.pos, d.col)
+	else:
+		if pp.x > G.FIELD_W - 34.0:
+			side = -1.0
+		elif pp.x < 34.0:
+			side = 1.0
+		var to := pp + (Vector2(0, -26) if id == "meiling" else Vector2(side * 25.0, 9.0))
+		pos = pos.lerp(to, minf(1.0, dt * 6.0))
+	if beam > 0.0:
+		beam -= dt
+		if beam <= 0.45:
+			battle.dmg_src = "ally"
+			for en in battle.enemies.list:
+				if not en.dead and en.pos.y < pos.y and absf(en.pos.x - beam_x) < 11.0 + en.radius:
+					en.hurt(85.0 * k * dt, battle)
+	if battle.state != "play":
+		return
+	var e = near()
+	if id == "meiling" and guard > 0:
+		for bl in battle.bullets.list:
+			if guard > 0 and not bl.dead and bl.pos.distance_squared_to(pos) < 169.0:
+				bl.dead = true
+				guard -= 1
+				battle.fx.spark(bl.pos, d.col)
+	sk -= dt
+	if sk <= 0.0 and (e != null or id == "patchouli"):
+		_skill(e)
+	cd -= dt
+	if cd > 0.0 or e == null:
+		return
+	var up: Vector2 = (e.pos - pos).normalized() * 300.0
+	match id:
+		"cirno":
+			cd = 0.55
+			shot("ice", up, 4.5, {"rot": true, "slow": 0.6})
+		"reisen":
+			cd = 0.8
+			shot("needle", up * 1.3, 6.5, {"rot": true, "pierce": 2})
+		"youmu":
+			cd = 0.7
+			shot("moon", up, 4.5, {"pierce": 1})
+		"aya":
+			cd = 0.6
+			for s in [-0.12, 0.12]:
+				shot("star", up.rotated(s), 2.6)
+		"suika":
+			cd = 0.9
+			shot("fire", up * 0.8, 6.5, {"rot": true})
+		"sanae":
+			cd = 0.6
+			shot("star", up, 6.0, {"homing": 3.0})
+		"tewi":
+			cd = 0.6
+			shot("moon", up, 5.5)
+		"meiling":
+			cd = 0.5
+			shot("star", up, 4.6)
+		"marisa":
+			cd = 0.6
+			shot("star", up, 5.0)
+		"mokou":
+			cd = 0.9
+			shot("fire", up * 0.8, 6.0, {"rot": true, "homing": 4.0, "burn": 5.0 * k})
+		"patchouli":
+			cd = 0.8
+			shot(["fire", "ice", "star", "moon"][randi() % 4], up * 0.8, 6.5, {"homing": 5.0})
+
+func _skill(e) -> void:
+	pulse = 0.35
+	match id:
+		"cirno":
+			sk = 7.0
+			var n := 0
+			for bl in battle.bullets.list:
+				if not bl.dead and bl.pos.distance_squared_to(battle.player.position) < 2704.0:
+					bl.dead = true
+					battle.fx.spark(bl.pos, d.col)
+					n += 1
+					if n <= 10:
+						battle.shots.spawn("ice", bl.pos, (e.pos - bl.pos).normalized() * 260.0, 5.0 * k, {"rot": true, "homing": 4.0}).src = "ally"
+			if n == 0:   # 身边没有弹：过一会儿再看
+				sk = 0.5
+				pulse = 0.0
+				return
+			Au.sfx("phase", -12.0)
+		"reisen":
+			sk = 11.0
+			battle.freeze_bullets(1.6)
+		"youmu":
+			sk = 4.0
+			dash = 0.28
+			dash_to = e.pos + Vector2(-side * 12.0, 14.0)
+			battle.dmg_src = "ally"
+			e.hurt(24.0 * k, battle)
+			battle.fx.burst(e.pos, d.col, 8, 20.0)
+		"aya":
+			sk = 9.0
+			for it in battle.items.list:
+				if it[4] < 0.0:
+					it[4] = 0.0
+			battle.dmg_src = "ally"
+			for en in battle.enemies.list:
+				if not en.dead:
+					en.hurt(14.0 * k, battle)
+			battle.fx.burst(pos, d.col, 14, 90.0)
+		"suika":
+			sk = 6.0
+			shot("rock", (e.pos - pos).normalized() * 170.0, 26.0, {"pierce": 9, "radius": 12.0})
+		"meiling":
+			sk = 5.0
+			guard = 4
+		"marisa":
+			sk = 8.0
+			beam = 0.9
+			beam_x = pos.x
+		"patchouli":
+			sk = 10.0
+			battle.add_bomb(0.15)
+		_:
+			sk = 99999.0
+			pulse = 0.0
+
+func _draw() -> void:
+	var tx := G.tex(d.tex)
+	var sz := tx.get_size() * 0.8
+	var a := 0.78 if battle.state != "lost" else 0.0
+	if pulse > 0.0:
+		draw_arc(pos, 40.0 * (1.0 - pulse / 0.35) + 6.0, 0, TAU, 28, Color(d.col, pulse * 2.0), 1.5)
+	if beam > 0.45:
+		draw_rect(Rect2(beam_x - 1.0, 0, 2, pos.y), Color(d.col, 0.35))
+	elif beam > 0.0:
+		var bw := 22.0 * minf(1.0, beam * 6.0)
+		draw_rect(Rect2(beam_x - bw / 2.0, 0, bw, pos.y - 8.0), Color(d.col, 0.4))
+		draw_rect(Rect2(beam_x - bw / 4.0, 0, bw / 2.0, pos.y - 8.0), Color(1, 1, 1, 0.55))
+	if dash > 0.0:
+		draw_line(battle.player.position + Vector2(side * 25.0, 9.0), pos, Color(d.col, dash * 2.5), 3.0)
+	draw_texture_rect(tx, Rect2(pos + Vector2(0, sin(t * 3.0) * 1.2) - sz / 2.0, sz), false, Color(1, 1, 1, a))
+	if id == "meiling" and guard > 0 and a > 0.0:
+		draw_arc(pos, 13.0, 0, TAU, 24, Color(d.col, 0.18 * guard), 1.5)
+	if say_t > 0.0:
+		var w := G.font10.get_string_size(say, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+		var p := Vector2(clampf(pos.x - w / 2.0, 4.0, G.FIELD_W - 4.0 - w), pos.y + 24.0).round()
+		var al := minf(1.0, say_t * 2.0)
+		draw_rect(Rect2(p + Vector2(-3, -10), Vector2(w + 6, 13)), Color(0.05, 0.04, 0.12, 0.7 * al))
+		draw_string(G.font10, p, say, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(d.col, al))

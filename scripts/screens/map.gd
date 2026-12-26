@@ -1,17 +1,18 @@
 extends Node2D
 ## 地图界面：显示本章节点，点击可到达的节点前进。
 
-const GLYPH := {"battle": "战", "elite": "精", "event": "？", "shop": "店", "rest": "社", "chest": "箱", "trial": "试", "boss": "王"}
+const GLYPH := {"battle": "战", "elite": "精", "event": "？", "shop": "店", "rest": "社", "chest": "箱", "trial": "试", "ally": "遇", "boss": "王"}
 const COLOR := {
 	"battle": Color(0.55, 0.6, 0.9), "elite": Color(0.95, 0.45, 0.5), "event": Color(0.6, 0.85, 0.6),
-	"shop": Color(0.95, 0.8, 0.4), "rest": Color(0.95, 0.6, 0.75), "chest": Color(1.0, 0.7, 0.3), "trial": Color(0.45, 0.85, 1.0), "boss": Color(1.0, 0.3, 0.4),
+	"shop": Color(0.95, 0.8, 0.4), "rest": Color(0.95, 0.6, 0.75), "chest": Color(1.0, 0.7, 0.3), "trial": Color(0.45, 0.85, 1.0), "ally": Color(0.8, 0.65, 1.0), "boss": Color(1.0, 0.3, 0.4),
 }
-const NAME := {"battle": "战斗", "elite": "精英", "event": "事件", "shop": "商店", "rest": "神社", "chest": "宝箱", "trial": "弹幕试炼", "boss": "Boss"}
+const NAME := {"battle": "战斗", "elite": "精英", "event": "事件", "shop": "商店", "rest": "神社", "chest": "宝箱", "trial": "弹幕试炼", "ally": "偶遇", "boss": "Boss"}
 
 var h := 356.0
 const GAP_NEED := 120
 const GAP_POS := Vector2(22, 46)
 const QUEST_POS := Vector2(20, 36)
+const ALLY_POS := Vector2(G.FIELD_W - 18.0, 42)
 
 ## 第二章：擦弹够多时，地图上会出现隙间
 func gap_open() -> bool:
@@ -121,6 +122,18 @@ func _shard_info() -> void:
 func _arrive() -> void:
 	if G.bot:
 		return
+	if G.run.has("ally_bye"):   # 走满了：道别
+		var by: Dictionary = Allies.LIST[G.run.ally_bye]
+		G.run.erase("ally_bye")
+		G.save_run("map", {})
+		var bov := UI.Overlay.new("%s的同行到这里" % by.name, 74.0 + UI.text_h("「%s」" % by.bye, G.FIELD_W - 24.0))
+		add_child(bov)
+		bov.add_label("「%s」" % by.bye, by.col)
+		bov.add_button("再见", func(): bov.close(), 26.0)
+		bov.tree_exited.connect(func():
+			if is_inside_tree():
+				_arrive.call_deferred())
+		return
 	if not G.run.has("quest_offer"):   # 旧存档没有委托
 		Quest.roll()
 		G.save_run("map", {})
@@ -217,6 +230,15 @@ func _unhandled_input(ev: InputEvent) -> void:
 			Au.sfx("click")
 			Quest.open(self, _arrive)
 			return
+		if not Allies.cur().is_empty() and ev.position.distance_to(ALLY_POS + Vector2(0, 5)) < 18.0:
+			Au.sfx("click")
+			var ad: Dictionary = Allies.LIST[Allies.cur().id]
+			var av := UI.Overlay.new("同行：" + ad.name, 92.0 + UI.text_h("%s：%s" % [ad.skill, ad.desc], G.FIELD_W - 24.0))
+			add_child(av)
+			av.add_label("%s：%s" % [ad.skill, ad.desc])
+			av.add_label("还会陪你打 %d 场" % int(Allies.cur().n), Color(0.75, 0.72, 0.95))
+			av.add_button("知道了", func(): av.close())
+			return
 		for i in reachable():
 			if node_pos(G.run.map[i]).distance_to(ev.position) < 17.0:
 				Au.sfx("select")
@@ -243,6 +265,14 @@ func _draw() -> void:
 		var qs := "委托" if q.is_empty() else Quest.progress()
 		var qw := G.font10.get_string_size(qs, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
 		draw_string(G.font10, (QUEST_POS + Vector2(-qw / 2.0, 19)).round(), qs, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.6, 0.6, 0.7) if q.get("st", "") == "fail" else Quest.COL)
+	var al := Allies.cur()
+	if not al.is_empty():   # 同行的人，和还剩几场
+		var at := G.tex(Allies.LIST[al.id].tex)
+		var az := at.get_size() * 0.8
+		draw_texture_rect(at, Rect2(ALLY_POS + Vector2(0, sin(t * 3.0)) - az / 2.0, az), false)
+		var as2 := "%d 场" % int(al.n)
+		var aw := G.font10.get_string_size(as2, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+		draw_string(G.font10, (ALLY_POS + Vector2(-aw / 2.0, 23)).round(), as2, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Allies.LIST[al.id].col)
 	var m: Array = G.run.map
 	var reach := reachable()
 	for i in m.size():

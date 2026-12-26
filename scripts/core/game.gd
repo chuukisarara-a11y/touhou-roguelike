@@ -239,7 +239,7 @@ func tune(k: String) -> float:
 func new_run(ch := "reimu", asc_lv := 0, kit := 0) -> void:
 	var cd: Dictionary = Db.CHARS[ch]
 	var st: String = cd.kit.start if kit == 1 else cd.start
-	var hp: int = cd.hearts - (1 if asc_lv >= 3 else 0) + (2 if asc_lv < 0 else 0)
+	var hp: int = cd.hearts - (1 if asc_lv >= 6 else 0) + (2 if asc_lv < 0 else 0)
 	run = {
 		"char": ch, "kit": kit, "asc": asc_lv, "hearts": hp, "max_hearts": hp, "money": 0, "bomb": 0.0 if asc_lv >= 10 else 1.0,
 		"weapons": [{"id": st, "lv": 1, "cd": 0.0}], "relics": [],
@@ -453,16 +453,16 @@ func wx_dmg() -> float:
 	return 1.0
 
 func asc_speed() -> float:
-	return {"kaisei": 1.08, "hyou": 0.85, "fuuu": 1.1, "hisouten": 1.1}.get(weather, 1.0) * (0.92 if has("l_ice") else 1.0) * (0.85 if asc() < 0 else 1.0) * (1.08 if asc() >= 1 else 1.0) * (1.08 if asc() >= 9 else 1.0) * (1.15 if rule("d_fast") else 1.0)
+	return {"kaisei": 1.08, "hyou": 0.85, "fuuu": 1.1, "hisouten": 1.1}.get(weather, 1.0) * (0.92 if has("l_ice") else 1.0) * (0.85 if asc() < 0 else 1.0) * (1.05 if asc() >= 1 else 1.0) * (1.07 if asc() >= 9 else 1.0) * (1.15 if rule("d_fast") else 1.0)
 
 func asc_name(n: int) -> String:
 	return "轻松" if n < 0 else ("异变%d" % n if n > 0 else "")
 
 func asc_hp() -> float:
-	return 1.15 if asc() >= 2 else 1.0
+	return 1.1 if asc() >= 2 else 1.0
 
 func asc_rate() -> float:
-	return (1.15 if weather in ["kirisame", "hisouten"] else 1.0) * (0.89 if has("l_watch") else 1.0) * (0.87 if asc() < 0 else 1.0) * (1.15 if asc() >= 5 else 1.0) * (1.2 if rule("d_rate") else 1.0)
+	return (1.15 if weather in ["kirisame", "hisouten"] else 1.0) * (0.89 if has("l_watch") else 1.0) * (0.87 if asc() < 0 else 1.0) * (1.1 if asc() >= 5 else 1.0) * (1.2 if rule("d_rate") else 1.0)
 
 ## 达成成就（已达成过的不会重复提示）
 func ach(id: String) -> void:
@@ -583,7 +583,7 @@ func remove_skill(id: String) -> void:
 		if run.has("mh_lost"):
 			run.max_hearts += run.mh_lost
 		else:   # 旧存档没有记录，按角色重新算
-			run.max_hearts = maxi(1, cdef().hearts - (1 if asc() >= 3 else 0) + (2 if asc() < 0 else 0) + (1 if has("charm") else 0) + (2 if has("peach") else 0) - (2 if has("greed") else 0) + (2 if has("l_scale") else 0) + (1 if has("l_box") else 0) - (1 if has("l_wing") else 0))
+			run.max_hearts = maxi(1, cdef().hearts - (1 if asc() >= 6 else 0) + (2 if asc() < 0 else 0) + (1 if has("charm") else 0) + (2 if has("peach") else 0) - (2 if has("greed") else 0) + (2 if has("l_scale") else 0) + (1 if has("l_box") else 0) - (1 if has("l_wing") else 0))
 		run["mh_lost"] = 0
 		cap_hearts()
 

@@ -41,6 +41,7 @@ static func generate(chapter: int) -> Array:
 	_ensure(nodes, "chest", 1, 5)
 	if chapter <= 3:
 		_ensure(nodes, "trial", 1, 5)
+	_ensure(nodes, "ally", 1, 5)   # 偶遇：找人同行
 	for n in nodes:   # 道中天气：第 2 层起，约四成普通战斗有天气
 		if n.type == "battle" and n.f > 0 and rng.randf() < 0.4:
 			var ids := Db.WEATHER.keys()

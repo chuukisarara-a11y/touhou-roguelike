@@ -86,6 +86,7 @@ func _run() -> void:
 	for i in 60:
 		for c in [1, 2, 3, 4]:
 			var mp := MapGen.generate(c)
+			ok(mp.any(func(x): return x.type == "ally"), "第 %d 章有偶遇" % c)
 			ok(mp.any(func(x): return x.type == "chest"), "第 %d 章有宝箱" % c)
 			ok(c > 3 or mp.any(func(x): return x.type == "trial"), "第 %d 章有弹幕试炼" % c)
 			ok(mp.any(func(x): return x.type == "shop") and mp.any(func(x): return x.type == "elite"), "第 %d 章有商店和精英" % c)

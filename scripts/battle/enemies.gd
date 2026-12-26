@@ -170,7 +170,7 @@ func spawn_boss(bid: String, hp_mult: float, own := {}) -> Enemy:   # own：弹�
 	e.id = _next_id; _next_id += 1
 	e.kind = bid; e.def = d; e.is_boss = true
 	e.radius = d.r; e.coins = d.coins
-	e.phases = pick_phases(d.phases); e.hp_mult = hp_mult * G.DIFF_BOSS_HP * G.asc_hp() * (1.15 if G.asc() >= 7 else 1.0) * (1.15 if G.rule("d_alt") else 1.0)
+	e.phases = pick_phases(d.phases); e.hp_mult = hp_mult * G.DIFF_BOSS_HP * G.asc_hp() * (1.12 if G.asc() >= 7 else 1.0) * (1.15 if G.rule("d_alt") else 1.0)
 	e.pos = Vector2(G.FIELD_W / 2, -20)
 	e.target = Vector2(G.FIELD_W / 2, 62)
 	e.load_phase()

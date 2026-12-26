@@ -18,6 +18,7 @@ var fx: FxLayer
 var player: Player
 var fams: FamSys
 var hud: Hud
+var ally: AllyLayer = null   # 同行者
 
 var state := "play"   # play / won / lost
 var waves := []
@@ -161,6 +162,7 @@ func _ready() -> void:
 	player = Player.new(); add_child(player)
 	fams = FamSys.new(); add_child(fams); fams.setup(self)
 	player.position = Vector2(G.FIELD_W / 2, field_h - 70)
+	_ally_in()
 	merry = player.position + Vector2(18, 0)
 	bullets = BulletLayer.new(); add_child(bullets)
 	if G.rule("c_dark") and trial == null:
@@ -207,6 +209,21 @@ func _ready() -> void:
 				G.ach("reso2")
 	G.tip("move")
 	_next_wave()
+
+## 有人同行就带上；对手正好是她自己的话，这一场她在旁边看着（不算场数）
+func _ally_in() -> void:
+	var a := Allies.cur()
+	if a.is_empty() or trial != null or not G.practice.is_empty():
+		return
+	a.erase("rest")
+	if boss_override != "" and Db.BOSSES.has(boss_override) and Db.BOSSES[boss_override].tex == Allies.LIST[a.id].tex.trim_suffix("_0"):
+		a["rest"] = true
+		G.main.toast("%s：「……这场我不插手。」" % Allies.LIST[a.id].name)
+		return
+	ally = AllyLayer.new()
+	add_child(ally)
+	move_child(ally, player.get_index())
+	ally.setup(self, a.id)
 
 func _next_wave() -> void:
 	wave_i += 1
@@ -291,6 +308,8 @@ func _process(real_dt: float) -> void:
 		shots.list.clear()
 	else:
 		fams.tick(dt)
+	if ally != null:
+		ally.tick(dt)
 	if spark_t > 0.0:
 		_tick_spark(dt)
 	bomb_b.tick(dt)
@@ -1054,6 +1073,8 @@ func on_enemy_killed(e) -> void:
 	drop_coins_scaled(e.pos, e.coins)
 	if not e.is_boss:
 		MobDex.note(e.kind)
+		if ally != null and ally.id == "tewi" and randf() < 0.5:
+			items.drop_coins(e.pos, 1)
 	if e.is_boss:
 		items.drop_power(e.pos, 3)
 	elif randf() < (0.16 if G.has("snake") else 0.08):
