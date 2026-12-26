@@ -33,6 +33,9 @@ func _card(way: String, d: Dictionary, y: float, h: float) -> void:
 	add_child(bar)
 	var f: Array = [{}, Temple.FORK, Under.FORK, Moon.FORK][_next()][way]
 	UI.label(self, f[0] if f[0] != "" else d.name.get_slice(" ", 1), y + 6, 12, col, 14, G.FIELD_W - 28.0)
+	var done: int = G.meta.get("ways", {}).get("%d%s" % [_next(), way], 0)
+	var dl := UI.label(self, "打穿 %d 次" % done if done > 0 else "还没走过" if way != "" else "", y + 7, 10, Color(0.75, 0.75, 0.88), 14, G.FIELD_W - 30.0)
+	dl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var t := UI.label(self, f[1], y + 23, 10, Color(0.88, 0.88, 1.0), 16, G.FIELD_W - 32.0)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	var ids: Array = d.elites + [d.boss, d.boss2]   # 可能遇到的人：见过的露脸，没见过的是剪影

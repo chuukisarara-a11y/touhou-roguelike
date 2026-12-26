@@ -466,6 +466,11 @@ func node_done() -> void:
 		G.ach("pair1")
 	if node.type == "boss":
 		var ch: int = G.run.chapter
+		if not G.run.has("daily"):   # 岔路口上写着每条路打穿过几次
+			var ws: Dictionary = G.meta.get_or_add("ways", {})
+			var wk := "%d%s" % [ch, G.run.get("way", "")]
+			ws[wk] = int(ws.get(wk, 0)) + 1
+			G.save_meta()
 		if G.run.get("way", "") == "under" and ch == 2:
 			G.run["been_under"] = true
 		elif G.run.get("way", "") == "moon" and ch == 3 and G.run.get("been_under", false):

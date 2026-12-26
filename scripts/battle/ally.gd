@@ -139,6 +139,12 @@ func tick(dt: float) -> void:
 		"yuugi":
 			cd = 1.0
 			shot("rock", up * 0.8, 8.5, {"rot": true})
+		"nazrin":
+			cd = 0.6
+			shot("needle", up, 4.6, {"rot": true})
+		"ichirin":
+			cd = 0.8
+			shot("star", up * 0.9, 6.4, {"pierce": 1})
 		"patchouli":
 			cd = 0.8
 			shot(["fire", "ice", "star", "moon"][randi() % 4], up * 0.8, 6.5, {"homing": 5.0})
@@ -225,6 +231,29 @@ func _skill(e) -> void:
 						bl.dead = true
 						battle.fx.spark(bl.pos, d.col)
 				Au.sfx("bomb", -12.0)
+		"nazrin":
+			sk = 9.0
+			var q := Vector2(clampf(battle.player.position.x + randf_range(-46.0, 46.0), 14.0, G.FIELD_W - 14.0), battle.player.position.y - randf_range(50.0, 90.0))
+			battle.items.drop_coins(q, 2)
+			battle.items.drop_power(q, 2)
+			battle.fx.burst(q, d.col, 12, 24.0)
+			battle.fx.text(q + Vector2(0, -12), "有了！", d.col)
+		"ichirin":
+			sk = 7.0
+			battle.dmg_src = "ally"
+			var dir: Vector2 = (e.pos - pos).normalized()
+			var far: float = pos.distance_to(e.pos)
+			for bl in battle.bullets.list:   # 拳头飞过去的一路
+				var off: Vector2 = bl.pos - pos
+				var along := off.dot(dir)
+				if not bl.dead and along > -8.0 and along < far and absf(off.cross(dir)) < 15.0:
+					bl.dead = true
+					battle.fx.spark(bl.pos, d.col)
+			for i in 5:
+				battle.fx.burst(pos + dir * far * (i + 1) / 5.0, d.col, 5, 14.0 + i * 3.0)
+			e.hurt(34.0 * k, battle)
+			battle.shake = maxf(battle.shake, 0.08)
+			Au.sfx("bomb", -14.0)
 		"komachi":
 			sk = 6.0
 			var pn := 0

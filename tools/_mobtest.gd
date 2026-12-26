@@ -31,8 +31,8 @@ func _ready() -> void:
 			var i := 0
 			var rt: Dictionary = Db.CHAPTERS[int(p[1])].merged(Db.CHARS[p[0]].route.get(int(p[1]), {}), true)   # 有第三、第二组就看靠后的那组
 			var pick: Array = rt.get("mobs3", rt.get("mobs2", rt.mobs))
-			if p.size() > 2:   # --set=reimu:3:moon1：月都那条路的第几组
-				rt = G.routes(3, p[0])[1][1]
+			if p.size() > 2:   # --set=reimu:3:way1：那一章另一条路的第几组
+				rt = G.routes(int(p[1]), p[0])[1][1]
 				tag += p[2]
 				pick = rt[["mobs", "mobs2", "mobs3"][int(p[2].right(1)) - 1]]
 			for m in pick:
