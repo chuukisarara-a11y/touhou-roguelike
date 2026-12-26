@@ -59,6 +59,9 @@ var mid_say := 0.0   # 乱入时的台词还显示多久
 var weather: WeatherLayer
 var aurora := false     # 天气是极光（每 9 秒换一种）
 var bomb_b: BombB        # 第二套装备的符卡
+var encore := -1         # 「再来一张」：打赢章末 Boss 之后加演的是她的第几张符卡（-1 不是加演）
+var encore_ok := false
+var encore_back := {}    # 演完带着什么回到奖励画面
 var borrow: Borrow       # 从 Boss 那里借来的符卡
 var spark_t := 0.0      # 极限火花剩余秒数
 var spark_w := 0.0
@@ -118,6 +121,8 @@ var _prac_clean := false  # 练习的这张符卡是不是无伤、没放符卡�
 func setup(arg: Dictionary) -> void:
 	kind = arg.get("kind", "battle")
 	boss_override = arg.get("boss", "")
+	encore = int(arg.get("encore", -1))
+	encore_back = arg.get("back", {})
 	if arg.has("photo"):
 		var ps := PhotoShoot.new()
 		ps.setup_photo(self, arg.photo[0], arg.photo[1])
@@ -417,6 +422,12 @@ func _process(real_dt: float) -> void:
 				G.main.goto("trial", {"id": trial.id, "hard": trial.hard, "rank": trial.rank(), "text": trial.hud_text() + ("　被弹 %d" % hits if trial.def.goal != "dodge" else "")})
 				return
 			_merge_stats()
+			if encore >= 0:
+				encore_back["encore"] = "win" if encore_ok else "fail"
+				if encore_ok:
+					G.ach("encore1")
+				G.main.goto("reward", encore_back)
+				return
 			if not G.bot:
 				_play_log()
 				G.meta.kills += kills
@@ -584,6 +595,13 @@ func _tick_waves(dt: float) -> void:
 				boss.phases = [Db.BOSSES[s.boss].phases[G.practice.phase]]
 				boss.load_phase()
 				boss.pause = 1.8
+			if encore >= 0:
+				boss.phases = [Db.BOSSES[s.boss].phases[encore]]
+				boss.load_phase()
+				boss.ease_k *= ENCORE_EASE
+				boss.pause = 1.8
+				banner = "再来一张！"
+				banner_t = 1.8
 			if boss.phase_name() != "":
 				spell_bg.declare()
 			var pid: String = boss.def.tex.trim_prefix("c_")
@@ -612,6 +630,19 @@ func _win() -> void:
 	Au.sfx("win")
 	banner = "胜利"
 	banner_t = 1.6
+
+## 「再来一张」结束：没被打中地打完她的体力，或者撑到时间到，都算成功
+const ENCORE_EASE := 1.12
+func _encore_end(good: bool) -> void:
+	encore_ok = good
+	if boss != null and not boss.dead:
+		boss.dead = true
+		fx.burst(boss.pos, Color(0.9, 0.85, 1.0), 24, 44.0)
+	defeat_line = ""
+	_win()
+	banner = "加演成功！" if good else "加演到此为止"
+	if not good:
+		Au.sfx("deny")
 
 ## 极限火花：自机正前方的光炮，持续伤害并抹掉光束里的敌弹
 func _tick_spark(dt: float) -> void:
@@ -1020,6 +1051,9 @@ func on_spell_timeout(e) -> void:
 		_win()
 		banner = "时间到"
 		return
+	if encore >= 0:   # 加演：撑到时间结束也算
+		_encore_end(true)
+		return
 	phase_clean = false
 	if mid != "":   # 乱入的人：时间到就自己走，不算打倒
 		_spell_result(e.phases[e.phase_i])
@@ -1202,7 +1236,11 @@ func on_enemy_killed(e) -> void:
 		add_bomb(0.05)
 	if e.burn_t > 0.0 and G.has_fam("fire") and (not e.fire_chain or G.has("fr_phoenix")):
 		fams.fire_burst(e.pos)
-	if e.is_boss:
+	if e.is_boss and encore >= 0:
+		encore_ok = true
+		_clear_to_points()
+		shake = 0.4
+	elif e.is_boss:
 		_rec_phase(e.phases[e.phase_i].name)
 		_spell_result(e.phases[e.phase_i])
 		var aid: String = "boss_" + e.def.get("ach", e.kind.trim_suffix("_b"))
@@ -1280,7 +1318,7 @@ const DUEL_T := 1.8
 const DUEL_POWER := 1.4
 const DUEL_EASE := 0.78
 func duel_open() -> bool:
-	return boss != null and not boss.dead and state == "play" and trial == null and boss.pause <= 0.0 and boss.spell_t < DUEL_T and boss.phase_name() != "" and not boss.tm.has("duel")
+	return boss != null and not boss.dead and state == "play" and trial == null and encore < 0 and boss.pause <= 0.0 and boss.spell_t < DUEL_T and boss.phase_name() != "" and not boss.tm.has("duel")
 
 ## 符卡收取：本阶段没被弹、没放符卡 → 额外奖励
 func _spell_result(ph: Dictionary) -> void:
@@ -1321,6 +1359,11 @@ func _spell_result(ph: Dictionary) -> void:
 
 func player_hit() -> void:
 	if player.invuln > 0.0 or state != "play" or G.dev_god:
+		return
+	if encore >= 0:   # 加演：碰到一下就结束，不扣心
+		Au.sfx("phit")
+		G.buzz(40)
+		_encore_end(false)
 		return
 	if trial != null:   # 试炼：只记次数
 		hits += 1
@@ -1450,6 +1493,9 @@ func use_bomb() -> void:
 		trial.shutter()
 		return
 	if trial != null:
+		return
+	if encore >= 0:   # 加演不能放符卡
+		Au.sfx("deny", -8.0)
 		return
 	var k := int(floorf(G.run.bomb))
 	var pact: bool = k < 1 and G.has("r_pact") and G.run.hearts > 1 and pact_cd <= 0.0

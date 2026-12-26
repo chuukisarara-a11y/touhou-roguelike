@@ -14,8 +14,12 @@ func _ready() -> void:
 	UI.backdrop(self)
 	UI.status(self)
 	var y := 26.0
-	UI.label(self, info.title if info.has("title") else "整理装备" if info.get("rush", false) else "战斗胜利" if not info.get("skipped", false) else "卯酉东海道：直接通过", y, 12, Color(1, 0.9, 0.6))
+	UI.label(self, info.title if info.has("title") else "加演成功！" if info.get("encore", "") == "win" else "加演到此为止" if info.has("encore") else "整理装备" if info.get("rush", false) else "战斗胜利" if not info.get("skipped", false) else "卯酉东海道：直接通过", y, 12, Color(1, 0.9, 0.6))
 	y += 18
+	if info.has("encore"):   # 加演回来：钱和回心刚才已经给过了
+		UI.label(self, "她笑着把东西都推了过来。" if info.encore == "win" else "她笑着把那件东西收回了袖子里。", y, 12, Color(1, 0.75, 0.85) if info.encore == "win" else Color(0.75, 0.72, 0.9), 8)
+		_show_relics(y + 34.0)
+		return
 	var bonus := 0
 	if info.no_hit and info.earned > 0:
 		bonus = int(info.earned * 0.5)
@@ -77,49 +81,95 @@ func _list(y: float, bottom: float) -> UI.Scroll:
 	_nodes.append(sc)
 	return sc
 
+## 章末 Boss 的奖励：三件宝具，或者她的符卡，选一样；「再来一张」演成了可以选两样，没演成就少了她的战利品
 func _show_relics(y: float) -> void:
-	_nodes.append(UI.label(self, "选择一件宝具" + ("，或者借走她的符卡" if Borrow.OF.has(info.get("boss_id", "")) and Borrow.OF[info.boss_id] != G.borrowed() else ""), y, 12, Color(0.85, 0.8, 1.0)))
-	var sc := _list(y + 18.0, 6.0)
+	var enc: String = info.get("encore", "")
+	var opts := []
 	var picked := []
-	var cy := 0.0
 	for i in 3:
 		var rid := G.roll_relic(1, 2, picked)
 		if i == 0 and info.get("loot", "") != "" and not G.has(info.loot):   # 第一件是这位 Boss 的战利品
+			if enc == "fail":
+				continue
 			rid = info.loot
 		if rid == "":
 			rid = G.roll_relic(0, 2, picked)
 		if rid == "":
 			continue
 		picked.append(rid)
+		opts.append(["relic", rid])
+	var bk: String = Borrow.OF.get(info.get("boss_id", ""), "")
+	if bk != "" and bk != G.borrowed():
+		opts.append(["borrow", bk])
+	_offer(y, opts, 2 if enc == "win" else 1)
+
+func _offer(y: float, opts: Array, left: int) -> void:
+	if opts.is_empty():
+		G.main.node_done()
+		return
+	var tail := "，或者借走她的符卡" if opts.any(func(o): return o[0] == "borrow") else ""
+	_nodes.append(UI.label(self, ("两样都归你，先选一样" if left == 2 else "选择一件宝具" + tail), y, 12, Color(0.85, 0.8, 1.0)))
+	var again: bool = info.kind == "boss" and not info.has("encore") and not G.run.has("rush") and not info.get("skipped", false) and not _encores().is_empty()
+	var sc := _list(y + 18.0, 40.0 if again else 6.0)
+	var cy := 0.0
+	for o in opts:
+		var opt: Array = o
 		var cb := func():
-			G.add_relic(rid)
-			G.main.node_done()
-		var rh := UI.card_row(sc.content, cy, ["relic", rid], G.relic_text(rid))
+			if opt[0] == "relic":
+				G.add_relic(opt[1])
+			else:
+				_borrow(opt[1])
+			if left <= 1:
+				G.main.node_done()
+				return
+			var rest := opts.filter(func(x): return x != opt)
+			_clear()
+			_offer(y, rest, left - 1)
+		var rh := 0.0
+		if opt[0] == "relic":
+			rh = UI.card_row(sc.content, cy, ["relic", opt[1]], G.relic_text(opt[1]))
+		else:   # 不拿宝具，改成借走她的符卡
+			var dead: Array = G.run.skills.filter(func(x): return Db.SKILLS[x].has("kit"))
+			var warn := "" if dead.is_empty() else "\n「%s」会失去作用" % "」「".join(dead.map(func(x): return Db.SKILLS[x].name))
+			rh = UI.card_row(sc.content, cy, ["util", "符"], "借走 %s\n换掉你自己的符卡，这一局都用它。%s。%s" % [Borrow.LIST[opt[1]][0], Borrow.LIST[opt[1]][1], warn])
 		sc.add_tap(Rect2(6, cy, G.FIELD_W - 12.0, rh), cb)
 		_choices.append(cb)
 		cy += rh + 4.0
-	var bk: String = Borrow.OF.get(info.get("boss_id", ""), "")
-	if bk != "" and bk != G.borrowed():   # 不拿宝具，改成借走她的符卡
-		var tk := func():
-			G.run["borrow"] = bk
-			var bl: Array = G.meta.get("borrows", [])
-			if not bl.has(bk):
-				bl.append(bk)
-				G.meta["borrows"] = bl
-				G.save_meta()
-			if bl.size() >= 10:
-				G.ach("borrow10")
-			G.main.toast("借来了 " + Borrow.LIST[bk][0])
-			G.main.node_done()
-		var dead: Array = G.run.skills.filter(func(x): return Db.SKILLS[x].has("kit"))
-		var warn := "" if dead.is_empty() else "\n「%s」会失去作用" % "」「".join(dead.map(func(x): return Db.SKILLS[x].name))
-		var bh := UI.card_row(sc.content, cy, ["util", "符"], "借走 %s\n换掉你自己的符卡，这一局都用它。%s。%s" % [Borrow.LIST[bk][0], Borrow.LIST[bk][1], warn])
-		sc.add_tap(Rect2(6, cy, G.FIELD_W - 12.0, bh), tk)
-		_choices.append(tk)
-		cy += bh + 4.0
 	sc.content_h = cy
-	if picked.is_empty() and bk == "":
-		G.main.node_done()
+	if again:
+		var by := minf(y + 18.0 + cy + 4.0, G.field_h() - 34.0)
+		_nodes.append(UI.button(self, "「再来一张！」", by, _ask_encore, 28.0))
+
+func _borrow(bk: String) -> void:
+	G.run["borrow"] = bk
+	var bl: Array = G.meta.get("borrows", [])
+	if not bl.has(bk):
+		bl.append(bk)
+		G.meta["borrows"] = bl
+		G.save_meta()
+	if bl.size() >= 10:
+		G.ach("borrow10")
+	G.main.toast("借来了 " + Borrow.LIST[bk][0])
+
+## 她还能加演哪几张：有名字的都行
+func _encores() -> Array:
+	var ph: Array = Db.BOSSES.get(info.get("boss_id", ""), {}).get("phases", [])
+	return range(ph.size()).filter(func(i): return ph[i].name != "")
+
+func _ask_encore() -> void:
+	var say := "请%s再放一张符卡。\n\n碰到一下就结束，不扣心，也不能放符卡。打完，或者撑到时间到，都算成功。\n\n成功：奖励选两样。\n失败：%s" % [Db.BOSSES[info.boss_id].name, "她的战利品收回去，剩下的选一样。" if info.get("loot", "") != "" and not G.has(info.loot) else "还是选一样。"]
+	var ov := UI.Overlay.new("再来一张！", 104.0 + UI.text_h(say, G.FIELD_W - 24.0))
+	add_child(ov)
+	ov.add_label(say)
+	ov.add_button("请赐教", _go_encore, 28.0)
+	ov.add_button("还是算了", func(): ov.close(), 24.0)
+
+func _go_encore() -> void:
+	var all := _encores()
+	var back := info.duplicate(true)
+	back["encore"] = "fail"
+	G.main.goto("battle", {"kind": "boss", "boss": info.boss_id, "encore": all[randi() % all.size()], "back": back})
+	G.save_run("reward", back)   # 中途退出算没演成
 
 ## 重抽的价格：15 → 30 → 45……（四叶草：第一次免费）
 func reroll_price() -> int:

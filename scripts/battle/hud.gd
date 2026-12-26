@@ -111,7 +111,7 @@ func _draw() -> void:
 	var mx := G.bomb_max()
 	var full := int(floorf(run.bomb))
 	var frac: float = run.bomb - full if full < mx else 1.0
-	var ready := full >= 1
+	var ready: bool = full >= 1 and battle.encore < 0   # 加演里不能放符卡
 	var ctr := bomb_rect.get_center()
 	_btn_a = move_toward(_btn_a, 0.35 if battle.player.position.distance_to(ctr) < 30.0 else 1.0, get_process_delta_time() * 4.0)
 	var ka := _btn_a
