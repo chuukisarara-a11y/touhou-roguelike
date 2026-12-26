@@ -504,7 +504,7 @@ const BOSSES := {
 		{"name": "「猎奇剧团里的怪人」", "hp": 750.0, "pat": "lwali", "lw": 9}]},
 	"patchouli_b": {"name": "帕秋莉", "tex": "c_patchouli", "r": 9.0, "coins": 100, "phases": [
 		{"name": "火符「火神之光」", "hp": 1850.0, "pat": "patb1", "ease": 0.85},
-		{"name": "火水符「燃素之雨」", "hp": 1750.0, "pat": "pat1", "ease": 0.88},
+		{"name": "火水符「燃素之雨」", "hp": 1750.0, "pat": "pat1", "ease": 0.76},
 		{"name": "日符「皇家烈焰」", "hp": 1600.0, "pat": "patb3", "ease": 1.2},
 		{"name": "火水木金土符「贤者之石」", "hp": 1750.0, "pat": "patb4", "alt": 1},
 		{"name": "水木符「水精灵」", "hp": 1600.0, "pat": "patb5", "alt": 2},
@@ -656,24 +656,24 @@ const BOSSES := {
 		{"name": "秘术「灰色奇术」", "hp": 1400.0, "pat": "san1", "ease": 1.07},
 		{"name": "奇迹「白昼的客星」", "hp": 1500.0, "pat": "san2"},
 		{"name": "准备「召请建御名方神」", "hp": 1600.0, "pat": "san3"},
-		{"name": "开海「摩西之奇迹」", "hp": 1500.0, "pat": "san4", "alt": 1},
+		{"name": "开海「摩西之奇迹」", "hp": 1500.0, "pat": "san4", "alt": 1, "ease": 0.92},
 		{"name": "奇迹「神秘果」", "hp": 1600.0, "pat": "san5", "alt": 2},
 		{"name": "大奇迹「八坂之神风」", "hp": 1200.0, "pat": "lwsan", "ease": 0.89, "lw": 6}]},
 	"ran": {"name": "八云蓝", "tex": "c_ran", "r": 9.0, "coins": 60, "phases": [
-		{"name": "", "hp": 700.0, "pat": "ran0", "ease": 0.92},
-		{"name": "式神「十二神将之宴」", "hp": 1200.0, "pat": "ran1", "ease": 0.92},
+		{"name": "", "hp": 700.0, "pat": "ran0", "ease": 0.75},
+		{"name": "式神「十二神将之宴」", "hp": 1200.0, "pat": "ran1", "ease": 0.86},
 		{"name": "幻神「饭纲权现降临」", "hp": 1200.0, "pat": "ran2", "ease": 1.24, "alt": 1},
 		{"name": "式神「仙狐思念」", "hp": 1200.0, "pat": "ran3", "alt": 1}]},
 	"suika": {"name": "伊吹萃香", "tex": "c_suika", "r": 9.0, "coins": 60, "phases": [
 		{"name": "", "hp": 700.0, "pat": "sui0", "ease": 1.06},
 		{"name": "「百万鬼夜行」", "hp": 1200.0, "pat": "sui1", "ease": 1.06},
-		{"name": "萃鬼「天手力男投」", "hp": 1200.0, "pat": "sui2", "ease": 0.73, "alt": 1},
+		{"name": "萃鬼「天手力男投」", "hp": 1200.0, "pat": "sui2", "ease": 0.54, "alt": 1},
 		{"name": "鬼火「超高密度磷祸术」", "hp": 1200.0, "pat": "sui3", "ease": 1.3, "alt": 1}]},
 	"yukari": {"name": "八云紫", "tex": "c_yukari", "r": 9.0, "coins": 150, "phases": [
-		{"name": "境符「四重结界」", "hp": 1500.0, "pat": "yuk1", "ease": 1.25},
-		{"name": "结界「光与暗的网目」", "hp": 1600.0, "pat": "yuk2", "ease": 1.2},
+		{"name": "境符「四重结界」", "hp": 1500.0, "pat": "yuk1", "ease": 1.15},
+		{"name": "结界「光与暗的网目」", "hp": 1600.0, "pat": "yuk2", "ease": 1.03},
 		{"name": "「弹幕结界」", "hp": 1800.0, "pat": "yuk3"},
-		{"name": "幻巢「飞光虫之巢」", "hp": 1600.0, "pat": "yuk4", "ease": 0.9, "alt": 1},
+		{"name": "幻巢「飞光虫之巢」", "hp": 1600.0, "pat": "yuk4", "ease": 0.72, "alt": 1},
 		{"name": "罔两「八云紫的神隐」", "hp": 1800.0, "pat": "yuk5", "alt": 2},
 		{"name": "「深弹幕结界 -梦幻泡影-」", "hp": 1500.0, "pat": "lwyuk", "lw": 3}]},
 	"okina": {"name": "摩多罗隐岐奈", "tex": "c_okina", "r": 9.0, "coins": 150, "phases": [
@@ -706,7 +706,7 @@ const BOSSES := {
 	"kagerou": {"name": "今泉影狼", "tex": "c_kagerou", "r": 9.0, "coins": 55, "phases": [
 		{"name": "", "hp": 480.0, "pat": "kag0"},
 		{"name": "牙符「月下的犬齿」", "hp": 820.0, "pat": "kag1", "ease": 1.12},
-		{"name": "变身「三角齿」", "hp": 820.0, "pat": "kag2", "ease": 0.83, "alt": 1},
+		{"name": "变身「三角齿」", "hp": 820.0, "pat": "kag2", "ease": 0.62, "alt": 1},
 		{"name": "咆哮「满月的远吠」", "hp": 820.0, "pat": "kag3", "alt": 1}]},
 	"seiran": {"name": "清兰", "tex": "c_seiran", "r": 9.0, "coins": 55, "phases": [
 		{"name": "", "hp": 480.0, "pat": "sei0", "ease": 1.35},
@@ -714,7 +714,7 @@ const BOSSES := {
 		{"name": "铳符「Lunatic Gun」", "hp": 820.0, "pat": "sei2", "ease": 1.12, "alt": 1},
 		{"name": "凶弹「高速撞击」", "hp": 820.0, "pat": "sei3", "alt": 1}]},
 	"iku": {"name": "永江衣玖", "tex": "c_iku", "r": 9.0, "coins": 60, "phases": [
-		{"name": "", "hp": 700.0, "pat": "iku0", "ease": 0.92},
+		{"name": "", "hp": 700.0, "pat": "iku0", "ease": 0.86},
 		{"name": "龙鱼「龙宫使者的游泳弹」", "hp": 1200.0, "pat": "iku1"},
 		{"name": "棘符「雷云棘鱼」", "hp": 1200.0, "pat": "iku2", "ease": 1.25, "alt": 1},
 		{"name": "电符「雷鼓弹」", "hp": 1200.0, "pat": "iku3", "alt": 1}]},
@@ -747,7 +747,7 @@ const BOSSES := {
 		{"name": "虹符「彩虹的风铃」", "hp": 820.0, "pat": "mei3", "alt": 1}]},
 	"patchouli": {"name": "帕秋莉", "tex": "c_patchouli", "r": 9.0, "coins": 50, "phases": [
 		{"name": "", "hp": 480.0, "pat": "pat0", "ease": 1.29},
-		{"name": "火水符「燃素之雨」", "hp": 820.0, "pat": "pat1", "ease": 0.68},
+		{"name": "火水符「燃素之雨」", "hp": 820.0, "pat": "pat1", "ease": 0.58},
 		{"name": "木符「风灵的角笛」", "hp": 820.0, "pat": "pat2", "alt": 1},
 		{"name": "水符「水精公主」", "hp": 820.0, "pat": "pat3", "alt": 1}]},
 	"sakuya": {"name": "十六夜咲夜", "tex": "c_sakuya", "r": 9.0, "coins": 100, "phases": [
@@ -758,12 +758,12 @@ const BOSSES := {
 		{"name": "时符「完美空间」", "hp": 1500.0, "pat": "saku6", "alt": 1},
 		{"name": "「收缩的世界」", "hp": 1200.0, "pat": "lwsak", "lw": 6}]},
 	"tewi": {"name": "因幡帝", "tex": "c_tewi", "r": 9.0, "coins": 55, "phases": [
-		{"name": "", "hp": 480.0, "pat": "tewi0"},
+		{"name": "", "hp": 480.0, "pat": "tewi0", "ease": 0.78},
 		{"name": "兔符「因幡的素兔」", "hp": 820.0, "pat": "tewi1"},
-		{"name": "兔符「开运大纹」", "hp": 820.0, "pat": "tewi2", "ease": 0.99, "alt": 1},
+		{"name": "兔符「开运大纹」", "hp": 820.0, "pat": "tewi2", "ease": 0.92, "alt": 1},
 		{"name": "借符「大穴牟迟大人的药」", "hp": 820.0, "pat": "tewi3", "ease": 1.3, "alt": 1}]},
 	"reisen": {"name": "铃仙", "tex": "c_reisen", "r": 9.0, "coins": 55, "phases": [
-		{"name": "", "hp": 480.0, "pat": "rei0", "ease": 1.03},
+		{"name": "", "hp": 480.0, "pat": "rei0", "ease": 0.96},
 		{"name": "幻波「赤眼催眠」", "hp": 820.0, "pat": "rei1", "ease": 0.9},
 		{"name": "散符「真实之月」", "hp": 820.0, "pat": "rei2", "ease": 1.17, "alt": 1},
 		{"name": "幻爆「近眼花火」", "hp": 820.0, "pat": "rei3", "alt": 1}]},
@@ -782,7 +782,7 @@ const BOSSES := {
 		{"name": "", "hp": 480.0, "pat": "clo0", "ease": 1.2},
 		{"name": "狱符「地狱月食」", "hp": 820.0, "pat": "clo1", "ease": 1.15},
 		{"name": "狱符「闪光与条纹」", "hp": 820.0, "pat": "clo2", "ease": 0.88, "alt": 1},
-		{"name": "狱炎「擦弹地狱火」", "hp": 820.0, "pat": "clo3", "ease": 0.8, "alt": 1}]},
+		{"name": "狱炎「擦弹地狱火」", "hp": 820.0, "pat": "clo3", "ease": 0.74, "alt": 1}]},
 	"yorihime": {"name": "绵月依姬", "tex": "c_yorihime", "r": 9.0, "coins": 55, "ease": 1.12, "phases": [
 		{"name": "", "hp": 480.0, "pat": "yor0", "ease": 1.6},
 		{"name": "神灵「火雷神」", "hp": 820.0, "pat": "yor1", "ease": 1.35},
@@ -805,13 +805,13 @@ const BOSSES := {
 		{"name": "「用于杀人的纯粹弹幕」", "hp": 1350.0, "pat": "lwjun", "lw": 3}]},
 	"kaguya": {"name": "蓬莱山辉夜", "tex": "c_kaguya", "r": 9.0, "coins": 110, "phases": [
 		{"name": "难题「佛御石之钵」", "hp": 1400.0, "pat": "kagu1", "ease": 1.35},
-		{"name": "难题「火鼠的皮衣」", "hp": 1500.0, "pat": "kagu2"},
-		{"name": "难题「蓬莱的玉枝」", "hp": 1600.0, "pat": "kagu3", "ease": 0.71},
+		{"name": "难题「火鼠的皮衣」", "hp": 1500.0, "pat": "kagu2", "ease": 0.93},
+		{"name": "难题「蓬莱的玉枝」", "hp": 1600.0, "pat": "kagu3", "ease": 0.58},
 		{"name": "难题「龙颈之玉」", "hp": 1500.0, "pat": "kagu4", "alt": 1},
 		{"name": "难题「燕的子安贝」", "hp": 1600.0, "pat": "kagu5", "alt": 2},
 		{"name": "「蓬莱的树海」", "hp": 1350.0, "pat": "lwkag", "lw": 3}]},
 	"eirin": {"name": "八意永琳", "tex": "c_eirin", "r": 9.0, "coins": 110, "phases": [
-		{"name": "天丸「壶中的天地」", "hp": 1400.0, "pat": "eir1", "ease": 1.3},
+		{"name": "天丸「壶中的天地」", "hp": 1400.0, "pat": "eir1", "ease": 1.09},
 		{"name": "天咒「阿波罗13」", "hp": 1500.0, "pat": "eir2"},
 		{"name": "秘术「天文密葬法」", "hp": 1600.0, "pat": "eir3"},
 		{"name": "觉神「神代的记忆」", "hp": 1500.0, "pat": "eir4", "alt": 1},

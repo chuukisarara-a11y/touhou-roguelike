@@ -178,7 +178,7 @@ func spawn_boss(bid: String, hp_mult: float, own := {}) -> Enemy:   # own：弹�
 	e.phases = pick_phases(d.phases); e.hp_mult = hp_mult * G.DIFF_BOSS_HP * G.asc_hp() * (1.12 if G.asc() >= 7 else 1.0) * (1.15 if G.rule("d_alt") else 1.0)
 	e.pos = Vector2(G.FIELD_W / 2, -20)
 	e.target = Vector2(G.FIELD_W / 2, 62)
-	if own.is_empty():
+	if own.is_empty() and not bid.ends_with("_ex"):
 		e.ease_ch = G.ease_ch("elite" if G.chap(G.run.chapter).elites.has(bid) else "boss")
 	e.load_phase()
 	e.pause = 1.8
