@@ -31,7 +31,7 @@ static func run(e, id: String, dt: float, b) -> void:
 				var tilt := randf_range(-0.12, 0.12)
 				for i in 7:
 					for s in 2:
-						var a := PI / 2.0 + ([0.62, 0.3][k % 2] + tilt) * (1.0 if s else -1.0)
+						var a := PI / 2.0 + ((0.3 if k % 2 else 0.62) + tilt) * (1.0 if s else -1.0)
 						e.tm.get_or_add("later", []).append([0.01 + i * 0.13, func():
 							for m in 3:
 								var bl = Spells.shot(b, sunny.lerp(luna, float(s)) + Vector2.from_angle(a) * m * 7.0, a, 72.0, 2, RAINBOW[(i + k) % 7])
