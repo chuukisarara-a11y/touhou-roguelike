@@ -332,6 +332,27 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 				if tg1 != null and gs.ghosts[i].distance_to(tg1.pos) < tg1.radius + 34.0:
 					gs.swing(gs.ghosts[i], 0.0, 26.0 * (1.6 if br == 1 else 1.0), PI, (13.0 if lv < 2 else 18.5) * m * (0.75 if br == 0 else 1.0), (2 if lv < 2 else 3) + (2 if br == 1 else 0), "slash_ghost")
 			return 0.55
+		"bolt":   # 入鹿之雷
+			var d11 := 13.0 * m * (1.3 if lv >= 2 else 1.0) * (1.5 if br == 1 else 1.0)
+			var ju: int = 0 if br == 1 else ((2 if lv < 2 else 4) + (4 if br == 0 else 0))
+			return 0.45 if b.fams.bolt.chain(pos, d11, ju, 1.0 if br == 0 else 0.75, 2 if br == 1 else 1) else 0.15
+		"bolt_drum":   # 雷鼓弹
+			var d12 := 9.0 * m * (1.45 if lv >= 2 else 1.0) * (0.65 if br == 0 else (1.15 if br == 1 else 1.0))
+			if br == 0:
+				b.fams.bolt.drum(pos + Vector2(-8, -8), d12, false, -9.0)
+				b.fams.bolt.drum(pos + Vector2(8, -8), d12, false, 9.0)
+			else:
+				b.fams.bolt.drum(pos + Vector2(0, -10), d12, br == 1)
+			return 1.5
+		"bolt_arrow":   # 雷矢
+			var al4: Array = b.fams.bolt.alive()
+			if al4.is_empty():
+				return 0.2
+			al4.sort_custom(func(x, y): return x.pos.distance_squared_to(pos) < y.pos.distance_squared_to(pos))
+			var d13 := 36.0 * m * (1.45 if lv >= 2 else 1.0) * (0.65 if br == 1 else 1.0)
+			for i in (2 if br == 1 else 1):
+				b.fams.bolt.arrow(al4[i % al4.size()], d13, 26.0 * (1.6 if br == 0 else 1.0), 10 if br == 0 else 4)
+			return 1.2
 	return 1.0
 
 ## 星图改为按造成的伤害计数（见 FamSys.on_dealt），这里保留接口

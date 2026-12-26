@@ -57,12 +57,16 @@ const WEAPONS := {
 	"slash": {"name": "楼观剑", "fam": "slash", "tag": "斩击", "desc": ["向身前挥刀，砍掉刀下的敌弹（一刀最多3发），并飞出一道贯穿的剑气；贴近敌人时刀和剑气一起命中", "伤害+40%，一刀最多砍掉5发"], "br": [["大剑气", "剑气变大，伤害+70%"], ["长刀", "刀的范围+30%，砍掉的敌弹数量×2"]]},
 	"slash_iai": {"name": "白楼剑", "fam": "slash", "tag": "斩击", "desc": ["每2秒拔刀一次：斩过最近敌人所在的整条直线，线上的敌人和敌弹一起斩断", "间隔缩短到1.35秒"], "br": [["十字", "再以那个敌人为中心横斩一刀（60%伤害）"], ["断念", "目标体力低于35%时，伤害×2"]]},
 	"slash_ghost": {"name": "半灵", "fam": "slash", "tag": "斩击", "desc": ["半灵飞到最近的敌人身边转圈挥刀，每刀最多砍掉2发敌弹", "伤害+50%，每刀最多砍掉3发"], "br": [["双灵", "变成2个半灵，各找一个敌人（每个75%伤害）"], ["幽明", "刀的范围+60%，每刀多砍掉2发敌弹"]]},
+	# —— 雷系（连锁流）：打中敌人留下「静电」，叠满 6 层就在它身上放电，炸到旁边的敌人
+	"bolt": {"name": "入鹿之雷", "fam": "bolt", "tag": "雷", "desc": ["雷电打中最近的敌人，再跳向旁边2个敌人，每跳一次威力-25%", "伤害+30%，多跳2次"], "br": [["连环雷", "多跳4次，跳跃时威力不减"], ["集束雷", "不再跳跃，伤害×1.5，每次留下2层静电"]]},
+	"bolt_drum": {"name": "雷鼓弹", "fam": "bolt", "tag": "雷", "desc": ["慢慢上升的雷球，不断电击身边最多5个敌人", "伤害+45%"], "br": [["双鼓", "一次放出2颗（每颗65%伤害）"], ["停雷", "碰到敌人后停在那里电2.4秒，伤害+15%"]]},
+	"bolt_arrow": {"name": "雷矢", "fam": "bolt", "tag": "雷", "desc": ["雷从天上劈向最近的敌人，炸伤一片，留下2层静电，并打掉落点附近最多4发敌弹", "伤害+45%"], "br": [["元兴寺的旋风", "落雷范围+60%，最多打掉10发敌弹"], ["连珠雷", "同时劈向2个敌人；只有1个时劈它两次（每次65%伤害）"]]},
 }
 
 ## 系列的显示名
-const FAMS := {"amulet": "符札", "yinyang": "阴阳玉", "needle": "封魔针", "laser": "镭射", "star": "星屑", "familiar": "使魔", "pillar": "御柱", "rift": "境界裂隙", "knife": "飞刀", "bat": "蝙蝠", "fire": "火", "ice": "冰", "moon": "月", "slash": "斩"}
+const FAMS := {"amulet": "符札", "yinyang": "阴阳玉", "needle": "封魔针", "laser": "镭射", "star": "星屑", "familiar": "使魔", "pillar": "御柱", "rift": "境界裂隙", "knife": "飞刀", "bat": "蝙蝠", "fire": "火", "ice": "冰", "moon": "月", "slash": "斩", "bolt": "雷"}
 
-const WEAPON_ICON := {"twin_star": "star", "flame_claw": "fire", "laser": "ic_laser", "pillar": "ic_pillar", "starmap": "ic_starmap", "rift": "gap", "amulet_fan": "amulet", "amulet_seal": "amulet", "yinyang_big": "yinyang", "yinyang_meteor": "yinyang", "needle_wide": "needle", "needle_side": "needle", "laser_diag": "ic_laser", "laser_sweep": "ic_laser", "star_tail": "star", "familiar": "doll", "pillar_side": "ic_pillar", "shimenawa": "ic_pillar", "rift_gate": "gap", "knife_phantom": "knife", "bat_vamp": "bat", "bat_swarm": "bat", "ice_lance": "ice", "ice_mist": "ice", "fire_bird": "fire", "moon_wave": "moon", "slash": "ic_katana", "slash_iai": "ic_katana", "slash_ghost": "halfghost"}
+const WEAPON_ICON := {"twin_star": "star", "flame_claw": "fire", "laser": "ic_laser", "pillar": "ic_pillar", "starmap": "ic_starmap", "rift": "gap", "amulet_fan": "amulet", "amulet_seal": "amulet", "yinyang_big": "yinyang", "yinyang_meteor": "yinyang", "needle_wide": "needle", "needle_side": "needle", "laser_diag": "ic_laser", "laser_sweep": "ic_laser", "star_tail": "star", "familiar": "doll", "pillar_side": "ic_pillar", "shimenawa": "ic_pillar", "rift_gate": "gap", "knife_phantom": "knife", "bat_vamp": "bat", "bat_swarm": "bat", "ice_lance": "ice", "ice_mist": "ice", "fire_bird": "fire", "moon_wave": "moon", "slash": "ic_katana", "slash_iai": "ic_katana", "slash_ghost": "halfghost", "bolt": "ic_bolt", "bolt_drum": "ic_drum", "bolt_arrow": "ic_arrow"}
 
 ## 符札改造：装在某一张符札上，每张最多 2 个。shot=true 表示只能装在发射子弹的符札上
 const MODS := {
@@ -332,6 +336,10 @@ const SKILLS := {
 	"sl_exec": {"fam": "slash", "arch": "斩", "g": "命", "name": "生死流转斩", "rar": 1, "desc": "斩击命中体力低于 20% 的小怪时直接斩杀；对 Boss 和精英的伤害 +20%"},
 	"sl_mark": {"fam": "slash", "arch": "斩", "g": "津", "name": "迷津慈航斩", "rar": 1, "desc": "六根清净斩的斩痕在场上留 2.5 秒，持续伤害敌人，并斩断碰到的敌弹"},
 	"sl_epic": {"fam": "slash", "arch": "斩", "g": "劫", "name": "一念无量劫", "rar": 2, "desc": "六根清净斩变成 12 刀；释放时敌弹几乎停住 1.4 秒"},
+	"bo_rod": {"fam": "bolt", "arch": "雷", "g": "针", "name": "避雷针", "rar": 0, "desc": "放电时，把那个敌人周围的敌弹一起击碎"},
+	"bo_cloud": {"fam": "bolt", "arch": "雷", "g": "衣", "name": "羽衣摩擦", "rar": 0, "desc": "擦弹时放出一道电光，打中最近的敌人并留下 1 层静电"},
+	"bo_spread": {"fam": "bolt", "arch": "雷", "g": "感", "name": "静电感应", "rar": 1, "desc": "放电时，被波及的敌人身上也各多 2 层静电"},
+	"bo_epic": {"fam": "bolt", "arch": "雷", "g": "鸣", "name": "神鸣", "rar": 2, "desc": "静电只要 4 层就放电；放电时天雷打穿整列敌人，本体受到的伤害 +60%"},
 	"mn_eye": {"fam": "moon", "arch": "月", "g": "波", "name": "波长扰乱", "rar": 1, "desc": "暴击时，附近的敌弹被波长扰乱、向两侧偏开"},
 	"mn_tide": {"fam": "moon", "arch": "月", "g": "潮", "name": "潮汐", "rar": 0, "desc": "没打出暴击时，月运只减 1 层，不再清零"},
 	"mn_full": {"fam": "moon", "arch": "月", "g": "满", "name": "月光柱", "rar": 1, "desc": "月运叠满后打出暴击时，月光从天上照下来，贯穿那个敌人所在的整列（1.5 秒冷却）"},
@@ -1889,6 +1897,7 @@ const TALKS_BY := {"marisa": {
 ## 构筑彩蛋：某一系列的卡占全部攻符+秘符 60% 以上时，遇到这些角色会多几句
 const TALK_FAM := {
 	"slash": {"youmu": [["boss", "那、那是我家的剑路！你从哪里学来的？！"], ["me", "看你练剑，看会的。"]], "yuyuko": [["boss", "哎呀，妖梦也没有你这么会切呢。要不要来帮厨？"], ["me", "……包饭吗？"]], "sakuya": [["boss", "近身挥刀？女仆的飞刀可不会等你走过来。"], ["me", "那就连飞刀一起斩。"]], "suika": [["boss", "哦哦，剑客！鬼最喜欢正面对决了！"], ["me", "那就别变成雾躲。"]], "keine": [["boss", "你什么时候学的剑？历史书上可没有这一段。"], ["me", "今天开始补上。"]]},
+	"bolt": {"tenshi": [["boss", "身上噼里啪啦的……你把衣玖的羽衣偷来了？"], ["me", "天气干燥而已。"]], "raiko": [["boss", "好鼓点！要不要来我们乐队？"], ["me", "等打完这一场再说。"]], "nitori": [["boss", "等等，别对着我的机器放电！会短路的！"], ["me", "那就快点关机。"]], "cirno": [["boss", "头、头发竖起来了！"], ["me", "挺精神的。"]], "suika": [["boss", "哈哈，打雷啦！把肚脐藏好哦。"], ["me", "那是你们鬼的说法吧。"]]},
 	"amulet": {"rumia": [["boss", "那些纸片……一直追着人家跑，好烦哦——"], ["me", "符札就是干这个的。"]], "keine": [["boss", "你从前最讨厌的，不就是符札吗。"], ["me", "……用着用着，就习惯了。"]], "mystia": [["boss", "别往我的摊子上贴符！客人会跑光的！"], ["me", "那就把路让开。"]]},
 	"yinyang": {"okina": [["boss", "背后也绕着阴阳玉？想得周到。你知道门会开在哪里。"], ["me", "你这种人最喜欢从背后来。"]], "yukari": [["boss", "满身都是阴阳玉呢。博丽的秘宝，可不是拿来当护盾转圈圈的哦。"], ["me", "好用就行。"]], "suika": [["boss", "呜……那颗珠子，以前砸得我好疼。"], ["me", "这次有好几颗。"]]},
 	"needle": {"sakuya": [["boss", "针对刀吗。论精准，我可不会输。"], ["me", "那就看谁先失手。"]], "youmu": [["boss", "一根针，也能斩断迷惘吗。"], ["me", "扎一下就知道了。"]]},

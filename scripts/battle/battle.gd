@@ -1054,6 +1054,7 @@ func on_graze(pos: Vector2, real := true) -> void:
 		G.tip("graze")
 	top_combo = maxi(top_combo, graze_combo)
 	fams.slash.on_graze()
+	fams.bolt.on_graze()
 	if graze_combo == 50:
 		G.ach("combo50")
 	elif graze_combo == 100:

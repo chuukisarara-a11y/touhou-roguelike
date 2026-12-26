@@ -11,6 +11,7 @@ extends Node2D
 ##  飞刀：幻象飞刀攒一轮齐射；蝙蝠：伤害累计 → 增殖；冰：叠层冻住、碎裂消弹
 ##  火：燃烧中击破 → 爆炸传火；月：暴击叠「月运」
 ##  斩：砍掉敌弹攒「剑意」→ 六根清净斩（见 slash.gd）
+##  雷：敌人身上叠「静电」→ 放电（见 bolt.gd）
 
 var b   # 所在的战斗
 var t := 0.0
@@ -68,6 +69,7 @@ var beam_cd := 0.0    # 月光柱
 var am_ring := 0
 var guard_cds := []   # 使魔挡弹冷却
 var slash: SlashSys   # 斩系
+var bolt: BoltSys     # 雷系
 var _gauge_a := 0.85  # 左下角计量文字的浓淡
 
 ## 持续输出的攻符没有「射速」可以减半，一击必杀改为伤害减半（和其他攻符一样净 +20%）
@@ -99,6 +101,9 @@ func setup(battle) -> void:
 	slash = SlashSys.new()
 	add_child(slash)
 	slash.setup(b)
+	bolt = BoltSys.new()
+	add_child(bolt)
+	bolt.setup(b)
 
 func yy_need() -> int:
 	var n := 28 if G.has("yy_gate") else 40
@@ -182,6 +187,7 @@ func tick(dt: float) -> void:
 	_tick_ice(dt, play)
 	_tick_fire(dt)
 	slash.tick(dt, play)
+	bolt.tick(dt, play)
 	queue_redraw()
 	b.wall_layer.queue_redraw()
 
