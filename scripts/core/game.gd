@@ -406,7 +406,7 @@ func new_daily(info: Dictionary) -> void:
 		add_relic(loots[rng.randi_range(0, loots.size() - 1)])
 	if rule("c_skill"):
 		for i in 3:
-			var sp := Db.SKILLS.keys().filter(func(k): return Db.SKILLS[k].rar <= 1 and skill_ok(k) and (not Db.SKILLS[k].has("fam") or has_fam(Db.SKILLS[k].fam)))
+			var sp := Db.SKILLS.keys().filter(func(k): return Db.SKILLS[k].rar <= 1 and not has(k) and skill_ok(k) and (not Db.SKILLS[k].has("fam") or has_fam(Db.SKILLS[k].fam)))
 			add_skill(sp[rng.randi_range(0, sp.size() - 1)])
 	rng.randomize()   # 地图固定，之后的奖励和商店仍然随机
 
