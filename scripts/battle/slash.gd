@@ -205,7 +205,7 @@ func _draw() -> void:
 			pts.append(c + Vector2.from_angle(ang) * a.r)
 			inner.append(c + Vector2.from_angle(ang) * (a.r * (1.0 - 0.26 * sin(f * PI * 0.5 + 0.02))))
 		var al := 1.0 - k * 0.7
-		for i in 12:
+		for i in 12 if absf(head - tail) > 0.02 else 0:   # 刚挥出的那一帧还没有面积
 			draw_colored_polygon(PackedVector2Array([pts[i], pts[i + 1], inner[i + 1], inner[i]]), Color(COL, al * 0.85 * (i + 1) / 12.0))
 		draw_polyline(pts, Color(1, 1, 1, al * 0.9), 1.5)
 	for l in lines:

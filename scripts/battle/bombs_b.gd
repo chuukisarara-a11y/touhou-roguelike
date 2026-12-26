@@ -263,6 +263,8 @@ func _draw_ward() -> void:
 	draw_set_transform(Vector2.ZERO)
 
 func _star(p: Vector2, rr: float, ang: float, col: Color) -> void:
+	if rr < 0.4:   # 小到看不见，画多边形会报错
+		return
 	var ps := PackedVector2Array()
 	var pi := PackedVector2Array()
 	for i in 10:
