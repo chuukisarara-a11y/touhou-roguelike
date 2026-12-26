@@ -15,10 +15,11 @@ static func roll() -> void:
 	var ch: Dictionary = G.chap(run.chapter)
 	var here: Array = [ch.boss, ch.get("boss2", "")] + ch.elites + [run.char]
 	var wx: bool = run.map.any(func(n): return n.get("wx", "") != "" and n.type == "battle")
+	var rd: bool = run.map.filter(func(n): return n.get("rd", "") != "" and n.type == "battle").size() >= 2   # 至少有两处，免得走的路上一处也碰不到
 	var seen: Array = run.get("quest_seen", [])
 	var pool := Db.QUESTS.keys().filter(func(id):
 		var q: Dictionary = Db.QUESTS[id]
-		return id != run.char and not here.has(id) and not seen.has(id) and not q.get("skip", []).has(run.char) and (q.type != "wx" or wx))
+		return id != run.char and not here.has(id) and not seen.has(id) and not q.get("skip", []).has(run.char) and (q.type != "wx" or wx) and (q.type != "raid" or rd))
 	for i in 2:
 		if pool.is_empty():
 			break
@@ -90,6 +91,7 @@ static func on_battle(b) -> void:
 	add("cap", b.caps)
 	add("bomb", b.bombs)
 	add("wx", 1 if b.kind == "battle" and G.weather != "" else 0)
+	add("raid", 1 if b.raid.id != "" and b.raid.good else 0)
 	top("combo", b.top_combo)
 	top("sweep", b.top_sweep)
 	if _on("hits"):   # 这一份反过来：被弹不能超过上限，撑到打赢 Boss

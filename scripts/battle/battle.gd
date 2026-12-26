@@ -471,8 +471,10 @@ func _process(real_dt: float) -> void:
 					raid_say = raid.result()
 					print("RAID ch%d %s %s t=%.0f" % [G.run.chapter, raid.id, "成" if raid.good else "败", _bt])
 			if state == "won":
+				if raid_say == "":
+					raid_say = raid.result()
 				Quest.on_battle(self)
-				G.main.battle_done({"kind": kind, "no_hit": hits == 0, "hits": hits, "earned": earned, "raid": raid_say if raid_say != "" else raid.result()})
+				G.main.battle_done({"kind": kind, "no_hit": hits == 0, "hits": hits, "earned": earned, "raid": raid_say})
 			else:
 				G.main.game_over()
 

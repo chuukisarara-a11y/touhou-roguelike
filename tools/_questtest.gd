@@ -30,7 +30,7 @@ func _ready() -> void:
 		Quest.accept(id)
 		var t: String = Db.QUESTS[id].type
 		var nd: int = G.run.quest.need
-		var fake := {"hits": 0, "grazes": 0, "kills": 0, "kind": "boss", "bombs": 0, "caps": 0, "top_combo": 0, "top_sweep": 0}
+		var fake := {"hits": 0, "grazes": 0, "kills": 0, "kind": "boss", "bombs": 0, "caps": 0, "top_combo": 0, "top_sweep": 0, "raid": {"id": "lamp", "good": true}}
 		match t:
 			"hold": G.run.money = nd; Quest.check()
 			"lv": G.run.weapons[0].lv += nd; Quest.check()
@@ -46,7 +46,7 @@ func _ready() -> void:
 		ok(not Quest.claim().is_empty() and not G.run.has("quest"), id + " 没有谢礼")
 	G.new_run("reimu")   # 过期、失败
 	Quest.accept("reisen")
-	Quest.on_battle({"hits": 4, "grazes": 0, "kills": 0, "kind": "battle", "bombs": 0, "caps": 0, "top_combo": 0, "top_sweep": 0})
+	Quest.on_battle({"hits": 4, "grazes": 0, "kills": 0, "kind": "battle", "bombs": 0, "caps": 0, "top_combo": 0, "top_sweep": 0, "raid": {"id": "", "good": false}})
 	ok(G.run.quest.st == "fail", "被弹超过上限应该失败")
 	G.next_chapter()
 	ok(not G.run.has("quest") and G.run.quest_offer.size() == 2, "下一章应该换新委托")
