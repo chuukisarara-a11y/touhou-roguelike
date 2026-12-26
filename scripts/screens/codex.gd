@@ -34,7 +34,7 @@ func _ready() -> void:
 	if not _res.is_empty():
 		_practice_result()
 
-func _row(sc: UI.Scroll, y: float, title: String, sub: String, done: bool, hh := 30.0) -> void:
+func _row(sc: UI.Scroll, y: float, title: String, sub: String, done: bool, hh := 33.0) -> void:
 	var bg := ColorRect.new()
 	bg.color = Color(0.22, 0.16, 0.36, 0.95) if done else Color(0.13, 0.11, 0.22, 0.9)
 	bg.position = Vector2(6, y)
@@ -101,7 +101,7 @@ func _ach(sc: UI.Scroll) -> void:
 	for id in Db.ACH:
 		var done: bool = G.meta.ach.get(id, false)
 		_row(sc, y, ("★ " if done else "☆ ") + Db.ACH[id][0], Db.ACH[id][1], done)
-		y += 30.0
+		y += 33.0
 	sc.content_h = y
 
 func _cards(sc: UI.Scroll, groups: Array) -> void:
@@ -170,12 +170,12 @@ func _spells(sc: UI.Scroll) -> void:
 				_row(sc, y, "？？？", "Last Word：异变等级 %d 以上才会放" % lw if lw > 0 else "还没遇到过", false)
 			else:
 				_row(sc, y, Db.BOSSES[kind].phases[pi].name, "收取 %d / 挑战 %d%s" % [rec.cap, rec.try, ("　练习 %d / %d" % [rec.get("pc", 0), rec.p]) if rec.has("p") else ""], rec.cap > 0)
-				sc.add_tap(Rect2(6, y, G.FIELD_W - 12, 28), func(): _practice(kind, pi))
-			y += 30.0
+				sc.add_tap(Rect2(6, y, G.FIELD_W - 12, 31), func(): _practice(kind, pi))
+			y += 33.0
 		y += 5.0
 	if not unmet.is_empty():
 		_row(sc, y, "还有 %d 位对手没遇到过" % unmet.size(), "换条路线、换个角色去找找看；有的在 Extra 关", false)
-		y += 32.0
+		y += 35.0
 	sc.content_h = y
 
 ## 选角色，开始练习

@@ -46,6 +46,16 @@ func run() -> void:
 				bad += 1
 				print("重进后不一样 ", sc2[0], " ", a, " / ", _seen(sc2[0]))
 			await get_tree().process_frame
+	var olds: Array = Db.SPELL_OLD.keys()   # 改过译名的符卡，旧记录要并到新名字
+	for old in olds:
+		var key: String = old.get_slice(":", 0) + ":" + Db.SPELL_OLD[old]
+		G.meta.spells = {old: {"try": 3, "cap": 1}, key: {"try": 2, "cap": 1, "p": 4}}
+		var err2 := G.import_code(G.export_code())
+		n += 1
+		var boss: String = old.get_slice(":", 0)
+		if err2 != "" or G.meta.spells.has(old) or G.meta.spells[key] != {"try": 5, "cap": 2, "p": 4} or not Db.BOSSES[boss].phases.any(func(p): return p.name == Db.SPELL_OLD[old]):
+			bad += 1
+			print("SAVE 失败 旧符卡名 ", old, " ", G.meta.spells)
 	print("SAVETEST 共 %d 次，失败 %d 次" % [n, bad])
 	get_tree().quit()
 

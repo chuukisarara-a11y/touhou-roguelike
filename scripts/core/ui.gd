@@ -526,6 +526,8 @@ class Scroll extends Control:
 	var _press := false
 	var _moved := 0.0
 	var _vel := 0.0
+	var _bar: Control  # 右边的细滚动条和底下的小箭头：告诉玩家还能往下拖
+	var _bar_y := INF
 	var _depth := -1   # 创建时已有几层弹出层；之后再多出来的才算「被挡住」
 	func _ready() -> void:
 		_depth = get_tree().get_nodes_in_group("overlay").size()
@@ -537,6 +539,22 @@ class Scroll extends Control:
 		content = Control.new()
 		content.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(content)
+		_bar = Control.new()
+		_bar.size = sz
+		_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_bar.draw.connect(_draw_bar)
+		add_child(_bar)
+	func _draw_bar() -> void:
+		var m := _max_scroll()
+		if m < 4.0:
+			return
+		var h := maxf(12.0, size.y * size.y / content_h)
+		var y := -content.position.y / m * (size.y - h)
+		_bar.draw_rect(Rect2(size.x - 2, y, 1.5, h), Color(0.75, 0.7, 1.0, 0.55))
+		if -content.position.y < m - 4.0:
+			var c := Vector2(size.x / 2.0, size.y - 2.0)
+			_bar.draw_rect(Rect2(c.x - 11, c.y - 7, 22, 9), Color(0.08, 0.06, 0.18, 0.85))
+			_bar.draw_colored_polygon([c + Vector2(-5, -5), c + Vector2(5, -5), c], Color(1, 0.9, 0.6, 0.9))
 	func add_tap(r: Rect2, cb: Callable) -> void:
 		taps.append([r, cb])
 	func _max_scroll() -> float:
@@ -569,6 +587,9 @@ class Scroll extends Control:
 			elif ev.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 				scroll_by(-30.0)
 	func _process(dt: float) -> void:
+		if _bar_y != content.position.y + content_h * 10.0:
+			_bar_y = content.position.y + content_h * 10.0
+			_bar.queue_redraw()
 		if not _press and absf(_vel) > 5.0:
 			scroll_by(_vel * dt)
 			_vel = move_toward(_vel, 0.0, 900.0 * dt)

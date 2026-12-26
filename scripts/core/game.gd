@@ -100,12 +100,25 @@ func load_meta() -> void:
 				meta[k].merge(d[k], true)
 			else:
 				meta[k] = d[k]
+		_rename_spells()
 	if meta.wins > 0:   # 已经通关过的旧存档，直接解锁蕾米莉亚
 		meta.chars["remilia"] = true
 	if meta.asc.size() >= 2:   # 两个角色通关过：解锁妹红
 		meta.chars["mokou"] = true
 	if meta.ach.has("true_end"):   # 到过真结局：解锁莲子
 		meta.chars["renko"] = true
+
+## 符卡改过译名：旧名字下的记录并到新名字
+func _rename_spells() -> void:
+	for old in Db.SPELL_OLD:
+		if not meta.spells.has(old):
+			continue
+		var key: String = old.get_slice(":", 0) + ":" + Db.SPELL_OLD[old]
+		var rec: Dictionary = meta.spells.get(key, {})
+		for f in meta.spells[old]:
+			rec[f] = rec.get(f, 0) + meta.spells[old][f]
+		meta.spells[key] = rec
+		meta.spells.erase(old)
 
 func save_meta() -> void:
 	_write(META_PATH, meta)
@@ -199,6 +212,7 @@ func import_code(code: String) -> String:
 			meta.settings.merge(d.meta[k], true)
 		else:
 			meta[k] = d.meta[k]
+	_rename_spells()
 	save_meta()
 	clear_run()
 	if d.has("run") and d.run is Dictionary:
