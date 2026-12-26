@@ -1,7 +1,7 @@
 class_name SpellsTrial
 ## 弹幕试炼的题目（v0.48，两个童子是 v0.51）。写法和 spells_ex.gd 一样。被弹不扣心，所以可以比同一章的精英再密一点。
 
-const IDS := ["tr_aya", "tr_seija", "tr_mystia", "tr_youmu", "tr_nitori", "tr_suika", "tr_nazrin", "tr_tewi", "tr_mai", "tr_satono"]
+const IDS := ["tr_aya", "tr_seija", "tr_mystia", "tr_youmu", "tr_nitori", "tr_suika", "tr_nazrin", "tr_tewi", "tr_mai", "tr_satono", "tr_eternity", "tr_murasa", "tr_kyouko", "tr_aunn", "tr_kisume"]
 
 static func _n(e, key: String) -> int:
 	var v: int = e.tm.get(key, -1) + 1
@@ -168,3 +168,81 @@ static func run(e, id: String, dt: float, b) -> void:
 				Spells.ring(b, P, 18, 52.0, randf() * TAU, 5, 2 if _n(e, "k") % 2 else 0)
 			if Spells.every(e, "c", 2.0, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 4, 0.8, 76.0, 0, 6)
+		"tr_eternity":  # 追着蝴蝶：四色的蝴蝶一圈圈散开，鳞粉斜着飘下来
+			if Spells.every(e, "a", 1.0, dt):
+				var k: int = _n(e, "k")
+				for bl in Spells.ring(b, P, 15, 50.0, randf() * TAU, 5, [2, 7, 0, 5][k % 4]):
+					if bl != null:
+						bl.w = 0.22 if k % 2 else -0.22
+			if Spells.every(e, "b", 0.24, dt):
+				var bl = b.bullets.add(Vector2(randf_range(-10, W + 10), -4.0), Vector2(sin(t * 0.8) * 26.0, randf_range(38, 54)), 2, [2, 7, 0, 5][randi() % 4])
+				bl.w = randf_range(-0.12, 0.12)
+			if Spells.every(e, "c", 2.4, dt):
+				Spells.fan(b, P, Spells.aim(b, P), 5, 0.9, 66.0, 5, 6)
+		"tr_murasa":  # 水底的气泡：水流从两边涌过来，中间的漩涡慢慢转，偶尔落一只锚
+			if Spells.every(e, "a", 0.33, dt):
+				var s := -1.0 if randf() < 0.5 else 1.0
+				var bl = b.bullets.add(Vector2(-4.0 if s > 0.0 else W + 4.0, randf_range(H * 0.25, H * 0.95)), Vector2(s * randf_range(30, 44), randf_range(-10, 12)), 2, 1)
+				bl.w = -s * 0.06
+			if Spells.every(e, "b", 0.13, dt):
+				for m in 2:
+					Spells.shot(b, P, t * 0.9 + PI * m, 52.0, 0, 5)
+			if Spells.every(e, "_c", 3.2, dt):   # 锚：先亮线，再砸下来
+				var x := clampf(pp.x + randf_range(-34.0, 34.0), 14.0, W - 14.0)
+				b.bullets.laser(Vector2(x, 0), PI / 2.0, 520.0, 15.0, 1.2, 0.35, 1)
+				Au.sfx("warn", -12.0)
+		"tr_kyouko":  # 回声：喊出去的每一圈，过一会儿从山那边再传回来（从底下和两侧，慢一点、疏一点）
+			if Spells.every(e, "a", 1.5, dt):
+				Spells.ring(b, P, 20, 70.0, randf() * TAU, 6, 2)
+				e.tm.get_or_add("echo", []).append(1.7)
+				Au.sfx("phase", -14.0, 0.0, 1.5)
+			var es: Array = e.tm.get("echo", [])
+			for i in es.size():
+				es[i] -= dt
+				if es[i] <= 0.0:
+					var c := Vector2([W * 0.12, W * 0.88, W * 0.5][_n(e, "ek") % 3], H - 6.0)
+					if c.distance_to(pp) < 60.0:   # 自机就在旁边：换到上面去喊
+						c.y = H * 0.3
+					for bl in Spells.ring(b, c, 14, 50.0, randf() * TAU, 6, 5):
+						Spells.hold(bl, 0.8)
+					Au.sfx("phase", -18.0, 0.0, 1.9)
+			e.tm["echo"] = es.filter(func(x): return x > 0.0)
+			if Spells.every(e, "b", 0.4, dt):
+				b.bullets.add(Vector2(randf_range(4, W - 4), -4.0), Vector2(randf_range(-6, 6), randf_range(44, 58)), 0, 7)
+			if Spells.every(e, "c", 2.1, dt):
+				Spells.fan(b, P, Spells.aim(b, P), 3, 0.35, 84.0, 1, 2)
+		"tr_aunn":  # 一呼一吸：弹往外走 1.5 秒，停一下，往回收 0.7 秒，再停一下。停的那一下就是换气的信号
+			var c := fmod(t, 2.8)
+			var ph := 0 if c < 1.5 else 1 if c < 1.8 else 2 if c < 2.5 else 3
+			if ph != e.tm.get("ph", 0):
+				e.tm["ph"] = ph
+				for bl in b.bullets.list:
+					if bl.dead:
+						continue
+					if ph % 2 == 1:   # 停：记下接下来要走的方向（反过来）
+						bl.hold = -bl.vel
+						bl.vel = Vector2.ZERO
+					elif bl.hold != Vector2.ZERO:
+						bl.vel = bl.hold
+						bl.hold = Vector2.ZERO
+				if ph % 2 == 0:
+					Au.sfx("select" if ph == 0 else "click", -9.0)
+			if ph == 0:
+				if Spells.every(e, "a", 0.5, dt):
+					var k: int = _n(e, "k")
+					Spells.ring(b, P, 18, 62.0, k * 0.17, 6 if k % 2 else 0, 0 if k % 2 else 2)
+				if Spells.every(e, "b", 0.12, dt):
+					for m in 2:
+						Spells.shot(b, P, PI / 2.0 + sin(t * 1.4 + PI * m) * 0.9, 68.0, 2, 3)
+				if Spells.every(e, "c", 2.6, dt):
+					Spells.fan(b, P, Spells.aim(b, P), 4, 1.0, 66.0, 1, 6)
+		"tr_kisume":  # 钓瓶落：桶一只只砸下来，落到一半炸开；鬼火从缝里漏下来
+			if Spells.every(e, "a", 0.8, dt):
+				var bl = b.bullets.add(Vector2(clampf(pp.x + randf_range(-70, 70), 8, W - 8), -6.0), Vector2(0, 70.0), 1, 2)
+				bl.split = randf_range(1.6, 2.3)
+				bl.split_n = 8
+				bl.split_spread = TAU
+			if Spells.every(e, "b", 1.5, dt):
+				Spells.ring(b, P, 15, 48.0, randf() * TAU, 0, 1)
+			if Spells.every(e, "c", 0.3, dt):
+				Spells.shot(b, P, PI / 2.0 + sin(t * 1.7) * 1.0, 62.0, 2, 5)

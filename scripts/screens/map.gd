@@ -43,10 +43,10 @@ func _ready() -> void:
 		if not G.run.sh[G.run.chapter - 1]:
 			ex += "　" + shard_hint(G.run.chapter)
 	var wxs := weathers()
-	if not wxs.is_empty():
-		ex += ("　" if ex != "" else "") + "天气"
+	if not wxs.is_empty() or not auras().is_empty():   # 天气、妖气
+		ex += ("　" if ex != "" else "") + "路况"
 	if ex != "":
-		ex += "　ⓘ"
+		ex += " ⓘ"
 	_info = UI.label(self, ex, h - 18, 12, Color(0.75, 0.68, 0.92), 4, G.FIELD_W - 8)
 	_info.autowrap_mode = TextServer.AUTOWRAP_OFF
 	UI.fit(_info, 14.0)
@@ -105,10 +105,17 @@ func _shard_info() -> void:
 		for w in wxs:
 			head.append("「%s」%s" % [Db.WEATHER[w][0], Db.WEATHER[w][1]])
 		lines = head + ([""] if not lines.is_empty() else []) + lines
+	var aus := auras()
+	if not aus.is_empty():
+		var ah := ["带着妖气的精英（写在节点下面）"]
+		for a in aus:
+			var ad: Dictionary = Aura.LIST[a]
+			ah.append("「%s」%s。打赢：%s" % [ad.name, ad.desc, ad.win])
+		lines = ah + ([""] if not lines.is_empty() else []) + lines
 	var txt := "\n".join(lines)
 	var th := UI.text_h(txt, G.FIELD_W - 24.0, 10)
 	var box := minf(th + 6.0, G.field_h() - 110.0)   # 太长时正文可以上下拖
-	var ov := UI.Overlay.new(("天气与碎片 %d/3" % G.run.shards) if G.run.chapter <= 3 else "天气", box + 74.0)
+	var ov := UI.Overlay.new(("路况与碎片 %d/3" % G.run.shards) if G.run.chapter <= 3 else "路况", box + 74.0)
 	add_child(ov)
 	var sc := UI.Scroll.new(Vector2(0, ov.y), Vector2(G.FIELD_W, box))
 	ov.panel.add_child(sc)
@@ -210,6 +217,15 @@ func reachable() -> Array:
 		return out
 	return m[G.run.pos].next
 
+## 前面还能遇到的妖气（不重复）
+func auras() -> Array:
+	var out := []
+	for n in G.run.map:
+		var a: String = n.get("au", "")
+		if a != "" and n.type == "elite" and n.f >= G.run.floor and not out.has(a):
+			out.append(a)
+	return out
+
 func _process(dt: float) -> void:
 	t += dt
 	queue_redraw()
@@ -295,12 +311,21 @@ func _draw() -> void:
 		draw_arc(p, r, 0, TAU, 24, c if not passed else c.darkened(0.5), 1.0)
 		var it := G.tex("n_" + n2.type)
 		draw_texture(it, (p - it.get_size() / 2.0).round(), Color.WHITE if not passed else Color(0.55, 0.55, 0.6))
+		if n2.get("au", "") != "" and n2.type == "elite" and not passed and i != G.run.pos:   # 妖气
+			var ac: Color = Aura.LIST[n2.au].col
+			for q in 3:
+				var qa := t * 1.6 + q * TAU / 3.0
+				draw_circle(p + Vector2.from_angle(qa) * (r + 2.0), 2.0, Color(ac, 0.9))
+			_under(p, r, "妖气·" + Aura.LIST[n2.au].name, ac)
 		if n2.get("wx", "") != "" and n2.type == "battle" and not passed:   # 天气名写在节点下面
-			var wn: String = Db.WEATHER[n2.wx][0]
-			var ww := G.font10.get_string_size(wn, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
-			var wp := (p + Vector2(-ww / 2.0, r + 9.0)).round()
-			draw_rect(Rect2(wp + Vector2(-2, -9), Vector2(ww + 4, 11)), Color(0.05, 0.04, 0.12, 0.75))
-			draw_string(G.font10, wp, wn, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(1.0, 0.45, 0.45) if n2.wx == "hisouten" else Color(0.65, 0.92, 1.0))
+			_under(p, r, Db.WEATHER[n2.wx][0], Color(1.0, 0.45, 0.45) if n2.wx == "hisouten" else Color(0.65, 0.92, 1.0))
+
+## 节点下面的小字
+func _under(p: Vector2, r: float, s: String, col: Color) -> void:
+	var w := G.font10.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+	var at := (p + Vector2(-w / 2.0, r + 9.0)).round()
+	draw_rect(Rect2(at + Vector2(-2, -9), Vector2(w + 4, 11)), Color(0.05, 0.04, 0.12, 0.75))
+	draw_string(G.font10, at, s, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, col)
 
 func bot_step() -> void:
 	Quest.check()

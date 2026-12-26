@@ -46,9 +46,9 @@ func run() -> void:
 	for i in 6:
 		mine.append(b.bullets.add(b.player.position + Vector2(0, -90.0 - i * 20.0), Vector2(0, 1), 0, 0))
 	await wait(0.1)
-	b.wayfx.on_combo(24)
-	ok(b.wayfx.anchors.is_empty(), "24 连击就落锚")
-	b.wayfx.on_combo(25)
+	b.wayfx.on_combo(19)
+	ok(b.wayfx.anchors.is_empty(), "19 连击就落锚")
+	b.wayfx.on_combo(20)
 	ok(b.wayfx.anchors.size() == 1, "没落锚")
 	await wait(0.6)
 	await snap("w_anchor")
@@ -121,7 +121,7 @@ func run() -> void:
 	await snap("w_jizo")
 	if not b.wayfx.jizo.is_empty():
 		var at: Vector2 = b.wayfx.jizo.at
-		for i in 6:
+		for i in 8:
 			b.bullets.add(at + Vector2(0, -30), Vector2(0, 90), 0, 0)
 		await wait(0.8)
 		ok(b.wayfx.jizo.is_empty(), "挡满了地藏还在")
@@ -136,7 +136,7 @@ func run() -> void:
 	# 猫车
 	b = start(["amulet"], ["w_cart"])
 	await wait(1.4)
-	for i in 12:
+	for i in 10:
 		b.wayfx.on_kill(Vector2(100, 100))
 	ok(b.shots._new.filter(func(s): return s.src == "w_cart").size() == 8, "猫车没推出来")
 	await wait(0.4)
@@ -146,7 +146,7 @@ func run() -> void:
 	b = start(["amulet"], [])
 	await wait(0.6)
 	var base := G.dmg_mult()
-	for q in [["leaf_mark", func(): G.run.seen_ev = ["a", "b", "c"], 0.12], ["sprout", func(): G.run["sprout_n"] = 20, 0.32], ["mokugyo", func(): G.run["mokugyo_n"] = 4, 0.12]]:
+	for q in [["leaf_mark", func(): G.run.seen_ev = ["a", "b", "c"], 0.12], ["sprout", func(): G.run["sprout_n"] = 20, 0.4], ["mokugyo", func(): G.run["mokugyo_n"] = 4, 0.16]]:
 		G.add_relic(q[0])
 		var m1 := G.dmg_mult()
 		q[1].call()
@@ -159,7 +159,7 @@ func run() -> void:
 	ok(G.dense >= 3, "凤蝶的发夹 %d" % G.dense)
 	G.add_relic("cleaver_k")
 	var fake := {"is_boss": false, "hp": 10.0, "max_hp": 10.0, "pos": b.player.position}
-	ok(absf(G.target_mult(fake) - 1.4) < 0.01, "菜刀贴身")
+	ok(absf(G.target_mult(fake) - 1.5) < 0.01, "菜刀贴身")
 	fake.pos = b.player.position + Vector2(0, -230)
 	ok(absf(G.target_mult(fake) - 1.0) < 0.01, "菜刀远处")
 	G.add_relic("knob")

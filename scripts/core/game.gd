@@ -266,6 +266,7 @@ func new_run(ch := "reimu", asc_lv := 0, kit := 0) -> void:
 		"grazes_ch": 0, "seen_ev": [], "skills": [], "max_skills": 6,
 	}
 	run.map = MapGen.generate(1)
+	Aura.roll()
 	roll_alt()
 	Quest.roll()
 	codex(st)
@@ -401,6 +402,7 @@ func new_daily(info: Dictionary) -> void:
 	daily_seed()
 	run.map = MapGen.generate(1)
 	_rule_map()
+	Aura.roll()
 	roll_alt()
 	run.erase("quest_seen")   # 同一天的委托也固定
 	Quest.roll()
@@ -622,6 +624,7 @@ func next_chapter() -> void:
 	daily_seed()
 	run.map = MapGen.generate(run.chapter)
 	_rule_map()
+	Aura.roll()
 	roll_alt()
 	Quest.roll()
 	if run.has("daily"):
@@ -862,9 +865,9 @@ func dmg_mult() -> float:
 	if has("leaf_mark"):
 		m += 0.04 * mini(6, run.get("seen_ev", []).size())
 	if has("sprout"):
-		m += 0.04 * mini(8, run.get("sprout_n", 0))
+		m += 0.05 * mini(8, run.get("sprout_n", 0))
 	if has("mokugyo"):
-		m += 0.03 * mini(10, run.get("mokugyo_n", 0))
+		m += 0.04 * mini(8, run.get("mokugyo_n", 0))
 	if has("hairpin"):
 		m += 0.03 * mini(8, dense)
 	if turf_on:
@@ -909,7 +912,7 @@ func target_mult(e) -> float:
 	if has("l_fan"):
 		m += 0.4 * clampf(1.0 - e.hp / maxf(1.0, e.max_hp), 0.0, 1.0)
 	if has("cleaver_k") and me_pos != Vector2.ZERO:   # 山姥的菜刀：40 以内满加成，220 以外没有
-		m += 0.4 * clampf((220.0 - e.pos.distance_to(me_pos)) / 180.0, 0.0, 1.0)
+		m += 0.5 * clampf((220.0 - e.pos.distance_to(me_pos)) / 180.0, 0.0, 1.0)
 	return m
 
 ## 移动速度倍率（键盘是速度，触屏是手指位移的放大倍数）

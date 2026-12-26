@@ -52,6 +52,7 @@ var counter_cd := 0.0
 var phase_clean := true
 var defeat_line := ""
 var wayfx: WayFx     # 岔路上学来的秘符（way_fx.gd）
+var aura: Aura         # 精英的妖气（aura.gd）
 var sealfx: SealFx   # 机制秘符（seal_fx.gd）
 var mid := ""        # 道中乱入的人（没有就是空的）
 var mid_say := 0.0   # 乱入时的台词还显示多久
@@ -177,6 +178,10 @@ func _ready() -> void:
 	player = Player.new(); add_child(player)
 	fams = FamSys.new(); add_child(fams); fams.setup(self)
 	sealfx = SealFx.new(); add_child(sealfx); sealfx.setup(self)
+	aura = Aura.new(); add_child(aura); aura.setup(self, Aura.here() if kind == "elite" else "")
+	for ar in OS.get_cmdline_user_args():   # 测试：--aura=tide
+		if ar.begins_with("--aura=") and kind == "elite":
+			aura.id = ar.trim_prefix("--aura=")
 	wayfx = WayFx.new(); add_child(wayfx); wayfx.setup(self)
 	player.position = Vector2(G.FIELD_W / 2, field_h - 70)
 	_ally_in()
@@ -349,6 +354,7 @@ func _process(real_dt: float) -> void:
 		fams.tick(dt)
 		sealfx.tick(dt)
 		wayfx.tick(dt)
+		aura.tick(dt)
 	if ally != null:
 		ally.tick(dt)
 	if spark_t > 0.0:
@@ -552,7 +558,11 @@ func _tick_waves(dt: float) -> void:
 	while not pending.is_empty() and pending[0].t <= wave_t:
 		var s: Dictionary = pending.pop_front()
 		if s.has("boss"):
-			boss = enemies.spawn_boss(s.boss, 1.0, trial.boss_def()) if trial != null else enemies.spawn_boss(s.boss, hp_mult * G.HP_FIX.get(s.boss, 1.0) * (G.BOSS_HP_CH[clampi(G.run.chapter - 1, 0, 3)] if kind == "boss" else G.ELITE_HP[clampi(G.run.chapter - 1, 0, 3)]))
+			boss = enemies.spawn_boss(s.boss, 1.0, trial.boss_def()) if trial != null else enemies.spawn_boss(s.boss, hp_mult * G.HP_FIX.get(s.boss, 1.0) * (G.BOSS_HP_CH[clampi(G.run.chapter - 1, 0, 3)] if kind == "boss" else G.ELITE_HP[clampi(G.run.chapter - 1, 0, 3)]) * (1.35 if aura.id == "stone" else 1.0))
+			if aura.id != "" and trial == null and mid == "":
+				aura.on_boss(boss)
+				banner = "%s「妖气·%s」" % [Aura.LIST[aura.id].say, Aura.LIST[aura.id].name]
+				banner_t = 2.6
 			if mid != "":
 				boss.hp_mult *= Mids.HP
 				boss.ease_ch = G.ease_ch("elite")
@@ -1598,6 +1608,10 @@ func _bot_move(dt: float) -> void:
 		if trial is PhotoShoot and boss != null and trial.film > 0.8:   # 胶卷快好了：凑上去把对手装进框里
 			ty = clampf(boss.pos.y + PhotoShoot.AHEAD + 14.0, 90.0, field_h - 20.0)
 			tw = 0.4
+		if trial != null and trial.def.get("goal", "") == "zone" and trial.zone != Vector2.ZERO:   # 跟着光圈走
+			tx = trial.zone.x
+			ty = trial.zone.y
+			tw = 0.5
 		if trial != null and not trial.drops.is_empty():   # 接东西：去追离自己最近、还没落过头的那个
 			var bd := 1e9
 			for dr in trial.drops:

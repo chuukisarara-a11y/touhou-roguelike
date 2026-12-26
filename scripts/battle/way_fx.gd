@@ -21,6 +21,7 @@ var still := 0.0
 var dice := 0
 var dice_t := 0.0     # 骰子显示多久
 var souls := 0
+var cart_t := 0.0
 
 const SEASONS := ["春", "夏", "秋", "冬"]
 const SEASON_COL := [Color(1.0, 0.7, 0.85), Color(0.6, 0.95, 0.5), Color(1.0, 0.7, 0.35), Color(0.7, 0.9, 1.0)]
@@ -71,6 +72,10 @@ func tick(dt: float) -> void:
 	dice_t = maxf(0.0, dice_t - dt)
 	if play:
 		_tick_door(dt)
+		if G.has("w_cart") and b.boss != null and not b.boss.dead:
+			cart_t += dt
+			if cart_t >= 8.0:
+				_cart()
 		_tick_jizo(dt, pp)
 	_tick_anchor(dt)
 	_tick_ufo(dt)
@@ -99,12 +104,12 @@ func _tick_door(dt: float) -> void:
 			d.at = d.tg.pos + Vector2(0, -26)
 		while d.t > 0.4 + d.n * 0.14 and d.n < 6:
 			d.n += 1
-			b.shots.spawn("knife", d.at, Vector2.DOWN.rotated(randf_range(-0.12, 0.12)) * 230.0, 11.0 * b.fams.mult(), {"rot": true, "homing": 5.0, "life": 1.2, "src": "w_door"})
+			b.shots.spawn("knife", d.at, Vector2.DOWN.rotated(randf_range(-0.12, 0.12)) * 230.0, 14.0 * b.fams.mult(), {"rot": true, "homing": 5.0, "life": 1.2, "src": "w_door"})
 	doors = doors.filter(func(d): return d.t < 1.5)
 
-# ---------------------------------------------------------------- 沉锚：擦弹连击每 25，头顶沉下一只锚
+# ---------------------------------------------------------------- 沉锚：擦弹连击每 20，头顶沉下一只锚
 func on_combo(n: int) -> void:
-	if G.has("w_anchor") and n % 25 == 0:
+	if G.has("w_anchor") and n % 20 == 0:
 		anchors.append({"x": b.player.position.x, "y": -30.0, "hit": {}})
 		Au.sfx("warn", -12.0)
 
@@ -116,7 +121,7 @@ func _tick_anchor(dt: float) -> void:
 		for e in b.enemies.list:
 			if not e.dead and not a.hit.has(e.id) and box.grow(e.radius).has_point(e.pos):
 				a.hit[e.id] = true
-				e.hurt(75.0 * b.fams.mult(), b)
+				e.hurt(100.0 * b.fams.mult(), b)
 				b.shake = maxf(b.shake, 0.08)
 		for bl in b.bullets.list:
 			if not bl.dead and box.has_point(bl.pos):
@@ -142,7 +147,7 @@ func on_dealt() -> void:
 	b.dmg_src = "w_gong"
 	for e in b.enemies.list.duplicate():
 		if not e.dead:
-			e.hurt(45.0 * b.fams.mult(), b)
+			e.hurt(60.0 * b.fams.mult(), b)
 	hits = 0   # 钟声自己打中的不算
 
 # ---------------------------------------------------------------- 飞碟：攒 6 个 P 点召来一架，吸走一路的敌弹，走的时候撒钱
@@ -190,9 +195,9 @@ func _echo() -> void:
 	b.dmg_src = "w_echo"
 	for e in b.enemies.list.duplicate():
 		if not e.dead:
-			e.hurt(70.0 * G.bomb_dmg() * b.fams.mult(), b)
+			e.hurt(100.0 * G.bomb_dmg() * b.fams.mult(), b)
 
-# ---------------------------------------------------------------- 地藏：站定 1.5 秒，前面立一尊，挡 6 发
+# ---------------------------------------------------------------- 地藏：站定 1.5 秒，前面立一尊，挡 8 发
 func _tick_jizo(dt: float, pp: Vector2) -> void:
 	jizo_cd -= dt
 	if not jizo.is_empty():
@@ -213,7 +218,7 @@ func _tick_jizo(dt: float, pp: Vector2) -> void:
 	still = still + dt if G.focus_on else 0.0
 	if still >= 1.5 and jizo_cd <= 0.0:
 		still = 0.0
-		jizo = {"at": pp + Vector2(0, -30), "n": 6, "t": 10.0}
+		jizo = {"at": pp + Vector2(0, -30), "n": 8, "t": 10.0}
 		b.fx.burst(jizo.at, Color(0.9, 0.9, 0.85), 10, 18.0)
 		Au.sfx("graze", -2.0, 0.0, 0.6)
 
@@ -229,18 +234,22 @@ func on_wave() -> void:
 		b.add_bomb(0.5)
 	Au.sfx("click")
 
-# ---------------------------------------------------------------- 猫车：每击破 12 个敌人，推出一车怨灵
+# ---------------------------------------------------------------- 猫车：每击破 10 个敌人推出一车怨灵；打精英和 Boss 时每 8 秒一车
 func on_kill(pos: Vector2) -> void:
 	if season() == 2 and randf() < 0.35:
 		b.items.drop_coins(pos, 1)
 	if not G.has("w_cart"):
 		return
 	souls += 1
-	if souls >= 12:
-		souls = 0
-		Au.sfx("phase", -10.0, 0.0, 1.2)
-		for i in 8:
-			b.shots.spawn("moon", b.player.position, Vector2.UP.rotated((i - 3.5) * 0.3) * 160.0, 13.0 * b.fams.mult(), {"homing": 7.0, "life": 2.6, "src": "w_cart"})
+	if souls >= 10:
+		_cart()
+
+func _cart() -> void:
+	souls = 0
+	cart_t = 0.0
+	Au.sfx("phase", -10.0, 0.0, 1.2)
+	for i in 8:
+		b.shots.spawn("moon", b.player.position, Vector2.UP.rotated((i - 3.5) * 0.3) * 160.0, 13.0 * b.fams.mult(), {"homing": 7.0, "life": 2.6, "src": "w_cart"})
 
 ## 狸猫的树叶：两成概率不扣心
 func leaf() -> bool:

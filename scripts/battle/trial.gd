@@ -1,11 +1,13 @@
 class_name Trial
 extends Node2D
 ## 弹幕试炼：只躲不打的一场。出题人不会被打倒，撑满时间就结束；被弹不扣心，只影响成绩。
-## 三种题目：dodge 少被弹 / graze 多擦弹 / collect 接住掉下来的东西。数据在 data.gd 的 TRIALS。
+## 四种题目：dodge 少被弹 / graze 多擦弹 / collect 接住掉下来的东西 / zone 待在会动的光圈里。数据在 data.gd 的 TRIALS。
 
 const TIME := 24.0
 const DROPS := 18        # 「接东西」一共掉几个
 const GRAZE := [30, 34, 38]   # 三章拿金牌要擦多少次弹
+const ZONE := 70         # 「待在圈里」拿金牌要百分之几的时间
+const ZONE_R := 27.0
 const HARD := 1.35       # 「加难」时出弹快多少
 
 var battle
@@ -15,6 +17,9 @@ var hard := false
 var got := 0
 var spawned := 0
 var drops := []          # [位置, 速度]
+var zone := Vector2.ZERO # 光圈在哪
+var inside := 0.0        # 在圈里待了几秒
+var zone_t := 0.0
 var _t := 0.0
 var _cd := 1.0
 var _hole: Texture2D     # 夜盲：中间透明的一圈
@@ -40,14 +45,16 @@ func boss_def() -> Dictionary:
 
 func need() -> int:
 	match def.goal:
-		"graze": return int(GRAZE[clampi(G.run.chapter, 1, 3) - 1] * (1.2 if hard else 1.0))
+		"graze": return int(GRAZE[clampi(G.run.chapter, 1, 3) - 1] * (1.2 if hard else 1.0) * def.get("k", 1.0))
 		"collect": return 14
+		"zone": return ZONE
 	return 0
 
 func score() -> int:
 	match def.goal:
 		"graze": return maxi(0, battle.grazes - battle.hits * 3)
 		"collect": return maxi(0, got - battle.hits)
+		"zone": return maxi(0, int(100.0 * inside / maxf(0.5, zone_t)) - battle.hits * 4)
 	return battle.hits
 
 ## 成绩：2 金、1 银、0 铜
@@ -61,6 +68,7 @@ func hud_text() -> String:
 	match def.goal:
 		"graze": return "擦弹 %d/%d" % [score(), need()]
 		"collect": return "%s %d/%d" % [def.item, score(), need()]
+		"zone": return "%s里 %d%%/%d%%" % [def.item, score(), need()]
 	return "被弹 %d" % score()
 
 func tick(dt: float) -> void:
@@ -68,6 +76,16 @@ func tick(dt: float) -> void:
 	if battle.state != "play" or battle.boss == null or battle.boss.pause > 0.0:
 		return
 	_t += dt
+	if def.goal == "zone":
+		var h: float = battle.field_h
+		var sp: float = (1.25 if hard else 1.0) * def.get("k", 1.0)
+		var a := _t * sp
+		zone = Vector2(G.FIELD_W * 0.5 + 62.0 * sin(a * 0.62) + 14.0 * sin(a * 1.7), h * 0.66 + h * 0.15 * sin(a * 0.93))
+		if _t > 1.5:   # 前一秒半用来赶过去
+			zone_t += dt
+			if battle.player.position.distance_to(zone) < ZONE_R:
+				inside += dt
+		return
 	if def.goal != "collect":
 		return
 	_cd -= dt
@@ -98,6 +116,14 @@ func _draw() -> void:
 			draw_rect(Rect2(0, p.y + r, G.FIELD_W, maxf(0.0, h - p.y - r)), c)
 			draw_rect(Rect2(0, p.y - r, maxf(0.0, p.x - r), r * 2.0), c)
 			draw_rect(Rect2(p.x + r, p.y - r, maxf(0.0, G.FIELD_W - p.x - r), r * 2.0), c)
+	if def.goal == "zone" and battle.state == "play" and zone != Vector2.ZERO:
+		var on: bool = battle.player.position.distance_to(zone) < ZONE_R
+		var zc := Color(0.6, 1.0, 0.75) if on else Color(1.0, 0.85, 0.5)
+		draw_circle(zone, ZONE_R, Color(zc, 0.13 if on else 0.08))
+		draw_arc(zone, ZONE_R, 0, TAU, 36, Color(zc, 0.8), 1.4)
+		for i in 6:
+			var za := _t * 1.2 + i * TAU / 6.0
+			draw_circle(zone + Vector2.from_angle(za) * ZONE_R, 1.8, Color(zc, 0.9))
 	for d in drops:
 		var q: Vector2 = d[0]
 		draw_circle(q, 9.0, Color(1, 0.85, 0.4, 0.22 + 0.08 * sin(_t * 6.0)))
@@ -105,6 +131,11 @@ func _draw() -> void:
 		if def.item == "金块":
 			draw_colored_polygon(PackedVector2Array([q + Vector2(-5, 3), q + Vector2(-3, -3), q + Vector2(3, -3), q + Vector2(5, 3)]), Color(1, 0.8, 0.25))
 			draw_line(q + Vector2(-2, -2), q + Vector2(1, -2), Color(1, 1, 0.85), 1.0)
+		elif def.item == "鬼火":
+			var fl := sin(_t * 11.0 + q.x) * 1.2
+			draw_circle(q + Vector2(0, 1), 4.0, Color(0.35, 0.7, 1.0))
+			draw_colored_polygon(PackedVector2Array([q + Vector2(-3.6, 0), q + Vector2(fl, -8), q + Vector2(3.6, 0)]), Color(0.35, 0.7, 1.0))
+			draw_circle(q + Vector2(0, 1.5), 2.0, Color(0.9, 1.0, 1.0))
 		else:   # 四叶草
 			for i in 4:
 				draw_circle(q + Vector2.from_angle(TAU * i / 4.0 + PI / 4.0) * 3.0, 2.6, Color(0.4, 0.95, 0.45))

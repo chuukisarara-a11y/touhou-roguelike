@@ -282,7 +282,7 @@ func _pick_trial() -> void:
 		sc.content.add_child(bg)
 		var t := UI.label(sc.content, "%s　%s" % [d.name, d.short], y + 4, 12, Color(0.95, 0.95, 1.0), 12, G.FIELD_W - 24)
 		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		var g := UI.label(sc.content, {"dodge": "不要被弹", "graze": "尽量擦弹", "collect": "接住%s" % d.get("item", "")}[d.goal], y + 25, 10, Color(0.75, 0.75, 0.9), 12, 70)
+		var g := UI.label(sc.content, {"dodge": "不要被弹", "graze": "尽量擦弹", "collect": "接住%s" % d.get("item", ""), "zone": "待在光圈里"}[d.goal], y + 25, 10, Color(0.75, 0.75, 0.9), 12, 70)
 		g.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		for i in 2:
 			var hard := i == 1

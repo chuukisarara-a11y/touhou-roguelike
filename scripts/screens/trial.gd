@@ -69,6 +69,7 @@ func _ask() -> void:
 		"dodge": rule = "撑 %d 秒。\n金：不被弹　银：被弹 2 次以内" % int(Trial.TIME)
 		"graze": rule = "%d 秒里尽量擦弹，被弹一次扣 3 次。\n金：%d 次　银：%d 次" % [int(Trial.TIME), t.need(), int(ceilf(t.need() * 0.6))]
 		"collect": rule = "接住掉下来的%s，被弹一次扣 1 个。\n金：%d 个　银：%d 个（共 %d 个）" % [d.item, t.need(), int(ceilf(t.need() * 0.6)), Trial.DROPS]
+		"zone": rule = "待在会动的%s里，被弹扣 4%%。\n金：%d%% 的时间　银：%d%%" % [d.item, t.need(), int(ceilf(t.need() * 0.6))]
 	t.free()
 	l = UI.label(self, rule + "\n只躲不打，被弹不扣心。打完照样抽奖励。", y, 10, Color(1, 0.85, 0.55), 5)
 	y = maxf(y + l.size.y + 5.0, minf(G.field_h() - 112.0, 224.0))

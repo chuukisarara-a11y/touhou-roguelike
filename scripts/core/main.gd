@@ -151,7 +151,7 @@ func _ready() -> void:
 	_cl = cl
 	apply_view()
 	goto("title")
-	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest", "_perftest", "_logictest", "_dailytest", "_rewardtest", "_wxtest", "_talktest", "_playshots", "_rushtest", "_devshot", "_questtest", "_spellbench", "_tiptest", "_film", "_trialtest", "_intertest", "_ruletest", "_allytest", "_midtest", "_sealtest", "_wayfxtest", "_bolttest", "_phototest", "_waytest", "_fuzztest"]:   # 开发用的自动测试脚本
+	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest", "_perftest", "_logictest", "_dailytest", "_rewardtest", "_wxtest", "_talktest", "_playshots", "_rushtest", "_devshot", "_questtest", "_spellbench", "_tiptest", "_film", "_trialtest", "_intertest", "_ruletest", "_allytest", "_midtest", "_sealtest", "_wayfxtest", "_auratest", "_bolttest", "_phototest", "_waytest", "_fuzztest"]:   # 开发用的自动测试脚本
 		if OS.get_cmdline_user_args().has("--" + tn.trim_prefix("_")):
 			G.meta.tips["all"] = true   # 自动测试不弹教学提示
 			add_child(load("res://tools/%s.gd" % tn).new())
@@ -418,6 +418,9 @@ func battle_done(info: Dictionary) -> void:
 	if G.has("r_tea") and info.kind != "battle" and info.no_hit:
 		G.heal(1)
 	# 第一章的境界碎片：无伤击破精英
+	var au := Aura.here() if info.kind == "elite" else ""   # 妖气散去，多一份奖励
+	if au != "":
+		info["aura"] = "妖气「%s」散去了　%s" % [Aura.LIST[au].name, "\n".join(Ops.apply(Aura.LIST[au].ops))]
 	if info.kind == "elite":
 		if run.chapter == 1 and not run.sh[0]:
 			if info.no_hit and G.give_shard(1):

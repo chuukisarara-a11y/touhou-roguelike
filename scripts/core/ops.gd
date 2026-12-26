@@ -28,7 +28,7 @@ static func apply(ops: Array) -> Array:
 					lines.append("没有合适的东西，换成了 40 钱")
 				else:
 					G.add_relic(rid)
-					lines.append("获得宝具：" + G.relic_text(rid))
+					lines.append("获得" + G.relic_text(rid))
 			"mod":
 				var mt := G.random_mod()
 				if mt == "":
