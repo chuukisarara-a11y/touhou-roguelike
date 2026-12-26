@@ -237,6 +237,8 @@ static func button(parent: Node, text: String, y: float, cb: Callable, h := 26.0
 
 ## 一行卡片：左边小卡面，右边名字、说明、配合提示。text 是「名字〔类型〕\n说明」。返回这一行的高度
 static func card_row(parent: Node, y: float, card: Array, text: String, hint := "") -> float:
+	if card[0] == "relic" and hint == "":
+		hint = Twins.hint(card[1])
 	var cut := text.find("\n")
 	var title := text.substr(0, cut)
 	var desc := text.substr(cut + 1)
@@ -470,6 +472,8 @@ static func tutorial(parent: Node, page := 0, done := Callable(), only := false)
 	var t: Array = Db.TUTORIAL[page].duplicate()
 	if t[0] == "搭配":
 		t[1] = "两种攻符一起带，会有额外的效果。会凑成搭配的牌，选牌时有金色小字提示。\n\n" + "\n\n".join(Db.PAIRS.values().map(func(p): return "「%s」%s\n%s" % [p.name, p.need, p.desc]))
+	elif t[0] == "成对的宝具":
+		t[1] = "来历相关的两件宝具一起带着，会多一份加成。已经带着一件时，另一件更容易出现，选的时候有金色小字提示。\n\n" + "\n\n".join(Twins.LIST.keys().map(func(k): return "「%s」%s + %s\n%s" % [Twins.LIST[k][0], Db.RELICS[Twins.LIST[k][1]].name, Db.RELICS[Twins.LIST[k][2]].name, Twins.desc(k)]))
 	var th := text_h(t[1], G.FIELD_W - 24.0, 12)
 	var ex := 74.0 if only or page == Db.TUTORIAL.size() - 1 else 96.0   # 标题和按钮占的高度
 	var max_th := G.field_h() - 40.0 - ex   # 弹窗不超过屏幕；放不下就让正文可以上下拖

@@ -46,7 +46,7 @@ func _add(t: int, card: Array, name: String, desc: String, price: int, buy: Call
 	return it
 
 func _disc() -> float:
-	return (0.7 if G.has("member") else 1.0) * (0.9 if G.has("l_moriya") else 1.0) * (1.2 if G.asc() >= 3 else 1.0) * (1.6 if G.rule("d_shop") else 1.0)
+	return (0.7 if G.has("member") else 1.0) * (0.9 if G.has("l_moriya") else 1.0) * (1.2 if G.asc() >= 3 else 1.0) * (1.6 if G.rule("d_shop") else 1.0) * (1.0 - Twins.total("shop"))
 
 ## 换货：符札和宝具两页全部换成新的，每换一次涨价 30
 func _restock_price() -> int:
@@ -95,7 +95,7 @@ func _stock_goods() -> void:
 			continue
 		picked.append(rid)
 		var rd: Dictionary = Db.RELICS[rid]
-		_add(1, ["relic", rid], "%s〔%s〕" % [rd.name, Db.RAR[rd.rar]], rd.desc, int([80, 130, 180][rd.rar] * disc), func(): G.add_relic(rid))
+		_add(1, ["relic", rid], "%s〔%s〕" % [rd.name, Db.RAR[rd.rar]], rd.desc + ("" if Twins.hint(rid) == "" else "\n★ " + Twins.hint(rid)), int([80, 130, 180][rd.rar] * disc), func(): G.add_relic(rid))
 
 func _stock_util() -> void:
 	var disc := _disc()

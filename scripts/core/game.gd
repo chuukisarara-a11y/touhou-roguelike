@@ -936,6 +936,7 @@ func dmg_mult() -> float:
 		m += 0.2
 	if mush == 0:
 		m += 0.3
+	m += Twins.total("dmg")
 	m *= cdef().dmg * wx_dmg()
 	if has("m_power"):
 		m *= 1.5
@@ -950,7 +951,7 @@ var sutra := 0
 
 ## 制御棒：存着的整格符卡越多，攻符打得越快；后户的门把手：放完符卡一阵子更快
 func nuke_cd() -> float:
-	return (1.0 - 0.07 * minf(3.0, floorf(run.bomb)) if has("l_nuke") else 1.0) * (0.7 if knob_t > 0.0 else 1.0)
+	return (1.0 - 0.07 * minf(3.0, floorf(run.bomb)) if has("l_nuke") else 1.0) * (0.7 if knob_t > 0.0 else 1.0) * (1.0 - Twins.total("cd"))
 
 ## 对某个敌人的伤害倍率（银制小刀、绯想之剑）
 func target_mult(e) -> float:
@@ -1017,7 +1018,7 @@ func trial_note(id: String, hard: bool, rank: int) -> void:
 
 ## 符卡伤害的宝具加成
 func bomb_dmg() -> float:
-	return (1.0 + 0.3 * mini(4, chain_n) if has("n_chain") else 1.0) * (1.4 if has("bomb_big") else 1.0) * (1.5 if has("l_scroll") else 1.0)
+	return (1.0 + 0.3 * mini(4, chain_n) if has("n_chain") else 1.0) * (1.4 if has("bomb_big") else 1.0) * (1.5 if has("l_scroll") else 1.0) * (1.0 + Twins.total("spell"))
 
 func fill_bomb() -> void:
 	run.bomb = float(bomb_max())
@@ -1059,6 +1060,7 @@ func add_relic(id: String) -> void:
 	elif id == "greed":
 		run.max_hearts = maxi(1, run.max_hearts - 2)
 		run.hearts = mini(run.hearts, run.max_hearts)
+	Twins.got(id)
 
 ## 随机一个未拥有的宝具；稀有度 0普通 1稀有 2传说。没有可选时返回 ""
 func roll_relic(min_rar := 0, max_rar := 2, exclude := []) -> String:
@@ -1071,7 +1073,7 @@ func roll_relic(min_rar := 0, max_rar := 2, exclude := []) -> String:
 		if Db.RELICS[id].get("need", "") == "familiar" and familiar_count() == 0:   # 没有使魔时不出使魔宝具
 			continue
 		pool.append(id)
-		weights.append([6.0, 3.0, 1.0][r])
+		weights.append([6.0, 3.0, 1.0][r] * (2.0 if Twins.mate(id) != "" and has(Twins.mate(id)) else 1.0))   # 能凑成一对的更容易出现
 	if pool.is_empty():
 		return ""
 	return pool[_weighted(weights)]

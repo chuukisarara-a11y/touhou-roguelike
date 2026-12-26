@@ -44,6 +44,13 @@ static func open(parent: Node) -> void:
 		pl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		y += 16.0 + UI.text_h("\n".join(ps), G.FIELD_W - 20.0, 12) + 6.0
 	y = _section(sc, ov, "宝具　%d" % run.relics.size(), run.relics.map(func(r): return ["relic", r]), y)
+	var tw := Twins.on().map(func(k): return "「%s」%s" % [Twins.LIST[k][0], Twins.desc(k)])
+	if not tw.is_empty():
+		var tt := UI.label(sc.content, "成对的宝具", y, 12, Color(1, 0.85, 0.55), 10)
+		tt.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var tl := UI.label(sc.content, "\n".join(tw), y + 16, 12, Color(0.8, 0.85, 1.0), 10)
+		tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		y += 16.0 + UI.text_h("\n".join(tw), G.FIELD_W - 20.0, 12) + 6.0
 	var ex := []
 	if run.has("daily"):
 		for r in run.daily.rules:
@@ -122,6 +129,9 @@ static func detail(parent: Node, kind: String, id: String) -> void:
 		lines.append(d2.desc)
 		if d2.rar == 3:
 			lines.append("（%s 留下的东西）" % loot_from(id))
+		if kind == "relic" and Twins.of(id) != "":
+			var tk := Twins.of(id)
+			lines.append("%s 和「%s」成对「%s」：%s" % ["◆" if Twins.active(tk) else "◇", Db.RELICS[Twins.mate(id)].name, Twins.LIST[tk][0], Twins.desc(tk)])
 	var text := "\n".join(lines)
 	var th := UI.text_h(text, G.FIELD_W - 24.0)
 	var small: bool = 182.0 + th > G.field_h()   # 说明太长时缩小卡面，免得超出屏幕
