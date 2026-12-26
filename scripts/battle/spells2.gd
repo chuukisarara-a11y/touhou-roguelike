@@ -1341,6 +1341,197 @@ static func run(e, id: String, dt: float, b) -> void:
 					bb.split_n = 4
 					bb.split_spread = TAU * 0.75
 
+		# ---- Last Word（异变等级 6 以上，第二章的 Boss）
+		"lwsak":  # 「收缩的世界」：同一把刀的过去和未来一起停在路上，然后一口气收拢着飞出去
+			if Spells.every(e, "_a", 1.4, dt):
+				var tk: int = e.tm.get("k", 0)
+				e.tm["k"] = tk + 1
+				var n := 15
+				var base := Spells.aim(b, P) + (PI / n if tk % 2 else 0.0) + randf_range(-0.04, 0.04)
+				for i in n:
+					var an := base + TAU * i / n
+					for j in 9:
+						var q := P + Vector2.from_angle(an) * (22.0 + j * 27.0)
+						if q.x < 2.0 or q.x > W - 2.0 or q.y < 2.0 or q.y > b.field_h - 2.0 or q.distance_to(b.player.position) < 22.0:
+							continue
+						var at := 0.04 + j * 0.05
+						var kb = b.bullets.add(Vector2(-9, -9), Vector2.from_angle(an + (0.12 if tk % 2 else -0.12)) * (92.0 - j * 6.0), 3, 1 if tk % 2 else 5)
+						Spells.hold(kb, 1.15)
+						lay(e, kb, q, at)
+			lay_tick(e, dt)
+			if Spells.every(e, "b", 0.95, dt):
+				Spells.ring(b, P, 20, 40.0, randf() * TAU, 0, 6)
+		"lwrem":  # 红魔「绯红恶魔」：红色的光柱从地上冲起来，柱子散成蝙蝠一样的红蝶
+			if Spells.every(e, "_a", 2.5, dt):
+				var step := W / 4.0
+				var x0 := randf_range(8.0, step - 8.0)
+				for k in 4:
+					var x := x0 + k * step
+					b.bullets.laser(Vector2(x, b.field_h + 6.0), -PI / 2.0, b.field_h + 40.0, 13.0, 1.1, 0.5, 0)
+					for i in 9:
+						var q := Vector2(x, 34.0 + i * b.field_h / 9.6)
+						var s := -1.0 if (i + k) % 2 else 1.0
+						var rb = b.bullets.add(Vector2(-9, -9), Vector2(s * randf_range(20.0, 30.0), randf_range(8.0, 20.0)), 5 if i % 2 else 0, 0 if i % 3 else 3)
+						rb.w = -s * 0.12
+						Spells.hold(rb, 1.65)
+						lay(e, rb, q, 1.45)
+			lay_tick(e, dt)
+			if Spells.every(e, "b", 1.5, dt):
+				Spells.ring(b, P, 12, 44.0, t * 0.8, 1, 0)
+			if Spells.every(e, "c", 0.2, dt):
+				Spells.shot(b, P, t * 2.0, 62.0, 2, 4)
+				Spells.shot(b, P, t * 2.0 + PI, 62.0, 2, 0)
+		"lwfla":  # 秘弹「之后就一个人都没有了吗？」：看不见的手沿着四周跑，一路洒下往里飘的弹
+			var peri: float = 2.0 * (W + b.field_h)
+			for k in 3:
+				if Spells.every(e, "r%d" % k, 0.085, dt):
+					var u := fposmod((t * (150.0 + 14.0 * k) * (-1.0 if k == 1 else 1.0)) + peri * k / 3.0, peri)
+					var q := Vector2(u, 0)
+					if u > W:
+						q = Vector2(W, u - W)
+					if u > W + b.field_h:
+						q = Vector2(W - (u - W - b.field_h), b.field_h)
+					if u > 2.0 * W + b.field_h:
+						q = Vector2(0, b.field_h - (u - 2.0 * W - b.field_h))
+					if q.distance_to(b.player.position) < 34.0:
+						continue
+					var c := Vector2(W / 2.0, b.field_h * 0.55) + Vector2(sin(t * 0.7) * 44.0, cos(t * 0.5) * 60.0)
+					var fb = b.bullets.add(q, (c - q).normalized().rotated(0.35 * (-1.0 if k == 1 else 1.0)) * 26.0, [0, 2, 4][k], [0, 3, 5][k])
+					fb.acc = fb.vel * 0.35
+					fb.maxs = 58.0
+					Spells.hold(fb, 0.5)
+			if Spells.every(e, "c", 2.4, dt):
+				Spells.ring(b, P, 20, 50.0, randf() * TAU, 1, 0)
+		"lwpat":  # 日月符「皇家钻戒」：日食的光环，缺口上那颗钻石一亮，光环就散开
+			if Spells.every(e, "_a", 1.75, dt):
+				var c := Vector2(randf_range(62.0, W - 62.0), b.field_h * randf_range(0.26, 0.5))
+				var a0 := randf() * TAU
+				var rad := 46.0
+				for i in 44:
+					var an := a0 + TAU * i / 44.0
+					var q := c + Vector2.from_angle(an) * rad
+					if q.distance_to(b.player.position) < 22.0 or q.x < 2.0 or q.x > W - 2.0:
+						continue
+					var rb = b.bullets.add(Vector2(-9, -9), Vector2.from_angle(an) * (30.0 if i % 2 else 46.0), 0 if i % 2 else 2, 0 if i % 2 else 1)
+					Spells.hold(rb, 1.35)
+					lay(e, rb, q, 0.03 + i * 0.018)
+				var dp := c + Vector2.from_angle(a0) * rad   # 钻石
+				b.bullets.laser(dp, a0, 420.0, 5.0, 1.3, 0.35, 6)
+				b.bullets.laser(dp, a0 + PI, 420.0, 5.0, 1.3, 0.35, 6)
+				for ly in 3:
+					for i in 10:
+						var db = b.bullets.add(Vector2(-9, -9), Vector2.from_angle(a0 + TAU * i / 10.0 + ly * 0.2) * (34.0 + ly * 14.0), 4 if ly else 1, 6)
+						Spells.hold(db, 1.5)
+						lay(e, db, dp, 0.75)
+			lay_tick(e, dt)
+			if Spells.every(e, "b", 0.2, dt):
+				Spells.shot(b, P, t * 1.2, 52.0, 1, 0)
+				Spells.shot(b, P, -t * 1.2 + PI, 52.0, 1, 1)
+		"lwsat":  # 脑符「脑指纹」：一枚指纹印在屏幕上，纹路一圈圈转动，从断开的地方钻过去
+			if Spells.every(e, "_a", 3.0, dt):
+				var pk: int = e.tm.get("k", 0)
+				e.tm["k"] = pk + 1
+				var c := Vector2(W / 2.0 + randf_range(-28, 28), b.field_h * randf_range(0.46, 0.62))
+				for r in 6:
+					var rx := 20.0 + r * 21.0
+					var ry := rx * 1.35
+					var m := int(rx * 0.44) + 4
+					var gap := randf() * TAU
+					for i in m:
+						var an := gap + 0.5 + (TAU - 1.0) * i / (m - 1.0)
+						var q := c + Vector2(cos(an) * rx, sin(an) * ry + sin(an * 3.0) * 4.0)
+						if q.x < 1.0 or q.x > W - 1.0 or q.y < 20.0 or q.y > b.field_h - 2.0 or q.distance_to(b.player.position) < 24.0:
+							continue
+						var s := 1.0 if (r + pk) % 2 else -1.0
+						var tb = b.bullets.add(Vector2(-9, -9), Vector2(-sin(an) * rx, cos(an) * ry).normalized() * s * (22.0 + r * 3.0), 0, 3 if r % 2 else 4)
+						tb.w = s * 0.55
+						tb.acc = (q - c).normalized() * 9.0
+						tb.maxs = 52.0
+						Spells.hold(tb, 1.25 + r * 0.08)
+						lay(e, tb, q, 0.04 + r * 0.09 + i * 0.006)
+			lay_tick(e, dt)
+			if Spells.every(e, "b", 1.35, dt):
+				for hb in Spells.fan(b, P, Spells.aim(b, P), 7, 1.3, 56.0, 5, 3):
+					hb.w = randf_range(-0.15, 0.15)
+		"lwyyk":  # 「西行寺无余涅槃」：扇子一层层展开，蝴蝶顺着扇骨飞出去，再慢慢合上
+			if Spells.every(e, "_f", 3.4, dt):
+				var fk: int = e.tm.get("k", 0)
+				e.tm["k"] = fk + 1
+				var s := 1.0 if fk % 2 else -1.0
+				for k in 9:   # 扇骨
+					b.bullets.laser(P, PI / 2.0 + (k - 4) * 0.33, 460.0, 4.0, 1.2, 0.9, 3 if k % 2 else 4, s * 0.09)
+			if Spells.every(e, "a", 0.42, dt):
+				var ak: int = e.tm.get("ak", 0)
+				e.tm["ak"] = ak + 1
+				for bl in Spells.fan(b, P, PI / 2.0 + sin(t * 0.8) * 0.3, 19, 3.0, 46.0 + (ak % 3) * 9.0, 5, [3, 4, 1][ak % 3]):
+					bl.w = 0.16 if ak % 2 else -0.16
+			if Spells.every(e, "p", 0.2, dt):   # 飘落的樱花
+				var pb = b.bullets.add(Vector2(randf() * W, -4), Vector2(randf_range(-10, 10), randf_range(34, 50)), 0, 3)
+				pb.w = randf_range(-0.35, 0.35)
+			if Spells.every(e, "c", 1.8, dt):
+				Spells.ring(b, P, 11, 36.0, randf() * TAU, 1, 6)
+		"lweik":  # 审判「有罪还是无罪」：先看判哪一边有罪（红线那边），站到无罪的一边去
+			if Spells.every(e, "_a", 2.9, dt):
+				var side := 0 if randf() < 0.5 else 1
+				e.tm["side"] = side
+				e.tm["rain"] = 0.0
+				Au.sfx("warn", -8.0)
+				for k in 5:   # 预警线之后变成光柱
+					b.bullets.laser(Vector2(side * W / 2.0 + 10.0 + k * 20.0, -6.0), PI / 2.0, b.field_h + 20.0, 11.0, 1.4, 0.55, 0)
+				for i in 9:   # 无罪的一边：几颗慢慢落下的白弹
+					var q := Vector2((1 - side) * W / 2.0 + 8.0 + (i % 5) * 21.0 + randf_range(-5, 5), -4.0 - i * 10.0)
+					var wb = b.bullets.add(Vector2(q.x, -4.0), Vector2(0, randf_range(42, 60)), 1 if i % 4 == 0 else 0, 6)
+					Spells.hold(wb, i * 0.16)
+			if Spells.every(e, "b", 1.25, dt):
+				var ek: int = e.tm.get("k", 0)
+				e.tm["k"] = ek + 1
+				for bl in Spells.ring(b, P, 22, 48.0, t * 0.4, 6, 4 if ek % 2 else 6):
+					bl.w = 0.12 if ek % 2 else -0.12
+			if Spells.every(e, "c", 0.32, dt):   # 悔悟棒：绕着转的一串
+				for k in 3:
+					Spells.shot(b, P, t * 1.5 + k * TAU / 3.0, 58.0, 2, 1)
+		"lwsan":  # 大奇迹「八坂之神风」：一股股大风卷着弹打转，风向说变就变
+			var gk := int(t / 2.6)
+			var dirw := 1.0 if gk % 2 else -1.0
+			if Spells.every(e, "a", 0.13, dt):
+				for k in 7:
+					var gb = Spells.shot(b, P, t * 1.4 * dirw + k * TAU / 7.0, 66.0, 2, 2 if k % 2 else 5)
+					gb.w = dirw * 0.55
+			if Spells.every(e, "_g", 2.6, dt):   # 阵风：两边各一排斜着刮过来
+				var y0 := randf_range(0.0, 30.0)
+				var fromx := -4.0 if gk % 2 else W + 4.0
+				for i in 17:
+					var wb = b.bullets.add(Vector2(fromx, y0 + i * b.field_h / 17.0), Vector2(18.0 if fromx < 0 else -18.0, 10.0), 1 if i % 3 == 0 else 0, 6)
+					wb.acc = Vector2(26.0 if fromx < 0 else -26.0, 6.0)
+					wb.maxs = 74.0
+			if Spells.every(e, "c", 1.4, dt):
+				for sb in Spells.ring(b, P, 16, 42.0, randf() * TAU, 4, 2):
+					sb.w = -dirw * 0.3
+		"lwsuw":  # 祟神「赤口大人」：白蛇一条条游过来，扭着身子横穿屏幕，再散成一片
+			if Spells.every(e, "_a", 1.75, dt):
+				var sk: int = e.tm.get("k", 0)
+				e.tm["k"] = sk + 1
+				var s := 1.0 if sk % 2 else -1.0
+				var y1: float = clampf(b.player.position.y - randf_range(30.0, 150.0), 90.0, b.field_h - 70.0)
+				var ph := randf() * TAU
+				for i in 27:
+					var q := Vector2(W / 2.0 - s * (W / 2.0 - 3.0) + s * i * 7.6, y1 + sin(i * 0.42 + ph) * 17.0 + i * 0.9)
+					if q.x < 1.0 or q.x > W - 1.0:
+						continue
+					var at := 0.05 + i * 0.04
+					var up := -1.0 if i % 4 == 0 else 1.0
+					var nb = b.bullets.add(Vector2(-9, -9), Vector2(s * 10.0, up * randf_range(16.0, 24.0)), 1 if i == 25 else 0, 6 if i % 6 else 0)
+					nb.acc = Vector2(0, up * 14.0)
+					nb.maxs = 52.0
+					Spells.hold(nb, at + 0.75)
+					if q.distance_to(b.player.position) > 20.0:
+						lay(e, nb, q, at)
+			lay_tick(e, dt)
+			if Spells.every(e, "b", 1.0, dt):
+				Spells.ring(b, P, 15, 48.0, t, 2, 2)
+			if Spells.every(e, "c", 1.9, dt):
+				Spells.jitter(Spells.fan(b, P, Spells.aim(b, P), 6, 0.9, 66.0, 0, 0))
+
 ## 让一颗弹在 at 秒后出现在 q（「红色的幻想乡」：大弹经过时才洒下来）
 static func lay(e, bl, q: Vector2, at: float) -> void:
 	if not e.tm.has("lay"):
