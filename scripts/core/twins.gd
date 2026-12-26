@@ -23,6 +23,15 @@ const LIST := {
 	"zen": ["心如止水", "slow_dmg", "slow_graze", "graze", 0.2],
 	"boo": ["吓你一跳", "karakasa", "ladle", "charge", 0.2],
 	"moon": ["赏月的点心", "dango", "sprout", "dmg", 0.1],
+	"spark": ["恋色的火力", "hakkero", "bomb_big", "spell", 0.2],
+	"amulets": ["一串护身符", "charm", "bomb_start", "bomb", 0.5],
+	"abduct": ["被吸上天", "magnet", "ufo", "charge", 0.2],
+	"strike": ["先发制人", "burst_cd", "first_strike", "dmg", 0.1],
+	"dollmaker": ["人偶师的一套", "doll_box", "l_ribbon", "dmg", 0.12],
+	"eyes": ["不该对上的视线", "berserk", "l_eye", "graze", 0.25],
+	"hoard": ["越攒越多", "greed", "l_lotus", "coin", 20],
+	"riddle": ["辉夜的难题", "jewel", "l_scroll", "spell", 0.25],
+	"notes": ["读书笔记", "leaf_mark", "l_book", "dmg", 0.12],
 	"dance": ["蝶之舞", "hairpin", "l_fan", "graze", 0.25],
 }
 const KEYS := {
