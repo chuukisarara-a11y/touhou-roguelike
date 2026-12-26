@@ -33,7 +33,19 @@ func _ready() -> void:
 	y += 26
 	UI.button(self, "游戏说明", y, func(): UI.tutorial(self), 23.0, false, {}, 8.0, hw)
 	UI.button(self, "设置", y, func(): UI.open_settings(self), 23.0, false, {}, 12.0 + hw, hw)
-	UI.label(self, "东方Project 同人作品　" + G.VER, h - 16, 12, Color(0.55, 0.53, 0.7))
+	UI.label(self, "东方Project 同人作品", h - 16, 12, Color(0.55, 0.53, 0.7), 4, 124)
+	var fresh: bool = News.unread() and int(G.meta.runs) > 0   # 第一次玩的人不用看更新内容
+	var nl := UI.label(self, G.VER + (" 更新！" if fresh else " ⓘ"), h - 16, 12, Color(1, 0.85, 0.55) if fresh else Color(0.7, 0.68, 0.9), 126, 72)
+	nl.autowrap_mode = TextServer.AUTOWRAP_OFF
+	var nb := Button.new()   # 点版本号看更新内容
+	nb.flat = true
+	nb.position = Vector2(122, h - 20)
+	nb.size = Vector2(G.FIELD_W - 122, 20)
+	nb.pressed.connect(func():
+		Au.sfx("click")
+		nl.text = G.VER + " ⓘ"
+		News.open(self))
+	add_child(nb)
 
 func _new_game() -> void:
 	if G.has_save():

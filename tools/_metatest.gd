@@ -68,4 +68,8 @@ func _process(dt: float) -> void:
 		24: pass
 		25: shot("mob_detail"); G.main.goto("title"); G.main.goto("codex"); get_tree().get_nodes_in_group("overlay"); G.main.screen.get_children().filter(func(c): return c is UI.Scroll)[0].content.position.y = -1290.0
 		26: pass
-		27: shot("codex_mob2"); get_tree().quit()
+		27: shot("codex_mob2"); G.meta.runs = 3; G.meta["news"] = ""; G.main.goto("title")
+		28: pass
+		29: shot("title2"); News.open(G.main.screen)
+		30: pass
+		31: shot("news"); get_tree().quit()
