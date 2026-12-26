@@ -93,6 +93,12 @@ const PAGES := [
 		["murasa", "mur3", "幽灵船今日三班，均不靠岸"],
 		["shou", "sho1", "宝塔开光仪式，请自备墨镜"],
 		["byakuren", "bya2", "魔法之蝶展翅，翼展超出本报版面"]]},
+	{"name": "背面特派", "ch": 4, "way": "back", "need": 5, "list": [
+		["eternity", "ete1", "夏天的神明？受访蝴蝶表示「大概是」"],
+		["nemuno", "nem2", "山姥教你磨刀，第一步：请后退"],
+		["aunn", "aun3", "狛犬一呼一吸，本报摄影师来回三趟"],
+		["maisatono", "mst3", "天狗的脸哪有这么红，本报严正抗议"],
+		["okina_b", "okb4", "后台独家：四个季节里最冷的那一扇"]]},
 ]
 
 static func key(p: int, i: int) -> String:

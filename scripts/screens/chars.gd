@@ -252,7 +252,7 @@ func _pick_inter() -> void:
 			bg.size = Vector2(G.FIELD_W - 12, 24)
 			bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			sc.content.add_child(bg)
-			var w := UI.label(sc.content, ("去%s之前　%s" % ["命莲寺" if ch == 11 else "旧地狱" if ch == 12 else "月都" if ch == 13 else ["第二章", "第三章", "终章"][ch - 2], Db.INTER[cid][ch].name]) if got else "还没看过", y + 5, 12, Color(0.95, 0.95, 1.0) if got else Color(0.5, 0.5, 0.62), 12, G.FIELD_W - 24)
+			var w := UI.label(sc.content, ("去%s之前　%s" % ["命莲寺" if ch == 11 else "旧地狱" if ch == 12 else "月都" if ch == 13 else "后户之国" if ch == 14 else ["第二章", "第三章", "终章"][ch - 2], Db.INTER[cid][ch].name]) if got else "还没看过", y + 5, 12, Color(0.95, 0.95, 1.0) if got else Color(0.5, 0.5, 0.62), 12, G.FIELD_W - 24)
 			w.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 			if got:
 				sc.add_tap(Rect2(6, y, G.FIELD_W - 12, 24), func(): G.main.goto("inter", {"ch": ch, "char": cid}))

@@ -473,11 +473,17 @@ func node_done() -> void:
 			G.save_meta()
 		if G.run.get("way", "") == "under" and ch == 2:
 			G.run["been_under"] = true
-		elif G.run.get("way", "") == "moon" and ch == 3 and G.run.get("been_under", false):
-			G.ach("twoways")
-			if G.run.get("way1", "") == "temple":
-				G.ach("threeways")
-		if ch in [1, 2] and G.way_open():   # 第二、三章各有两条路
+		elif G.run.get("way", "") == "moon" and ch == 3:
+			G.run["been_moon"] = true
+			if G.run.get("been_under", false):
+				G.ach("twoways")
+				if G.run.get("way1", "") == "temple":
+					G.ach("threeways")
+		if G.run.get("way", "") == "back" and ch == 4:
+			G.ach("backway")
+			if G.run.get("been_moon", false) and G.run.get("been_under", false) and G.run.get("way1", "") == "temple":
+				G.ach("fourways")
+		if (ch in [1, 2] and G.way_open()) or (ch == 3 and G.run.shards >= 3 and G.way4_open()):   # 后面每一章都有两条路
 			goto("fork")
 		elif ch < 3 or (ch == 3 and G.run.shards >= 3):
 			go_next()
@@ -492,6 +498,8 @@ func go_next() -> void:
 	var key: int = 13 if G.run.chapter == 3 and G.run.get("way", "") == "moon" else G.run.chapter
 	if G.run.chapter == 2 and G.run.get("way", "") == "under":
 		key = 12
+	if G.run.chapter == 4 and G.run.get("way", "") == "back":
+		key = 14
 	if load(SCREENS.inter).fresh(key):
 		goto("inter", {"ch": key})
 		return

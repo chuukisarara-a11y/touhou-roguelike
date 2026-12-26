@@ -135,6 +135,7 @@ func _ready() -> void:
 	G.sutra = 0
 	G.moon_on = false
 	G.torch_on = false
+	G.turf_on = false
 	G.place_on = false
 	G.weather = ""
 	if kind == "battle" and G.practice.is_empty() and G.run.pos >= 0 and G.run.pos < G.run.map.size():

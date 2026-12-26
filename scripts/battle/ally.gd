@@ -20,6 +20,9 @@ var beam_x := 0.0
 var torch := 0.0     # 皮丝的火把还亮多久
 var souls := 0       # 燐：这段时间打倒了几个
 var seen_k := 0      # 燐：上次看的时候，这场一共打倒了几个
+const TURF_R := 42.0
+var turf := Vector2.ZERO   # 合欢：地盘在哪、还留多久
+var turf_t := 0.0
 var step := 0        # 勇仪：走到第几步
 var pulse := 0.0     # 使出本事时的圆环
 
@@ -82,6 +85,19 @@ func tick(dt: float) -> void:
 				bl.dead = true
 				guard -= 1
 				battle.fx.spark(bl.pos, d.col)
+	if id == "aunn" and guard > 0:   # 只看侧面和后面
+		for bl in battle.bullets.list:
+			var ob: Vector2 = bl.pos - pp
+			if guard > 0 and not bl.dead and bl.delay <= 0.0 and ob.y > -4.0 and ob.length_squared() < 324.0 and bl.vel.dot(ob) < 0.0:
+				bl.dead = true
+				guard -= 1
+				battle.fx.spark(bl.pos, d.col)
+	if turf_t > 0.0:   # 山姥的地盘：进来的敌弹只有六成快
+		turf_t -= dt
+		for bl in battle.bullets.list:
+			if not bl.dead and bl.delay <= 0.0 and bl.pos.distance_squared_to(turf) < TURF_R * TURF_R:
+				bl.pos -= bl.vel * dt * 0.4
+	G.turf_on = turf_t > 0.0 and pp.distance_squared_to(turf) < TURF_R * TURF_R
 	if id == "orin":
 		souls = mini(6, souls + battle.kills - seen_k)
 		seen_k = battle.kills
@@ -142,6 +158,12 @@ func tick(dt: float) -> void:
 		"nazrin":
 			cd = 0.6
 			shot("needle", up, 4.6, {"rot": true})
+		"aunn":
+			cd = 0.7
+			shot("star", up * 0.9, 5.6)
+		"nemuno":
+			cd = 0.9
+			shot("needle", up * 0.9, 7.0, {"rot": true, "pierce": 1})
 		"ichirin":
 			cd = 0.8
 			shot("star", up * 0.9, 6.4, {"pierce": 1})
@@ -277,6 +299,14 @@ func _skill(e) -> void:
 		"meiling":
 			sk = 5.0
 			guard = 4
+		"aunn":
+			sk = 6.0
+			guard = 4
+		"nemuno":
+			sk = 11.0
+			turf = battle.player.position
+			turf_t = 5.0
+			battle.fx.burst(turf, d.col, 14, 40.0)
 		"marisa":
 			sk = 8.0
 			beam = 0.9
@@ -305,6 +335,12 @@ func _draw() -> void:
 	draw_texture_rect(tx, Rect2(pos + Vector2(0, sin(t * 3.0) * 1.2) - sz / 2.0, sz), false, Color(1, 1, 1, a))
 	if id == "meiling" and guard > 0 and a > 0.0:
 		draw_arc(pos, 13.0, 0, TAU, 24, Color(d.col, 0.18 * guard), 1.5)
+	if id == "aunn" and guard > 0 and a > 0.0:   # 背后的半圈
+		draw_arc(battle.player.position, 18.0, 0.0, PI, 18, Color(d.col, 0.14 * guard), 1.5)
+	if turf_t > 0.0 and a > 0.0:
+		var tk := minf(1.0, turf_t)
+		draw_circle(turf, TURF_R, Color(d.col, 0.10 * tk))
+		draw_arc(turf, TURF_R, 0, TAU, 40, Color(d.col, 0.55 * tk), 1.0)
 	if torch > 0.0 and a > 0.0:   # 火光照在你身上
 		draw_arc(battle.player.position, 15.0 + sin(t * 18.0) * 1.5, 0, TAU, 26, Color(1.0, 0.55, 0.25, minf(0.6, torch)), 1.5)
 	if say_t > 0.0:

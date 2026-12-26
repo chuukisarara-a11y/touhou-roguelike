@@ -624,6 +624,80 @@ static func enemy_attack(e, b) -> void:
 			ring(b, e.pos, 10, 38.0, randf() * TAU, 0, 6)
 		"pagodaray":   # 小宝塔：先亮一条细线，再射一道短光
 			b.bullets.laser(e.pos, (b.player.position - e.pos).angle(), 420.0, 5.0, 0.9, 0.35, 7)
+		# 后户之国的三组
+		"fanwave":   # 舞扇：扇一下，两层弧一前一后，扇的方向左右轮换
+			var fw := PI / 2.0 + (0.35 if randf() < 0.5 else -0.35)
+			for k in 2:
+				for bl in Spells.fan(b, e.pos, fw, 6 - k, 1.1, 66.0 - k * 12.0, 5 if k == 0 else 0, 3 if k == 0 else 6):
+					Spells.hold(bl, k * 0.18)
+		"twirl":   # 伴舞妖精：转一圈，弹跟着裙摆甩出去
+			var tw := 1.0 if randf() < 0.5 else -1.0
+			for i in 12:
+				var ti = b.bullets.add(e.pos, Vector2.from_angle(TAU * i / 12.0) * 54.0, 2, 2 if i % 2 else 3)
+				ti.w = tw * 0.4
+				Spells.hold(ti, i * 0.04)
+		"masks":   # 能面：喜、怒、哀三张脸轮着换，每张脸的弹都不一样
+			match randi() % 3:
+				0:
+					ring(b, e.pos, 20, 50.0, randf() * TAU, 5, 7)
+					ring(b, e.pos, 14, 36.0, randf() * TAU, 0, 3)
+				1:
+					for s50 in [-5.0, 5.0]:
+						for k in 6:
+							var mk = b.bullets.add(e.pos + Vector2(s50, -4), (b.player.position - e.pos).normalized().rotated(s50 * 0.03) * 84.0, 2, 0)
+							Spells.hold(mk, k * 0.1)
+					ring(b, e.pos, 12, 42.0, randf() * TAU, 1, 0)
+				2:
+					for i in 14:
+						var te = b.bullets.add(e.pos + Vector2(-6.0 if i % 2 else 6.0, 0), Vector2((-1.0 if i % 2 else 1.0) * (6.0 + i * 4.0), -14.0 + i), 0, 1 if i % 3 else 5)
+						te.acc = Vector2(0, 38.0)
+						te.maxs = 70.0
+		"sprout":   # 竹笋：一根竹枪往前捅，两边掉两片笋壳
+			for i in 4:
+				var so = b.bullets.add(e.pos, (b.player.position - e.pos).normalized() * 88.0, 2, 2)
+				Spells.hold(so, i * 0.08)
+			for s51 in [-1.0, 1.0]:
+				b.bullets.add(e.pos, Vector2(s51 * 26.0, 40.0), 0, 7).w = -s51 * 0.4
+		"crawl":   # 毛虫：一拱一拱地爬，身子一节一节跟着
+			var cr: Vector2 = (b.player.position - e.pos).normalized() * 50.0
+			for i in 6:
+				var cw = b.bullets.add(e.pos, cr.rotated(0.5), 1 if i == 0 else 0, 2 if i % 2 else 7)
+				cw.w = -0.55
+				Spells.hold(cw, i * 0.15)
+		"nut":   # 橡子：掉下来，壳崩成三瓣
+			var nu = b.bullets.add(e.pos, Vector2(randf_range(-14.0, 14.0), 52.0), 1, 0)
+			nu.split = 1.1
+			nu.split_n = 5
+			nu.split_spread = 2.4
+		"hatch":   # 蛹：裂开一道缝，蝴蝶一对一对地飞出来
+			for i in 5:
+				for s52 in [-1.0, 1.0]:
+					var ha = b.bullets.add(e.pos + Vector2(s52 * 3.0, 0), Vector2.from_angle(PI / 2.0 - s52 * (0.15 + i * 0.32)) * (44.0 + i * 5.0), 5, [7, 5, 2, 3, 1][i])
+					ha.w = s52 * 0.3
+					Spells.hold(ha, i * 0.14)
+			ring(b, e.pos, 12, 34.0, randf() * TAU, 0, 7)
+		"shoo":   # 稻草人：两只袖子各甩出一排，中间留着路
+			for s53 in [-1.0, 1.0]:
+				for i in 5:
+					b.bullets.add(e.pos + Vector2(s53 * (8.0 + i * 3.0), 0), Vector2(s53 * (8.0 + i * 9.0), 62.0 - i * 5.0), 2, 0 if i % 2 else 7)
+		"chop":   # 菜刀：一刀横切，刀口上排着一排小刀
+			var ch := 1.0 if randf() < 0.5 else -1.0
+			for i in 7:
+				var cp = b.bullets.add(e.pos + Vector2((i - 3) * 6.0, 0), Vector2((i - 3) * 5.0, 60.0), 3, 6)
+				Spells.hold(cp, 0.1 + (i if ch > 0.0 else 6 - i) * 0.07)
+		"flake":   # 雪晶：六根枝，每根两颗，慢慢转
+			for i in 6:
+				for j in 2:
+					var fk = b.bullets.add(e.pos, Vector2.from_angle(TAU * i / 6.0) * (34.0 + j * 13.0), 2 if j else 0, 5 if j else 6)
+					fk.w = 0.3
+		"roar":   # 小狛犬：先吸一口气，再吼出三圈
+			for k in 3:
+				for bl in Spells.ring(b, e.pos, 16, 58.0 - k * 9.0, k * 0.2, 1 if k == 0 else 0, [7, 2, 6][k]):
+					Spells.hold(bl, 0.35 + k * 0.16)
+			aimed(b, e.pos, 3, 28, 76.0, 2, 0)
+		"dipper":   # 北斗灯：七颗星排成勺子，一起落下来
+			for q51 in [[-14, -7], [-8, -9], [-2, -6], [3, -3], [5, 4], [14, 5], [15, -3]]:
+				b.bullets.add(e.pos + Vector2(q51[0], q51[1]), Vector2(0, 58.0), 4, 7 if q51[0] < 3 else 5)
 		# 旧地狱的三组
 		"glare":   # 鬼面：两只眼睛各瞪出一串
 			for s30 in [-6.0, 6.0]:

@@ -15,6 +15,23 @@ func snap(n: String, w := 1.5) -> void:
 func _ready() -> void:
 	await get_tree().create_timer(0.4).timeout
 	G.meta.wins = maxi(1, G.meta.wins)
+	var part := ""   # --only=temple / under / moon / back：只测一章，可以同时开几个
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--only="):
+			part = a.trim_prefix("--only=")
+	if part in ["", "moon"]:
+		await moon()
+	if part in ["", "temple"]:
+		await temple()
+	if part in ["", "under"]:
+		await under()
+	if part in ["", "back"]:
+		await back()
+	print("WAYTEST 完成，失败 %d 条" % bad)
+	get_tree().quit()
+
+## 第三章：竹林和月都
+func moon() -> void:
 	for c in Db.CHARS:
 		for way in ["", "moon"]:
 			G.new_run(c)
@@ -52,8 +69,6 @@ func _ready() -> void:
 			for l in Moon.TALKS[c][b].lines:
 				ok(UI.text_h(l[1], G.FIELD_W - 20.0) <= 62.0, "太长 " + l[1])
 		ok(Moon.TALKS[c].size() == 6, c + " 的对话齐全")
-	await temple()
-	await under()
 	G.new_run("remilia")
 	G.next_chapter()
 	G.main.go_next.call_deferred()
@@ -68,8 +83,6 @@ func _ready() -> void:
 		await snap("talk_" + b)
 	G.main.goto("result", {"win": true})
 	await snap("end", 1.8)
-	print("WAYTEST 完成，失败 %d 条" % bad)
-	get_tree().quit()
 
 ## 第一章：出发时的岔路口，原来的路和命莲寺
 func temple() -> void:
@@ -194,3 +207,79 @@ func under() -> void:
 	for b in ["kisume", "kutaka", "orin", "yuugi", "utsuho"]:
 		G.main.goto("talk", {"boss": b, "kind": "boss" if b in ["yuugi", "utsuho"] else "elite"})
 		await snap("u_talk_" + b)
+
+## 终章：境界的缝隙和后户之国
+func back() -> void:
+	G.meta.ach["true_end"] = true
+	for c in Db.CHARS:
+		for way in ["", "back"]:
+			for from in ["", "moon"]:
+				G.new_run(c)
+				G.next_chapter()
+				G.next_chapter()
+				G.run["way"] = from
+				G.run["shards"] = 3
+				G.run.pos = G.run.map.size() - 1
+				G.main.node_done()
+				ok(G.main.screen_name == "fork", c + " 打完第三章到岔路口")
+				if c == "reimu" and way == "" and from == "":
+					await snap("fork_b", 4.5)
+				G.main.screen._go(way)
+				ok(G.run.chapter == 4 and G.run.way == way, "%s 终章走上「%s」" % [c, way])
+				ok((G.chap(4).bg == "backdoor") == (way == "back"), "终章背景 " + G.chap(4).bg)
+			var met := {}
+			for i in 40:
+				G.roll_alt()
+				met[G.chap(4).boss] = true
+			ok(met.keys().size() == (2 if way == "back" else 1) and met.has("yukari") == (way == ""), "%s 的 Boss %s" % [way, met])
+			var evs := {}
+			for i in 80:
+				G.run.seen_ev = []
+				G.main.goto("event")
+				evs[G.main.screen.ev.title] = true
+			for e in Db.EVENTS:
+				if e.has("way") and e.way != way:
+					ok(not evs.has(e.title), "%s 不该有 %s" % [way, e.title])
+			ok(not evs.has("缝隙里的自动贩卖机") or way == "", "后户之国里不该有缝隙的事件")
+			ok(Db.EVENTS.any(func(e): return e.get("way", "") == "back" and evs.has(e.title)) == (way == "back"), "后户之国有自己的事件")
+			G.run.pos = G.run.map.size() - 1
+			G.main.node_done()
+			ok(G.main.screen_name == "result" and G.main.screen.true_end, "%s 打完终章到结局" % c)
+		ok(Back.TALKS[c].size() == 5, c + " 后户之国的对话齐全")
+		for b in Back.TALKS[c]:
+			for l in Back.TALKS[c][b].lines:
+				ok(UI.text_h(l[1], G.FIELD_W - 20.0) <= 62.0, "太长 " + l[1])
+	G.meta.ach.erase("fourways")   # 一局里四条岔路都走过：成就
+	G.main.start_run("reimu")
+	G.main.screen._go("temple")
+	for w in ["under", "moon", "back"]:
+		G.run["shards"] = 3
+		G.run.pos = G.run.map.size() - 1
+		G.main.node_done()
+		G.main.screen._go(w)
+	ok(not G.meta.ach.has("fourways"), "终章还没打完就给了成就")
+	G.run.pos = G.run.map.size() - 1
+	G.main.node_done()
+	ok(G.meta.ach.has("fourways") and G.meta.ach.has("backway"), "四条岔路都走过，没有给成就")
+	await snap("b_end", 2.5)
+	G.new_run("reimu")   # 碎片不够：不去终章
+	G.next_chapter()
+	G.next_chapter()
+	G.run.pos = G.run.map.size() - 1
+	G.main.node_done()
+	ok(G.main.screen_name == "result", "碎片不够还去了" + G.main.screen_name)
+	G.new_run("remilia")
+	for i in 3:
+		G.next_chapter()
+	G.run["way"] = "back"
+	G.main.goto("map")
+	await snap("b_map", 4.5)
+	for e in Db.EVENTS:
+		if e.get("way", "") == "back":
+			G.main.goto("event", {"id": e.title})
+			await snap("b_ev%d" % Db.EVENTS.find(e))
+	for b in ["eternity", "nemuno", "aunn", "maisatono", "okina", "okina_b"]:
+		G.main.goto("talk", {"boss": b, "kind": "boss" if b.begins_with("okina") else "elite"})
+		await snap("b_talk_" + b)
+	G.main.goto("inter", {"ch": 14})
+	await snap("b_inter")

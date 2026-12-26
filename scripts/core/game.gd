@@ -4,7 +4,7 @@ extends Node
 const FIELD_W := 200.0
 const MAX_WEAPONS := 4
 const TEX_SCALE := 2
-const VER := "v0.68"
+const VER := "v0.67"
 # 难度系数（v0.4：整体压力约 +50%）
 const DIFF_SPEED := 1.25    # 敌弹速度
 const DIFF_RATE := 1.3      # 敌人射击频率
@@ -22,6 +22,7 @@ var beat_on := false      # 付丧神的节拍：这两秒射速翻倍
 var push_k := 0.0         # 寸步不让：离上方多近（0～1）
 var clean_t := 0.0        # 行云流水：多少秒没被弹
 var chain_n := 0          # 渐入佳境：这场放过几次符卡
+var turf_on := false      # 站在同行者合欢的地盘里（战斗里每帧更新）
 var torch_on := false     # 同行者皮丝举着火把（战斗里每帧更新）
 var moon_on := false      # 「满月之夜」生效中（战斗里每帧更新）
 var bot := false         # 自动测试模式
@@ -317,7 +318,7 @@ func rush_pool(c: int, kind: String) -> Array:
 				continue
 			var d: Dictionary = r[1]
 			for id in (d.elites if kind == "elite" else ([d.boss, d.boss2] if d.has("boss2") else [d.boss])):
-				if id == "okina" and not meta.ach.has("true_end") and not bot:   # 和正常流程一样，先打赢过紫才会遇到
+				if id in ["okina", "okina_b"] and not meta.ach.has("true_end") and not bot:   # 和正常流程一样，先打赢过紫才会遇到
 					continue
 				out[id] = {"id": id, "ch": c, "kind": kind, "bg": d.bg}
 	return out.values()
@@ -541,6 +542,8 @@ func chap(n: int) -> Dictionary:
 func routes(n: int, who: String) -> Array:
 	var d: Dictionary = Db.CHAPTERS[n].duplicate()
 	d.merge(Db.CHARS[who].route.get(n, {}), true)
+	if n == 4 and way4_open():   # 后户之国开了以后，缝隙那边等着的一定是紫
+		d.erase("boss2")
 	var out := [["", d]]
 	for w in Db.WAYS.get(n, {}):
 		out.append([w, d.merged(Db.WAYS[n][w], true)])
@@ -555,6 +558,10 @@ func ease_ch(kind: String) -> float:
 ## 第三章的岔路开了没有：打赢过一次第三章（每日异变所有人走同一条路，不开）
 func way_open() -> bool:
 	return not run.has("daily") and (meta.wins > 0 or meta.dev or bot)
+
+## 终章的岔路「后户之国」：先正面打赢过一次紫
+func way4_open() -> bool:
+	return way_open() and (meta.ach.has("true_end") or meta.dev or bot)
 
 ## 这张秘符当前角色能不能用
 func skill_ok(id: String) -> bool:
@@ -590,6 +597,8 @@ func roll_alt() -> void:
 		return
 	var on := rng.randf() < 0.5
 	if (run.char == "mokou" and run.chapter == 3 and run.get("way", "") == "") or (run.chapter == 1 and meta.runs <= 1 and not bot) or (run.chapter == 4 and not meta.ach.has("true_end") and not bot):
+		on = false
+	if run.chapter == 4 and run.get("way", "") == "" and way4_open():   # 想见隐岐奈，走后户之国
 		on = false
 	run.alt_boss = on or OS.get_cmdline_user_args().has("--eirin")
 
@@ -842,6 +851,8 @@ func dmg_mult() -> float:
 		m += 0.3
 	if torch_on:
 		m += 0.3
+	if turf_on:
+		m += 0.2
 	if moon_on:   # 满月之夜
 		m += 0.25
 	if has("berserk"):
