@@ -43,7 +43,8 @@ func _ready() -> void:
 		p.size = Vector2(32, rh - 6.0)
 		p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		sc.content.add_child(p)
-		var a := UI.label(sc.content, d.name, cy + 4, 12, Color(1, 0.92, 0.7), 46, G.FIELD_W - 58.0)
+		var tm: String = Allies.team(who, G.run.char)
+		var a := UI.label(sc.content, d.name + ("　♪" + tm if tm != "" else ""), cy + 4, 12, Color(1, 0.92, 0.7), 46, G.FIELD_W - 58.0)
 		a.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		var b := UI.label(sc.content, txt, cy + 20, 10, Color(0.85, 0.85, 1.0), 46, G.FIELD_W - 58.0)
 		b.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT

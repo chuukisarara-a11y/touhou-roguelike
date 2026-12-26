@@ -4,7 +4,7 @@ extends Node
 const FIELD_W := 200.0
 const MAX_WEAPONS := 4
 const TEX_SCALE := 2
-const VER := "v0.72"
+const VER := "v0.67"
 # 难度系数（v0.4：整体压力约 +50%）
 const DIFF_SPEED := 1.25    # 敌弹速度
 const DIFF_RATE := 1.3      # 敌人射击频率
@@ -580,9 +580,14 @@ func way4_open() -> bool:
 ## 这张秘符当前角色能不能用
 func skill_ok(id: String) -> bool:
 	var d: Dictionary = Db.SKILLS[id]
-	return (not d.has("chars") or d.chars.has(run.char)) and d.get("kit", run.get("kit", 0)) == run.get("kit", 0)
+	return (not d.has("chars") or d.chars.has(run.char)) and d.get("kit", run.get("kit", 0)) == run.get("kit", 0) \
+		and (not d.has("kit") or borrowed() == "")   # 借了别人的符卡以后，改自己符卡的秘符不再出现
 
 ## 这一局的符卡名、初始攻符（第二套装备覆盖第一套）
+## 这一局借来的符卡（Borrow.LIST 的键），没借是空的
+func borrowed() -> String:
+	return run.get("borrow", "")
+
 func kit_def() -> Dictionary:
 	return cdef().kit if run.get("kit", 0) == 1 else cdef()
 

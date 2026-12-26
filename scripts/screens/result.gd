@@ -139,7 +139,9 @@ func _ready() -> void:
 	var l := UI.label(sc.content, txt, y, 12, Color(0.8, 0.8, 0.95), 10)
 	sc.content_h = y + l.size.y + 4
 	if run.has("stats"):
-		UI.button(self, "这一局的统计", h - 64, _stats, 24.0)
+		var hw := (G.FIELD_W - 20.0) / 2.0
+		UI.button(self, "这一局的统计", h - 64, _stats, 24.0, false, {}, 8.0, hw)
+		UI.button(self, "看号外", h - 64, func(): Gazette.open(self, win, true_end, _by("") if run.has("fell") else "", _src_name), 24.0, false, {}, 12.0 + hw, hw)
 	if fp >= 0:
 		var fb: String = run.fell.boss
 		var who: String = run.char

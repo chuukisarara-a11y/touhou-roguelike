@@ -59,6 +59,7 @@ var mid_say := 0.0   # 乱入时的台词还显示多久
 var weather: WeatherLayer
 var aurora := false     # 天气是极光（每 9 秒换一种）
 var bomb_b: BombB        # 第二套装备的符卡
+var borrow: Borrow       # 从 Boss 那里借来的符卡
 var spark_t := 0.0      # 极限火花剩余秒数
 var spark_w := 0.0
 var spark_dps := 0.0
@@ -176,6 +177,7 @@ func _ready() -> void:
 	items = ItemLayer.new(); add_child(items)
 	shots = ShotLayer.new(); add_child(shots)
 	bomb_b = BombB.new(); add_child(bomb_b); bomb_b.setup(self)
+	borrow = Borrow.new(); add_child(borrow); borrow.setup(self)
 	player = Player.new(); add_child(player)
 	fams = FamSys.new(); add_child(fams); fams.setup(self)
 	sealfx = SealFx.new(); add_child(sealfx); sealfx.setup(self)
@@ -361,6 +363,7 @@ func _process(real_dt: float) -> void:
 	if spark_t > 0.0:
 		_tick_spark(dt)
 	bomb_b.tick(dt)
+	borrow.tick(dt)
 	if cross_t > 0.0:
 		_tick_cross(dt)
 	if G.run.char == "reimu" and trial == null:
@@ -1365,7 +1368,7 @@ func deathbomb_window() -> float:
 func _can_deathbomb() -> bool:
 	if G.bot or G.dev_god or G.run.bomb < 1.0:
 		return false
-	return not (G.has("m_final") and G.run.bomb < G.bomb_max())
+	return not (G.has("m_final") and G.borrowed() == "" and G.run.bomb < G.bomb_max())
 
 ## 真正结算一次被弹
 func _apply_hit(after_window := false) -> void:
@@ -1453,7 +1456,7 @@ func use_bomb() -> void:
 		G.run.bomb += 2.0
 		k = 2
 		fx.text(player.position + Vector2(0, -30), "血之契约 -1 心", Color(1, 0.35, 0.45))
-	if G.has("m_final") and G.run.bomb < G.bomb_max():
+	if G.has("m_final") and G.borrowed() == "" and G.run.bomb < G.bomb_max():
 		fx.text(player.position + Vector2(0, -18), "还没存满", Color(1, 0.8, 0.5))
 		return
 	wayfx.on_bomb()
@@ -1476,6 +1479,7 @@ func use_bomb() -> void:
 	phase_clean = false
 	Au.sfx("bomb")
 	player.invuln = maxf(player.invuln, 2.0 + 0.8 * k)
+	var spots := bullets.list.filter(func(x): return not x.dead).map(func(x): return x.pos) if G.borrowed() == "freeze" else []
 	var n := _clear_to_points()
 	bombs += 1
 	top_sweep = maxi(top_sweep, n)
@@ -1486,7 +1490,10 @@ func use_bomb() -> void:
 	if G.has("afterglow"):
 		afterglow_t = 4.0
 	var kb: bool = G.run.get("kit", 0) == 1
-	if kb:   # 第二套装备的符卡
+	if G.borrowed() != "":   # 借来的符卡
+		borrow.start(k, G.dmg_mult() * G.bomb_dmg() * db_power, spots)
+		G.ach("borrow1")
+	elif kb:   # 第二套装备的符卡
 		bomb_b.start(k, G.dmg_mult() * G.bomb_dmg() * db_power)
 	elif G.run.char == "marisa":
 		var fin := 1.5 if G.has("m_final") else 1.0
@@ -1515,7 +1522,7 @@ func use_bomb() -> void:
 				tx = clampf(alive[randi() % alive.size()].pos.x + randf_range(-8, 8), 15.0, G.FIELD_W - 15.0)
 			trains.append([tx, field_h + 10.0 if up else -10.0, 0.05 + i * 0.35, 400.0 * G.dmg_mult() * G.bomb_dmg() * db_power, -430.0 if up else 430.0, {}])
 	fams.on_bomb(k)
-	var orbs: int = [0, 8, 14, 22][k] if G.run.char == "reimu" and not kb else 0
+	var orbs: int = [0, 8, 14, 22][k] if G.run.char == "reimu" and not kb and G.borrowed() == "" else 0
 	G.after_t = 5.0
 	var dmg: float = [0.0, 60.0, 75.0, 90.0][k] * G.dmg_mult() * G.bomb_dmg() * db_power
 	if G.has("bomb_shock"):
@@ -1542,8 +1549,10 @@ func use_bomb() -> void:
 	fx.burst(player.position, Color(1, 0.5, 0.6), 20 + 15 * k, 40.0 + 25.0 * k)
 	shake = 0.15 + 0.1 * k
 	G.buzz(25 + 15 * k)
-	banner = G.kit_def().bombs[k]
+	banner = G.kit_def().bombs[k] if G.borrowed() == "" else Borrow.LIST[G.borrowed()][0]
 	banner_t = 1.0 + 0.3 * k
+	if ally != null:
+		ally.assist(k)
 	G.chain_n += 1   # 渐入佳境：从下一次开始更强
 
 func bot_step() -> void:

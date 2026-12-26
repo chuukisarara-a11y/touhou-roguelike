@@ -219,6 +219,27 @@ const CHAT := {
 		"kaguya": [["ally", "五件宝物……有三件，我的书里说是假的。"], ["boss", "哎呀，那本书可以借我看看吗？"]]},
 }
 
+## 搭档：[同行者][角色] = 组合的名字。放合作符卡时伤害多一半
+const TEAM := {
+	"marisa": {"reimu": "神社常客组"}, "suika": {"reimu": "神社宴会组"}, "aunn": {"reimu": "神社看门组"}, "sanae": {"reimu": "两座神社组", "renko": "外面世界组"},
+	"patchouli": {"marisa": "借书还书组", "remilia": "红茶与书组"}, "cirno": {"marisa": "湖边捣蛋组"},
+	"meiling": {"remilia": "红魔馆夜巡组"}, "clownpiece": {"remilia": "红色小主人组"},
+	"tewi": {"mokou": "竹林邻居组"}, "nue": {"mokou": "平安京组"}, "reisen": {"mokou": "竹林夜路组"},
+	"doremy": {"renko": "梦违科学组"}, "mokou": {"renko": "竹林探险组"},
+}
+static func team(id: String, who: String) -> String:
+	return TEAM.get(id, {}).get(who, "")
+
+## 同行者的一张符卡名：从她自己当对手时的符卡里取
+static func card_name(id: String) -> String:
+	var tx: String = LIST[id].tex.trim_suffix("_0")
+	for b in Db.BOSSES:
+		if Db.BOSSES[b].tex.trim_suffix("_0") == tx:
+			for p in Db.BOSSES[b].phases:
+				if p.name != "":
+					return p.name
+	return LIST[id].skill + "！"
+
 static func cur() -> Dictionary:
 	return G.run.get("ally", {})
 

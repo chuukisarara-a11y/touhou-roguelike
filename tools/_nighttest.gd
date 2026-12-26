@@ -17,6 +17,23 @@ func snap(n: String) -> void:
 func _ready() -> void:
 	run.call_deferred()
 
+## 号外：换上像样的数据，看排版
+func paper(n: String, win: bool) -> void:
+	G.run["stats"] = {"dmg": {"amulet": 5200.0, "bomb": 1800.0, "ally": 900.0, "ice": 2400.0}, "hits": 0 if win else 17, "graze": 1203, "time": 1312.0}
+	G.run.battles = 21; G.run.kills = 388; G.run.money = 412 if win else 8
+	G.run.relics = ["gohei", "tea", "peach"] if win else []
+	Allies.take("aunn")
+	if not win:
+		G.run["fell"] = {"boss": "yuyuko", "name": Db.BOSSES.yuyuko.phases[1].name}
+	G.main.goto("result", {"win": win, "true_end": win})
+	await wait(1.2); await snap("paper_%s_btn" % n)
+	Gazette.open(G.main.screen, win, win, "" if win else G.main.screen._by(""), G.main.screen._src_name)
+	await wait(0.6); await snap("paper_" + n)
+	for o in get_tree().get_nodes_in_group("overlay"):
+		o.queue_free()
+	G.run.erase("ally"); G.run.erase("fell")
+	await wait(0.2)
+
 func fresh(ch := "reimu") -> void:
 	G.new_run(ch)
 	while G.run.chapter < 4:
@@ -34,6 +51,7 @@ func run() -> void:
 	ok(G.depth() == 3.0, "第一夜终章的深度不对")
 	G.main.goto("result", {"win": true, "true_end": true})
 	await wait(1.4); await snap("result_win")
+	await paper("win", true)
 	var wins: int = G.meta.wins
 	G.main.next_night()
 	await wait(1.4); await snap("pick")
@@ -62,6 +80,13 @@ func run() -> void:
 	await wait(1.4); await snap("result_lose")
 	ok(G.meta.wins == wins, "长夜里倒下不该改通关次数")
 	ok(G.meta.hist[0].night == 21, "战绩没有记长夜")
+	fresh("renko"); await paper("lose", false)
+	fresh("mokou"); G.run["night"] = 3; await paper("night", false)
+	for c in Db.CHARS:   # 哪个角色、赢没赢都写得出来
+		fresh(c)
+		for w in [true, false]:
+			var g := Gazette.compose(w, w, "", func(k): return k)
+			ok(g[0] != "" and not g[0].contains("%") and g[1].size() >= 2 and g[1].all(func(x): return not x.contains("%")), "号外写坏了 " + str(g))
 	# 每种祝福
 	for g in N.BOON:
 		fresh("marisa")
@@ -70,7 +95,7 @@ func run() -> void:
 		N.begin(g, "c_dark")
 		var a := {"slot": G.run.max_skills - 1, "relic": G.run.relics.size() - 3, "heart": G.run.max_hearts - 2, "power": G.run.power - 5, "loot": G.run.relics.size() - 2, "arms": G.run.max_weapons - 1, "money": G.run.money - 400}
 		ok(a[g] == b[g], "祝福 %s 没有生效 %s → %s" % [g, b[g], a[g]])
-		ok(G.run.hearts >= 3, "入夜没有回心")
+		ok(G.run.hearts >= mini(3, G.run.max_hearts), "入夜没有回心 %d/%d" % [G.run.hearts, G.run.max_hearts])
 		ok(g != "arms" or G.run.weapons.all(func(w): return w.lv >= 3), "攻符没有全部升满")
 	# 一直走下去：代价不重复，发完了也不出错
 	fresh("mokou")

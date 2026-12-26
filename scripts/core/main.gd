@@ -154,7 +154,7 @@ func _ready() -> void:
 	_cl = cl
 	apply_view()
 	goto("title")
-	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest", "_perftest", "_logictest", "_dailytest", "_rewardtest", "_wxtest", "_talktest", "_playshots", "_rushtest", "_devshot", "_questtest", "_spellbench", "_tiptest", "_film", "_trialtest", "_intertest", "_ruletest", "_allytest", "_midtest", "_sealtest", "_wayfxtest", "_auratest", "_bolttest", "_phototest", "_waytest", "_fuzztest", "_nighttest"]:   # 开发用的自动测试脚本
+	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest", "_perftest", "_logictest", "_dailytest", "_rewardtest", "_wxtest", "_talktest", "_playshots", "_rushtest", "_devshot", "_questtest", "_spellbench", "_tiptest", "_film", "_trialtest", "_intertest", "_ruletest", "_allytest", "_midtest", "_sealtest", "_wayfxtest", "_auratest", "_bolttest", "_phototest", "_waytest", "_fuzztest", "_nighttest", "_borrowtest"]:   # 开发用的自动测试脚本
 		if OS.get_cmdline_user_args().has("--" + tn.trim_prefix("_")):
 			G.meta.tips["all"] = true   # 自动测试不弹教学提示
 			add_child(load("res://tools/%s.gd" % tn).new())
@@ -398,7 +398,8 @@ func battle_done(info: Dictionary) -> void:
 	var run: Dictionary = G.run
 	run.battles += 1
 	if info.kind == "boss":   # 章末 Boss 会留下一件自己的东西
-		info["loot"] = Db.LOOT.get(run.rush.list[run.rush.i].id if run.has("rush") else G.chap(run.chapter).boss, "")
+		info["boss_id"] = run.rush.list[run.rush.i].id if run.has("rush") else G.chap(run.chapter).boss
+		info["loot"] = Db.LOOT.get(info.boss_id, "")
 	if run.char == "remilia" and info.kind == "elite" and run.hearts < run.max_hearts:   # 吸血：每打赢一个精英回复 1 心
 		G.heal(1)
 		info["vamp"] = true

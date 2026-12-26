@@ -14,6 +14,14 @@ static func open(parent: Node) -> void:
 	var run: Dictionary = G.run
 	y = _section(sc, ov, "攻符　%d / %d" % [run.weapons.size(), run.max_weapons], run.weapons.map(func(w): return ["weapon", w.id]), y)
 	y = _section(sc, ov, "秘符　%d / %d" % [run.skills.size(), run.max_skills], run.skills.map(func(s): return ["skill", s]), y)
+	if G.borrowed() != "":
+		var bw: Array = Borrow.LIST[G.borrowed()]
+		var bt := UI.label(sc.content, "借来的符卡", y, 12, Color(1, 0.85, 0.55), 10)
+		bt.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var bs := "%s：%s" % bw
+		var bl := UI.label(sc.content, bs, y + 16, 12, Color(0.8, 0.85, 1.0), 10)
+		bl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		y += 16.0 + UI.text_h(bs, G.FIELD_W - 20.0, 12) + 6.0
 	var rs := []   # 系列共鸣
 	for f in Db.FAMS:
 		var n := G.fam_n(f)

@@ -49,6 +49,13 @@ func run() -> void:
 		await wait(0.12 if id != "marisa" else 0.6); await snap(id + "_1")
 		ok(id in ["tewi", "sanae", "mokou"] or got, "%s 没有使出本事" % id)
 		ok(b._dmg.get("ally", 0.0) > 0.0, "%s 没有造成伤害" % id)
+		b.state = "play"
+		b.ally.say_t = 0.0
+		var n0: int = b.shots.list.size()
+		b.ally.assist(2)
+		ok(b.ally.say != "" and b.ally.say_t > 1.0, "%s 没有报合作符卡" % id)
+		print("  合作符卡 ", b.ally.say)
+		await wait(0.25); await snap(id + "_2")
 		ok(id != "sanae" or G.run.shield == 1, "早苗没有给护身结界")
 		print("ALLYTEST ", id, " 伤害 ", int(b._dmg.get("ally", 0.0)), " / ", t)
 	G.new_run("reimu")

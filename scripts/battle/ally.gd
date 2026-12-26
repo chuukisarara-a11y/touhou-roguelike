@@ -182,6 +182,24 @@ func tick(dt: float) -> void:
 			cd = 0.8
 			shot(["fire", "ice", "star", "moon"][randi() % 4], up * 0.8, 6.5, {"homing": 5.0})
 
+## 合作符卡：你放符卡的时候，同行者也报一张自己的符卡，朝四面八方撒一轮会追人的弹。搭档之间更强
+func assist(n: int) -> void:
+	if battle.state != "play":
+		return
+	var team: String = Allies.team(id, G.run.char)
+	var cnt := 6 + 5 * n
+	var dmg := 48.0 * n / cnt * (1.5 if team != "" else 1.0)
+	for i in cnt:
+		shot(ASSIST.get(id, "star"), Vector2.UP.rotated((i - (cnt - 1) / 2.0) * TAU / cnt) * 190.0, dmg, {"homing": 6.0, "pierce": 1, "rot": true})
+	battle.fx.burst(pos, d.col, 16, 40.0)
+	pulse = 0.35
+	say = ("「%s」！" % team) if team != "" else Allies.card_name(id)
+	say_t = 1.8
+	if team != "":
+		G.ach("team1")
+
+const ASSIST := {"cirno": "ice", "reisen": "needle", "youmu": "needle", "suika": "rock", "meiling": "star", "mokou": "fire", "clownpiece": "fire", "orin": "fire", "yuugi": "rock", "doremy": "moon", "mamizou": "tanuki", "nue": "needle", "nemuno": "needle", "tewi": "star"}
+
 func _skill(e) -> void:
 	pulse = 0.35
 	match id:

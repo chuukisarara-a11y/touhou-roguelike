@@ -78,7 +78,7 @@ func _list(y: float, bottom: float) -> UI.Scroll:
 	return sc
 
 func _show_relics(y: float) -> void:
-	_nodes.append(UI.label(self, "选择一件宝具", y, 12, Color(0.85, 0.8, 1.0)))
+	_nodes.append(UI.label(self, "选择一件宝具" + ("，或者借走她的符卡" if Borrow.OF.has(info.get("boss_id", "")) and Borrow.OF[info.boss_id] != G.borrowed() else ""), y, 12, Color(0.85, 0.8, 1.0)))
 	var sc := _list(y + 18.0, 6.0)
 	var picked := []
 	var cy := 0.0
@@ -98,8 +98,27 @@ func _show_relics(y: float) -> void:
 		sc.add_tap(Rect2(6, cy, G.FIELD_W - 12.0, rh), cb)
 		_choices.append(cb)
 		cy += rh + 4.0
+	var bk: String = Borrow.OF.get(info.get("boss_id", ""), "")
+	if bk != "" and bk != G.borrowed():   # 不拿宝具，改成借走她的符卡
+		var tk := func():
+			G.run["borrow"] = bk
+			var bl: Array = G.meta.get("borrows", [])
+			if not bl.has(bk):
+				bl.append(bk)
+				G.meta["borrows"] = bl
+				G.save_meta()
+			if bl.size() >= 10:
+				G.ach("borrow10")
+			G.main.toast("借来了 " + Borrow.LIST[bk][0])
+			G.main.node_done()
+		var dead: Array = G.run.skills.filter(func(x): return Db.SKILLS[x].has("kit"))
+		var warn := "" if dead.is_empty() else "\n「%s」会失去作用" % "」「".join(dead.map(func(x): return Db.SKILLS[x].name))
+		var bh := UI.card_row(sc.content, cy, ["util", "符"], "借走 %s\n换掉你自己的符卡，这一局都用它。%s。%s" % [Borrow.LIST[bk][0], Borrow.LIST[bk][1], warn])
+		sc.add_tap(Rect2(6, cy, G.FIELD_W - 12.0, bh), tk)
+		_choices.append(tk)
+		cy += bh + 4.0
 	sc.content_h = cy
-	if picked.is_empty():
+	if picked.is_empty() and bk == "":
 		G.main.node_done()
 
 ## 重抽的价格：15 → 30 → 45……（四叶草：第一次免费）
