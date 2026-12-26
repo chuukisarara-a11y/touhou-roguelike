@@ -156,9 +156,13 @@ func spawn(kind: String, move: Dictionary, hp_mult: float, opts := {}) -> Enemy:
 ## 这一场用哪几张符卡：候补的有一半机会换掉它对应的那张
 static func pick_phases(all: Array) -> Array:
 	var out := all.filter(func(p): return not p.has("alt") and not p.has("lw"))
+	var alts := {}   # 同一张可以有几张候补：先抽要不要换，再抽换成哪张
 	for p in all:
-		if p.has("alt") and (randf() < 0.5 or G.rule("d_alt") or OS.get_cmdline_user_args().has("--alt")):   # --alt：测试时必出候补
-			out[p.alt] = p
+		if p.has("alt"):
+			alts.get_or_add(p.alt, []).append(p)
+	for i in alts:
+		if randf() < alts[i].size() / (alts[i].size() + 1.0) or G.rule("d_alt") or OS.get_cmdline_user_args().has("--alt"):   # --alt：测试时必出候补
+			out[i] = alts[i].pick_random()
 	for p in all:
 		if p.has("lw") and (G.asc() >= p.lw or G.rule("c_lw")):
 			out.append(p)

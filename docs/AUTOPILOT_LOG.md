@@ -94,3 +94,5 @@
 - 验证：`--logictest` 一开始有 3 条失败，是测试里写死了灵梦的伤害倍率 1.0，改成按角色倍率换算后 2785 条全过；其余 18 项回归测试没有失败。打包 v0.53。
 - 妖怪图鉴（详见 DECISIONS.md 的 v0.54）。加小怪、Boss 时要在 `scripts/core/mobdex.gd` 补一行，`--logictest` 会检查。截图看 `--metatest` 的 `/tmp/meta/codex_mob*.png`。
 - 验证：17 项回归测试没有失败。打包 v0.54。
+- 同行者、异变重排、精英新符卡、更新内容页（详见 DECISIONS.md 的 v0.55）。`--allytest [--only=youmu]` 逐个量同行者的伤害并截图到 `/tmp/ally/`；`--spelltest --alt --only=ran` 只截候补符卡。`spellbench.py` 没有 `--help`，带了会直接开跑全部符卡。
+- 验证：20 项回归测试没有失败。打包 v0.55。

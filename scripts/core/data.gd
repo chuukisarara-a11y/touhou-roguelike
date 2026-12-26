@@ -580,11 +580,13 @@ const BOSSES := {
 	"ran": {"name": "八云蓝", "tex": "c_ran", "r": 9.0, "coins": 60, "phases": [
 		{"name": "", "hp": 700.0, "pat": "ran0", "ease": 0.92},
 		{"name": "式神「十二神将之宴」", "hp": 1200.0, "pat": "ran1", "ease": 0.92},
-		{"name": "幻神「饭纲权现降临」", "hp": 1200.0, "pat": "ran2", "ease": 1.24, "alt": 1}]},
+		{"name": "幻神「饭纲权现降临」", "hp": 1200.0, "pat": "ran2", "ease": 1.24, "alt": 1},
+		{"name": "式神「仙狐思念」", "hp": 1200.0, "pat": "ran3", "alt": 1}]},
 	"suika": {"name": "伊吹萃香", "tex": "c_suika", "r": 9.0, "coins": 60, "phases": [
 		{"name": "", "hp": 700.0, "pat": "sui0", "ease": 1.06},
 		{"name": "「百万鬼夜行」", "hp": 1200.0, "pat": "sui1", "ease": 1.06},
-		{"name": "萃鬼「天手力男投」", "hp": 1200.0, "pat": "sui2", "ease": 0.73, "alt": 1}]},
+		{"name": "萃鬼「天手力男投」", "hp": 1200.0, "pat": "sui2", "ease": 0.73, "alt": 1},
+		{"name": "鬼火「超高密度磷祸术」", "hp": 1200.0, "pat": "sui3", "ease": 1.3, "alt": 1}]},
 	"yukari": {"name": "八云紫", "tex": "c_yukari", "r": 9.0, "coins": 150, "phases": [
 		{"name": "境符「四重结界」", "hp": 1500.0, "pat": "yuk1", "ease": 1.25},
 		{"name": "结界「光与暗的网目」", "hp": 1600.0, "pat": "yuk2", "ease": 1.2},
@@ -616,19 +618,23 @@ const BOSSES := {
 	"kagerou": {"name": "今泉影狼", "tex": "c_kagerou", "r": 9.0, "coins": 55, "phases": [
 		{"name": "", "hp": 480.0, "pat": "kag0"},
 		{"name": "牙符「月下的犬齿」", "hp": 820.0, "pat": "kag1", "ease": 1.12},
-		{"name": "变身「三角齿」", "hp": 820.0, "pat": "kag2", "ease": 0.83, "alt": 1}]},
+		{"name": "变身「三角齿」", "hp": 820.0, "pat": "kag2", "ease": 0.83, "alt": 1},
+		{"name": "咆哮「满月的远吠」", "hp": 820.0, "pat": "kag3", "alt": 1}]},
 	"seiran": {"name": "清兰", "tex": "c_seiran", "r": 9.0, "coins": 55, "phases": [
 		{"name": "", "hp": 480.0, "pat": "sei0", "ease": 1.35},
 		{"name": "弹符「鹰已击中」", "hp": 820.0, "pat": "sei1"},
-		{"name": "铳符「Lunatic Gun」", "hp": 820.0, "pat": "sei2", "ease": 1.12, "alt": 1}]},
+		{"name": "铳符「Lunatic Gun」", "hp": 820.0, "pat": "sei2", "ease": 1.12, "alt": 1},
+		{"name": "凶弹「高速撞击」", "hp": 820.0, "pat": "sei3", "alt": 1}]},
 	"iku": {"name": "永江衣玖", "tex": "c_iku", "r": 9.0, "coins": 60, "phases": [
 		{"name": "", "hp": 700.0, "pat": "iku0", "ease": 0.92},
 		{"name": "龙鱼「龙宫使者的游泳弹」", "hp": 1200.0, "pat": "iku1"},
-		{"name": "棘符「雷云棘鱼」", "hp": 1200.0, "pat": "iku2", "ease": 1.25, "alt": 1}]},
+		{"name": "棘符「雷云棘鱼」", "hp": 1200.0, "pat": "iku2", "ease": 1.25, "alt": 1},
+		{"name": "电符「雷鼓弹」", "hp": 1200.0, "pat": "iku3", "alt": 1}]},
 	"koishi": {"name": "古明地恋", "tex": "c_koishi", "r": 9.0, "coins": 60, "phases": [
 		{"name": "", "hp": 700.0, "pat": "koi0", "ease": 1.36},
 		{"name": "本能「本我的解放」", "hp": 1200.0, "pat": "koi1", "ease": 1.09},
-		{"name": "抑制「超我」", "hp": 1200.0, "pat": "koi2", "alt": 1}]},
+		{"name": "抑制「超我」", "hp": 1200.0, "pat": "koi2", "alt": 1},
+		{"name": "深层「无意识的基因」", "hp": 1200.0, "pat": "koi3", "alt": 1}]},
 	"rumia": {"name": "露米娅", "tex": "c_rumia", "r": 9.0, "coins": 45, "phases": [
 		{"name": "", "hp": 480.0, "pat": "rumia0"},
 		{"name": "夜符「夜雀之歌」", "hp": 800.0, "pat": "rumia1", "ease": 0.75},
@@ -660,11 +666,13 @@ const BOSSES := {
 	"tewi": {"name": "因幡帝", "tex": "c_tewi", "r": 9.0, "coins": 55, "phases": [
 		{"name": "", "hp": 480.0, "pat": "tewi0"},
 		{"name": "兔符「因幡的素兔」", "hp": 820.0, "pat": "tewi1"},
-		{"name": "兔符「开运大纹」", "hp": 820.0, "pat": "tewi2", "ease": 0.99, "alt": 1}]},
+		{"name": "兔符「开运大纹」", "hp": 820.0, "pat": "tewi2", "ease": 0.99, "alt": 1},
+		{"name": "借符「大穴牟迟大人的药」", "hp": 820.0, "pat": "tewi3", "ease": 1.3, "alt": 1}]},
 	"reisen": {"name": "铃仙", "tex": "c_reisen", "r": 9.0, "coins": 55, "phases": [
 		{"name": "", "hp": 480.0, "pat": "rei0", "ease": 1.03},
 		{"name": "幻波「赤眼催眠」", "hp": 820.0, "pat": "rei1", "ease": 0.9},
-		{"name": "散符「真实之月」", "hp": 820.0, "pat": "rei2", "ease": 1.17, "alt": 1}]},
+		{"name": "散符「真实之月」", "hp": 820.0, "pat": "rei2", "ease": 1.17, "alt": 1},
+		{"name": "幻爆「近眼花火」", "hp": 820.0, "pat": "rei3", "alt": 1}]},
 	"kaguya": {"name": "蓬莱山辉夜", "tex": "c_kaguya", "r": 9.0, "coins": 110, "phases": [
 		{"name": "难题「佛御石之钵」", "hp": 1400.0, "pat": "kagu1", "ease": 1.35},
 		{"name": "难题「火鼠的皮衣」", "hp": 1500.0, "pat": "kagu2"},
