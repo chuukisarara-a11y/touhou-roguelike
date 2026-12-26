@@ -75,3 +75,4 @@
 - 几个测试同时跑时要各用各的存档目录（`XDG_DATA_HOME=/tmp/某处`），不然会互相覆盖存档，`--savetest`、`--rushtest` 会误报失败。验证：`--logictest` 2273 条、`--savetest` 64 次和其余回归测试都没有失败；会死模式带终章 20 局过 18 局。
 - 打包 v0.43。
 - Extra 关、道中编队、精英战时长（详见 DECISIONS.md 的 v0.44）。`bench.py … --extra` 让机器人打 Extra 关；`--mobtest --tpl=7` 只看某一种编队（6 到 11 是新的）；`--rushtest` 也会检查 Extra 关。
+- 验证：`--logictest` 2269 条、`--savetest` 64 次、`--rushtest` 和其余回归测试都没有失败。打包 v0.44。
