@@ -23,7 +23,7 @@ func setup(b, who: String) -> void:
 	battle = b
 	id = who
 	d = Allies.LIST[who]
-	k = pow(1.55, G.run.chapter - 1) * (1.0 + G.run.floor * 0.05)
+	k = 1.6 * pow(1.55, G.run.chapter - 1) * (1.0 + G.run.floor * 0.05)
 	pos = b.player.position + Vector2(24, 60)
 	say = d.start[randi() % d.start.size()]
 	say_t = 2.2

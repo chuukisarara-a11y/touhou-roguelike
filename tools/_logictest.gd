@@ -131,6 +131,14 @@ func _run() -> void:
 		for m in g[1]:
 			ok(Db.ENEMIES.has(m[0]) and not dex.has(m[0]), "妖怪图鉴里的 %s 存在且不重复" % m[0])
 			dex.append(m[0])
+	for a in Allies.CHAT:
+		ok(Allies.LIST.has(a), "同行者插话：有 %s 这个人" % a)
+		ok(ResourceLoader.exists("res://assets/sprites/p_%s.png" % a), "同行者 %s 有立绘" % a)
+		for b in Allies.CHAT[a]:
+			ok(Db.BOSSES.has(b), "同行者插话的对手 %s 存在" % b)
+	for a in Allies.JOIN_BY:
+		for c in Allies.JOIN_BY[a]:
+			ok(Allies.LIST.has(a) and Db.CHARS.has(c), "同行台词 %s/%s" % [a, c])
 	var foes := []
 	for g in MobDex.FOES:
 		for f in g[1]:

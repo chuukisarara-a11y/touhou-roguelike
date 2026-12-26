@@ -13,6 +13,7 @@ var _text: Label
 var _hint: Label
 var _buttons := []
 var _chosen := false
+var _ally := ""
 var _reply := ""
 var h := 356.0
 
@@ -27,6 +28,10 @@ func setup(arg: Dictionary) -> void:
 	choices = d.choices
 	if G.is_extra():
 		return
+	var al: Dictionary = Allies.cur()   # 同行者认识对手的话，插两句嘴
+	if not al.is_empty():
+		_ally = al.id
+		lines.append_array(Allies.CHAT.get(_ally, {}).get(boss_id, []))
 	# 特定构筑遇到特定 Boss：多说几句
 	for x in Db.TALK_EXTRA:
 		if x.char == G.run.char and x.boss == boss_id and (G.weapon(x.need) != null or G.has(x.need)):
@@ -87,8 +92,10 @@ func _ready() -> void:
 	_advance()
 
 func _say(who: String, text: String) -> void:
-	var is_me := who == "reimu" or who == "me"
-	_name.text = Db.CHARS[_me()].name if is_me else _right_name()
+	var is_me := who == "reimu" or who == "me" or who == "ally"   # 同行者站在自己这边
+	_name.text = Allies.LIST[_ally].name if who == "ally" else Db.CHARS[_me()].name if is_me else _right_name()
+	if is_me:
+		_left.texture = G.tex("p_" + (_ally if who == "ally" else _me()))
 	UI.put(_text, text)
 	UI.fit(_text, 62.0)
 	_text.visible_ratio = 0.0

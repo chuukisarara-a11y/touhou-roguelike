@@ -65,5 +65,15 @@ func run() -> void:
 		Allies.after_battle()
 	ok(not G.run.has("ally") and G.run.ally_bye == "aya", "三场后道别")
 	G.main.goto("map"); await wait(1.6); await snap("bye")
+	for x in [["mokou", "kaguya"], ["aya", "suika"], ["sanae", "okina"]]:
+		G.new_run("reimu")
+		Allies.take(x[0])
+		G.main.goto("talk", {"boss": x[1], "kind": "boss"})
+		var s = G.main.screen
+		while s.idx < s.lines.size() - (Allies.CHAT[x[0]][x[1]].size() - (0 if Allies.CHAT[x[0]][x[1]][0][0] == "ally" else 1)):
+			s._text.visible_ratio = 1.0
+			s._advance()
+			await get_tree().process_frame
+		await wait(1.0); await snap("talk_" + x[0])
 	print("ALLYTEST 失败 %d 条" % bad)
 	get_tree().quit()
