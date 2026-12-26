@@ -23,7 +23,7 @@ func _ready() -> void:
 	process_priority = -100
 	for c in BUILDS:
 		jobs.append([c, "battle", ""])
-	for b in ["yukari", "yuyuko", "kaguya", "sanae", "flandre", "keine"]:
+	for b in ["yukari", "yuyuko", "kaguya", "sanae", "flandre", "keine", "mokou_ex", "kaguya_ex", "cirno"]:
 		jobs.append(["reimu", "boss", b])
 	_next()
 

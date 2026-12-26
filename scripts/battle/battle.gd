@@ -1338,6 +1338,19 @@ func _bot_sweep_x(tx: float, y: float) -> float:
 			best = x
 	return best
 
+var _human: bool = OS.get_cmdline_user_args().has("--human")
+var _seen := []   # 前几次看到的子弹：[[时刻, near], …]
+
+## --human：像真人一样看弹。0.2 秒前看到的才来得及反应（中间的按直线估），一次只顾得上最近的十来颗，位置看得也不太准
+func _human_eyes(near: Array, pp: Vector2) -> Array:
+	_seen.append([_bt, near])
+	while _seen.size() > 1 and _seen[1][0] <= _bt - 0.2:
+		_seen.pop_front()
+	var lag: float = _bt - _seen[0][0]
+	var out: Array = _seen[0][1].map(func(x): return [x[0] + x[1] * lag + Vector2(randf_range(-1.5, 1.5), randf_range(-1.5, 1.5)), x[1], x[2]])
+	out.sort_custom(func(a, c): return a[0].distance_squared_to(pp) < c[0].distance_squared_to(pp))
+	return out.slice(0, 12)
+
 ## 机器人走位：每 0.1 秒从 9 个方向里挑一个最不容易撞弹的，同时尽量待在敌人正下方（模拟普通玩家，会失误）
 func _bot_move(dt: float) -> void:
 	if OS.get_cmdline_user_args().has("--dumb"):   # 旧的来回晃动
@@ -1345,12 +1358,14 @@ func _bot_move(dt: float) -> void:
 		return
 	_bot_cd -= dt
 	if _bot_cd <= 0.0:
-		_bot_cd = 0.1
+		_bot_cd = 0.17 if _human else 0.1
 		var pp := player.position
-		var near := []
+		var near := []   # [位置, 速度, 半径]
 		for bl in bullets.list:
 			if not bl.dead and bl.pos.distance_squared_to(pp) < 4200.0:
-				near.append(bl)
+				near.append([bl.pos, bl.vel, bl.r])
+		if _human:
+			near = _human_eyes(near, pp)
 		var tx := pp.x
 		var tg = shots.nearest(pp, enemies.list)
 		if boss != null and not boss.dead:
@@ -1371,7 +1386,7 @@ func _bot_move(dt: float) -> void:
 				q.x = clampf(q.x, 7.0, G.FIELD_W - 7.0)
 				q.y = clampf(q.y, 12.0, field_h - 12.0)
 				for bl in near:
-					var d: float = (bl.pos + bl.vel * k).distance_to(q) - bl.r - 1.8
+					var d: float = (bl[0] + bl[1] * k).distance_to(q) - bl[2] - 1.8
 					if d < 14.0:
 						c += 400.0 if d < 1.5 else (14.0 - d) * (1.0 if d > 6.0 else 3.0)
 				for l in bullets.lasers:
@@ -1387,4 +1402,6 @@ func _bot_move(dt: float) -> void:
 			if c < best:
 				best = c
 				_bot_v = v
+		if _human:   # 手指划得不准：方向偏一点，快慢也不匀
+			_bot_v = _bot_v.rotated(randf_range(-0.3, 0.3)) * randf_range(0.7, 1.25)
 	player.touch_delta += _bot_v * dt / maxf(G.speed_mult(), 0.1)

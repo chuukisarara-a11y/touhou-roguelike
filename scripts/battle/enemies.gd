@@ -31,6 +31,7 @@ class Enemy:
 	var phases := []
 	var phase_i := 0
 	var pt := 0.0
+	var ease_k := 1.0   # 出弹快慢：整个 Boss 的 ease 乘上这张符卡的 ease
 	var spell_t := 0.0    # 符卡已用时间：限时用，不受减速、定身影响（pt 只管弹幕节奏）
 	var tm := {}
 	var pause := 0.0
@@ -84,6 +85,7 @@ class Enemy:
 		max_hp = phases[phase_i].hp * hp_mult
 		hp = max_hp
 		pt = 0.0
+		ease_k = def.get("ease", 1.0) * phases[phase_i].get("ease", 1.0)
 		spell_t = 0.0
 		tm.clear()
 		pause = 1.2

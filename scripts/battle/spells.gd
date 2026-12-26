@@ -325,9 +325,9 @@ static func run(e, id: String, dt: float, b) -> void:
 				for layer in 3:
 					for bl in ring(b, P, 11 if G.run.chapter == 1 else 15, 48.0 + layer * 16.0, off3 + layer * 0.1, 3, [1, 5, 6][layer]):
 						bl.tag = "sa"
-						bl.go_spread = randf_range(-0.45, 0.45)
-			if every(e, "b", 0.8, dt):
-				fan(b, P, aim(b, P), 3, 0.25, 95.0, 3, 0)
+						bl.go_spread = randf_range(-0.75, 0.75)   # 太集中的话会从四面八方同时扎过来，没有路
+			if every(e, "b", 0.9, dt):
+				fan(b, P, aim(b, P), 3, 0.3, 84.0, 3, 0)
 		# ---------------------------------------------------------------- 蕾米莉亚线
 		"saku4":  # 奇术「误导」：两侧甩出的弧形飞刀绕向身后，正面的刀先虚晃一下再改向
 			if every(e, "a", 0.11, dt):

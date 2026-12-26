@@ -219,7 +219,7 @@ static func run(e, id: String, dt: float, b) -> void:
 			var wind := sin(t * 0.55) * 26.0
 			if Spells.every(e, "r", 0.055, dt):
 				var rb = b.bullets.add(Vector2(randf_range(-20, W + 20), -4.0), Vector2(wind, randf_range(82, 104)), 2, 5 if randf() < 0.6 else 1)
-				if randf() < 0.3:
+				if randf() < 0.18:
 					rb.split = randf_range(1.6, 2.9)
 					rb.split_n = 4
 					rb.split_spread = 3.6
@@ -1009,7 +1009,7 @@ static func run(e, id: String, dt: float, b) -> void:
 			var c := W / 2.0 + 54.0 * sin(t * 0.5) * minf(1.0, t / 3.0)
 			e.target = Vector2(c, 66.0)
 			if Spells.every(e, "sea", 0.2, dt):
-				var half := maxf(23.0, 60.0 - t * 14.0)
+				var half := maxf(28.0, 60.0 - t * 14.0)
 				var row: int = e.tm.get("row", 0)
 				e.tm["row"] = row + 1
 				var x := 3.0 + (row % 2) * 6.0
