@@ -192,6 +192,7 @@ func _ready() -> void:
 				G.main.toast("%s：伤害 +%d%%" % [G.reso_name(f, rl), int(G.RESO_DMG[rl] * 100)])
 			if rl >= 2:
 				G.ach("reso2")
+	G.tip("move")
 	_next_wave()
 
 func _next_wave() -> void:
@@ -296,6 +297,7 @@ func _process(real_dt: float) -> void:
 			shots.spawn("orb", player.position, Vector2(0, -320.0), 32.0 * G.dmg_mult(), {"homing": 16.0, "radius": 6.0, "life": 3.0})
 	if state == "play":
 		_tick_waves(dt)
+		_tick_tips()
 	enemies.tick(dt, self)
 	shots.tick(dt, self)
 	bullet_slow_t -= dt
@@ -433,6 +435,16 @@ func _tick_timestop(real_dt: float) -> void:
 	fx.tick(real_dt * 0.3)
 	banner_t -= real_dt
 	hud.tick()
+
+func _tick_tips() -> void:
+	if G.battle_t > 9.0 and slowmo_active:
+		G.tip("slow")
+	if G.battle_t > 14.0 and G.run.bomb >= 1.0:
+		G.tip("bomb")
+	if G.battle_t > 24.0 and items.list.size() >= 4:
+		G.tip("line")
+	if G.battle_t > 6.0 and G.familiar_count() > 0:
+		G.tip("fam")
 
 func _tick_waves(dt: float) -> void:
 	wave_t += dt
@@ -929,6 +941,8 @@ func freeze_bullets(sec: float) -> void:
 
 func on_graze(pos: Vector2, real := true) -> void:
 	graze_combo += 1
+	if graze_combo == 3:
+		G.tip("graze")
 	top_combo = maxi(top_combo, graze_combo)
 	fams.slash.on_graze()
 	if graze_combo == 50:
@@ -1056,6 +1070,7 @@ func on_boss_phase(e) -> void:
 	items.drop_power(e.pos, 3)
 	shake = 0.25
 	if e.phase_name() != "":
+		G.tip("spell")
 		spell_bg.declare()
 
 ## 倒下了：记下倒在谁的哪张符卡（结算页用），这张也算挑战过一次
@@ -1168,6 +1183,7 @@ func _apply_hit(after_window := false) -> void:
 	if G.has("karakasa"):
 		add_bomb(0.5)
 	_curse()
+	G.tip("hit")
 	if G.has("thorn"):
 		dmg_src = "thorn"
 		for en in enemies.list:

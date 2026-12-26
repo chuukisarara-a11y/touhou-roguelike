@@ -61,6 +61,19 @@ func _ready() -> void:
 	if G.meta.dev:
 		Dev.map_tools(self, h - 46 - 22)
 		_bottom -= 22.0
+	var tw := create_tween()   # 章名的字卡放完再弹
+	tw.tween_interval(3.0 if G.run.floor == 0 else 0.5)
+	tw.tween_callback(_tips)
+
+func _tips() -> void:
+	if G.run.has("rush"):
+		return
+	if G.run.floor == 0:
+		G.tip("map")
+	elif not G.meta.tips.has("quest"):
+		G.tip("quest")
+	elif G.run.chapter <= 3:
+		G.tip("shard")
 
 ## 前面还能遇到的天气（不重复）
 func weathers() -> Array:

@@ -13,6 +13,7 @@ var restock := 0    # 这次进店已经换过几批货
 var _rb: Button
 
 func _ready() -> void:
+	G.tip.call_deferred("shop")
 	h = G.field_h()
 	UI.backdrop(self)
 	UI.status(self)

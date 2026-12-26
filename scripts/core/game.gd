@@ -31,7 +31,7 @@ var _tex := {}
 const META_PATH := "user://meta.dat"
 const RUN_PATH := "user://run.dat"
 const DEV_PASS := "gensokyo"   # 开发者模式口令（标题画面点月亮输入）
-var meta := {"settings": {"bgm": 8, "sfx": 8, "shake": true, "slowmo": true}, "seen": {"reimu": true}, "chars": {"reimu": true}, "dev_char": "reimu", "asc": {}, "ach": {}, "codex": {}, "spells": {}, "kills": 0, "caps": 0, "tut": false, "dev": false, "runs": 0, "wins": 0}
+var meta := {"settings": {"bgm": 8, "sfx": 8, "shake": true, "slowmo": true}, "seen": {"reimu": true}, "chars": {"reimu": true}, "dev_char": "reimu", "asc": {}, "ach": {}, "codex": {}, "spells": {}, "kills": 0, "caps": 0, "tut": false, "tips": {}, "dev": false, "runs": 0, "wins": 0}
 var dev_god := false     # 开发者：无敌
 var combo := 0           # 当前擦弹连击（战斗里实时更新，供伤害计算用）
 var focus_on := false    # 专注状态（缓慢移动或静止）
@@ -100,6 +100,8 @@ func load_meta() -> void:
 				meta[k].merge(d[k], true)
 			else:
 				meta[k] = d[k]
+		if d.get("tut", false) and not d.has("tips"):   # 早就看过完整说明的老玩家，不再提示
+			meta.tips["all"] = true
 		_rename_spells()
 	if meta.wins > 0:   # 已经通关过的旧存档，直接解锁蕾米莉亚
 		meta.chars["remilia"] = true
@@ -413,6 +415,18 @@ func ach(id: String) -> void:
 	if main != null:
 		main.toast("成就达成：" + Db.ACH[id][0])
 		Au.sfx("win", -4.0)
+
+## 第一次碰到某件事时提示一次（文字在 Db.TIPS）
+func tip(id: String) -> void:
+	if bot or not practice.is_empty() or meta.tips.has("all") or meta.tips.has(id):
+		return
+	meta.tips[id] = true
+	save_meta()
+	var d = Db.TIPS[id]
+	if d is String:
+		main.hint(d)
+	else:
+		UI.tip_box(main.screen, d[0], d[1])
 
 ## 记入图鉴
 func codex(id: String) -> void:

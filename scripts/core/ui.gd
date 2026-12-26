@@ -403,11 +403,20 @@ class Overlay extends CanvasLayer:
 		UI.overlay_closed_ms = Time.get_ticks_msec()
 
 ## 游戏说明：一页一页翻。done 在看完（或关掉）后调用
-static func tutorial(parent: Node, page := 0, done := Callable()) -> void:
+## 第一次进入某个界面时的说明框
+static func tip_box(parent: Node, title: String, text: String) -> void:
+	var ov := Overlay.new(title, text_h(text, G.FIELD_W - 24.0, 12) + 74.0)
+	parent.add_child(ov)
+	var l := ov.add_label(text)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	ov.add_button("知道了", func(): ov.close())
+
+static func tutorial(parent: Node, page := 0, done := Callable(), only := false) -> void:
 	var t: Array = Db.TUTORIAL[page]
 	var th := text_h(t[1], G.FIELD_W - 24.0, 12)
-	var max_th := G.field_h() - 40.0 - 96.0   # 弹窗不超过屏幕；放不下就让正文可以上下拖
-	var ov := Overlay.new("%s（%d / %d）" % [t[0], page + 1, Db.TUTORIAL.size()], minf(th, max_th) + 96.0)
+	var ex := 74.0 if only or page == Db.TUTORIAL.size() - 1 else 96.0   # 标题和按钮占的高度
+	var max_th := G.field_h() - 40.0 - ex   # 弹窗不超过屏幕；放不下就让正文可以上下拖
+	var ov := Overlay.new(t[0] if only else "%s（%d / %d）" % [t[0], page + 1, Db.TUTORIAL.size()], minf(th, max_th) + ex)
 	parent.add_child(ov)
 	if th <= max_th:
 		var l := ov.add_label(t[1])
@@ -419,7 +428,7 @@ static func tutorial(parent: Node, page := 0, done := Callable()) -> void:
 		l2.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		sc.content_h = th + 6.0
 		ov.y += max_th + 6.0
-	var last := page == Db.TUTORIAL.size() - 1
+	var last := only or page == Db.TUTORIAL.size() - 1
 	ov.add_button("知道了" if last else "下一页", func():
 		ov.close()
 		if last:

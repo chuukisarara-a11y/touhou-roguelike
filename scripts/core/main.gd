@@ -80,6 +80,36 @@ func toast(text: String) -> void:
 		_toasts = maxi(0, _toasts - 1)
 		bg.queue_free())
 
+## 战斗里的教学提示：屏幕上方的小字，一次只出一条，后面的排队
+var _hints := []
+var _hint: ColorRect
+func hint(text: String) -> void:
+	_hints.append(text)
+	if _hint == null:
+		_next_hint()
+
+func _next_hint() -> void:
+	if _hints.is_empty() or screen_name != "battle":
+		_hints.clear()
+		return
+	var text: String = _hints.pop_front()
+	_hint = ColorRect.new()
+	_hint.color = Color(0.08, 0.06, 0.2, 0.5)
+	_hint.size = Vector2(G.FIELD_W - 20, UI.text_h(text, G.FIELD_W - 36.0, 12) + 8.0)
+	_hint.position = Vector2(10, 62 if screen.boss != null else 24)   # Boss 战里上面是血条和符卡名
+	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hint.modulate.a = 0.0
+	_cl.add_child(_hint)
+	UI.label(_hint, text, 4, 12, Color(0.85, 0.95, 1.0), 8, G.FIELD_W - 36)
+	var tw := _hint.create_tween()
+	tw.tween_property(_hint, "modulate:a", 1.0, 0.3)
+	tw.tween_interval(4.5)
+	tw.tween_property(_hint, "modulate:a", 0.0, 0.4)
+	tw.tween_callback(func():
+		_hint.queue_free()
+		_hint = null
+		_next_hint())
+
 func _ready() -> void:
 	G.main = self
 	UI.install_theme(get_tree().root)
@@ -95,13 +125,18 @@ func _ready() -> void:
 	cl.add_child(_fade)
 	_cl = cl
 	goto("title")
-	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest", "_perftest", "_logictest", "_dailytest", "_rewardtest", "_wxtest", "_talktest", "_playshots", "_rushtest", "_devshot", "_questtest", "_spellbench"]:   # 开发用的自动测试脚本
+	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest", "_perftest", "_logictest", "_dailytest", "_rewardtest", "_wxtest", "_talktest", "_playshots", "_rushtest", "_devshot", "_questtest", "_spellbench", "_tiptest"]:   # 开发用的自动测试脚本
 		if OS.get_cmdline_user_args().has("--" + tn.trim_prefix("_")):
+			G.meta.tips["all"] = true   # 自动测试不弹教学提示
 			add_child(load("res://tools/%s.gd" % tn).new())
 
 func goto(name: String, arg := {}) -> void:
 	if screen != null:
 		screen.queue_free()
+	_hints.clear()
+	if _hint != null:   # 教学提示不带到下一个界面
+		_hint.queue_free()
+		_hint = null
 	screen = Node2D.new()
 	screen.set_script(load(SCREENS[name]))
 	screen_name = name

@@ -170,12 +170,12 @@ func _swap_kit(cid: String) -> void:
 	G.main.goto("chars")
 	G.main.screen._sc.content.position.y = at   # 留在原来的滚动位置
 
-## 出发；第一次玩先看一遍游戏说明
+## 出发；第一次玩先看一页操作说明，其余的边玩边提示
 func _go(cid: String) -> void:
 	if not G.meta.tut:
 		G.meta.tut = true
 		G.save_meta()
-		UI.tutorial(self, 0, func(): G.main.start_run(cid, _asc(cid), {}, _kit(cid)))
+		UI.tutorial(self, 0, func(): G.main.start_run(cid, _asc(cid), {}, _kit(cid)), true)
 	else:
 		G.main.start_run(cid, _asc(cid), {}, _kit(cid))
 

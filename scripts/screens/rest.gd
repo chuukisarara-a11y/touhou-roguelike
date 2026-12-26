@@ -8,6 +8,7 @@ func _used() -> bool:
 	return G.run.get("rest_used", -1) == _key()
 
 func _ready() -> void:
+	G.tip.call_deferred("rest")
 	UI.backdrop(self)
 	UI.status(self)
 	UI.picture(self, "ev_rest", 22)

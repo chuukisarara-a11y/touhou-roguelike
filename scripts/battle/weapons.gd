@@ -69,7 +69,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			var n2 := 1 if lv < 2 else 2
 			for i in n2:
 				var off := 0.0 if n2 == 1 else (i * 2 - 1) * 3.0
-				var sh := s.spawn("needle", pos + Vector2(off, -10), Vector2(0, -360.0), 5.0 * m * line, {"pierce": 3 if br == 0 else 0})
+				var sh := s.spawn("needle", pos + Vector2(off, -10), Vector2(0, -360.0), 5.4 * m * line, {"pierce": 3 if br == 0 else 0})
 				if br == 1:
 					sh.split_mod = true
 			return 0.12

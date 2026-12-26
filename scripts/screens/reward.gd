@@ -10,6 +10,7 @@ func setup(arg: Dictionary) -> void:
 	info = arg
 
 func _ready() -> void:
+	G.tip.call_deferred("reward")
 	UI.backdrop(self)
 	UI.status(self)
 	var y := 26.0
