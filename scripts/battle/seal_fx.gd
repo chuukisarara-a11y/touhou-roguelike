@@ -47,10 +47,10 @@ func tick(dt: float) -> void:
 		G.beat_on = false
 	if G.has("ls_burn"):
 		_burn(dt)
-	if G.has("bt_mist") and b.fams.bat_frenzy > 0.0:   # 红雾：敌弹慢四分之一
+	if G.has("bt_mist") and b.fams.bat_frenzy > 0.0:   # 红雾：敌弹慢三成
 		for bl in b.bullets.list:
 			if not bl.dead:
-				bl.pos -= bl.vel * dt * 0.25
+				bl.pos -= bl.vel * dt * 0.3
 	for x in tri:
 		x[1] -= dt
 	tri = tri.filter(func(x): return x[1] > 0.0)
@@ -76,7 +76,7 @@ func _burn(dt: float) -> void:
 				bl.dead = true
 				b.bullets._van(bl)
 				b.fx.spark(bl.pos, Color(1.0, 0.8, 0.5))
-				burn_cd = 0.16
+				burn_cd = 0.12
 				return
 
 # ---------------------------------------------------------------- 星屑：命中点连成三角
@@ -198,7 +198,7 @@ func on_point() -> void:
 		return
 	points += 1
 	if points % 2 == 0 and b.state == "play":
-		b.shots.spawn("orb", b.player.position, Vector2.from_angle(-PI / 2.0 + randf_range(-0.9, 0.9)) * 190.0, 8.0 * b.fams.mult(), {"homing": 8.0, "radius": 3.0, "life": 2.0, "src": "n_point"})
+		b.shots.spawn("orb", b.player.position, Vector2.from_angle(-PI / 2.0 + randf_range(-0.9, 0.9)) * 190.0, 11.0 * b.fams.mult(), {"homing": 8.0, "radius": 3.0, "life": 2.0, "src": "n_point"})
 
 func _draw() -> void:
 	if b == null:

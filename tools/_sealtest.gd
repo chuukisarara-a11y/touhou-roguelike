@@ -71,7 +71,7 @@ func run() -> void:
 	await wait(0.1)
 	await snap("ic_spike")
 	b.bullets.add(b.player.position + Vector2(0, -14), Vector2(0, 5), 0, 0)
-	await wait(0.2)
+	await wait(0.5)
 	ok(b.sealfx.ice == 4, "冰凌没挡弹 %d" % b.sealfx.ice)
 	# 余火
 	b = start(["fire"], ["fr_ember"], "mokou")

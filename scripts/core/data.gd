@@ -316,7 +316,7 @@ const SKILLS := {
 	"kn_epic": {"fam": "knife", "arch": "飞刀", "g": "私", "name": "私人空间", "rar": 2, "desc": "幻象飞刀齐射的一瞬间，自机附近的敌弹停止 0.8 秒"},
 	"bt_feast": {"fam": "bat", "arch": "蝙蝠", "g": "宴", "name": "血之盛宴", "rar": 1, "desc": "增殖期间，蝙蝠命中时为符卡槽充能"},
 	"bt_night": {"fam": "bat", "arch": "蝙蝠", "g": "夜", "name": "夜之王", "rar": 0, "desc": "增殖持续时间 +3 秒"},
-	"bt_mist": {"fam": "bat", "arch": "蝙蝠", "g": "雾", "name": "红雾异变", "rar": 1, "desc": "增殖期间升起红雾，所有敌弹慢 25%"},
+	"bt_mist": {"fam": "bat", "arch": "蝙蝠", "g": "雾", "name": "红雾异变", "rar": 1, "desc": "增殖期间升起红雾，所有敌弹慢 30%"},
 	"bt_epic": {"fam": "bat", "arch": "蝙蝠", "g": "城", "name": "不夜城", "rar": 2, "desc": "增殖期间，自机被蝙蝠环绕，可挡下一次被弹"},
 	"ic_perfect": {"fam": "ice", "arch": "冰", "g": "冻", "name": "完美冻结", "rar": 1, "desc": "被冻住的敌人受到的伤害 +40%"},
 	"ic_fairy": {"fam": "ice", "arch": "冰", "g": "精", "name": "冰之妖精", "rar": 0, "desc": "冻住的敌人被击破时，碎裂消弹的范围 ×1.5"},
@@ -1905,6 +1905,13 @@ const TALK_FAM := {
 }
 
 const TALK_EXTRA := [
+	{"char": "renko", "boss": "yukari", "need": "rf_train", "lines": [["boss", "那列旧电车，是我停在那边的。你们怎么开走了？"], ["me", "没有锁，也没有驾驶员。"], ["boss", "本来就没有驾驶员哦。"]]},
+	{"char": "reimu", "boss": "yukari", "need": "rf_train", "lines": [["boss", "哎呀，连我的电车都借去了。会开吗？"], ["me", "它自己会往前冲。够用了。"]]},
+	{"char": "remilia", "boss": "sakuya_r", "need": "kn_back", "lines": [["boss", "大小姐，刀往回飞的时候，请当心后脑勺。"], ["me", "这种事，要在我学之前说。"]]},
+	{"char": "marisa", "boss": "cirno", "need": "ic_spike", "lines": [["boss", "你身上长冰了！要不要紧？"], ["me", "这叫护身。冬天还能省一台冰箱。"]]},
+	{"char": "mokou", "boss": "kaguya", "need": "fr_ember", "lines": [["boss", "你走过的地方又烧起来了。这片竹林可是有主人的。"], ["me", "年年烧，年年长，比你还耐烧。"]]},
+	{"char": "reimu", "boss": "kaguya", "need": "n_coin", "lines": [["boss", "被打中就付钱？你家的神明，收费真明白。"], ["me", "……别说了，我心疼着呢。"]]},
+	{"char": "marisa", "boss": "patchouli_b", "need": "st_const", "lines": [["boss", "把星星连起来的术式……第三排书架，左数第七本。"], ["me", "哈哈，记得真清楚。"]]},
 	{"char": "reimu", "boss": "suika", "need": "b_ward", "lines": [["boss", "呜哇，那个阵！博丽家怎么代代都会这招！"], ["me", "专门留给你的。"]]},
 	{"char": "reimu", "boss": "yukari", "need": "b_fly", "lines": [["boss", "从一切之中飞起来……你终于想起那种感觉了？"], ["me", "只是懒得躲。"]]},
 	{"char": "reimu", "boss": "cirno", "need": "b_coin", "lines": [["boss", "钱、钱飞过来了！可以捡吗？"], ["me", "不行。那是赛钱。"]]},
