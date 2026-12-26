@@ -61,7 +61,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			var spread := 0.6 + 0.08 * am_extra
 			for i in n1:
 				var a := -PI / 2.0 - spread / 2.0 + spread * i / (n1 - 1)
-				s.spawn("amulet", pos + Vector2(0, -4), Vector2.from_angle(a) * 240.0, 6.8 * m, {"rot": true, "near_bonus": true, "pierce": 1 if br == 1 else 0, "life": 1.4})
+				s.spawn("amulet", pos + Vector2(0, -4), Vector2.from_angle(a) * 240.0, 7.5 * m, {"rot": true, "near_bonus": true, "pierce": 1 if br == 1 else 0, "life": 1.4})
 			return 0.34
 		"amulet_seal":
 			var d0 := 20.0 * m * (1.4 if lv >= 2 else 1.0)

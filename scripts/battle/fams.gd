@@ -196,7 +196,7 @@ func _orb_specs() -> Array:
 	var wb = G.weapon("yinyang_big")
 	if wb != null:
 		var r: float = 11.0 * (1.4 if G.br("yinyang_big") == 1 else 1.0)
-		out.append({"kind": "big", "r": r, "dmg": 16.0 * (1.6 if wb.lv >= 2 else 1.0) * (2.0 if G.br("yinyang_big") == 0 else 1.0), "orbit": 28.0, "spd": 2.0})
+		out.append({"kind": "big", "r": r, "dmg": 18.0 * (1.6 if wb.lv >= 2 else 1.0) * (2.0 if G.br("yinyang_big") == 0 else 1.0), "orbit": 28.0, "spd": 2.0})
 	var wm = G.weapon("yinyang_meteor")
 	if wm != null:
 		for i in (2 if G.br("yinyang_meteor") == 0 else 1):

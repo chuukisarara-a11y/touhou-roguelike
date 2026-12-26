@@ -158,22 +158,24 @@ static func enemy_attack(e, b) -> void:
 		"peek":   # 门：开一条缝，左边或右边溜出来一排弹
 			var ps := 1.0 if randf() < 0.5 else -1.0
 			for i in 5:
-				var pk = b.bullets.add(e.pos, Vector2.from_angle(PI / 2.0 + ps * (0.1 + i * 0.24)) * (62.0 - i * 4.0), 2, 4 if i % 2 else 0)
+				var pk = b.bullets.add(e.pos, Vector2.from_angle(PI / 2.0 + ps * (i * 0.24 - 0.14)) * (64.0 - i * 3.0), 2, 4 if i % 2 else 0)
 				Spells.hold(pk, i * 0.1)
+			aimed(b, e.pos, 1, 0, 70.0, 0, 4)
 		"beat":   # 小鼓：咚、咚两下，后一下的声波追着前一下的空档
 			for k in 2:
-				for i in 7:
-					var bt = b.bullets.add(e.pos, Vector2.from_angle(TAU * (i + k * 0.5) / 7.0 + e.t) * 56.0, 0 if k else 1, 3 if k else 0)
+				for i in 9:
+					var bt = b.bullets.add(e.pos, Vector2.from_angle(TAU * (i + k * 0.5) / 9.0 + e.t) * 56.0, 0 if k else 1, 3 if k else 0)
 					Spells.hold(bt, k * 0.4)
 		"backdoor":   # 后户：身子两边各开一扇门，斜着扫出两道扇面
 			for s6 in [-1.0, 1.0]:
 				var bp: Vector2 = e.pos + Vector2(s6 * 34.0, 8.0)
-				fan(b, bp, PI / 2.0 - s6 * 0.25, 7, 84.0, 52.0, 2, 4 if s6 < 0.0 else 2)
-			aimed(b, e.pos, 1, 0, 66.0, 1, 3)
+				fan(b, bp, PI / 2.0 - s6 * 0.25, 9, 96.0, 54.0, 2, 4 if s6 < 0.0 else 2)
+			aimed(b, e.pos, 3, 26, 68.0, 1, 3)
 		"encore":   # 茗荷：跳着舞甩出来的两片叶子，交叉着落下
 			for s7 in [-1.0, 1.0]:
 				var ec = b.bullets.add(e.pos, Vector2.from_angle(PI / 2.0 + s7 * 0.6) * 60.0, 2, 2 if s7 < 0.0 else 0)
 				ec.w = -s7 * 0.4
+			aimed(b, e.pos, 1, 0, 78.0, 0, 0)
 		# ---- 第一、二章的第二组小怪
 		"drip":   # 水滴：抛起来落下的三滴水
 			for k in 3:
