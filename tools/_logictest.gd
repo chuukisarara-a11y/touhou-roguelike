@@ -170,6 +170,7 @@ func _run() -> void:
 		for w in Db.WAYS[n]:
 			for k in ["boss", "boss2"]:
 				ok(Db.LOOT.has(Db.WAYS[n][w][k]), "岔路「%s」的 %s 有战利品" % [w, Db.WAYS[n][w][k]])
+				ok(Db.ACH.has("boss_" + Db.WAYS[n][w][k]), "击败 %s 有成就" % Db.WAYS[n][w][k])
 	var had: bool = G.meta.ach.has("true_end")   # 终章的隐岐奈：没到过真结局时不来，到过以后两位都会遇到
 	for c in Db.CHARS:
 		ok(Db.END_OKINA.has(c) and (Db.TALKS if c == "reimu" else Db.TALKS_BY[c]).has("okina"), c + " 有隐岐奈的对话和结局")

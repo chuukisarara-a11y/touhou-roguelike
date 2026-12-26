@@ -107,6 +107,16 @@ func under() -> void:
 		for b in Under.TALKS[c]:
 			for l in Under.TALKS[c][b].lines:
 				ok(UI.text_h(l[1], G.FIELD_W - 20.0) <= 62.0, "太长 " + l[1])
+	G.meta.ach.erase("twoways")   # 一局里两条岔路都走过：成就
+	G.new_run("reimu")
+	for w in ["under", "moon"]:
+		G.run.pos = G.run.map.size() - 1
+		G.main.node_done()
+		G.main.screen._go(w)
+	ok(not G.meta.ach.has("twoways"), "月都还没打完就给了成就")
+	G.run.pos = G.run.map.size() - 1
+	G.main.node_done()
+	ok(G.meta.ach.has("twoways"), "走过旧地狱和月都，没有给成就")
 	G.new_run("marisa")
 	G.next_chapter()
 	G.run["way"] = "under"

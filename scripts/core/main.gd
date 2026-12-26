@@ -66,6 +66,25 @@ func chapter_card(n: int) -> void:
 	tw.tween_callback(root.queue_free)
 
 ## 屏幕顶部的提示条（成就达成等）
+var _fps: Label
+
+## 设置里的「省电」（最多 60 帧，高刷新率的手机更省电、不容易发烫）和「显示帧率」
+func apply_view() -> void:
+	Engine.max_fps = 60 if G.meta.settings.get("eco", false) else 0
+	var on: bool = G.meta.settings.get("fps", false)
+	if on and _fps == null:
+		_fps = UI.label(_cl, "", G.field_h() - 13.0, 10, Color(0.7, 1.0, 0.75, 0.8), 2, 60)
+		_fps.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var tm := Timer.new()
+		tm.wait_time = 0.5
+		tm.autostart = true
+		tm.process_mode = Node.PROCESS_MODE_ALWAYS
+		tm.timeout.connect(func(): _fps.text = "%d 帧" % Engine.get_frames_per_second())
+		_fps.add_child(tm)
+	elif not on and _fps != null:
+		_fps.queue_free()
+		_fps = null
+
 func toast(text: String) -> void:
 	var bg := ColorRect.new()
 	bg.color = Color(0.2, 0.14, 0.34, 0.95)
@@ -130,6 +149,7 @@ func _ready() -> void:
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cl.add_child(_fade)
 	_cl = cl
+	apply_view()
 	goto("title")
 	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest", "_perftest", "_logictest", "_dailytest", "_rewardtest", "_wxtest", "_talktest", "_playshots", "_rushtest", "_devshot", "_questtest", "_spellbench", "_tiptest", "_film", "_trialtest", "_intertest", "_ruletest", "_allytest", "_midtest", "_sealtest", "_bolttest", "_phototest", "_waytest", "_fuzztest"]:   # 开发用的自动测试脚本
 		if OS.get_cmdline_user_args().has("--" + tn.trim_prefix("_")):
@@ -424,8 +444,14 @@ func node_done() -> void:
 	var node: Dictionary = G.run.map[G.run.pos]
 	if not node.type in ["battle", "elite", "boss"]:
 		Quest.add("nodes", 1)
+	if G.pairs_on().size() > 0 and node.type in ["battle", "elite", "boss"]:
+		G.ach("pair1")
 	if node.type == "boss":
 		var ch: int = G.run.chapter
+		if G.run.get("way", "") == "under" and ch == 2:
+			G.run["been_under"] = true
+		elif G.run.get("way", "") == "moon" and ch == 3 and G.run.get("been_under", false):
+			G.ach("twoways")
 		if ch in [1, 2] and G.way_open():   # 第二、三章各有两条路
 			goto("fork")
 		elif ch < 3 or (ch == 3 and G.run.shards >= 3):

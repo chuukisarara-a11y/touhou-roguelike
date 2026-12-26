@@ -107,7 +107,7 @@ func clear_all(fx: FxLayer = null) -> Array:
 	list.append_array(_new)
 	_new.clear()
 	var pts := []
-	for b in list:
+	for b: Bullet in list:
 		pts.append(b.pos)
 		_van(b)
 	if fx != null:
@@ -118,7 +118,7 @@ func clear_all(fx: FxLayer = null) -> Array:
 	return pts
 
 func clear_near(pos: Vector2, radius: float, fx: FxLayer) -> void:
-	for b in list:
+	for b: Bullet in list:
 		if not b.dead and b.pos.distance_squared_to(pos) < radius * radius:
 			b.dead = true
 			_van(b)
@@ -137,7 +137,7 @@ func tick(dt: float, battle) -> void:
 	for v in vanish:
 		v[3] += dt
 	vanish = vanish.filter(func(v): return v[3] < 0.25)
-	for b in list:
+	for b: Bullet in list:
 		if b.dead:
 			continue
 		b.age += dt
@@ -220,7 +220,7 @@ func _split(b: Bullet) -> void:
 			c.split_depth = b.split_depth - 1
 
 func _tick_lasers(dt: float, battle, pp: Vector2, graze_r: float, alive: bool) -> void:
-	for l in lasers:
+	for l: Laser in lasers:
 		l.t += dt
 		l.a += l.rot * dt
 		if l.has_stop and ((l.rot > 0.0 and l.a >= l.stop_a) or (l.rot < 0.0 and l.a <= l.stop_a)):
@@ -252,7 +252,7 @@ func _tick_lasers(dt: float, battle, pp: Vector2, graze_r: float, alive: bool) -
 
 func _draw() -> void:
 	# 激光：预警线 → 实体
-	for l in lasers:
+	for l: Laser in lasers:
 		var end: Vector2 = l.o + Vector2.from_angle(l.a) * l.length
 		var c: Color = COLORS[l.col]
 		if l.t < l.warn:
@@ -267,7 +267,7 @@ func _draw() -> void:
 		var vs := 16.0 * (1.0 + vk * 1.6)
 		draw_texture_rect_region(_atlas, Rect2(v[0] - Vector2(vs, vs) / 2.0, Vector2(vs, vs)), Rect2(v[2] * 32, v[1] * 32, 32, 32), Color(1, 1, 1, 0.8 * (1.0 - vk)))
 	var turned := false   # 少发几百条「复位」指令：只在真的转过之后才复位
-	for b in list:
+	for b: Bullet in list:
 		var src := Rect2(b.col * 32, b.shape * 32, 32, 32)
 		var s := 1.0
 		var a := 1.0
@@ -296,7 +296,7 @@ class GlowLayer extends Node2D:
 		queue_redraw()
 	func _draw() -> void:
 		var g := G.tex("glow", true)
-		for b in layer.list:
+		for b: Bullet in layer.list:
 			var c: Color = layer.COLORS[b.col]
 			var rad: float = 10.0 if b.shape == 1 else 6.0
 			if b.age < 0.15:

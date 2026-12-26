@@ -95,7 +95,7 @@ func tick(dt: float, battle) -> void:
 	var enemies: Array = battle.enemies.list
 	var h: float = battle.field_h
 	var w := G.FIELD_W
-	for s in list:
+	for s: Shot in list:
 		s.age += dt
 		if s.age > s.life:
 			s.dead = true
@@ -133,18 +133,16 @@ func tick(dt: float, battle) -> void:
 		if s.pos.y < -16 or s.pos.y > h + 16 or s.pos.x < -16 or s.pos.x > w + 16:
 			s.dead = true
 			continue
-		for e in enemies:
-			if e.dead or s.hit_ids.has(e.id):
-				continue
+		for e: EnemyLayer.Enemy in enemies:
 			var r: float = e.radius + s.radius
-			if s.pos.distance_squared_to(e.pos) < r * r:
+			if s.pos.distance_squared_to(e.pos) < r * r and not e.dead and not s.hit_ids.has(e.id):   # 先比距离：绝大多数都碰不到
 				_on_hit(s, e, battle)
 				if s.chain > 0:   # 连锁：转向下一个敌人
 					s.chain -= 1
 					s.hit_ids[e.id] = true
 					var nx = null
 					var bd := 1e12
-					for o in enemies:
+					for o: EnemyLayer.Enemy in enemies:
 						if not o.dead and not s.hit_ids.has(o.id):
 							var dd: float = o.pos.distance_squared_to(s.pos)
 							if dd < bd:
@@ -167,7 +165,7 @@ func tick(dt: float, battle) -> void:
 		if z[2] <= 0.0:
 			if z[4] == 0.25:
 				battle.dmg_src = "pillar"
-				for e in enemies:
+				for e: EnemyLayer.Enemy in enemies:
 					if not e.dead and absf(e.pos.x - z[0]) < z[1] + e.radius:
 						e.hurt(z[3], battle)
 				battle.shake = 0.12
@@ -186,10 +184,10 @@ func _cut_bullets(battle) -> void:
 	_cut_i = (_cut_i + 1) % 3
 	var bl: Array = battle.bullets.list
 	for i in range(_cut_i, list.size(), 3):
-		var s = list[i]
+		var s: Shot = list[i]
 		if s.cut <= 0 or s.dead:
 			continue
-		for k in bl:
+		for k: BulletLayer.Bullet in bl:
 			if not k.dead and absf(k.pos.x - s.pos.x) < 5.0 and absf(k.pos.y - s.pos.y) < 11.0:
 				k.dead = true
 				battle.bullets._van(k)
@@ -285,7 +283,7 @@ func _on_hit(s: Shot, e, battle) -> void:
 func _nearest(pos: Vector2, enemies: Array):
 	var best = null
 	var bd := 1e12
-	for e in enemies:
+	for e: EnemyLayer.Enemy in enemies:
 		if e.dead:
 			continue
 		var d := pos.distance_squared_to(e.pos)

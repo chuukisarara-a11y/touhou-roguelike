@@ -70,7 +70,7 @@ var _dbf: ColorRect      # 决死窗口的白闪
 var db_t := 0.0          # 决死窗口剩余时间（真实秒）
 var db_power := 1.0      # 这次符卡是决死放出的：威力倍率
 var _bt := 0.0
-var _peak := 0   # 测试用：同屏敌弹最多时几发
+var _peak := 0   # 同屏敌弹最多时几发
 var dmg_src := ""        # 当前这次伤害来自哪里（自动测试统计用）
 var _dmg := {}
 var birds := []         # 妹红的符卡火鸟：[位置, 速度, 延迟, 伤害, 已命中, 年龄]
@@ -282,7 +282,20 @@ func _input(ev: InputEvent) -> void:
 	elif ev is InputEventKey and ev.pressed and ev.keycode == KEY_C and G.familiar_count() > 0:
 		fams.toggle_familiars()
 
+var _fs := [0, 0.0, 0, 0.0]   # 流畅度：帧数、总秒数、卡顿的帧数（一帧超过 1/40 秒）、最长的一帧。写进战斗记录，方便看手机跑不跑得动
+
+func _count_frame(d: float) -> void:
+	if G.battle_t < 1.0 or d > 1.0:   # 刚进场在读图、从后台切回来，都不算
+		return
+	_fs[0] += 1
+	_fs[1] += d
+	if d > 0.025:
+		_fs[2] += 1
+	_fs[3] = maxf(_fs[3], d)
+	_peak = maxi(_peak, bullets.list.size())
+
 func _process(real_dt: float) -> void:
+	_count_frame(real_dt)
 	real_dt = minf(real_dt, 0.05)
 	slowmo_active = false
 	ts_real = real_dt
@@ -308,8 +321,6 @@ func _process(real_dt: float) -> void:
 	_dim.color.a = move_toward(_dim.color.a, 0.12 if slowmo_active else 0.0, real_dt * 0.8)
 	if G.bot:
 		_bt += dt
-		if G.bot:
-			_peak = maxi(_peak, bullets.list.size())
 		_bot_move(dt)
 		if G.run.bomb >= 2.0 and bullets.list.size() > 120:
 			use_bomb()
@@ -425,6 +436,8 @@ func _play_log() -> void:
 		s += " 弹速%d%% 体力%d%%" % [roundi(G.tune("spd") * 100), roundi(G.tune("hp") * 100)]
 	if not _rec.is_empty():
 		s += "\n  " + "，".join(_rec.map(func(r): return "%s %d秒 中%d" % [r[0], int(r[1]), r[2]]))
+	if _fs[1] > 0.0:
+		s += "\n  平均%d帧 卡顿%d帧 最长%d毫秒 最多敌弹%d" % [roundi(_fs[0] / _fs[1]), _fs[2], roundi(_fs[3] * 1000.0), _peak]
 	s += "\n  " + "、".join(run.weapons.map(func(w): return "%s%d" % [Db.WEAPONS[w.id].name, w.lv]))
 	var lg: Array = G.meta.get("log", [])
 	lg.push_front(s)

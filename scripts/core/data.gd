@@ -545,7 +545,7 @@ const BOSSES := {
 		{"name": "诅咒「魔彩光的上海人偶」", "hp": 1900.0, "pat": "alice3"},
 		{"name": "苍符「博爱的法兰西人偶」", "hp": 1800.0, "pat": "alice4", "ease": 0.88, "alt": 1},
 		{"name": "回符「轮回的西藏人偶」", "hp": 1900.0, "pat": "alice5", "ease": 0.9, "alt": 2},
-		{"name": "「猎奇剧团里的怪人」", "hp": 750.0, "pat": "lwali", "lw": 9}]},
+		{"name": "「猎奇剧团里的怪人」", "hp": 750.0, "pat": "lwali", "ease": 1.3, "lw": 9}]},
 	"patchouli_b": {"name": "帕秋莉", "tex": "c_patchouli", "r": 9.0, "coins": 100, "phases": [
 		{"name": "火符「火神之光」", "hp": 1850.0, "pat": "patb1", "ease": 0.85},
 		{"name": "火水符「燃素之雨」", "hp": 1750.0, "pat": "pat1", "ease": 0.76},
@@ -564,7 +564,7 @@ const BOSSES := {
 		{"name": "幻符「杀人玩偶」", "hp": 1600.0, "pat": "saku3", "ease": 0.77},
 		{"name": "幻象「月神之钟」", "hp": 1400.0, "pat": "saku1", "ease": 0.73, "alt": 0},
 		{"name": "时符「完美空间」", "hp": 1500.0, "pat": "saku6", "alt": 1},
-		{"name": "「收缩的世界」", "hp": 750.0, "pat": "lwsak", "lw": 9}]},
+		{"name": "「收缩的世界」", "hp": 750.0, "pat": "lwsak", "ease": 1.2, "lw": 9}]},
 	"koakuma": {"name": "小恶魔", "tex": "c_koakuma", "r": 9.0, "coins": 50, "phases": [
 		{"name": "", "hp": 480.0, "pat": "koa0"},
 		{"name": "书架「整理不完的藏书」", "hp": 820.0, "pat": "koa1", "ease": 0.95},
@@ -667,7 +667,7 @@ const BOSSES := {
 		{"name": "飞头「倍增之头」", "hp": 1600.0, "pat": "sek3", "ease": 0.88},
 		{"name": "飞头「无头骑士之夜」", "hp": 1500.0, "pat": "sek4", "alt": 1},
 		{"name": "眼光「地狱之光」", "hp": 1600.0, "pat": "sek5", "alt": 2},
-		{"name": "飞头「第七个头」", "hp": 750.0, "pat": "lwsek", "ease": 0.79, "lw": 9}]},
+		{"name": "飞头「第七个头」", "hp": 750.0, "pat": "lwsek", "ease": 0.72, "lw": 9}]},
 	"yoshika": {"name": "宫古芳香", "tex": "c_yoshika", "r": 9.0, "coins": 90, "ease": 1.1, "phases": [
 		{"name": "毒爪「剧毒抹消」", "hp": 1400.0, "pat": "yos1", "ease": 0.78},
 		{"name": "回复「借由欲望的恢复」", "hp": 1500.0, "pat": "yos2", "ease": 1.1},
@@ -783,7 +783,7 @@ const BOSSES := {
 		{"name": "雪符「钻石风暴」", "hp": 1600.0, "pat": "cirno3", "ease": 0.76},
 		{"name": "雹符「冰雹暴风」", "hp": 1400.0, "pat": "cirno4", "ease": 0.77, "alt": 0},
 		{"name": "冻符「冷冻之神」", "hp": 1500.0, "pat": "cirno5", "alt": 1},
-		{"name": "冰王「冰霜之王」", "hp": 750.0, "pat": "lwcir", "ease": 0.93, "lw": 9}]},
+		{"name": "冰王「冰霜之王」", "hp": 750.0, "pat": "lwcir", "ease": 0.85, "lw": 9}]},
 	"meiling": {"name": "红美铃", "tex": "c_meiling", "r": 9.0, "coins": 50, "phases": [
 		{"name": "", "hp": 480.0, "pat": "mei0", "ease": 0.94},
 		{"name": "华符「芳华绚烂」", "hp": 820.0, "pat": "mei1", "ease": 0.76},
@@ -1076,6 +1076,10 @@ const ACH := {
 	"boss_kaguya": ["永远与须臾的罪人", "击败蓬莱山辉夜"],
 	"boss_sagume": ["不能说的话", "在月都击败稀神探女"],
 	"boss_junko": ["纯粹的敌意", "在月都击败纯狐"],
+	"boss_yuugi": ["酒洒了一滴", "在旧地狱击败星熊勇仪"],
+	"boss_utsuho": ["地底也要天黑", "在旧地狱击败灵乌路空"],
+	"twoways": ["上天入地", "一局里走过旧地狱，又打穿寂静月都"],
+	"pair1": ["相得益彰", "带着凑成「搭配」的两种攻符打赢一场"],
 	"boss_yukari": ["境界的妖怪", "击败八云紫"],
 	"boss_okina": ["后户之神", "击败摩多罗隐岐奈"],
 	"nohit_boss": ["毫发无伤", "一次都没被弹地击败任意 Boss"],

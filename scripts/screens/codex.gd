@@ -59,7 +59,7 @@ func _hist(sc: UI.Scroll) -> void:
 	if not G.meta.get("log", []).is_empty():   # 每场战斗的详细记录，复制出来方便反馈难度
 		var cb := UI.label(sc.content, "点这里复制最近 %d 场战斗的详细记录" % G.meta.log.size(), y + 4, 10, Color(0.7, 0.95, 1.0), 6, G.FIELD_W - 12)
 		sc.add_tap(Rect2(6, y, G.FIELD_W - 12, 20), func():
-			DisplayServer.clipboard_set("东方夜行符 %s　屏幕高 %d\n%s" % [G.VER, G.field_h(), "\n".join(G.meta.log)])
+			DisplayServer.clipboard_set("东方夜行符 %s　屏幕高 %d　%s %s　%d×%d %d 赫兹%s\n%s" % [G.VER, G.field_h(), OS.get_model_name(), OS.get_version(), DisplayServer.window_get_size().x, DisplayServer.window_get_size().y, roundi(DisplayServer.screen_get_refresh_rate()), "　省电" if G.meta.settings.get("eco", false) else "", "\n".join(G.meta.log)])
 			UI.put(cb, "已复制，粘贴发给开发者就行"))
 		y += 22.0
 	if hist.is_empty():

@@ -486,7 +486,7 @@ static func stepper(ov: Overlay, label: String, get_v: Callable, set_v: Callable
 
 ## 设置界面（标题、暂停菜单共用）
 static func open_settings(parent: Node) -> Overlay:
-	var ov := Overlay.new("设置", 298.0)
+	var ov := Overlay.new("设置", 326.0)
 	parent.add_child(ov)
 	var st: Dictionary = G.meta.settings
 	stepper(ov, "音乐音量", func(): return st.bgm, func(v):
@@ -507,7 +507,13 @@ static func open_settings(parent: Node) -> Overlay:
 		[func(): return "手机振动：" + onoff.call("vib"), func():
 			st["vib"] = not st.get("vib", true)
 			G.buzz(40)],
-		[func(): return "符卡键：" + ("左边" if st.get("left", false) else "右边"), func(): st["left"] = not st.get("left", false)]]
+		[func(): return "符卡键：" + ("左边" if st.get("left", false) else "右边"), func(): st["left"] = not st.get("left", false)],
+		[func(): return "锁 60 帧：" + ("开" if st.get("eco", false) else "关"), func():
+			st["eco"] = not st.get("eco", false)
+			G.main.apply_view()],
+		[func(): return "显示帧率：" + ("开" if st.get("fps", false) else "关"), func():
+			st["fps"] = not st.get("fps", false)
+			G.main.apply_view()]]
 	for i in opts.size():   # 开关两个一排
 		var o: Array = opts[i]
 		var bx := []   # lambda 按值捕获局部变量，用数组装按钮以便回调里改文字
@@ -541,6 +547,7 @@ static func _import_save(parent: Node) -> void:
 			var err: String = G.import_code(code)
 			if err == "":
 				Au.sfx("phase")
+				G.main.apply_view()
 				G.main.toast("存档已恢复")
 				G.main.goto("title")
 			else:

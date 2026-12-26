@@ -60,6 +60,20 @@ func _ready() -> void:
 		[0.8, func(): snap("title_continue")],
 		[0.1, func(): G.main.continue_run()],
 		[1.0, func(): print("resumed screen=", G.main.screen_name, " floor=", G.run.floor); snap("resumed")],
+		[0.1, func():
+			G.meta.settings["fps"] = true
+			G.meta.settings["eco"] = true
+			G.main.apply_view()
+			print("UITEST 锁帧 ", Engine.max_fps)],
+		[2.5, func():
+			snap("fps")
+			G.main.screen.state = "won"
+			G.main.screen._play_log()
+			print("UITEST 记录 ", G.meta.log[0])
+			G.meta.settings["fps"] = false
+			G.meta.settings["eco"] = false
+			G.main.apply_view()
+			print("UITEST 不锁 ", Engine.max_fps)],
 		[0.1, func(): get_tree().quit()],
 	]
 	process_mode = Node.PROCESS_MODE_ALWAYS
