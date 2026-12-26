@@ -16,12 +16,12 @@ static func run(e, id: String, dt: float, b) -> void:
 					var l = b.bullets.laser(P, PI / 2.0 + s * 1.35, 620.0, 9.0, 1.0, 2.6, 6 if s > 0 else 1, -s * 0.42, e)
 					l.has_stop = true
 					l.stop_a = PI / 2.0 + s * 0.3
-			if Spells.every(e, "b", 0.85, dt):
-				Spells.ring(b, P, 15, 48.0, randf() * TAU, 0, 1)
+			if Spells.every(e, "b", 0.7, dt):
+				Spells.ring(b, P, 17, 48.0, randf() * TAU, 0, 1)
 			if Spells.every(e, "c", 1.5, dt):
 				Spells.fan(b, P, PI / 2.0 + randf_range(-0.12, 0.12), 4, 0.62, 58.0, 4, 6)
 		"dai3":  # 妖精「湖面捉迷藏」：她的影子在湖面上东一下西一下地冒出来，每冒一次开一朵小花
-			if Spells.every(e, "_a", 0.75, dt):
+			if Spells.every(e, "_a", 0.52, dt):
 				var k: int = _n(e, "k")
 				var at := Vector2(randf_range(22.0, W - 22.0), randf_range(36.0, H * 0.34))
 				b.fx.burst(at, Color(0.6, 1.0, 0.7), 9, 16.0)
@@ -31,15 +31,15 @@ static func run(e, id: String, dt: float, b) -> void:
 					var bl = b.bullets.add(at + Vector2.from_angle(a) * 7.0, Vector2.from_angle(a) * (50.0 if i % 2 else 40.0), 2 if i % 2 else 0, [2, 3, 5][k % 3])
 					Spells.hold(bl, 0.45)
 			if Spells.every(e, "b", 1.7, dt):
-				Spells.fan(b, P, Spells.aim(b, P), 3, 0.5, 66.0, 1, 2)
+				Spells.fan(b, P, Spells.aim(b, P), 4, 0.75, 68.0, 1, 2)
 		"let3":  # 冬符「花之凋零」：冰花一层层开满，停一下，花瓣一片一片往下掉
-			if Spells.every(e, "_a", 2.2, dt):
+			if Spells.every(e, "_a", 2.7, dt):
 				var k: int = _n(e, "k")
 				var off := randf() * TAU
 				var c := P + Vector2([0.0, -44.0, 44.0][k % 3], 12.0)
 				c.x = clampf(c.x, 40.0, W - 40.0)
-				for i in 30:
-					var a := off + TAU * i / 30.0
+				for i in 25:
+					var a := off + TAU * i / 25.0
 					var r := 16.0 + 26.0 * absf(sin((a - off) * 2.5))   # 五瓣
 					var bl = b.bullets.add(c + Vector2.from_angle(a) * r, Vector2.from_angle(a) * 6.0, 2 if i % 3 else 0, 6 if k % 2 else 5)
 					Spells.hold(bl, 0.6 + randf() * 0.9)
@@ -51,10 +51,10 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "c", 2.0, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 3, 0.45, 68.0, 1, 1)
 		"wri3":  # 蠢符「夜虫龙卷」：虫群绕着她卷成龙卷风，越转越散；风眼左右晃
-			if Spells.every(e, "a", 0.13, dt):
+			if Spells.every(e, "a", 0.12, dt):
 				var a := t * 2.4
-				for i in 3:
-					var bl = Spells.shot(b, P + Vector2.from_angle(a + TAU * i / 3.0) * 12.0, a + TAU * i / 3.0 + 0.7, 56.0, 0 if i else 2, 2 if i % 2 else 5)
+				for i in 4:
+					var bl = Spells.shot(b, P + Vector2.from_angle(a + TAU * i / 4.0) * 12.0, a + TAU * i / 4.0 + 0.7, 56.0, 0 if i else 2, 2 if i % 2 else 5)
 					bl.w = -0.38
 			if Spells.every(e, "b", 1.6, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 3, 0.7, 62.0, 5, 2)
@@ -105,21 +105,22 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "c", 2.4, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 3, 0.6, 76.0, 1, 0)
 		"pat3":  # 水符「水精公主」：水泡一串串冒出来，细细的水柱从泡泡之间射过
-			if Spells.every(e, "_a", 2.4, dt):
-				var a0 := Spells.aim(b, P)
-				for i in 6:   # 水柱避开正对你的方向
-					b.bullets.laser(P, a0 + (i - 2.5) * 0.46, 620.0, 6.0, 0.95, 0.5, 1 if i % 2 else 5, 0.0, e)
-			if Spells.every(e, "b", 0.34, dt):
+			if Spells.every(e, "_a", 2.0, dt):
+				var a0 := Spells.aim(b, P) + randf_range(-0.12, 0.12)
+				for i in 7:   # 一道朝着你，其余散在两边
+					b.bullets.laser(P, a0 + (i - 3) * 0.4, 620.0, 6.0, 0.95, 0.5, 1 if i % 2 else 5, 0.0, e)
+			if Spells.every(e, "b", 0.14, dt):
 				var bl = Spells.shot(b, P + Vector2(randf_range(-18, 18), 0), PI / 2.0 + randf_range(-1.25, 1.25), randf_range(34.0, 58.0), 1, 1 if randf() < 0.6 else 5)
 				bl.w = randf_range(-0.15, 0.15)
 			if Spells.every(e, "c", 0.95, dt):
-				Spells.ring(b, P, 18, 54.0, t * 0.5, 0, 5)
+				Spells.ring(b, P, 22, 54.0, randf() * TAU, 0, 5)
+				Spells.fan(b, P, Spells.aim(b, P), 2, 0.22, 74.0, 2, 1)
 		"koa3":  # 催书「逾期未还的书」：借书单飞出去，在半路停住，又一齐飞回书架；来回两趟都要躲
-			if Spells.every(e, "_a", 1.9, dt):
+			if Spells.every(e, "_a", 1.4, dt):
 				var k: int = _n(e, "k")
 				var off := randf() * TAU
-				for i in 18:
-					var f = Spells.shot(b, P, off + TAU * i / 18.0, 105.0 if i % 2 else 78.0, 6, [0, 4, 2][k % 3])
+				for i in 24:
+					var f = Spells.shot(b, P, off + TAU * i / 24.0, 125.0 if i % 2 else 92.0, 6, [0, 4, 2][k % 3])
 					if f != null:
 						f.w = 0.35 if k % 2 else -0.35
 						f.drag = 0.5
@@ -133,8 +134,9 @@ static func run(e, id: String, dt: float, b) -> void:
 					f.vel = (P - f.pos).normalized() * 62.0
 			if Spells.every(e, "b", 1.3, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 4, 0.8, 72.0, 1, 0)
-			if Spells.every(e, "c", 0.24, dt):
-				Spells.shot(b, P, t * 1.9, 50.0, 0, 3)
+			if Spells.every(e, "c", 0.16, dt):
+				Spells.shot(b, P, t * 2.3, 54.0, 0, 3)
+				Spells.shot(b, P, -t * 1.7, 46.0, 0, 6)
 		"saku5":  # 幻在「钟表的残骸」：十二个钟点上各浮着一把刀，指针扫到哪个，哪个就飞出来
 			if Spells.every(e, "_a", 0.2, dt):
 				var k: int = _n(e, "k")
@@ -186,19 +188,19 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "c", 2.0, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 3, 0.5, 78.0, 1, 2)
 		"chen3":  # 仙符「凤凰展翅」：一对翅膀左右张开又扇下来，羽毛一根接一根
-			if Spells.every(e, "_a", 1.75, dt):
+			if Spells.every(e, "_a", 2.3, dt):
 				var k: int = _n(e, "k")
 				for s in [-1.0, 1.0]:
-					for i in 12:
-						var u := i / 11.0
+					for i in 10:
+						var u := i / 9.0
 						var at := P + Vector2(s * (10.0 + u * 74.0), -26.0 * sin(u * PI * 0.8) + u * 14.0)
 						at.x = clampf(at.x, 3.0, W - 3.0)
-						for j in 2:
-							var bl = b.bullets.add(at, Vector2.from_angle(PI / 2.0 + s * (0.55 - u * 0.75)) * (62.0 - j * 14.0), 2, [0, 3][(j + k) % 2])
+						for j in 2 - i % 2:
+							var bl = b.bullets.add(at, Vector2.from_angle(PI / 2.0 + s * (0.42 - u * 0.5)) * (62.0 - j * 14.0), 2, [0, 3][(j + k) % 2])
 							Spells.hold(bl, 0.3 + (u if k % 2 else 1.0 - u) * 0.55)
 			if Spells.every(e, "b", 0.9, dt):
-				Spells.ring(b, P, 14, 48.0, randf() * TAU, 0, 5)
-			if Spells.every(e, "c", 1.9, dt):
+				Spells.ring(b, P, 12, 48.0, randf() * TAU, 0, 5)
+			if Spells.every(e, "c", 2.4, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 3, 0.4, 76.0, 1, 0)
 		"kom3":  # 古雨「黄泉中有旅途之雨」：雨丝斜着下，风向慢慢变；雨里夹着渡钱
 			if Spells.every(e, "a", 0.085, dt):
@@ -212,7 +214,7 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "c", 1.9, dt):
 				Spells.ring(b, P, 14, 42.0, randf() * TAU, 0, 4)
 		"aya3":  # 岐符「天之八衢」：八条路笔直伸出去，走到岔口一齐拐弯；从路口中间穿过去
-			if Spells.every(e, "_a", 1.45, dt):
+			if Spells.every(e, "_a", 1.2, dt):
 				var k: int = _n(e, "k")
 				var off := (k % 3) * TAU / 24.0 + randf_range(-0.05, 0.05)
 				for i in 8:
