@@ -15,6 +15,7 @@ var key := ""
 var film := 0.4
 var shots := []              # 拍成的 [分数, Image, 图案]
 var total := 0
+var pace := 1.0             # 最难的几张：对手和敌弹整个放慢（photos.gd 每行的第五项）
 var flash := 0.0
 var last_txt := ""
 var _busy := false
@@ -37,6 +38,7 @@ func boss_def() -> Dictionary:
 	var d: Dictionary = Db.BOSSES[id].duplicate()
 	var ph: Dictionary = Photos.phase(page, idx).duplicate()
 	var it: Array = Photos.PAGES[page].list[idx]
+	pace = it[4] if it.size() > 4 else 1.0
 	ph["hp"] = 1.0
 	ph["time"] = LIMIT
 	ph["ease"] = ph.get("ease", 1.0) * (it[3] if it.size() > 3 else 0.92 if page < 4 else 0.82)   # 要凑到跟前去拍，出弹放慢一点

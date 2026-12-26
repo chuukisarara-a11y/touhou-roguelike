@@ -4,7 +4,7 @@ extends Node
 const FIELD_W := 200.0
 const MAX_WEAPONS := 4
 const TEX_SCALE := 2
-const VER := "v0.70"
+const VER := "v0.67"
 # 难度系数（v0.4：整体压力约 +50%）
 const DIFF_SPEED := 1.25    # 敌弹速度
 const DIFF_RATE := 1.3      # 敌人射击频率
@@ -293,7 +293,7 @@ func new_extra(ch: String, kit: int, key := "extra") -> void:
 	new_run(ch, 0, kit)
 	run.weapons[0].lv = 2
 	run.money = 150
-	var lst: Array = (Db.EXTRA2 if key == "extra2" else Db.EXTRA).duplicate(true)
+	var lst: Array = {"extra": Db.EXTRA, "extra2": Db.EXTRA2, "extra3": Db.EXTRA3}[key].duplicate(true)
 	if ch == "mokou" and key == "extra":
 		lst[2].id = "kaguya_ex"
 	run["rush"] = {"ex": true, "key": key, "list": lst, "i": 0, "todo": ["reward", "reward", "reward", "reward", "reward", "shop", "rush"]}
@@ -306,12 +306,14 @@ func rush_key() -> String:
 	return run.rush.get("key", "extra") if is_extra() else "rush"
 
 func extra_name() -> String:
-	return "Extra 关·地狱" if rush_key() == "extra2" else "Extra 关"
+	return {"extra2": "Extra 关·地狱", "extra3": "Extra 关·夜空"}.get(rush_key(), "Extra 关")
 
 func extra_open(key := "extra") -> bool:
 	if meta.dev:
 		return true
 	if key == "extra2" and not (meta.ach.has("boss_sagume") or meta.ach.has("boss_junko")):
+		return false
+	if key == "extra3" and not (meta.ach.has("boss_shou") or meta.ach.has("boss_byakuren")):
 		return false
 	return meta.ach.get("true_end", false)
 
@@ -338,7 +340,7 @@ func rush_text(ch: String, key := "rush") -> String:
 	if r.is_empty():
 		return "还没挑战"
 	if key.begins_with("extra"):
-		return "通关　%s　被弹 %d" % [clock(r.time), r.hits] if r.i >= 3 else ["还没过第一关", "倒在皮丝面前" if key == "extra2" else "倒在慧音面前", "倒在最后一战"][r.i]
+		return "通关　%s　被弹 %d" % [clock(r.time), r.hits] if r.i >= 3 else ["还没过第一关", {"extra2": "倒在皮丝面前", "extra3": "倒在猯藏面前"}.get(key, "倒在慧音面前"), "倒在最后一战"][r.i]
 	return "全胜　%s　被弹 %d" % [clock(r.time), r.hits] if r.i >= 7 else "打赢 %d 个" % r.i
 
 func rush_record(win: bool) -> void:
@@ -497,11 +499,12 @@ func asc_rate() -> float:
 func ach(id: String) -> void:
 	if meta.ach.get(id, false) or bot or not practice.is_empty():
 		return
-	var had: bool = extra_open("extra2")
+	var had: Array = ["extra2", "extra3"].filter(extra_open)
 	meta.ach[id] = true
 	save_meta()
-	if main != null and extra_open("extra2") != had:
-		main.toast("开放了：Extra 关·地狱")
+	for k in ["extra2", "extra3"]:
+		if main != null and extra_open(k) and not had.has(k):
+			main.toast("开放了：Extra 关·" + {"extra2": "地狱", "extra3": "夜空"}[k])
 	if main != null:
 		main.toast("成就达成：" + Db.ACH[id][0])
 		Au.sfx("win", -4.0)
@@ -541,6 +544,8 @@ func chap(n: int) -> Dictionary:
 			d["name"] = extra_name()
 	elif practice.get("boss", "") in ["clownpiece_ex", "hecatia_ex"]:
 		d["bg"] = "hell"
+	elif practice.get("boss", "") in ["mamizou_ex", "nue_ex"]:
+		d["bg"] = "heian"
 	elif practice.has("photo") and Photos.PAGES[practice.photo[0]].has("bg"):
 		d["bg"] = Photos.PAGES[practice.photo[0]].bg
 	return d

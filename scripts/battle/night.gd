@@ -6,6 +6,7 @@ const ALPHA := 0.86
 var battle
 var _hole: Texture2D
 var _k := 0.0
+var until := Callable()   # 某张符卡专用：返回 true 就散掉
 
 func setup(b) -> void:
 	battle = b
@@ -17,7 +18,11 @@ func setup(b) -> void:
 	_hole = ImageTexture.create_from_image(im)
 
 func _process(dt: float) -> void:
-	_k = move_toward(_k, 1.0 if battle.state == "play" else 0.0, dt * 1.2)
+	var off: bool = until.is_valid() and until.call()
+	_k = move_toward(_k, 1.0 if battle.state == "play" and not off else 0.0, dt * 1.2)
+	if off and _k <= 0.0:
+		queue_free()
+		return
 	queue_redraw()
 
 func _draw() -> void:

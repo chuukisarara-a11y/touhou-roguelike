@@ -381,10 +381,11 @@ func _process(real_dt: float) -> void:
 	if state == "play":
 		_tick_waves(dt)
 		_tick_tips()
-	enemies.tick(dt, self)
+	var pace: float = trial.pace if trial is PhotoShoot else 1.0
+	enemies.tick(dt * pace, self)
 	shots.tick(dt, self)
 	bullet_slow_t -= dt
-	bullets.tick(dt * (0.35 if bullet_slow_t > 0.0 else 1.0) * G.tune("spd"), self)
+	bullets.tick(dt * (0.35 if bullet_slow_t > 0.0 else 1.0) * G.tune("spd") * pace, self)
 	items.tick(dt, self)
 	fx.tick(dt)
 	banner_t -= real_dt

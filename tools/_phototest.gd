@@ -28,7 +28,7 @@ func _ready() -> void:
 	G.main.goto("chars"); await wait(1.4)
 	G.main.screen._sc.content.position.y = -240.0; await wait(0.3); await snap("menu")
 	G.main.goto("photos"); await wait(1.6); await snap("help")
-	for x in [[0, 0], [0, 2], [6, 2], [11, 2]]:
+	for x in [[0, 0], [0, 2], [6, 2], [16, 1]]:
 		G.main.start_photo(x[0], x[1])
 		G.bot = true
 		G.dev_god = true

@@ -111,7 +111,7 @@ func bot_step() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--char="):
 			ch = a.substr(7)
-	for key in ["extra", "extra2"]:
+	for key in ["extra", "extra2", "extra3"]:
 		if OS.get_cmdline_user_args().has("--" + key):
 			G.main.start_rush(ch, 1 if OS.get_cmdline_user_args().has("--kit") else 0, key)
 			return

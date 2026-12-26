@@ -138,7 +138,7 @@ func spawn(kind: String, move: Dictionary, hp_mult: float, opts := {}) -> Enemy:
 			e.owner = move.owner
 			e.ang = move.ang
 			e.pos = e.owner.pos
-		"drift":
+		"drift", "fly":
 			e.pos = move.pos
 			e.vel = move.vel
 		"curve":
@@ -297,6 +297,13 @@ func _tick_mob(e: Enemy, dt: float, h: float, battle) -> void:
 			e.vel.x = move_toward(e.vel.x, 0.0, 40.0 * dt)
 			e.pos += e.vel * dt
 			if e.pos.y > h + 16:
+				e.gone = true
+		"fly":   # 鵺的飞碟：横着飞过去，出弹由符卡自己管
+			if e.owner == null or e.owner.dead:
+				e.gone = true
+				return
+			e.pos = Vector2(e.pos.x + e.vel.x * dt, e.move.pos.y + sin(e.t * 2.2) * 6.0)
+			if e.pos.x < -18.0 or e.pos.x > G.FIELD_W + 18.0:
 				e.gone = true
 		"chase":   # 自爆型：追着自机飞，靠近就爆炸
 			var want: Vector2 = (pp - e.pos).normalized() * 52.0

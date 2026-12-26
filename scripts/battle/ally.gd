@@ -23,6 +23,9 @@ var seen_k := 0      # 燐：上次看的时候，这场一共打倒了几个
 const TURF_R := 42.0
 var turf := Vector2.ZERO   # 合欢：地盘在哪、还留多久
 var turf_t := 0.0
+var ufo := Vector2.ZERO    # 鵺：飞碟在哪、往哪边飞（0 是没有）、收了几颗弹
+var ufo_v := 0.0
+var ufo_n := 0
 var step := 0        # 勇仪：走到第几步
 var pulse := 0.0     # 使出本事时的圆环
 
@@ -98,6 +101,8 @@ func tick(dt: float) -> void:
 			if not bl.dead and bl.delay <= 0.0 and bl.pos.distance_squared_to(turf) < TURF_R * TURF_R:
 				bl.pos -= bl.vel * dt * 0.4
 	G.turf_on = turf_t > 0.0 and pp.distance_squared_to(turf) < TURF_R * TURF_R
+	if ufo_v != 0.0:
+		_tick_ufo(dt)
 	if id == "orin":
 		souls = mini(6, souls + battle.kills - seen_k)
 		seen_k = battle.kills
@@ -164,6 +169,12 @@ func tick(dt: float) -> void:
 		"nemuno":
 			cd = 0.9
 			shot("needle", up * 0.9, 7.0, {"rot": true, "pierce": 1})
+		"mamizou":
+			cd = 0.7
+			shot("star", up * 0.9, 5.4)
+		"nue":
+			cd = 0.6
+			shot("needle", up, 4.4, {"rot": true, "homing": 2.0})
 		"ichirin":
 			cd = 0.8
 			shot("star", up * 0.9, 6.4, {"pierce": 1})
@@ -296,6 +307,26 @@ func _skill(e) -> void:
 				pulse = 0.0
 				return
 			Au.sfx("phase", -12.0)
+		"mamizou":
+			sk = 8.0
+			var pp: Vector2 = battle.player.position
+			var front: Array = battle.bullets.list.filter(func(bl): return not bl.dead and bl.delay <= 0.0 and bl.pos.y < pp.y + 6.0 and bl.pos.distance_squared_to(pp) < 9216.0)
+			if front.size() < 3:   # 没几颗弹可变：过一会儿再看
+				sk = 0.5
+				pulse = 0.0
+				return
+			front.sort_custom(func(x, y): return x.pos.distance_squared_to(pp) < y.pos.distance_squared_to(pp))
+			for bl in front.slice(0, 6):
+				bl.dead = true
+				battle.fx.burst(bl.pos, Color(0.9, 0.9, 0.85), 5, 12.0)   # 一团烟
+				battle.shots.spawn("tanuki", bl.pos, (e.pos - bl.pos).normalized() * 190.0, 5.5 * k, {"homing": 6.0}).src = "ally"
+			Au.sfx("phase", -14.0)
+		"nue":
+			sk = 9.0
+			ufo_v = 78.0 if randf() < 0.5 else -78.0
+			ufo_n = 0
+			ufo = Vector2(-12.0 if ufo_v > 0.0 else G.FIELD_W + 12.0, clampf(battle.player.position.y - 62.0, 40.0, battle.field_h - 40.0))
+			Au.sfx("select", -8.0)
 		"meiling":
 			sk = 5.0
 			guard = 4
@@ -318,6 +349,24 @@ func _skill(e) -> void:
 			sk = 99999.0
 			pulse = 0.0
 
+## 鵺的飞碟：横着飞过去，收走碰到的敌弹
+func _tick_ufo(dt: float) -> void:
+	ufo.x += ufo_v * dt
+	if ufo.x < -14.0 or ufo.x > G.FIELD_W + 14.0:
+		ufo_v = 0.0
+		return
+	for bl in battle.bullets.list:
+		if not bl.dead and bl.delay <= 0.0 and bl.pos.distance_squared_to(ufo) < 484.0:
+			bl.dead = true
+			battle.fx.spark(bl.pos, d.col)
+			ufo_n += 1
+			if ufo_n % 6 == 0:
+				battle.items.drop_power(ufo, 1)
+	battle.dmg_src = "ally"
+	for en in battle.enemies.list:
+		if not en.dead and en.pos.distance_to(ufo) < 14.0 + en.radius:
+			en.hurt(40.0 * k * dt, battle)
+
 func _draw() -> void:
 	var tx := G.tex(d.tex)
 	var sz := tx.get_size() * 0.8
@@ -337,6 +386,11 @@ func _draw() -> void:
 		draw_arc(pos, 13.0, 0, TAU, 24, Color(d.col, 0.18 * guard), 1.5)
 	if id == "aunn" and guard > 0 and a > 0.0:   # 背后的半圈
 		draw_arc(battle.player.position, 18.0, 0.0, PI, 18, Color(d.col, 0.14 * guard), 1.5)
+	if ufo_v != 0.0:
+		var ut := G.tex("mob_ufo")
+		var up := ufo + Vector2(0, sin(t * 7.0) * 2.0)
+		draw_arc(up, 22.0, 0, TAU, 30, Color(d.col, 0.35 + 0.2 * sin(t * 12.0)), 1.0)
+		draw_texture(ut, (up - ut.get_size() / 2.0).round())
 	if turf_t > 0.0 and a > 0.0:
 		var tk := minf(1.0, turf_t)
 		draw_circle(turf, TURF_R, Color(d.col, 0.10 * tk))

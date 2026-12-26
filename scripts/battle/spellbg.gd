@@ -13,7 +13,7 @@ const THEME := {
 	"nazrin": Color(0.6, 0.7, 0.95), "ichirin": Color(1.0, 0.65, 0.8), "murasa": Color(0.35, 0.75, 1.0), "shou": Color(1.0, 0.8, 0.35), "byakuren": Color(0.8, 0.5, 1.0),
 	"kisume": Color(0.5, 0.95, 0.8), "kutaka": Color(1.0, 0.85, 0.5), "orin": Color(1.0, 0.45, 0.6), "yuugi": Color(1.0, 0.5, 0.4), "utsuho": Color(1.0, 0.65, 0.35),
 	"doremy": Color(0.6, 0.5, 1.0), "ringo": Color(1.0, 0.8, 0.45), "clownpiece": Color(1.0, 0.45, 0.5), "yorihime": Color(0.8, 0.7, 1.0), "sagume": Color(0.8, 0.75, 0.95), "junko": Color(1.0, 0.45, 0.75), "hecatia": Color(1.0, 0.45, 0.5),
-	"lily": Color(1.0, 0.65, 0.8), "shizuha": Color(1.0, 0.5, 0.3), "minoriko": Color(1.0, 0.75, 0.3), "kyouko": Color(0.45, 0.95, 0.75), "yamame": Color(0.85, 0.6, 0.4), "parsee": Color(0.4, 0.95, 0.4),
+	"mamizou": Color(0.75, 0.9, 0.45), "nue": Color(0.75, 0.35, 0.65), "lily": Color(1.0, 0.65, 0.8), "shizuha": Color(1.0, 0.5, 0.3), "minoriko": Color(1.0, 0.75, 0.3), "kyouko": Color(0.45, 0.95, 0.75), "yamame": Color(0.85, 0.6, 0.4), "parsee": Color(0.4, 0.95, 0.4),
 	"kokoro": Color(1.0, 0.6, 0.85), "seiga": Color(0.45, 0.7, 1.0), "raiko": Color(1.0, 0.4, 0.45), "tenshi": Color(1.0, 0.45, 0.35),
 	"ran": Color(1.0, 0.8, 0.35), "suika": Color(1.0, 0.55, 0.35), "yukari": Color(0.7, 0.35, 0.95), "okina": Color(1.0, 0.75, 0.3),
 }

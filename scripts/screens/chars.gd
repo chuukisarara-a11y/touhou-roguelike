@@ -28,7 +28,7 @@ func _ready() -> void:
 	_sc = sc
 	UI.button(self, "返回", h - 30, func(): G.main.goto("title"), 24.0)
 	if tab == 1:
-		sc.content_h = _inters(sc, _photos(sc, _trials(sc, _extra(sc, _extra(sc, _rush(sc, _custom(sc, _daily(sc))), "extra"), "extra2"))))
+		sc.content_h = _inters(sc, _photos(sc, _trials(sc, _extra(sc, _extra(sc, _extra(sc, _rush(sc, _custom(sc, _daily(sc))), "extra"), "extra2"), "extra3"))))
 		if _back.has("inter"):
 			_pick_inter.call_deferred()
 		if _back.has("trial"):
@@ -164,14 +164,16 @@ func _extra(sc: UI.Scroll, y: float, key: String) -> float:
 	var open: bool = G.extra_open(key)
 	var hell := key == "extra2"
 	var bg := ColorRect.new()
-	bg.color = Color(0.34, 0.1, 0.24, 0.95) if hell else Color(0.36, 0.14, 0.12, 0.95)
+	bg.color = Color(0.16, 0.12, 0.36, 0.95) if key == "extra3" else Color(0.34, 0.1, 0.24, 0.95) if hell else Color(0.36, 0.14, 0.12, 0.95)
 	bg.position = Vector2(6, y)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	sc.content.add_child(bg)
-	var a := UI.label(sc.content, "Extra 关·地狱" if hell else "Extra 关", y + 5, 12, Color(1, 0.75, 0.5), 12, G.FIELD_W - 24)
+	var a := UI.label(sc.content, {"extra2": "Extra 关·地狱", "extra3": "Extra 关·夜空"}.get(key, "Extra 关"), y + 5, 12, Color(1, 0.75, 0.5), 12, G.FIELD_W - 24)
 	a.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	var hint := "皮丝的主人想见见把她弄哭的人。也是连打三场，主人有三个身体、八张符卡。" if open else "走「寂静月都」打赢过第三章，并且击败过终章的 Boss 后开放。"
-	var l := UI.label(sc.content, hint if hell else "异变结束后的竹林深处，有人在玩火。开局抽五次奖励、逛一次商店，连打三场，最后的对手有很多张符卡。" if open else "击败终章的 Boss 后开放。", y + 23, 10, Color(1, 0.9, 0.85), 12, G.FIELD_W - 24)
+	if key == "extra3":
+		hint = "京城的夜空里，每个人看见的怪东西都不一样。先过狸猫的变化，再揭开鵺的真面目。她一共有十张符卡。" if open else "走「命莲寺」打赢过第一章，并且击败过终章的 Boss 后开放。"
+	var l := UI.label(sc.content, hint if hell or key == "extra3" else "异变结束后的竹林深处，有人在玩火。开局抽五次奖励、逛一次商店，连打三场，最后的对手有很多张符卡。" if open else "击败终章的 Boss 后开放。", y + 23, 10, Color(1, 0.9, 0.85), 12, G.FIELD_W - 24)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	var hh := 23.0 + l.size.y + 6.0
 	bg.size = Vector2(G.FIELD_W - 12, hh)
@@ -310,7 +312,7 @@ func _trial_done() -> void:
 
 func _ask_rush(extra := "") -> void:
 	var ids := Db.CHARS.keys().filter(func(c): return G.meta.chars.get(c, false))
-	var ov := UI.Overlay.new({"extra": "用谁去竹林？", "extra2": "用谁去地狱？"}.get(extra, "用谁去连战？"), 58.0 + ids.size() * 32.0 + 30.0)
+	var ov := UI.Overlay.new({"extra": "用谁去竹林？", "extra2": "用谁去地狱？", "extra3": "用谁飞上夜空？"}.get(extra, "用谁去连战？"), 58.0 + ids.size() * 32.0 + 30.0)
 	add_child(ov)
 	ov.add_label("使用当前选择的装备。")
 	for id in ids:
