@@ -2,7 +2,7 @@ class_name SlashSys
 extends Node2D
 ## 斩系：近身挥刀、砍掉敌弹；攒「剑意」，满了自动放出「六根清净斩」。由 FamSys 创建和驱动。
 
-const NEED := 40
+const NEED := 48
 const QUIET := ["sl_six", "bomb"]   # 这些刀不攒剑意
 const COL := Color(0.55, 1.0, 0.85)
 
@@ -22,9 +22,9 @@ var _hit_t := 0.0
 func setup(battle) -> void:
 	b = battle
 
-## 攒满要多少：妖梦只要 36（v0.105 前是 32，她赢得太多）
+## 攒满要多少：妖梦只要 42（以前是 32、36，v0.111 斩系整个调慢）
 func need() -> int:
-	return 36 if b.youmu.on else NEED
+	return 42 if b.youmu.on else NEED
 
 func on_graze() -> void:
 	if G.has("sl_see"):

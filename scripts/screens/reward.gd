@@ -238,10 +238,12 @@ func reroll_price() -> int:
 	return maxi(0, 15 * (n + 1))
 
 func _show_cards(y: float) -> void:
-	_nodes.append(UI.label(self, "选择一张符札", y, 12, Color(0.85, 0.8, 1.0)))
+	var cards := G.roll_cards((4 if G.has("lucky") else 3) - (1 if G.asc() >= 8 else 0), true)
+	var swap: bool = cards.any(func(c): return c.kind in ["trade", "arm"])
+	_nodes.append(UI.label(self, "选一张：「交换」换掉旧的一张" if swap else "选择一张符札", y, 12, Color(0.85, 0.8, 1.0)))
 	var sc := _list(y + 18.0, 34.0)
 	var cy := 0.0
-	for c in G.roll_cards((4 if G.has("lucky") else 3) - (1 if G.asc() >= 8 else 0), true):
+	for c in cards:
 		var cb := func():
 			if c.kind in ["trade", "arm"] and not G.bot:
 				_pick_old(c)

@@ -1441,13 +1441,13 @@ func card_text(c: Dictionary) -> String:
 		return "%s\n%s" % [GIFTS[c.kind][0], GIFTS[c.kind][1]]
 	if c.kind == "trade":
 		var td: Dictionary = Db.SKILLS[c.id]
-		return "交换·%s〔%s·%s〕\n%s（秘符栏满了，挑一张旧的换掉）" % [td.name, td.get("arch", "通用"), Db.RAR[td.rar], td.desc]
+		return "交换·%s〔%s·%s〕\n%s" % [td.name, td.get("arch", "通用"), Db.RAR[td.rar], td.desc]
 	if c.kind == "skill":
 		var sd: Dictionary = Db.SKILLS[c.id]
 		return "秘符·%s〔%s·%s〕\n%s" % [sd.name, sd.get("arch", "通用"), Db.RAR[sd.rar], sd.desc]
 	var d: Dictionary = Db.WEAPONS[c.id]
 	if c.kind == "arm":
-		return "换攻符·%s〔%s〕\n%s（攻符栏满了，挑一张旧的换掉）" % [d.name, d.tag, d.desc[0]]
+		return "换攻符·%s〔%s〕\n%s" % [d.name, d.tag, d.desc[0]]
 	if c.kind == "mod":
 		return "改造·%s〔%s〕\n%s" % [d.name, Db.MODS[c.mod].name, Db.MODS[c.mod].desc]
 	if c.kind == "new":

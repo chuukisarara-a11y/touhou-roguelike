@@ -107,7 +107,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			return 0.5   # 由 FamSys 处理
 		"laser":
 			var lw := 4.0 if lv < 2 else 8.0
-			var d2 := 3.6 * m * line * (1.4 if lv >= 2 else 1.0) * (1.6 if br == 0 else 1.0)
+			var d2 := 4.0 * m * line * (1.4 if lv >= 2 else 1.0) * (1.6 if br == 0 else 1.0)
 			var offs := [-7.0, 7.0] if G.run.char == "marisa" else [0.0]   # 魔理沙是两道
 			if offs.size() == 2 and lv >= 2:
 				d2 *= 0.8
@@ -118,7 +118,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 					b.fams.beam(pos + Vector2(o2, -6), -PI / 2.0, 3.0, d2, Color(1, 0.85, 1.0))
 			return 0.1
 		"laser_diag":
-			var dd := 3.2 * m * (1.4 if lv >= 2 else 1.0) * (1.5 if br == 1 else 1.0)
+			var dd := 3.45 * m * (1.4 if lv >= 2 else 1.0) * (1.5 if br == 1 else 1.0)
 			var wd := 5.0 if br == 1 else 3.0
 			for side2 in [-1.0, 1.0]:
 				b.fams.beam_bounce(pos + Vector2(side2 * 5, -8), -PI / 2.0 + side2 * deg_to_rad(38.0), wd, dd * 2.4)
@@ -132,7 +132,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			if tg0 != null:
 				aim = clampf(wrapf((tg0.pos - pos).angle() + PI / 2.0, -PI, PI), -deg_to_rad(35.0), deg_to_rad(35.0))
 			var sw := sin(b.fams.t * spd) * deg_to_rad(18.0)
-			var ds := 12.5 * m * (1.4 if lv >= 2 else 1.0) * (1.5 if br == 1 else 1.0)
+			var ds := 14.0 * m * (1.4 if lv >= 2 else 1.0) * (1.5 if br == 1 else 1.0)
 			var ws := 7.0 if br == 1 else 4.0
 			b.fams.beam(pos + Vector2(0, -10), -PI / 2.0 + aim + sw, ws, ds)
 			if br == 0:

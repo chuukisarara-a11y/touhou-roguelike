@@ -93,7 +93,7 @@ func _stock_goods() -> void:
 	if not pool.is_empty():
 		var sid: String = pool[G._weighted(pool.map(func(k): return [6.0, 3.0, 1.2][Db.SKILLS[k].rar]))]
 		var sd: Dictionary = Db.SKILLS[sid]
-		var it := _add(0, ["skill", sid], "交换·%s〔%s〕" % [sd.name, Db.RAR[sd.rar]], sd.desc + "（秘符栏满了也能买：挑一张旧秘符换掉。每批货仅此一张）", int([70, 110, 160][sd.rar] * 0.8 * disc), func(): G.add_skill(sid))
+		var it := _add(0, ["skill", sid], "交换·%s〔%s〕" % [sd.name, Db.RAR[sd.rar]], sd.desc + "（栏位满了就换掉一张旧的）", int([70, 110, 160][sd.rar] * 0.8 * disc), func(): G.add_skill(sid))
 		it.swap = sid
 	# 宝具
 	var picked := []
