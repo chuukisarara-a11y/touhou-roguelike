@@ -125,8 +125,8 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "a", 0.42, dt):
 				var k := _n(e, "k")
 				for s in [-1.0, 1.0]:
-					for i in 2:
-						Spells.shot(b, P + Vector2(s * 16.0, 0), s * k * 0.42 + PI * i, 52.0, 0, 7)
+					for i in 3:
+						Spells.shot(b, P + Vector2(s * 16.0, 0), s * k * 0.42 + TAU / 3.0 * i, 52.0, 0, 7)
 			if Spells.every(e, "b", 1.6, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 4, 0.6, 70.0, 2, 3)
 		"ich1":  # 铁拳「问答无用妖怪拳」：云山的拳头从两边云里伸出来，先亮一条线再打

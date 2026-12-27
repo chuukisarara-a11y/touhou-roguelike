@@ -5,6 +5,8 @@ var t := 0.0
 var cur := []
 var maxb := 0
 var fps_min := 999
+var dn := []   # --dense：每半秒记一次 [弹数, 下半屏的弹数, 激光数]
+var part := [0, 1]
 var at := 5.0   # 第几秒截图：--at=9
 var pats := []   # --pat=wak5,san5：只看这几张
 func _ready() -> void:
@@ -26,6 +28,10 @@ func _ready() -> void:
 			if (args.has("--alt") and not ph.has("alt")) or (args.has("--lw") and not ph.has("lw")):   # --alt：只看候补符卡；--lw：只看 Last Word
 				continue
 			queue.append([id, i])
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--part="):   # --part=0/4：分几份一起跑
+			part = Array(arg.trim_prefix("--part=").split("/")).map(func(x): return int(x))
+	queue = range(queue.size()).filter(func(i): return i % part[1] == part[0]).map(func(i): return queue[i])
 	_next()
 func _next() -> void:
 	if queue.is_empty():
@@ -50,6 +56,7 @@ func _next() -> void:
 	t = 0.0
 	maxb = 0
 	fps_min = 999
+	dn.clear()
 func _process(dt: float) -> void:
 	t += dt
 	if not OS.get_cmdline_user_args().has("--few"):   # 只画截图前后那几帧；配合 --fixed-fps 60 跑，快好几倍
@@ -70,6 +77,18 @@ func _process(dt: float) -> void:
 	if t > 1.5:
 		maxb = maxi(maxb, b.bullets.list.size())
 		fps_min = mini(fps_min, Engine.get_frames_per_second())
+	if OS.get_cmdline_user_args().has("--dense"):   # 不截图，只数弹：headless 就能跑
+		if t > 4.0 and int(t * 2) != int((t - dt) * 2):
+			var hh: float = b.field_h * 0.5
+			dn.append([b.bullets.list.size(), b.bullets.list.filter(func(x): return x.pos.y > hh).size(), b.bullets.lasers.size()])
+		if t > 18.0:
+			var s := [0.0, 0.0, 0.0]
+			for d in dn:
+				for k in 3:
+					s[k] += float(d[k]) / dn.size()
+			print("DENSE %d %s %d %s 弹%.0f 下半%.0f 激光%.1f 最多%d %s" % [G.run.chapter, cur[0], cur[1], b.boss.phases[0].pat, s[0], s[1], s[2], maxb, b.boss.phases[0].name])
+			_next()
+		return
 	for st in ([at] if not OS.get_cmdline_user_args().has("--few") else [4.0, 6.5]):
 		if t > st and t < st + dt * 1.5:
 			get_viewport().get_texture().get_image().save_png("/tmp/spx/sp_%s_%d%s.png" % [cur[0], cur[1], "" if st == at else "_%d" % int(st * 10)])

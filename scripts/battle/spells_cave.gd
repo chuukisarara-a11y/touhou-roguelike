@@ -176,6 +176,7 @@ static func run(e, id: String, dt: float, b) -> void:
 				var k := _n(e, "k")
 				for i in 14:
 					b.bullets.add(P, Vector2.from_angle(TAU * i / 14.0 + k * 0.2) * 52.0, 0, RAIN[i % 7])
+					b.bullets.add(P, Vector2.from_angle(TAU * (i + 0.5) / 14.0 + k * 0.2) * 42.0, 2, RAIN[i % 7])
 			if Spells.every(e, "b", 1.4, dt):
 				for s in [-1.0, 1.0]:
 					var bl = b.bullets.add(P, Vector2.from_angle(Spells.aim(b, P) + s * 0.5) * 66.0, 1, 0 if s > 0.0 else 6)
@@ -353,6 +354,12 @@ static func run(e, id: String, dt: float, b) -> void:
 								Spells.hold(st, 0.5 + (26 - i) * 0.035)))
 			if Spells.every(e, "b", 0.8, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 3, 0.5, 78.0, 2, 0)
+			if Spells.every(e, "c", 0.16, dt):   # 镐头溅起的火星：贴着两边洒下来，中间留给人躲废石
+				var s := 1.0 if _n(e, "kc") % 2 else -1.0
+				var sp = b.bullets.add(P + Vector2(s * 10.0, 0), Vector2(s * randf_range(34.0, 62.0), randf_range(-30.0, 6.0)), 0, 7)
+				if sp != null:
+					sp.acc = Vector2(0, 44.0)
+					sp.maxs = 66.0
 		"lwmmy":  # 「虫姬殿下的闪耀忙乱的日常」：粉紫色的虫群一层压一层，密得发亮，可是全都走得很慢，缝一直都在
 			var lv := 0 if e.hp > e.max_hp * 0.5 else 1
 			if Spells.every(e, "a", 0.34, dt):

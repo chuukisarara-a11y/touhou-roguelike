@@ -98,8 +98,8 @@ static func run(e, id: String, dt: float, b) -> void:
 		"kut0":  # 热身：羽毛扇着往两边落
 			if Spells.every(e, "a", 0.5, dt):
 				var k := _n(e, "k")
-				for i in 5:
-					var bl = Spells.shot(b, P + Vector2((-14.0 if k % 2 else 14.0), 0), PI / 2.0 + (0.2 + i * 0.27) * (1.0 if k % 2 else -1.0), 62.0 - i * 4.0, 5, 7 if i % 2 else 6)
+				for i in 7:
+					var bl = Spells.shot(b, P + Vector2((-14.0 if k % 2 else 14.0), 0), PI / 2.0 + (0.1 + i * 0.24) * (1.0 if k % 2 else -1.0), 62.0 - i * 4.0, 5, 7 if i % 2 else 6)
 					bl.w = 0.35 if k % 2 else -0.35
 			if Spells.every(e, "b", 1.5, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 3, 0.5, 76.0, 0, 0)
@@ -171,6 +171,10 @@ static func run(e, id: String, dt: float, b) -> void:
 					var bl = b.bullets.add(q, Vector2.from_angle(off + TAU * i / 16.0) * (54.0 if i % 2 else 40.0), 1 if i % 4 == 0 else 2, 0 if i % 2 else 4)
 					Spells.hold(bl, 0.45)
 					bl.w = 0.28 if k % 2 else -0.28
+				for i in 12:   # 里圈再套一圈小怨灵，往反方向转，两圈交错成一朵花
+					var bl = b.bullets.add(q, Vector2.from_angle(off + TAU * i / 12.0) * 31.0, 0, 5)
+					Spells.hold(bl, 0.45)
+					bl.w = -0.28 if k % 2 else 0.28
 			if Spells.every(e, "b", 1.5, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 3, 0.3, 80.0, 2, 6)
 		"ori2":  # 咒精「僵尸妖精」：妖精慢慢飘下来，过一会儿「死」掉，炸开；再过一会儿又站起来，补一枪

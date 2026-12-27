@@ -185,3 +185,4 @@
 - 验证：rushtest endtest dbtest logictest outfittest talktest phototest savetest uitest practest 没有失败；四局机器人都打通虚构都市；文花帖新页五张 7～8/8（原来选的三张机器人拍不到，已换）；叠字检查带菜单走了两局，查出结局列表换行压字，已修。v0.96 的通关率：48 局赢 33，和 v0.91～v0.93 的 31～36 一样。打包 v0.97。
 - 地利、夜市、背景（详见 DECISIONS.md 的 v0.98 一节）。新测试：`--groundtest [--only=lake]`（截图 `/tmp/ground/`）、`--fairtest`（用真的触摸事件玩三个摊子，截图 `/tmp/fair/`）。
 - 验证：rewardtest logictest dbtest metatest uitest savetest raidtest auratest wayfxtest tiptest acardtest rushtest practest allytest evtest questtest nighttest groundtest fairtest dailytest waytest wxtest 没有失败；乱配 7 场没有脚本错误；叠字检查走了 7 局，查出图鉴「能力卡」标题和奖励画面长卡名两处，已修。通关率 72 局赢 51。打包 v0.98。
+- 助阵、弹幕加密（详见 DECISIONS.md 的 v0.99 一节）。新测试：`--duotest [--only=yukari]`（截图 `/tmp/duo/`）；机器人跑局加 `--duo` 每次都答应，`--noduo` 每次都不答应。数弹量：`--headless --fixed-fps 30 … --spelltest --dense [--only=…] [--part=0/4]`，每张打 18 秒，输出平均弹数、下半屏弹数、激光数，全部跑完约两分钟（分四份并行）。

@@ -151,6 +151,8 @@ static func run(e, id: String, dt: float, b) -> void:
 						if bl.tag == "pf":
 							bl.vel = Vector2.ZERO
 							bl.col = 6
+				if c > 2.1 and every(e, "c", 0.34, dt):   # 冻住的时候也不闲着：一圈霜花从她身边荡开
+					ring(b, P, 14, 48.0, t * 1.7, 2, 6)
 				if c > 2.3 and every(e, "b", 0.4, dt):
 					fan(b, P, aim(b, P), 7, 0.8, 92.0, 2, 1)
 			elif e.tm.get("frozen", false):

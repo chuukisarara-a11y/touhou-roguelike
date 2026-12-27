@@ -39,7 +39,7 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "a", 0.34, dt):
 				var k := _n(e, "k")
 				var s := -1.0 if k % 8 < 4 else 1.0
-				for i in 3:
+				for i in 4:
 					var bl = b.bullets.add(P + Vector2(s * 14.0, 4.0), Vector2.from_angle(PI / 2.0 - s * (0.2 + i * 0.4) + sin(k * 0.8) * 0.2) * (50.0 + i * 5.0), 2 if s < 0.0 else 0, 0 if s < 0.0 else 7)
 					if s < 0.0:
 						bl.w = 0.5 if i % 2 else -0.5
@@ -196,8 +196,9 @@ static func run(e, id: String, dt: float, b) -> void:
 						var bl = b.bullets.add(c, Vector2((i - 5.5) * 9.0, -74.0 + absf(i - 5.5) * 5.0), 2 if i % 2 else 0, 0 if i % 2 else 6)
 						bl.acc = Vector2(0, 62.0)
 						bl.maxs = 74.0)
-			if Spells.every(e, "b", 1.25, dt):
-				Spells.ring(b, P, 11, 46.0, t * 0.8, 0, 0)
+			if Spells.every(e, "b", 1.25, dt):   # 吠声：一圈套一圈地荡下来，两圈错开，缝对着缝
+				Spells.ring(b, P, 14, 46.0, t * 0.8, 0, 0)
+				Spells.ring(b, P, 14, 38.0, t * 0.8 + TAU / 28.0, 2, 6)
 		"inu2":  # 山窝「Expellees' Canaan」：三圈弯弯的山路绕着她盘上去，走到一半掉头，散成满山的叶子
 			if Spells.every(e, "_a", 2.6, dt):
 				var k := _n(e, "k")
