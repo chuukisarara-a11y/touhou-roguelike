@@ -91,6 +91,51 @@ func apply_view() -> void:
 		_fps.queue_free()
 		_fps = null
 
+## 手机顶上有刘海或挖孔时，把整个画面往下挪，免得挡住心、波数和零钱。
+## 用 global_canvas_transform：画面、弹出层、手指坐标一起挪，别的地方只要照旧用 G.field_h()。
+var _strip: CanvasLayer
+
+## 这台手机顶上被占掉多少（逻辑像素）
+func notch_size() -> float:
+	var want := 0.0
+	if OS.has_feature("mobile"):
+		var px := maxf(0.0, DisplayServer.get_display_safe_area().position.y - DisplayServer.window_get_position().y)
+		want = ceilf(px * G.FIELD_W / maxf(1.0, DisplayServer.window_get_size().x))
+	for a in OS.get_cmdline_user_args():   # --notch=22：电脑上试
+		if a.begins_with("--notch="):
+			want = float(a.trim_prefix("--notch="))
+	return clampf(want, 0.0, maxf(0.0, minf(44.0, get_viewport().get_visible_rect().size.y - 356.0)))
+
+## 只在标题画面（和刚启动时）改，免得打到一半画面忽然变高变矮
+func apply_notch() -> void:
+	if screen_name != "" and screen_name != "title":
+		return
+	var want := notch_size() if G.meta.settings.get("notch", true) else 0.0
+	if want == G.notch:
+		return
+	G.notch = want
+	get_viewport().global_canvas_transform = Transform2D(0.0, Vector2(0.0, want))
+	if _strip == null:
+		_strip = CanvasLayer.new()
+		_strip.layer = 120
+		add_child(_strip)
+		var c := ColorRect.new()
+		c.color = Color(0.03, 0.02, 0.07)
+		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_strip.add_child(c)
+	var cr: ColorRect = _strip.get_child(0)
+	cr.position = Vector2(-2.0, -want - 2.0)
+	cr.size = Vector2(G.FIELD_W + 4.0, want + 2.0)
+	_strip.visible = want > 0.0
+	if _fps != null:
+		_fps.position.y = G.field_h() - 13.0
+	if screen_name == "title":   # 刚打开时系统可能晚一点才报出刘海的大小：标题重新排一次
+		goto("title")
+
+func _late_notch() -> void:
+	if get_tree().get_nodes_in_group("overlay").is_empty():
+		apply_notch()
+
 func toast(text: String) -> void:
 	if text in _toasts or (_toast != null and _toast.get_meta("text") == text):   # 连点时不重复排队
 		return
@@ -167,8 +212,12 @@ func _ready() -> void:
 	cl.add_child(_fade)
 	_cl = cl
 	apply_view()
+	apply_notch()
 	goto("title")
-	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest", "_perftest", "_logictest", "_dailytest", "_rewardtest", "_wxtest", "_talktest", "_playshots", "_rushtest", "_devshot", "_questtest", "_spellbench", "_tiptest", "_film", "_trialtest", "_intertest", "_ruletest", "_allytest", "_midtest", "_sealtest", "_wayfxtest", "_auratest", "_bolttest", "_flowertest", "_claytest", "_phototest", "_waytest", "_endtest", "_fuzztest", "_nighttest", "_borrowtest", "_dueltest", "_encoretest", "_youmutest", "_owntest", "_mechtest", "_feattest", "_engrtest", "_acardtest", "_firsttest", "_forgetest", "_followtest", "_tourtest", "_twintest", "_raidtest", "_groundtest", "_fairtest", "_hosttest", "_shoptest", "_rewtest", "_oldtest", "_devtest", "_reachtest", "_shotlook", "_duotest", "_againtest", "_outfittest"]:   # 开发用的自动测试脚本
+	get_tree().root.size_changed.connect(_late_notch, CONNECT_DEFERRED)
+	for w in [0.3, 1.5]:
+		get_tree().create_timer(w).timeout.connect(_late_notch)
+	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest", "_perftest", "_logictest", "_dailytest", "_rewardtest", "_wxtest", "_talktest", "_playshots", "_rushtest", "_devshot", "_questtest", "_spellbench", "_tiptest", "_film", "_trialtest", "_intertest", "_ruletest", "_allytest", "_midtest", "_sealtest", "_wayfxtest", "_auratest", "_bolttest", "_flowertest", "_claytest", "_phototest", "_waytest", "_endtest", "_fuzztest", "_nighttest", "_borrowtest", "_dueltest", "_encoretest", "_youmutest", "_owntest", "_mechtest", "_feattest", "_engrtest", "_acardtest", "_firsttest", "_forgetest", "_followtest", "_tourtest", "_twintest", "_raidtest", "_groundtest", "_fairtest", "_hosttest", "_shoptest", "_rewtest", "_oldtest", "_devtest", "_reachtest", "_shotlook", "_notchtest", "_duotest", "_againtest", "_outfittest"]:   # 开发用的自动测试脚本
 		if OS.get_cmdline_user_args().has("--" + tn.trim_prefix("_")):
 			G.meta.tips["all"] = true   # 自动测试不弹教学提示
 			add_child(load("res://tools/%s.gd" % tn).new())

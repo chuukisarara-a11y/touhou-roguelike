@@ -552,7 +552,8 @@ static func stepper(ov: Overlay, label: String, get_v: Callable, set_v: Callable
 
 ## 设置界面（标题、暂停菜单共用）
 static func open_settings(parent: Node) -> Overlay:
-	var ov := Overlay.new("设置", 346.0)
+	var notched: bool = G.main.screen_name == "title" and G.main.notch_size() > 0.0   # 有刘海的手机才多这一行，只能在标题画面改
+	var ov := Overlay.new("设置", 373.0 if notched else 346.0)
 	parent.add_child(ov)
 	var st: Dictionary = G.meta.settings
 	stepper(ov, "音乐音量", func(): return st.bgm, func(v):
@@ -582,13 +583,19 @@ static func open_settings(parent: Node) -> Overlay:
 			G.main.apply_view()],
 		[func(): return "敌弹声音：" + onoff.call("eshot"), func(): st["eshot"] = not st.get("eshot", true)],
 		[func(): return "残血心跳：" + onoff.call("beat"), func(): st["beat"] = not st.get("beat", true)]]
+	if notched:
+		opts.append([func(): return "避开刘海：" + onoff.call("notch"), func():
+			st["notch"] = not st.get("notch", true)
+			G.save_meta()
+			ov.close()
+			G.main.apply_notch.call_deferred()])
 	for i in opts.size():   # 开关两个一排
 		var o: Array = opts[i]
 		var bx := []   # lambda 按值捕获局部变量，用数组装按钮以便回调里改文字
 		bx.append(UI.button(ov.panel, o[0].call(), ov.y, func():
 			o[1].call()
 			UI.set_text(bx[0], o[0].call()), 24.0, false, {}, 8.0 + (i % 2) * (hw + 4.0), hw))
-		if i % 2 == 1:
+		if i % 2 == 1 or i == opts.size() - 1:
 			ov.y += 27.0
 	UI.button(ov.panel, "导出存档码", ov.y, func(): _export_save(ov), 24.0, false, {}, 8.0, hw)
 	UI.button(ov.panel, "导入存档码", ov.y, func(): _import_save(ov), 24.0, false, {}, 12.0 + hw, hw)

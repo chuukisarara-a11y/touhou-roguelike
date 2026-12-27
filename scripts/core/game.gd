@@ -87,7 +87,10 @@ func _add_keys(action: String, keys: Array) -> void:
 		InputMap.action_add_event(action, ev)
 
 func field_h() -> float:
-	return get_viewport().get_visible_rect().size.y
+	return get_viewport().get_visible_rect().size.y - notch
+
+## 刘海、挖孔占掉的高度（逻辑像素，没有就是 0）。整个画面往下挪这么多，见 main.gd 的 apply_notch
+var notch := 0.0
 
 ## 贴图按 2 倍像素密度绘制：加载后把显示尺寸设为一半，逻辑坐标不变。
 ## raw=true 时不改尺寸（图集按真实像素取区域时用）。
