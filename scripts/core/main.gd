@@ -140,6 +140,8 @@ func _next_hint() -> void:
 		_next_hint())
 
 func _ready() -> void:
+	if "--lowdraw" in OS.get_cmdline_user_args():   # 只给测试用：每 4 帧画 1 帧，没有显卡的机器上快很多
+		get_tree().process_frame.connect(func(): RenderingServer.render_loop_enabled = Engine.get_process_frames() % 4 == 0)
 	G.main = self
 	UI.install_theme(get_tree().root)
 	if G.bot:
