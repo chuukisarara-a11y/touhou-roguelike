@@ -145,6 +145,11 @@ func _ready() -> void:
 	var nm: Array = run.get("new_mobs", []).map(MobDex.name_of)
 	if not nm.is_empty():
 		txt = txt.replace("\n\n符札：", "\n新认识的妖怪：%s%s\n\n符札：" % ["、".join(nm.slice(0, 4)), " 等 %d 种" % nm.size() if nm.size() > 4 else ""])
+	var fd: Dictionary = run.get("feats", {})
+	if not fd.is_empty():
+		var fk: Array = fd.keys()
+		fk.sort_custom(func(p, q): return fd[p] > fd[q])
+		txt = txt.replace("\n\n符札：", "\n战评：%s\n\n符札：" % "、".join(fk.slice(0, 4).map(func(k): return Feats.LIST[k][0] + ("×%d" % fd[k] if fd[k] > 1 else ""))))
 	var l := UI.label(sc.content, txt, y, 12, Color(0.8, 0.8, 0.95), 10)
 	sc.content_h = y + l.size.y + 4
 	if run.has("stats"):

@@ -481,6 +481,8 @@ static func tutorial(parent: Node, page := 0, done := Callable(), only := false)
 		t[1] = "两种攻符一起带，会有额外的效果。会凑成搭配的牌，选牌时有金色小字提示。\n\n" + "\n\n".join(Db.PAIRS.values().map(func(p): return "「%s」%s\n%s" % [p.name, p.need, p.desc]))
 	elif t[0] == "成对的宝具":
 		t[1] = "来历相关的两件宝具一起带着，会多一份加成。已经带着一件时，另一件更容易出现，选的时候有金色小字提示。\n\n" + "\n\n".join(Twins.LIST.keys().map(func(k): return "「%s」%s + %s\n%s" % [Twins.LIST[k][0], Db.RELICS[Twins.LIST[k][1]].name, Db.RELICS[Twins.LIST[k][2]].name, Twins.desc(k)]))
+	elif t[0] == "有本事的小怪":
+		t[1] = "普通战斗里，头上带标记、颜色不一样的那几只各有一手。\n\n" + "\n\n".join(MobDex.GROUPS[-1][1].map(func(m): return "「%s」%s" % [m[1], MobDex.MEET[m[0]]]))
 	var th := text_h(t[1], G.FIELD_W - 24.0, 12)
 	var ex := 74.0 if only or page == Db.TUTORIAL.size() - 1 else 96.0   # 标题和按钮占的高度
 	var max_th := G.field_h() - 40.0 - ex   # 弹窗不超过屏幕；放不下就让正文可以上下拖

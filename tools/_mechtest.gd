@@ -98,5 +98,15 @@ func run() -> void:
 			G.meta.tips.erase(d)
 			G.meta.get_or_add("mobs", {}).erase(d)
 			ok(MobDex.meet(d) and not MobDex.meet(d), "%s 没有介绍" % d)
+	ok(MobDex.MEET.size() == MobDex.GROUPS[-1][1].size(), "提示和图鉴对不上")
+	if DisplayServer.get_name() != "headless":
+		G.main.goto("title")
+		await wait(0.6)
+		UI.tutorial(G.main.screen, Db.TUTORIAL.map(func(x): return x[0]).find("有本事的小怪"))
+		await wait(0.8)
+		RenderingServer.render_loop_enabled = true
+		for i in 4:
+			await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("/tmp/mechhelp.png")
 	print("MECHTEST 完成，失败 %d 条" % bad)
 	get_tree().quit()

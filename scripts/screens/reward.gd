@@ -49,6 +49,11 @@ func _ready() -> void:
 	if info.has("aura"):
 		var aul := UI.label(self, info.aura, y, 12, Color(0.8, 0.75, 1.0), 8)
 		y += aul.size.y + 4
+	if not info.get("feats", []).is_empty():
+		if not info.has("feat_say"):   # 退回来再进时不重复发
+			info["feat_say"] = Feats.award(info.feats)
+		var ftl := UI.label(self, info.feat_say, y, 12, Color(0.75, 0.95, 0.85), 8)
+		y += ftl.size.y + 4
 	if info.get("raid", "") != "":
 		var rl := UI.label(self, info.raid, y, 12, Color(1.0, 0.85, 0.65), 8)
 		y += rl.size.y + 4

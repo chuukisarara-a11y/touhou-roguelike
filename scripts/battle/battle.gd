@@ -25,6 +25,7 @@ var waves := []
 var wave_i := -1
 var wave_t := 0.0
 var pending := []
+var feat := {}         # 战评要用的几个数（core/feats.gd）
 var met := false        # 这一场已经介绍过一种没见过的机制小怪
 var boss = null
 var end_t := 0.0
@@ -394,6 +395,8 @@ func _process(real_dt: float) -> void:
 		wayfx.tick(dt)
 		youmu.tick(dt)
 		own.tick(dt)
+		if state == "play" and items.poc_on:
+			feat["high"] = feat.get("high", 0.0) + dt
 		aura.tick(dt)
 		raid.tick(dt)
 	if ally != null:
@@ -477,6 +480,8 @@ func _process(real_dt: float) -> void:
 			if G.bot:
 				var at = G.main.get_children().filter(func(c): return c.has_method("note"))
 				at[0].note("%s%s hits=%d kills=%d t=%.0fs%s g=%d c=%d s=%d b=%d p=%d%s" % [kind, "" if boss == null else ":" + boss.kind, hits, kills, _bt, "" if _phase_log.is_empty() else " " + "/".join(_phase_log), grazes, top_combo, top_sweep, bombs, _peak, "" if _hit_by.is_empty() else " by=" + ",".join(_hit_by.keys().map(func(k): return "%s*%d" % [k, _hit_by[k]]))])
+				if state == "won":
+					print("FEATS ch%d %s %s" % [G.run.chapter, kind, ",".join(Feats.LIST.keys().filter(func(k): return Feats.check(k, self)))])
 				at[0].add_dmg(_dmg)
 				if raid.id != "":
 					raid_say = raid.result()
@@ -485,7 +490,7 @@ func _process(real_dt: float) -> void:
 				if raid_say == "":
 					raid_say = raid.result()
 				Quest.on_battle(self)
-				G.main.battle_done({"kind": kind, "no_hit": hits == 0, "hits": hits, "earned": earned, "raid": raid_say})
+				G.main.battle_done({"kind": kind, "no_hit": hits == 0, "hits": hits, "earned": earned, "raid": raid_say, "feats": Feats.of(self) if not G.run.has("rush") else []})
 			else:
 				G.main.game_over()
 
@@ -1279,7 +1284,9 @@ func on_enemy_killed(e) -> void:
 	if e.mech == "split" and e.split_lv > 0:
 		for sg in [-1.0, 1.0]:
 			enemies.spawn("m_split", {"type": "drift", "pos": e.pos + Vector2(sg * 6.0, 0), "vel": Vector2(sg * 45.0, -30.0)}, get_meta("hp_mult"), {"split_lv": e.split_lv - 1, "scale": e.scale * 0.68, "hp_k": 0.45 if e.split_lv == 2 else 0.2})
-	elif MobMech.MARK.has(e.mech):
+	if e.kind.begins_with("m_") and (e.mech != "split" or e.split_lv == 2):
+		feat["mech"] = feat.get("mech", 0) + 1
+	if MobMech.MARK.has(e.mech):
 		MobMech.on_kill(e, self)
 	elif e.mech == "bomber":
 		Pat.ring(self, e.pos, 12, 62.0, randf() * TAU, 0, 0)
@@ -1615,6 +1622,7 @@ func use_bomb() -> void:
 		fx.burst((boss.pos + player.position) / 2.0, Color(1, 0.85, 0.5), 30, 70.0)
 		G.run["duels"] = int(G.run.get("duels", 0)) + 1
 		G.ach("duel1")
+		feat["duel"] = 1
 		if int(G.run.duels) >= 5:
 			G.ach("duel5")
 	G.run.bomb -= k

@@ -84,7 +84,7 @@ static func tick(e, dt: float, battle) -> void:
 static func on_kill(e, battle) -> void:
 	match e.mech:
 		"bell":
-			battle._clear_to_points()
+			battle.feat["bell"] = maxi(battle.feat.get("bell", 0), battle._clear_to_points())
 			battle.fx.burst(e.pos, Color(1.0, 0.9, 0.5), 26, 60.0)
 			Au.sfx("bell", -4.0)
 		"twin":

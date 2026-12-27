@@ -97,6 +97,7 @@ func _hist(sc: UI.Scroll) -> void:
 		y += hh + 4.0
 	sc.content_h = y
 
+var feat_y := 0.0
 func _ach(sc: UI.Scroll) -> void:
 	var n := 0
 	for id in Db.ACH:
@@ -104,9 +105,19 @@ func _ach(sc: UI.Scroll) -> void:
 			n += 1
 	var l := UI.label(sc.content, "达成 %d/%d　击破 %d　收取符卡 %d" % [n, Db.ACH.size(), G.meta.kills, G.meta.caps], 0, 10, Color(0.75, 0.72, 0.95))
 	var y := 16.0
+	var fm: Dictionary = G.meta.get("feats", {})   # 战评在最下面，点这一行跳过去
+	UI.label(sc.content, "战评　拿到过 %d / %d 种 ▼" % [fm.size(), Feats.LIST.size()], y + 2, 12, Color(0.75, 0.95, 0.85))
+	sc.add_tap(Rect2(6, y - 2, G.FIELD_W - 12, 22), func(): sc.scroll_by(-feat_y))
+	y += 22.0
 	for id in Db.ACH:
 		var done: bool = G.meta.ach.get(id, false)
 		y += _row(sc, y, ("★ " if done else "☆ ") + Db.ACH[id][0], Db.ACH[id][1], done)
+	feat_y = y
+	UI.label(sc.content, "战评：打赢之后按表现给的称号", y + 6, 12, Color(0.75, 0.95, 0.85))
+	y += 26.0
+	for id in Feats.LIST:
+		var c: int = int(fm.get(id, 0))
+		y += _row(sc, y, Feats.LIST[id][0] + ("　×%d" % c if c > 0 else ""), Feats.LIST[id][1], c > 0)
 	sc.content_h = y
 
 func _cards(sc: UI.Scroll, groups: Array) -> void:

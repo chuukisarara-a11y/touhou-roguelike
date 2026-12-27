@@ -255,6 +255,9 @@ func tick(dt: float, battle) -> void:
 	for e in list:
 		if e.mphase == 3 and not e.dead and not e.gone:
 			diving.append(e)
+	for e in list:
+		if e.gone and not e.dead and e.move.type not in ["orbit", "fly", "raid"]:   # 放跑的
+			battle.feat["fled"] = battle.feat.get("fled", 0) + 1
 	list = list.filter(func(e): return not e.dead and not e.gone and e.mphase != 3)
 	for e in diving:
 		e.tm.warn -= dt
