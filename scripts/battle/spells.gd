@@ -321,6 +321,9 @@ static func run(e, id: String, dt: float, b) -> void:
 					if bl.tag == "tw":
 						bl.vel = (b.player.position - bl.pos).normalized().rotated(randf_range(-0.12, 0.12)) * 62.0 * G.DIFF_SPEED
 						bl.tag = ""
+				var n2 := 16 if e.def.has("ease") else 22   # 时间一动，她手里又撒出两圈
+				ring(b, P, n2, 64.0, randf() * TAU, 3, 6)
+				ring(b, P, n2, 48.0, randf() * TAU, 3, 1)
 		"saku3":  # 幻符「杀人玩偶」：三层刀环同时停住，再一齐射向自机
 			if every(e, "a", 1.7, dt):
 				var off3 := randf() * TAU
@@ -341,8 +344,10 @@ static func run(e, id: String, dt: float, b) -> void:
 				for bl in fan(b, P, aim(b, P) + (0.7 if randf() < 0.5 else -0.7), 9, 1.0, 84.0, 3, 6):
 					bl.tag = "sa"
 					bl.go_spread = randf_range(-0.22, 0.22)
-			if every(e, "c", 2.4, dt):
-				ring(b, P, 18, 46.0, randf() * TAU, 0, 0)
+			if every(e, "c", 1.9, dt):
+				var o4 := randf() * TAU
+				ring(b, P, 20, 48.0, o4, 0, 0)
+				ring(b, P, 20, 38.0, o4 + TAU / 40.0, 2, 4)
 		"koa0":
 			if every(e, "a", 0.7, dt):
 				ring(b, P, 14, 44.0, t * 0.6, 1, 0)
@@ -769,8 +774,8 @@ static func run(e, id: String, dt: float, b) -> void:
 					b.bullets.laser(P, a0 + k * TAU / 3.0, 520.0, 6.0, 1.2, life3, (k * 2) % 7, rs, e)
 			if every(e, "a", 0.3, dt):
 				var ld: float = e.tm.get("ld", 1.0)
-				for k in 3:
-					shot(b, P, -ld * t * 0.55 + k * TAU / 3.0, 46.0, 2, 6)
+				for k in 6:   # 六条弹臂，三白三金，像钵上的光
+					shot(b, P, -ld * t * 0.55 + k * TAU / 6.0, 46.0 if k % 2 == 0 else 41.0, 2, 6 if k % 2 == 0 else 7)
 			if every(e, "b", 1.7, dt):
 				fan(b, P, aim(b, P), 2, 0.18, 40.0, 0, 3)
 		"kagu2":  # 难题「火鼠的皮衣」：旋转的火球一边飞一边向两侧洒下火星

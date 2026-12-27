@@ -203,7 +203,7 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "c", 2.4, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 3, 0.4, 76.0, 1, 0)
 		"kom3":  # 古雨「黄泉中有旅途之雨」：雨丝斜着下，风向慢慢变；雨里夹着渡钱
-			if Spells.every(e, "a", 0.085, dt):
+			if Spells.every(e, "a", 0.072, dt):
 				var tilt := sin(t * 0.5) * 0.42
 				var x := randf_range(-50.0, W + 50.0)
 				if absf(x - W * (0.5 + 0.34 * sin(t * 0.37 + 1.0))) > 17.0:   # 雨里总有一道稀的地方，慢慢移动

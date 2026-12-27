@@ -1084,14 +1084,14 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "c", 1.7, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 5, 0.6, 76.0, 4, 5)
 		"pat2":  # 木符「风灵的角笛」：绿色的风从两边交替吹来，中间留着能钻过去的空隙
-			if Spells.every(e, "a", 1.05, dt):
+			if Spells.every(e, "a", 1.2, dt):
 				var ws := 1.0 if int(e.tm.get("s", 0)) % 2 else -1.0
 				e.tm["s"] = int(e.tm.get("s", 0)) + 1
-				var hole := randi_range(3, 12)
-				for i in 16:
-					if absi(i - hole) <= 1:
+				var hole := randi_range(4, 16)
+				for i in 21:
+					if i >= hole - 1 and i <= hole + 2:
 						continue
-					var bl = b.bullets.add(Vector2(-4.0 if ws > 0 else W + 4.0, 24.0 + i * (b.field_h - 60.0) / 16.0), Vector2(ws * randf_range(50, 58), randf_range(10, 20)), 2, 2)
+					var bl = b.bullets.add(Vector2(-4.0 if ws > 0 else W + 4.0, 24.0 + i * (b.field_h - 60.0) / 21.0), Vector2(ws * randf_range(50, 58), randf_range(10, 20)), 2, 2)
 					bl.w = ws * 0.06
 			if Spells.every(e, "b", 1.5, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 5, 0.9, 64.0, 2, 5)

@@ -189,3 +189,4 @@
 - 验证：talktest savetest uitest rushtest logictest dbtest metatest tiptest duotest practest 没有失败；乱配 12 场没有脚本错误；叠字检查带助阵走了两局没有发现；同种子 30 局，带助阵赢 20、不带赢 15。打包 v0.99。
 - 攻符图标、重逢、数值微调（详见 DECISIONS.md 的 v0.100 一节）。新测试：`--againtest`（每个角色每条路的 Boss 都有台词、放得下、输赢次数对，截图 `/tmp/again/`）。看战斗画面：`--playshots --char=reimu [--ch=3] [--way=beast]`；标题那边的画面全部拍下来：`--tourtest --menus --snap --dir=/tmp/x`。从已有的日志看强弱：先 `python3 tools/curve.py 10 种子`，再 `python3 tools/runstat.py`。
 - 验证：againtest talktest uitest metatest logictest savetest rushtest tiptest dbtest practest duotest claytest rewardtest endtest 没有失败；叠字检查带菜单走了两局，查出图鉴能力卡标题一处，已修，重走没有发现。改数值后 60 局赢 45（75%），四章倒下 5、5、4、1 局。
+- 精英重逢、补死角、加密（详见 DECISIONS.md 的 v0.101 一节）。新测法：`--headless --fixed-fps 30 … --spellbench --still [--only=…] [--part=0/4]`，人站着不动换五个位置，输出每个位置 24 秒被弹几次；601 张分四份约 11 分钟。

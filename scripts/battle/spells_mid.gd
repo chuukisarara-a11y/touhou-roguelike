@@ -186,9 +186,9 @@ static func run(e, id: String, dt: float, b) -> void:
 					ash.life = 0.55
 				_later(e, 0.6, func():
 					b.fx.burst(c, Color(1.0, 0.7, 0.85), 10, 26.0)
-					for i in 15:
-						var a := TAU * i / 15.0
-						var bl = b.bullets.add(c, Vector2.from_angle(a) * (30.0 + 14.0 * absf(sin(a * 2.5))), 5 if i % 5 == 0 else 2, [3, 3, 6][k % 3])
+					for i in 20:
+						var a := TAU * i / 20.0
+						var bl = b.bullets.add(c, Vector2.from_angle(a) * (30.0 + 14.0 * absf(sin(a * 2.5))), 5 if i % 4 == 0 else 2, [3, 3, 6][k % 3])
 						bl.acc = Vector2(0, 17.0)
 						bl.maxs = 78.0)
 			if Spells.every(e, "c", 1.6, dt):

@@ -276,7 +276,7 @@ static func run(e, id: String, dt: float, b) -> void:
 			if k0 != int(e.tm.get("bk", -1)):
 				e.tm["bk"] = k0
 				var f: float = e.tm["pulse"]
-				var n := 22
+				var n := 27
 				for i in n:
 					b.bullets.add(P, Vector2.from_angle(TAU * i / n + k0 * 0.13) * 52.0 * f, 1 if k0 % 4 == 0 else 6, [0, 7, 4, 5][k0 % 4], "beat")
 				if k0 % 2:

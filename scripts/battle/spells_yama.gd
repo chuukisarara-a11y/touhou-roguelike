@@ -204,8 +204,8 @@ static func run(e, id: String, dt: float, b) -> void:
 				var k := _n(e, "k")
 				var s := 1.0 if k % 2 else -1.0
 				for r in 3:
-					for i in 14:
-						var a := TAU * i / 14.0 + r * 0.15 * s + k * 0.3
+					for i in 18:
+						var a := TAU * i / 18.0 + r * 0.12 * s + k * 0.3
 						var bl = Spells.shot(b, P, a, 64.0 - r * 13.0, 6 if r == 1 else 2, [0, 6, 7][r])
 						bl.w = s * (0.75 - r * 0.12)
 						bl.delay = 0.0

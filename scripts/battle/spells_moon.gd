@@ -206,7 +206,7 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "c", 1.5, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 3, 0.5, 74.0, 3, 5)
 		"yor2":  # 「天津瓮星」：一整片星河斜着流过去，中间漂着几颗特别亮的
-			if Spells.every(e, "_a", 0.17, dt):
+			if Spells.every(e, "_a", 0.095, dt):
 				var turn := fmod(t, 7.0) < 3.5
 				var s := 1.0 if turn else -1.0
 				var x := randf_range(-30.0, W) if turn else randf_range(0.0, W + 30.0)

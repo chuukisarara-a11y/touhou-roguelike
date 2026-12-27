@@ -94,6 +94,8 @@ static func run(e, id: String, dt: float, b) -> void:
 				b2.maxs = 80.0
 			if Spells.every(e, "b", 1.9, dt):
 				_bucket(b, o, (pp - o).normalized() * 66.0, 0.35, 3)
+			if Spells.every(e, "c", 1.2, dt):   # 井壁上的回声：一圈圈荡开
+				Spells.ring(b, P, 16, 43.0, t * 0.9, 2, 1)
 		# ---------------------------------------------------------------- 庭渡久侘歌
 		"kut0":  # 热身：羽毛扇着往两边落
 			if Spells.every(e, "a", 0.5, dt):
@@ -362,9 +364,9 @@ static func run(e, id: String, dt: float, b) -> void:
 							bl.maxs = 56.0)
 			if Spells.every(e, "b", 0.5, dt):
 				var k := _n(e, "k")
-				Spells.ring(b, P, 8, 50.0, k * 0.27, 0, 7 if k % 2 else 0)
+				Spells.ring(b, P, 11, 50.0, k * 0.2, 0, 7 if k % 2 else 0)
 			if Spells.every(e, "c", 1.6, dt):
-				Spells.fan(b, P, PI / 2.0, 7, 2.6, 60.0, 2, 2)
+				Spells.fan(b, P, PI / 2.0, 11, 2.8, 60.0, 2, 2)
 		"uts3":  # 「地狱的人造太阳」：一颗大太阳挂在中间，不停地往外喷日珥，火舌一边转一边弯
 			var c := Vector2(W / 2.0, H * 0.27)
 			if not e.tm.has("sun"):
