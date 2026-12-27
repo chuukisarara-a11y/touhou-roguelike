@@ -212,7 +212,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			var n6: int = [0, 1, 2, 2][lv] + (2 if br == 1 else 0)
 			for i in n6:
 				var a6: float = -PI / 2.0 + randf_range(-0.12, 0.12) + (0.0 if n6 == 1 else (i - (n6 - 1) / 2.0) * 0.13)
-				s.spawn("fire", pos + Vector2(0, -6), Vector2.from_angle(a6) * 210.0, 9.0 * m, {"burn": (34.0 if br == 0 else 17.0) * m})
+				s.spawn("fire", pos + Vector2(0, -6), Vector2.from_angle(a6) * 210.0, 9.8 * m, {"burn": (34.0 if br == 0 else 17.0) * m})
 			return 0.35
 		"fire_bird":
 			var tb = s.nearest(pos, b.enemies.list)   # 出手时朝最近的敌人偏一点（最多 20 度）
