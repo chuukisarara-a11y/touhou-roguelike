@@ -64,17 +64,17 @@ func run() -> void:
 					if good:
 						for q in r.buds:
 							b.player.position = q[0]
-							r.tick(2.6)
+							r.tick(3.1)
 						ok(r.got == 3 and r.done, "花苞没开")
 						await snap("buds_2")
 				"photo":
 					if good:
-						for k in 4:
+						for k in 5:
 							r._scd = 0.001
 							r.t = 0.0
 							b.player.position = Vector2(G.FIELD_W * 0.5, b.field_h * 0.66)
 							r.tick(0.01)
-						ok(r.got == 4 and r.done, "没拍满 %d" % r.got)
+						ok(r.got == 5 and r.done, "没拍满 %d" % r.got)
 				"parade":
 					b.kills = 999 if good else 0
 			await wait(0.3)

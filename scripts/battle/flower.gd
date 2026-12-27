@@ -2,7 +2,7 @@ class_name FlowerSys
 extends Node2D
 ## 花系：场上种着花，擦弹给所有花添养分，养满就「盛开」——撒出追踪的花瓣，并清掉花旁边的敌弹。由 FamSys 创建和驱动。
 
-const NEED := 14.0
+const NEED := 16.0
 const CAP := 5
 const PINK := Color(1.0, 0.72, 0.85)
 const GREEN := Color(0.55, 0.95, 0.5)

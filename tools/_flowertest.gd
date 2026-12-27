@@ -55,11 +55,11 @@ func run() -> void:
 	var fl = b.fams.flower
 	var c := Vector2(100, 200)
 	fl.plant("wild", c, 1.0)
-	for i in 13:
+	for i in 15:
 		b.on_graze(b.player.position)
-	ok(fl.plants.size() == 1 and fl.plants[0].eat == 13.0, "擦弹没养花 %s" % [fl.plants])
+	ok(fl.plants.size() == 1 and fl.plants[0].eat == 15.0, "擦弹没养花 %s" % [fl.plants])
 	fl.tick(0.01, true)
-	ok(fl.plants[0].eat == 13.0, "没养满就开了")
+	ok(fl.plants[0].eat == 15.0, "没养满就开了")
 	foe(b, c + Vector2(0, 20))
 	foe(b, c + Vector2(0, 45))
 	b.on_graze(b.player.position)

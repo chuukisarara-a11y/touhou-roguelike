@@ -379,7 +379,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			var n9 := 3 if lv < 2 else 4
 			for i in n9:
 				var a9 := -PI / 2.0 + (i - (n9 - 1) / 2.0) * 0.2 + randf_range(-0.08, 0.08)
-				s.spawn("petalshot", pos + Vector2(0, -6), Vector2.from_angle(a9) * 170.0, 4.6 * m, {"rot": true, "wave": 1.8, "homing": 0.7, "pierce": 1 if br == 0 else 0, "cut": 1 if br == 1 else 0})
+				s.spawn("petalshot", pos + Vector2(0, -6), Vector2.from_angle(a9) * 170.0, 4.2 * m, {"rot": true, "wave": 1.8, "homing": 0.7, "pierce": 1 if br == 0 else 0, "cut": 1 if br == 1 else 0})
 			return 0.36 if br != 0 else 0.32
 	return 1.0
 

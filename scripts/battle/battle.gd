@@ -1771,6 +1771,17 @@ func _bot_move(dt: float) -> void:
 					tx = dr[0].x
 					ty = clampf(dr[0].y + 14.0, 90.0, field_h - 20.0)
 					tw = 0.6
+		if raid.id == "buds" and not raid.done:   # 去最近的、还没开的花苞
+			var nb: Array = raid.buds.filter(func(x): return x[2] < 0.0)
+			nb.sort_custom(func(x, y): return x[0].distance_squared_to(pp) < y[0].distance_squared_to(pp))
+			if not nb.is_empty():
+				tx = nb[0][0].x
+				ty = nb[0][0].y
+				tw = 0.45
+		elif raid.id == "photo" and not raid.done and raid._scd < 2.2:   # 快门快响了：赶到框里
+			tx = raid.frame.x
+			ty = raid.frame.y
+			tw = 0.5
 		var safe := _bot_sweep_x(tx, pp.y)   # 旋转激光：像人一样提前站到扫不到的一侧
 		if safe >= 0.0:
 			tx = safe
