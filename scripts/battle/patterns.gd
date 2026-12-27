@@ -648,7 +648,7 @@ static func enemy_attack(e, b) -> void:
 		"deal":   # 能力卡：发牌，五张摊成一把扇子
 			for i in 5:
 				b.bullets.add(e.pos + Vector2((i - 2) * 6.0, absf(i - 2.0) * -2.0), Vector2((i - 2) * 16.0, 62.0 - absf(i - 2.0) * 7.0), 6, [0, 7, 2, 5, 4][i])
-		"facet":   # 龙珠矿石：七种颜色轮流往外冒，每种颜色两颗，一快一慢
+		"sevenfacet":   # 龙珠矿石：七种颜色轮流往外冒，每种颜色两颗，一快一慢
 			var fa := randf() * TAU
 			for i in 7:
 				for m in 2:
@@ -659,6 +659,71 @@ static func enemy_attack(e, b) -> void:
 					var sh = b.bullets.add(e.pos + Vector2(s * 10.0, -4.0), Vector2(s * (62.0 - i * 13.0), 34.0 + i * 5.0), 6, [0, 7, 2, 5, 1, 4, 3][i % 7])
 					sh.acc = Vector2(0, 8.0)
 			aimed(b, e.pos, 3, 24, 70.0, 1, 7)
+		# 妖怪之山
+		"burr":   # 栗子：壳啪地裂开，刺往外弹，栗子自己掉下来
+			ring(b, e.pos, 9, 46.0, randf() * TAU, 2, 2)
+			var ku = b.bullets.add(e.pos, Vector2(0, 18.0), 1, 0)
+			ku.acc = Vector2(0, 30.0)
+			ku.maxs = 72.0
+		"dangle":   # 柿饼：一串三颗，左右晃着落
+			for s in [-1.0, 1.0]:
+				for i in 3:
+					var dg = b.bullets.add(e.pos + Vector2(s * 5.0, i * -8.0), Vector2(s * 22.0, 48.0), 1, 0 if i % 2 else 7)
+					dg.w = -s * 0.4
+		"harvestfest":   # 大南瓜：咧嘴一笑，喷出一排火星，再滚出来四只小南瓜
+			for i in 11:
+				b.bullets.add(e.pos + Vector2((i - 5) * 3.0, 6.0), Vector2((i - 5) * 12.0, 58.0 - absf(i - 5.0) * 3.0), 0 if i % 2 else 2, 7)
+			for i in 4:
+				var pm = b.bullets.add(e.pos, Vector2((i - 1.5) * 34.0, -26.0), 1, 0)
+				pm.acc = Vector2(0, 46.0)
+				pm.maxs = 68.0
+		"chirp":   # 麻雀：叽叽喳喳，两粒谷子
+			aimed(b, e.pos, 2, 26, 62.0, 2, 7)
+		"gustfan":   # 团扇：扇一下，一排风打着旋过来
+			var gs := 1.0 if randf() < 0.5 else -1.0
+			for i in 6:
+				var gu = b.bullets.add(e.pos + Vector2(gs * (i - 2.5) * 5.0, 0), Vector2(gs * (i - 2.5) * 12.0, 52.0 + i * 3.0), 5 if i % 3 == 0 else 2, 6)
+				gu.w = gs * 0.3
+		"headline":   # 报纸卷：哗啦抖开，三行字
+			for r in 3:
+				for i in 4 - r:
+					b.bullets.add(e.pos + Vector2((i - (3 - r) / 2.0) * 7.0, -r * 7.0), Vector2((i - (3 - r) / 2.0) * 10.0, 56.0), 6, 6 if r else 0)
+		"cablecar":   # 缆车：车窗一扇一扇亮起来，游客往外扔果皮；顺着索道撒一排
+			for i in 8:
+				var cc = b.bullets.add(e.pos + Vector2((i - 3.5) * 6.0, 6.0), Vector2((i - 3.5) * 9.0, 50.0 + (8.0 if i % 2 else 0.0)), 6, 2 if i % 2 else 7)
+				Spells.hold(cc, i * 0.07)
+			for s in [-1.0, 1.0]:
+				for i in 3:
+					var ch = b.bullets.add(e.pos + Vector2(s * 14.0, 0), Vector2(s * (18.0 + i * 13.0), -20.0), 0, [3, 1, 7][i])
+					ch.acc = Vector2(0, 42.0)
+					ch.maxs = 70.0
+		"howl":   # 哨兵小狼：仰头一声，声音一层一层地传过来
+			var ho := Spells.aim(b, e.pos)
+			for i in 3:
+				Spells.hold(b.bullets.add(e.pos + Vector2.from_angle(ho + PI / 2.0) * (i - 1) * 7.0, Vector2.from_angle(ho + (i - 1) * 0.1) * 66.0, 2, 6 if i != 1 else 0), 0.1)
+		"pillar":   # 小御柱：直直地砸一根下来
+			for j in 5:
+				b.bullets.add(e.pos + Vector2(0, -j * 6.0), Vector2(0, 68.0), 1, 7 if j == 1 else 0)
+			for s in [-1.0, 1.0]:
+				b.bullets.add(e.pos, Vector2(s * 34.0, 44.0), 6, 6)
+		"shide":   # 注连绳：三条纸垂，折来折去地飘
+			for i in 3:
+				for j in 3:
+					var sd = b.bullets.add(e.pos + Vector2((i - 1) * 10.0, j * -5.0), Vector2((i - 1) * 18.0 + (8.0 if j % 2 else -8.0), 50.0), 6, 6)
+					sd.w = 0.25 if j % 2 else -0.25
+		"nestling":   # 鹫巢：三张嘴一起叫，两颗蛋滚下来，滚到一半孵了
+			for i in 3:
+				for k in 3:
+					b.bullets.add(e.pos + Vector2((i - 1) * 9.0, 0), Vector2.from_angle(PI / 2.0 + (i - 1) * 0.5 + (k - 1) * 0.16) * (58.0 - absi(k - 1) * 6.0), 2, 7)
+			for s in [-1.0, 1.0]:
+				var eg = b.bullets.add(e.pos + Vector2(s * 5.0, 4.0), Vector2(s * 26.0, 34.0), 1, 6)
+				eg.split = 1.3
+				eg.split_n = 6
+				eg.split_spread = TAU * 5.0 / 6.0
+		"sway":   # 小白蛇：身子一扭一扭地游过来
+			for i in 4:
+				var sw = b.bullets.add(e.pos + Vector2(sin(i * 1.4) * 5.0, -i * 5.0), (b.player.position - e.pos).normalized() * 58.0, 0, 6 if i else 0)
+				sw.w = 0.22 * cos(i * 1.4)
 		"bite":   # 狼灵：上下两排牙，合到一起
 			var ba := Spells.aim(b, e.pos)
 			for s in [-1.0, 1.0]:
@@ -800,7 +865,7 @@ static func enemy_attack(e, b) -> void:
 						var te = b.bullets.add(e.pos + Vector2(-6.0 if i % 2 else 6.0, 0), Vector2((-1.0 if i % 2 else 1.0) * (6.0 + i * 4.0), -14.0 + i), 0, 1 if i % 3 else 5)
 						te.acc = Vector2(0, 38.0)
 						te.maxs = 70.0
-		"sprout":   # 竹笋：一根竹枪往前捅，两边掉两片笋壳
+		"spearshoot":   # 竹笋：一根竹枪往前捅，两边掉两片笋壳
 			for i in 4:
 				var so = b.bullets.add(e.pos, (b.player.position - e.pos).normalized() * 88.0, 2, 2)
 				Spells.hold(so, i * 0.08)

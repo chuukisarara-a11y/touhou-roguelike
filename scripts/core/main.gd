@@ -218,7 +218,7 @@ func start_run(ch := "reimu", asc_lv := 0, daily := {}, kit := 0) -> void:
 		G.see("merry")
 	G.meta.runs += 1
 	G.save_meta()
-	if daily.is_empty() and G.way_open():   # 第一章也有两条路
+	if daily.is_empty() and G.way_open():   # 第一章也有三条路
 		goto("fork", {"start": true})
 	else:
 		goto("map")
@@ -230,8 +230,9 @@ func begin() -> void:
 	G.run["quest_seen"] = []
 	G.roll_alt()   # 换了路，Boss 和委托重新抽
 	Quest.roll()
-	if G.run.way1 == "temple" and load(SCREENS.inter).fresh(11):
-		goto("inter", {"ch": 11})
+	var k1: int = {"temple": 11, "yama": 17}.get(G.run.way1, 0)
+	if k1 > 0 and load(SCREENS.inter).fresh(k1):
+		goto("inter", {"ch": k1})
 		return
 	goto("map")
 	chapter_card(1)
@@ -491,6 +492,7 @@ func node_done() -> void:
 	var node: Dictionary = G.run.map[G.run.pos]
 	if not node.type in ["battle", "elite", "boss"]:
 		Quest.add("nodes", 1)
+		G.run["quiet"] = int(G.run.get("quiet", 0)) + 1   # 小小的御柱用
 	if G.pairs_on().size() > 0 and node.type in ["battle", "elite", "boss"]:
 		G.ach("pair1")
 	if node.type == "boss":
@@ -508,6 +510,8 @@ func node_done() -> void:
 				G.ach("twoways")
 				if G.run.get("way1", "") == "temple":
 					G.ach("threeways")
+		if ch == 1 and ["1", "1temple", "1yama"].all(func(k): return int(G.meta.get("ways", {}).get(k, 0)) > 0):
+			G.ach("ch1all")
 		if ch == 2 and ["2", "2under", "2cave"].all(func(k): return int(G.meta.get("ways", {}).get(k, 0)) > 0):
 			G.ach("ch2all")
 		if ch == 3 and ["3", "3moon", "3beast"].all(func(k): return int(G.meta.get("ways", {}).get(k, 0)) > 0):

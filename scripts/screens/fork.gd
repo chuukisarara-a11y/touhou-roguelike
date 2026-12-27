@@ -27,7 +27,7 @@ func _ready() -> void:
 		y += minf(hh, 128.0)
 
 func _card(way: String, d: Dictionary, y: float, h: float) -> void:
-	var col := Color(0.55, 0.9, 0.65) if way == "" else Color(1.0, 0.62, 0.5) if way == "under" else Color(1.0, 0.75, 0.85) if way == "temple" else Color(1.0, 0.82, 0.45) if way == "back" else Color(1.0, 0.5, 0.55) if way == "beast" else Color(1.0, 0.88, 0.5) if way == "cave" else Color(0.85, 0.8, 1.0)
+	var col := Color(0.55, 0.9, 0.65) if way == "" else Color(1.0, 0.62, 0.5) if way == "under" else Color(1.0, 0.75, 0.85) if way == "temple" else Color(1.0, 0.82, 0.45) if way == "back" else Color(1.0, 0.5, 0.55) if way == "beast" else Color(1.0, 0.88, 0.5) if way == "cave" else Color(1.0, 0.68, 0.4) if way == "yama" else Color(0.85, 0.8, 1.0)
 	UI.button(self, "", y, func(): _go(way), h)
 	var bar := ColorRect.new()
 	bar.color = col
@@ -35,7 +35,7 @@ func _card(way: String, d: Dictionary, y: float, h: float) -> void:
 	bar.size = Vector2(2, h)
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bar)
-	var f: Array = [{}, Temple.FORK, Under.FORK.merged({"cave": Cave.FORK}), Moon.FORK.merged({"beast": Beast.FORK}), Back.FORK][_next()][way]
+	var f: Array = [{}, Temple.FORK.merged({"yama": Yama.FORK}), Under.FORK.merged({"cave": Cave.FORK}), Moon.FORK.merged({"beast": Beast.FORK}), Back.FORK][_next()][way]
 	UI.label(self, f[0] if f[0] != "" else d.name.get_slice(" ", 1), y + 6, 12, col, 14, G.FIELD_W - 28.0)
 	var done: int = G.meta.get("ways", {}).get("%d%s" % [_next(), way], 0)
 	var dl := UI.label(self, "打穿 %d 次" % done if done > 0 else "还没走过" if way != "" else "", y + 7, 10, Color(0.75, 0.75, 0.88), 14, G.FIELD_W - 30.0)

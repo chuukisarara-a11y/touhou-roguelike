@@ -140,7 +140,13 @@ const PAGES := [
 		["momoyo", "mmy1", "独家：大虫吃小虫，小虫又长成大虫"],
 		["sannyo", "sny3", "低头的花忽然抬头，记者也跟着抬头"],
 		["megumu_b", "mgb1", "本报上司的风，今日为七色"],
-		["megumu_b", "mgb2", "山火？不，是上司心情好"]]}
+		["megumu_b", "mgb2", "山火？不，是上司心情好"]]},
+	{"name": "本山特派", "ch": 1, "way": "yama", "need": 5, "list": [
+		["momiji_b", "inu3", "同事的牙口很好，记者决定绕路回家"],
+		["hatate", "hat3", "偷拍正在偷拍的人，这才是记者"],
+		["kasen", "kas1", "山顶惊现巨龙！华扇：是我家养的"],
+		["kanako", "kan5", "泉水自己开成一朵花，参拜人数暴增"],
+		["kanako", "kan1", "御柱从天而降，请勿在下面停车"]]}
 ]
 
 static func key(p: int, i: int) -> String:

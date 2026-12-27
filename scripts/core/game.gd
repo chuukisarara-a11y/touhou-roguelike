@@ -922,6 +922,8 @@ func dmg_mult() -> float:
 		m += 0.03 * mini(10, run.battles - run.get("bloom", run.battles))
 	if has("l_sutra"):   # 魔人经卷
 		m += 0.15 * mini(3, sutra)
+	if has("l_hashira"):
+		m += 0.03 * mini(10, int(run.get("quiet", 0)))
 	if has("l_gem"):
 		for w in run.weapons:
 			if w.lv > 1:
@@ -1113,6 +1115,10 @@ func fill_bomb() -> void:
 func heal(n: int) -> void:
 	if run.hearts >= run.max_hearts and n > 0 and has("r_over") and run.shield < 2:   # 千年吸血鬼
 		run.shield += 1
+	if n > 0 and has("l_masu"):   # 茨木的百药枡
+		if run.hearts >= run.max_hearts:
+			run.shield = maxi(run.shield, mini(2, run.shield + 1))
+		n += 1
 	run.hearts = mini(run.max_hearts, run.hearts + n)
 
 func add_relic(id: String) -> void:

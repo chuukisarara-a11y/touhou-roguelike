@@ -8,7 +8,7 @@ const HP := 1.25           # 体力倍率（和精英用同一套基数）
 const COINS := 15          # 打倒时额外的钱，乘章数
 
 ## 每一章会来的人；第三章的月都另有一份
-const POOL := {1: ["lily", "shizuha", "minoriko", "mike", "shinmyo"], 2: ["kyouko", "yamame", "parsee", "seija", "shinmyo"], 3: ["kokoro", "seiga", "seija", "megumu"], 4: ["raiko", "tenshi", "kokoro"], "beast": ["seiga", "seija", "raiko"], "cave": ["mike", "yamame", "seija"], "moon": ["seiga", "tenshi", "megumu"], "under": ["yamame", "parsee", "saki"], "temple": ["kyouko", "lily", "mike"], "back": ["kokoro", "raiko", "lily", "saki"]}   # 数字是章，名字是另一条路
+const POOL := {1: ["lily", "shizuha", "minoriko", "mike", "shinmyo"], 2: ["kyouko", "yamame", "parsee", "seija", "shinmyo"], 3: ["kokoro", "seiga", "seija", "megumu"], 4: ["raiko", "tenshi", "kokoro"], "beast": ["seiga", "seija", "raiko"], "cave": ["mike", "yamame", "seija"], "moon": ["seiga", "tenshi", "megumu"], "under": ["yamame", "parsee", "saki"], "temple": ["kyouko", "lily", "mike"], "yama": ["lily", "shinmyo", "kyouko"], "back": ["kokoro", "raiko", "lily", "saki"]}   # 数字是章，名字是另一条路
 
 ## in：冲出来时说的（对某个角色有专门的一句）；win：被打倒时；bye：时间到了自己走
 const LINES := {

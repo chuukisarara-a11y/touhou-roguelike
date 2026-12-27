@@ -1,5 +1,5 @@
 class_name BorrowB
-## 借符的后十八种（前十二种在 borrow.gd）。h 是 Borrow 节点：h.its 放自己画的东西，h.t / h.dur 是剩余和总时间，h.lv 是格数，h.mul 是伤害加成。
+## 借符的后二十种（前十二种在 borrow.gd）。h 是 Borrow 节点：h.its 放自己画的东西，h.t / h.dur 是剩余和总时间，h.lv 是格数，h.mul 是伤害加成。
 
 static func _tg(h, p: Vector2):
 	return h.b.shots.nearest(p, h.b.enemies.list)
@@ -60,6 +60,16 @@ static func start(h) -> void:
 		"shell":
 			h._go([0.0, 3.0, 4.0, 5.2][k])
 			Au.sfx("shield_break", 0.0, 0.0, 0.7)
+		"pillar":
+			for i in 3 + 4 * k:
+				h.its.append({"w": i * 0.16, "p": Vector2(-60, 0), "on": false, "hit": {}, "tr": 0.0})
+			h._go(0.16 * (3 + 4 * k) + 0.5)
+			Au.sfx("drum", 2.0, 0.0, 0.8)
+		"hand":
+			for i in k:
+				h.its.append({"w": i * 1.25, "t": 0.0, "p": pp + Vector2(0, -90), "e": null, "done": false})
+			h._go(1.25 * k + 0.45)
+			Au.sfx("warn", 0.0, 0.0, 0.7)
 		"centipede":
 			for i in k:
 				h.its.append({"p": pp, "a": -PI / 2.0 + (i - (k - 1) / 2.0) * 0.9, "tr": [], "n": 9, "hit": {}, "s": i * 2.1})
@@ -254,6 +264,52 @@ static func tick(h, dt: float) -> void:
 				for q in [0, 2, 4]:
 					var sp := pp + Vector2.from_angle(b.t_now * 0.9 + TAU * (q + h.step % 2) / 6.0) * 52.0
 					b.shots.spawn("moon", sp, (sp - pp).normalized() * 210.0, [0.0, 13.0, 16.0, 19.0][k] * m, {"homing": 6.0, "life": 2.5, "src": "bomb"})
+		"pillar":
+			for x in h.its:
+				if x.w > 0.0:
+					x.w -= dt
+					continue
+				if not x.on:   # 对准一个敌人的脚下；没有敌人就从自己两边起
+					x.on = true
+					var es: Array = h._alive()
+					var gx: float = es[randi() % es.size()].pos.x + randf_range(-9.0, 9.0) if not es.is_empty() and randf() < 0.75 else pp.x + randf_range(-60.0, 60.0)
+					x.p = Vector2(clampf(gx, 12.0, G.FIELD_W - 12.0), b.field_h + 34.0)
+					Au.sfx("shield_break", -12.0)
+				x.p.y -= 430.0 * dt
+				for bl in b.bullets.list:
+					if not bl.dead and absf(bl.pos.x - x.p.x) < 15.0 and absf(bl.pos.y - x.p.y) < 34.0:
+						h._eat(bl)
+				for en in h._alive():
+					if not x.hit.has(en.id) and absf(en.pos.x - x.p.x) < 11.0 + en.radius and absf(en.pos.y - x.p.y) < 32.0 + en.radius:
+						x.hit[en.id] = true
+						en.hurt([0.0, 88.0, 80.0, 84.0][k] * m, b)
+						b.fx.burst(en.pos, Color(1.0, 0.8, 0.45), 8, 22.0)
+			h.its = h.its.filter(func(x): return x.w > 0.0 or not x.on or x.p.y > -50.0)
+		"hand":
+			for x in h.its:
+				if x.w > 0.0:
+					x.w -= dt
+					continue
+				if x.done:
+					x.t += dt
+					continue
+				x.t += dt
+				if x.t < 0.7:   # 张着手跟着敌人走
+					if x.e == null or x.e.dead or x.e.gone:
+						x.e = _tg(h, x.p)
+					var goal: Vector2 = x.e.pos if x.e != null else pp + Vector2(0, -90)
+					x.p = x.p.lerp(goal, 1.0 - exp(-9.0 * dt))
+				_sweep(h, x.p, 62.0 * (1.0 - 0.35 * clampf((x.t - 0.5) / 0.4, 0.0, 1.0)))
+				for bl in b.bullets.list:   # 指缝里漏过来的，也别碰到自己
+					if not bl.dead and bl.pos.distance_squared_to(pp) < 34.0 * 34.0:
+						h._eat(bl)
+				if x.t >= 0.9:
+					x.done = true
+					x.t = 0.0
+					_hit(h, x.p, 40.0, ([0.0, 300.0, 270.0, 290.0][k] + minf(120.0, h.eaten * 1.2)) * m)
+					b.fx.burst(x.p, Color(1.0, 0.6, 0.9), 22, 46.0)
+					Au.sfx("shield_break", 0.0, 0.0, 0.7)
+					b.shake = maxf(b.shake, 0.16)
 		"centipede":
 			for x in h.its:
 				var e = _tg(h, x.p)
@@ -524,6 +580,58 @@ static func draw(h) -> void:
 				h.draw_line(pp + (ps[i] - pp) * 0.5, ps[i], Color(0.95, 0.85, 0.5, 0.7 * a), 1.5)
 				h.draw_line(pp + (ps[i] - pp) * 0.5, pp + (ps[i + 1] - pp) * 0.5, Color(0.6, 1.0, 0.7, 0.6 * a), 1.5)
 				h.draw_circle(ps[i], 3.0, Color(1, 0.95, 0.7, a))
+		"pillar":
+			for x in h.its:
+				if x.w > 0.0 or not x.on:
+					continue
+				var p: Vector2 = x.p
+				h.draw_rect(Rect2(p.x - 10.0, p.y - 26.0, 20.0, 90.0), Color(1.0, 0.8, 0.5, 0.18))
+				h.draw_rect(Rect2(p.x - 9.0, p.y - 30.0, 18.0, 62.0), Color(0.28, 0.16, 0.14))
+				h.draw_rect(Rect2(p.x - 7.6, p.y - 29.0, 15.2, 60.0), Color(0.68, 0.48, 0.33))
+				h.draw_rect(Rect2(p.x + 3.0, p.y - 29.0, 4.6, 60.0), Color(0.5, 0.34, 0.26))
+				h.draw_rect(Rect2(p.x - 4.6, p.y - 25.0, 1.4, 50.0), Color(0.82, 0.62, 0.45))
+				h.draw_rect(Rect2(p.x - 7.6, p.y - 30.0, 15.2, 4.0), Color(0.9, 0.74, 0.55))
+				h.draw_rect(Rect2(p.x - 9.4, p.y - 17.0, 18.8, 4.4), Color(0.89, 0.77, 0.51))
+				for s in [-1.0, 0.0, 1.0]:
+					h.draw_colored_polygon(PackedVector2Array([p + Vector2(s * 6.0 - 1.6, -13.0), p + Vector2(s * 6.0 + 1.6, -13.0), p + Vector2(s * 6.0 + 2.6, -7.0), p + Vector2(s * 6.0 - 0.4, -2.0), p + Vector2(s * 6.0 - 2.0, -8.0)]), Color(1, 1, 1))
+				h.draw_rect(Rect2(p.x - 7.6, p.y + 14.0, 15.2, 2.6), Color(0.85, 0.25, 0.25))
+		"hand":
+			for x in h.its:
+				if x.w > 0.0:
+					continue
+				var a := clampf(x.t * 4.0, 0.0, 1.0) if not x.done else clampf(1.0 - x.t * 3.0, 0.0, 1.0)
+				if a <= 0.0:
+					continue
+				var q := 1.0 if x.done else clampf((x.t - 0.6) / 0.3, 0.0, 1.0)   # 捏紧了多少
+				var c: Vector2 = x.p
+				var palm := c + Vector2(0, 27.0)
+				h.draw_colored_polygon(PackedVector2Array([palm + Vector2(-11, 10), palm + Vector2(11, 10), palm + Vector2(14, 44), palm + Vector2(-14, 44)]), Color(0.3, 0.12, 0.3, a))
+				h.draw_colored_polygon(PackedVector2Array([palm + Vector2(-9.4, 10), palm + Vector2(9.4, 10), palm + Vector2(12.4, 43), palm + Vector2(-12.4, 43)]), Color(0.9, 0.87, 0.96, a))
+				for f in 5:   # 指头：三节，越捏越往手心弯；最左边的是大拇指
+					var fa: float = [-2.75, -2.08, -1.62, -1.16, -0.7][f]
+					var fw: float = [12.0, 11.0, 11.6, 11.0, 9.6][f]
+					var p := palm + Vector2.from_angle(fa) * 19.0
+					var d := fa
+					for side in 2:   # 先描边，再填白
+						var q0 := p
+						var d0 := d
+						for j in 3:
+							var np: Vector2 = q0 + Vector2.from_angle(d0) * ([13.0, 15.0, 17.0, 15.0, 12.0][f] - j * 1.6) * (1.0 - 0.3 * q)
+							var w1: float = fw - j * 1.0 - (0.0 if side == 0 else 2.6)
+							var col: Color = Color(0.3, 0.12, 0.3, a) if side == 0 else Color(0.97, 0.95, 1.0, a)
+							h.draw_line(q0, np, col, w1)
+							h.draw_circle(q0, w1 / 2.0, col)
+							h.draw_circle(np, w1 / 2.0, col)
+							if side == 1:
+								var ort := Vector2.from_angle(d0 + PI / 2.0) * w1 * 0.42
+								h.draw_line(q0.lerp(np, 0.55) - ort, q0.lerp(np, 0.75) + ort, Color(0.74, 0.7, 0.86, a), 1.0)
+							q0 = np
+							d0 += (1.2 * q + 0.1) * (1.0 if f < 2 else -1.0 if f > 2 else 0.9)
+				h.draw_circle(palm, 22.4, Color(0.3, 0.12, 0.3, a))
+				h.draw_circle(palm, 21.0, Color(0.96, 0.94, 1.0, a))
+				for j in 5:
+					h.draw_line(palm + Vector2(-17.0, -11.0 + j * 7.0), palm + Vector2(17.0, -6.0 + j * 6.0), Color(0.74, 0.7, 0.86, a), 1.2)
+				h.draw_arc(c, 58.0 * (1.0 - 0.35 * q), 0, TAU, 40, Color(1.0, 0.6, 0.9, 0.5 * a), 1.4)
 		"centipede":
 			for x in h.its:
 				var a := minf(1.0, h.t * 3.0)

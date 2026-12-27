@@ -329,7 +329,7 @@ static func due() -> Array:
 
 ## 还能遇到的开头：没开始过、不是自己的戏
 static func starts() -> Array:
-	if Db.WAYS.get(int(G.run.chapter), {}).has(G.run.get("way", "")) and G.run.get("way", "") != "temple":   # 地底、月都、后户之国没有草丛和外来人
+	if Db.WAYS.get(int(G.run.chapter), {}).has(G.run.get("way", "")) and not G.run.get("way", "") in ["temple", "yama"]:   # 地底、月都、后户之国没有草丛和外来人
 		return []
 	var f: Dictionary = G.run.get("follow", {})
 	return START.filter(func(e): return not f.has(e.line) and e.ch.has(int(G.run.chapter)) and e.get("npc", "") != G.run.char and int(G.run.get("night", 1)) <= 1 and (not e.has("hurt") or G.run.hearts <= G.run.max_hearts - 2))

@@ -9,10 +9,14 @@ func ok(c: bool, s: String) -> void:
 
 func snap(n: String, w := 1.5) -> void:
 	await get_tree().create_timer(w).timeout
-	await RenderingServer.frame_post_draw
+	RenderingServer.render_loop_enabled = true
+	for i in 4:
+		await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("/tmp/way_%s.png" % n)
+	RenderingServer.render_loop_enabled = false   # 等的时候不画，快很多
 
 func _ready() -> void:
+	RenderingServer.render_loop_enabled = false
 	await get_tree().create_timer(0.4).timeout
 	G.meta.wins = maxi(1, G.meta.wins)
 	var part := ""   # --only=temple / under / moon / back：只测一章，可以同时开几个
@@ -105,7 +109,7 @@ func moon() -> void:
 ## 第一章：出发时的岔路口，原来的路和命莲寺
 func temple() -> void:
 	for c in Db.CHARS:
-		for way in ["", "temple"]:
+		for way in ["", "temple", "yama"]:
 			G.main.start_run(c)
 			ok(G.main.screen_name == "fork", c + " 出发时有岔路口")
 			G.save_run(G.main.screen_name, {"start": true})   # 在岔路口退出再进来，还是选第一章
@@ -116,21 +120,24 @@ func temple() -> void:
 			ok(G.run.chapter == 1 and G.run.way == way and G.run.pos == -1, "%s 第一章走上「%s」" % [c, way])
 			ok(G.run.quest_offer.size() == 2, "委托有两个可选 %s" % str(G.run.quest_offer))
 			var d := G.chap(1)
-			ok((d.bg == "temple") == (way == "temple"), "第一章背景 " + d.bg)
+			ok((d.bg == "temple") == (way == "temple") and (d.bg == "yama") == (way == "yama"), "第一章背景 " + d.bg)
 			var met := {}
 			for i in 40:
 				G.roll_alt()
 				met[G.chap(1).boss] = true
 			ok(met.has("shou") == (way == "temple") and met.has("byakuren") == (way == "temple"), "%s 的 Boss %s" % [way, met])
+			ok(met.has("kanako") == (way == "yama") and met.has("kasen") == (way == "yama"), "%s 的 Boss %s" % [way, met])
 			var evs := {}
 			for i in 80:
 				G.run.seen_ev = []
 				G.main.goto("event")
 				evs[G.main.screen.ev.title] = true
+			if way == "yama":
+				ok(Db.EVENTS.filter(func(e): return e.get("way", "") == "yama" and evs.has(e.title)).size() >= 2, "妖怪之山的事件 %s" % c)
 			for e in Db.EVENTS:
 				if e.has("way") and e.way != way:
 					ok(not evs.has(e.title), "%s 不该有 %s" % [way, e.title])
-				if way == "temple" and e.get("ch", []) == [1] and not e.has("way"):
+				if way in ["temple", "yama"] and e.get("ch", []) == [1] and not e.has("way"):
 					ok(not evs.has(e.title), "命莲寺里不该有 " + e.title)
 			if way == "temple":
 				ok(Db.EVENTS.any(func(e): return e.get("way", "") == "temple" and evs.has(e.title)), "命莲寺有自己的事件")
@@ -140,6 +147,12 @@ func temple() -> void:
 			ok(G.main.screen_name == "fork", c + " 从「%s」到第二章的岔路口" % way)
 			G.main.screen._go("")
 			ok(G.run.chapter == 2 and G.chap(2).bg != "temple", "第二章回到原来的路")
+		ok(Yama.TALKS[c].size() == 6, c + " 妖怪之山的对话齐全")
+		for b in Yama.TALKS[c]:
+			for l in Yama.TALKS[c][b].lines:
+				ok(UI.text_h(l[1], G.FIELD_W - 20.0) <= 62.0, "太长 " + l[1])
+			for ch in Yama.TALKS[c][b].choices:
+				ok(UI.text_h(ch.reply, G.FIELD_W - 20.0) <= 62.0, "太长 " + ch.reply)
 		ok(Temple.TALKS[c].size() == 6, c + " 命莲寺的对话齐全")
 		for b in Temple.TALKS[c]:
 			for l in Temple.TALKS[c][b].lines:
@@ -152,6 +165,19 @@ func temple() -> void:
 	ok(G.main.screen_name == "map", "第一次玩不该有岔路口：" + G.main.screen_name)
 	G.meta.wins = w0
 	G.meta.dev = d0
+	G.new_run("reimu")
+	G.main.goto("fork", {"start": true})
+	await snap("y_fork", 4.5)
+	G.run["way"] = "yama"
+	G.main.goto("map")
+	await snap("y_map", 4.5)
+	for e in Db.EVENTS:
+		if e.get("way", "") == "yama" and not e.has("who"):
+			G.main.goto("event", {"id": e.title})
+			await snap("y_ev%d" % Db.EVENTS.find(e))
+	for b in Yama.TALKS.reimu:
+		G.main.goto("talk", {"boss": b, "kind": "boss" if b in ["kanako", "kasen"] else "elite"})
+		await snap("y_" + b, 1.0)
 	G.new_run("remilia")
 	G.run["way"] = "temple"
 	G.main.goto("map")
