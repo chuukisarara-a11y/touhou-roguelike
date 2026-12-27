@@ -118,7 +118,7 @@ static func open(parent: Node, win: bool, true_end: bool, who_did: String, src_n
 	sky.color = Color(0.36, 0.34, 0.42)
 	sky.size = clip.size
 	clip.add_child(sky)
-	var tex := G.tex("p_" + G.run.char)
+	var tex := G.tex(Outfit.tex("p_", G.run.char))
 	var p := TextureRect.new()
 	p.texture = tex
 	p.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

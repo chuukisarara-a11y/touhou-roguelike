@@ -788,7 +788,7 @@ static func run(e, id: String, dt: float, b) -> void:
 				if e.tm.mw >= 5.0:
 					e.tm["mw"] = 0.0
 					var me = b.enemies.spawn("a_mirror", {"type": "mirror", "tx": W - b.player.position.x, "ty": 108.0, "stay": 999.0}, b.get_meta("hp_mult"))
-					me.tex = "c_" + G.run.char
+					me.tex = Outfit.tex("c_", G.run.char)
 					me.owner = e
 			elif mir.mphase == 1:
 				if Spells.every(e, "m", 0.34, dt):

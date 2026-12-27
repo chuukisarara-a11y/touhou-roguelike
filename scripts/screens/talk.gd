@@ -65,7 +65,7 @@ func _ready() -> void:
 	var bg := UI.backdrop(self)
 	bg.mode = _bg()
 	var py := h - 96 - 118
-	_left = UI.picture(self, "p_" + _me(), py)
+	_left = UI.picture(self, Outfit.tex("p_", _me()), py)
 	_left.position.x = -6
 	_left.flip_h = true
 	_right = UI.picture(self, "p_" + _right_id(), py)
@@ -95,7 +95,7 @@ func _say(who: String, text: String) -> void:
 	var is_me := who == "reimu" or who == "me" or who == "ally"   # 同行者站在自己这边
 	_name.text = Allies.LIST[_ally].name if who == "ally" else Db.CHARS[_me()].name if is_me else _right_name()
 	if is_me:
-		_left.texture = G.tex("p_" + (_ally if who == "ally" else _me()))
+		_left.texture = G.tex("p_" + _ally if who == "ally" else Outfit.tex("p_", _me()))
 	UI.put(_text, text)
 	UI.fit(_text, 62.0)
 	_text.visible_ratio = 0.0

@@ -50,7 +50,7 @@ func _ready() -> void:
 		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		sc.content.add_child(bg)
 		var tr := TextureRect.new()
-		tr.texture = G.tex("p_" + id)
+		tr.texture = G.tex(Outfit.tex("p_", id))
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		tr.position = Vector2(8, y + 4)
@@ -85,11 +85,15 @@ func _ready() -> void:
 			UI.label(sc.content, "出发", yy + 4, 12, Color.WHITE, G.FIELD_W - 62, 52)
 			yy += 26
 			yy += 22
+			var ol := UI.label(sc.content, "衣服：%s ▶ 更换" % Outfit.LIST[id][Outfit.on(id)][0], yy - 2, 10, Color(1, 0.82, 0.6), 12, 180)
+			ol.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			sc.add_tap(Rect2(6, yy - 4, G.FIELD_W - 12, 20), func(): _wardrobe(cid))
 			var al := UI.label(sc.content, ("难度：%s ▶ 更换" % ("轻松" if _asc(cid) < 0 else "普通" if _asc(cid) == 0 else "异变等级 %d" % _asc(cid))), yy - 22, 10, Color(1, 0.6, 0.6), 12, 120)
 			al.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 			sc.add_tap(Rect2(6, yy - 26, 124, 24), func(): _pick_asc(cid))
 			sc.add_tap(Rect2(G.FIELD_W - 66, yy - 50, 60, 48), func(): _go(cid))
 			sc.add_tap(Rect2(6, y, G.FIELD_W - 12, yy - y - 50), func(): _go(cid))
+			yy += 18
 		else:
 			var ul := UI.label(sc.content, "解锁条件：\n" + d.unlock, y + 30, 10, Color(0.7, 0.7, 0.85), 72, 118)
 			ul.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -97,6 +101,60 @@ func _ready() -> void:
 		bg.size = Vector2(G.FIELD_W - 12, yy - y)
 		y = yy + 6
 	sc.content_h = y
+	var n := Outfit.total()   # 衣柜里多了新衣服，说一声
+	if n > int(G.meta.get("outfit_n", 0)) and not G.bot:
+		G.main.toast("新衣服 %d 套，在角色下面换" % (n - int(G.meta.get("outfit_n", 0))))
+		G.meta["outfit_n"] = n
+		G.save_meta()
+
+## 衣柜：四套衣服，只换样子
+func _wardrobe(cid: String) -> void:
+	var ov := UI.Overlay.new(Db.CHARS[cid].short + "的衣柜", 336.0)
+	add_child(ov)
+	for i in 4:
+		var k: int = i
+		var open := Outfit.open(cid, k)
+		var p := Vector2(9 + (i % 2) * 93, ov.y + (i / 2) * 105)
+		var bg := ColorRect.new()
+		bg.color = Color(0.5, 0.25, 0.4) if k == Outfit.on(cid) else Color(0.2, 0.17, 0.36)
+		bg.position = p
+		bg.size = Vector2(89, 101)
+		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ov.panel.add_child(bg)
+		var tr := TextureRect.new()
+		tr.texture = G.tex(Outfit.tex("p_", cid, k))
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.position = p + Vector2(4, 2)
+		tr.size = Vector2(64, 80)
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tr.modulate = Color.WHITE if open else Color(0, 0, 0, 0.8)
+		ov.panel.add_child(tr)
+		var sm := TextureRect.new()   # 局内的小人
+		sm.texture = G.tex(Outfit.tex("c_", cid, k))
+		sm.position = p + Vector2(62, 44)
+		sm.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		sm.modulate = tr.modulate
+		ov.panel.add_child(sm)
+		UI.label(ov.panel, Outfit.LIST[cid][k][0] if open else "？？？", p.y + 84, 12, Color(1, 0.95, 0.85) if open else Color(0.6, 0.6, 0.75), p.x, 89)
+		var b := Button.new()
+		b.flat = true
+		b.position = p
+		b.size = bg.size
+		b.pressed.connect(func():
+			if not open:
+				G.main.toast(Outfit.NEED[k])
+				return
+			Outfit.wear(cid, k)
+			ov.close()
+			var at := _sc.content.position.y
+			G.main.goto("chars")
+			G.main.screen._sc.content.position.y = at)
+		ov.panel.add_child(b)
+	ov.y += 212
+	var next := range(1, 4).filter(func(i): return not Outfit.open(cid, i))
+	ov.add_label("「%s」%s" % Outfit.LIST[cid][Outfit.on(cid)] if next.is_empty() else "下一套：" + Outfit.NEED[next[0]])
+	ov.add_button("关闭", func(): ov.close())
 
 ## 每日异变：通关一次后开放
 func _daily(sc: UI.Scroll) -> float:

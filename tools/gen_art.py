@@ -1191,6 +1191,99 @@ for name in PORTRAITS:   # 立绘：4 倍放大的半身像
     im = char_img(name, 4)
     im.crop((0, 0, 192, 240)).save(os.path.join(OUT, "p_%s.png" % name))
 
+# ---- 换装：六个角色各三套（冬夜、夏祭、旧日）
+def f_coat(c, btn=YEL, fur=None):   # 长大衣：盖住裙子，两排扣子
+    def f(d, fr):
+        d.poly([(16.6, 35), (31.4, 35), (33, 44), (37.4, 55.4), (10.6, 55.4), (15, 44)], c); d.poly([(28.6, 35), (31.4, 35), (33, 44), (37.4, 55.4), (32, 55.4), (30, 44)], dark(c, 0.8)); d.line([(24, 39), (24, 55)], dark(c, 0.66), 0.7)
+        d.poly([(15, 43.2), (33, 43.2), (33.4, 45.6), (14.6, 45.6)], dark(c, 0.62)); d.rect(22.6, 42.9, 25.4, 45.9, btn)
+        for y in (40, 49): d.ell(21.4, y, 0.8, 0.8, btn); d.ell(26.6, y, 0.8, 0.8, btn)
+        if fur:
+            for x in range(11, 39, 3): d.ell(x + 0.4, 55.4, 2.1, 1.7, fur)
+            for m in (1, -1): d.ell(mx(11.6, m), 47, 3, 1.7, fur)
+    return f
+def f_yukata(c, kind, pat, obi):   # 浴衣：交叉的领子、宽腰带、花样
+    def f(d, fr):
+        d.poly([(17, 35), (31, 35), (32.6, 44.5), (35.5, 60), (12.5, 60), (15.4, 44.5)], c); d.poly([(28.4, 35), (31, 35), (32.6, 44.5), (35.5, 60), (31, 60), (29.8, 44.5)], dark(c, 0.84)); d.line([(25, 46), (22.6, 60)], dark(c, 0.68), 0.7)
+        d.poly([(20, 35), (28, 35), (24, 40)], SKIN); d.line([(19.4, 35), (25.4, 41.6)], light(c, 0.55), 1.3); d.line([(28.6, 35), (21.6, 43)], light(c, 0.55), 1.3)
+        for x, y in ((17.6, 50), (28.6, 52.4), (20, 56.6), (31, 57.6), (25.4, 48.4), (12.4, 43), (35.4, 43.6)):
+            if kind == "flower":
+                for i in range(5): a = i * 1.257 - 1.57; d.ell(x + math.cos(a) * 1.25, y + math.sin(a) * 1.25, 0.95, 0.95, pat)
+                d.ell(x, y, 0.6, 0.6, YEL)
+            elif kind == "star": d.poly([(x + math.cos(i * math.pi / 5 - 1.571) * (2.1 if i % 2 == 0 else 0.9), y + math.sin(i * math.pi / 5 - 1.571) * (2.1 if i % 2 == 0 else 0.9)) for i in range(10)], pat)
+            elif kind == "bat": d.poly([(x, y + 1.2), (x - 2.6, y - 1.2), (x - 0.9, y - 0.5), (x, y - 1.3), (x + 0.9, y - 0.5), (x + 2.6, y - 1.2)], pat)
+            elif kind == "flame": d.poly([(x, y - 2.6), (x + 1.6, y), (x + 1, y + 1.7), (x - 1, y + 1.7), (x - 1.6, y + 0.2), (x - 0.5, y - 0.5)], pat); d.ell(x, y + 0.8, 0.6, 0.8, YEL)
+            elif kind == "line": d.line([(x - 2, y - 1.4), (x + 2, y + 0.6)], pat, 0.4); d.ell(x - 2, y - 1.4, 0.8, 0.8, pat); d.ell(x + 2, y + 0.6, 0.8, 0.8, pat)
+        d.poly([(15.4, 42), (32.6, 42), (33.2, 47), (14.8, 47)], obi); d.line([(15, 44.6), (33, 44.6)], light(obi, 0.4), 0.8)
+    return f
+def f_hakama(c, belt):   # 裤裙：竖褶
+    def f(d, fr):
+        d.poly([(15.6, 43), (32.4, 43), (37, 59.6), (11, 59.6)], c)
+        for x in (13.8, 18.6, 24, 29.4, 34.2): d.line([(24 + (x - 24) * 0.6, 44.6), (x, 59.4)], dark(c, 0.72), 0.7)
+        d.rect(15.4, 42.4, 32.6, 45, belt); d.poly([(22, 44), (18.6, 50), (21.4, 50)], belt); d.poly([(25, 44), (27.4, 50.6), (29.6, 49)], belt)
+    return f
+def f_kimonotop(c):   # 上衣：交叉的领子
+    def f(d, fr):
+        d.poly([(20, 35), (28, 35), (24, 40)], SKIN); d.line([(19.4, 35), (25.6, 42)], c, 1.4); d.line([(28.6, 35), (21.6, 43)], c, 1.4)
+    return f
+def f_haori(c, trim):   # 披在外面的羽织
+    def f(d, fr):
+        for m in (1, -1):
+            d.poly(mir([(15.6, 34.8), (20.8, 34.8), (19.4, 54), (10.6, 54), (13, 44)], m), c); d.line(mir([(20.8, 34.8), (19.4, 54)], m), trim, 1)
+            d.poly(mir([(10.9, 52.4), (19.4, 52.4), (19.4, 54), (10.6, 54)], m), trim)
+    return f
+def f_pin(c):   # 发间的花
+    def f(d, fr):
+        for i in range(5): d.ell(36 + math.cos(i * 1.257) * 2.6, 12 + math.sin(i * 1.257) * 2.6, 2, 2, c)
+        d.ell(36, 12, 1.4, 1.4, YEL); d.line([(36, 14), (38, 20)], YEL, 0.6); d.ell(38, 20.4, 0.9, 0.9, c)
+    return f
+def f_wizhat(c, band):   # 别的颜色的魔女帽
+    def f(d, fr):
+        d.ell(24, 9.5, 19, 4.6, c); d.poly([(13, 9), (35, 9), (31, -1), (27.5, -9), (22, -11.5), (18, -3)], c); d.poly([(27, 9), (35, 9), (31, -1), (27.5, -9), (26, -6)], dark(c, 0.75))
+        d.poly([(13.6, 7.4), (34.4, 7.4), (33.6, 4.4), (14.6, 4.4)], band); d.poly([(30, 4.2), (36.5, 1.5), (36, 8.5)], band)
+    return f
+def f_crown(d, fr):   # 小王冠，歪戴着
+    d.poly([(17, 7.6), (15.4, -2), (20, 2.6), (24, -4), (28, 2.6), (32.6, -2), (31, 7.6)], (250, 208, 92)); d.rect(17, 5.4, 31, 7.6, (222, 164, 60))
+    for x, y in ((15.4, -2), (24, -4), (32.6, -2)): d.ell(x, y, 1.4, 1.4, (226, 50, 70))
+    d.ell(24, 3.4, 1.6, 1.8, (226, 50, 70))
+def f_gown(d, fr):   # 夜会的长裙：黑纱和红玫瑰
+    d.poly([(16, 43), (32, 43), (40.5, 57), (7.5, 57)], (150, 24, 46))
+    for i in range(6): d.poly([(8 + i * 5.4, 57), (13.4 + i * 5.4, 57), (24 + (i - 2.5) * 3.6, 47)], (46, 24, 40) if i % 2 else (190, 36, 56))
+    d.rect(15.4, 42.4, 32.6, 45, (46, 24, 40)); d.ell(30.6, 44, 2.6, 2.4, (226, 50, 70)); d.ell(30.6, 44, 1.2, 1.1, (150, 24, 46))
+    d.poly([(18, 35), (30, 35), (27, 38.6), (24, 37), (21, 38.6)], SKIN)
+def f_labcoat(d, fr):   # 白大褂：口袋里插着笔
+    for m in (1, -1): d.poly(mir([(15.6, 34.8), (21, 34.8), (20.6, 56.4), (11.4, 56.4), (14, 44)], m), (246, 248, 252)); d.line(mir([(21, 34.8), (20.6, 56.4)], m), (188, 198, 216), 0.7); d.poly(mir([(17.4, 34.8), (21, 34.8), (20.4, 41), (17.4, 38.6)], m), (222, 230, 242))
+    d.rect(28.6, 40, 32, 43.4, (222, 230, 242)); d.line([(29.6, 38.2), (29.6, 41.4)], RED, 0.7); d.line([(31, 38.4), (31, 41.4)], (70, 110, 200), 0.7); d.rect(13.4, 48, 17.8, 52, (222, 230, 242))
+def f_goggles(d, fr):   # 推到头顶的护目镜
+    d.line([(10, 13), (17, 8.4), (31, 8.4), (38, 13)], (70, 64, 84), 1.6)
+    for x in (18.6, 29.4): d.ell(x, 9, 4.4, 3.4, (70, 64, 84)); d.ell(x, 9, 3.2, 2.3, (150, 220, 240)); d.ell(x - 1, 8.2, 0.9, 0.7, WHITE)
+def f_stringbow(c):   # 垂在背后的长丝带
+    def f(d, fr):
+        for m in (1, -1): d.poly(mir([(12, 34), (4, 40), (2.4, 57), (6.6, 54), (8.6, 58), (11, 42)], m), c)
+    return f
+_FL = (240, 232, 236); _MK = (240, 236, 242)
+OUTFITS = {
+    "reimu_1": dict(SPECS["reimu"], sleeve=(196, 48, 58), mid=[f_coat((206, 52, 62), YEL, WHITE), f_scarf((250, 246, 240))], front=[f_bow(RED), f_tubes], shoe=(96, 60, 56)),
+    "reimu_2": dict(SPECS["reimu"], robe=True, dress=(250, 244, 240), top=(250, 244, 240), sleeve=(250, 244, 240), mid=[f_yukata((250, 244, 240), "flower", (226, 62, 76), (206, 48, 60))], front=[f_topbun((84, 54, 52), RED), f_pin((250, 130, 140))]),
+    "reimu_3": dict(SPECS["reimu"], robe=True, hair=(112, 76, 158), eye=(150, 80, 170), top=WHITE, sleeve=WHITE, dress=RED, mid=[f_kimonotop(RED), f_hakama((212, 48, 58), WHITE)], front=[f_bow(RED)], style="verylong", bangs=3),
+    "marisa_1": dict(SPECS["marisa"], sleeve=(62, 54, 76), mid=[f_coat((62, 54, 76), (250, 214, 90), (250, 240, 214)), f_scarf((246, 196, 80))]),
+    "marisa_2": dict(SPECS["marisa"], robe=True, dress=(54, 62, 128), top=(54, 62, 128), sleeve=(54, 62, 128), mid=[f_yukata((54, 62, 128), "star", (255, 226, 110), (246, 196, 80))], front=[f_braids((252, 222, 110), (246, 120, 130)), f_pin((255, 226, 110))]),
+    "marisa_3": dict(SPECS["marisa"], hair=(206, 70, 62), eye=(214, 150, 60), dress=(112, 70, 156), top=(112, 70, 156), sleeve=WHITE, mid=[f_collar(YEL), f_overdress((92, 54, 134))], front=[f_wizhat((92, 54, 134), (250, 226, 150))]),
+    "remilia_1": dict(SPECS["remilia"], sleeve=(150, 34, 52), mid=[f_coat((150, 34, 52), (250, 214, 90), WHITE), f_scarf((255, 250, 250))], front=[f_mobcap((250, 246, 250)), f_capribbon(RED)]),
+    "remilia_2": dict(SPECS["remilia"], robe=True, dress=(54, 40, 66), top=(54, 40, 66), sleeve=(54, 40, 66), mid=[f_yukata((54, 40, 66), "bat", (232, 70, 88), (206, 48, 66))], front=[f_pin((232, 70, 88))]),
+    "remilia_3": dict(SPECS["remilia"], dress=(150, 24, 46), top=(150, 24, 46), sleeve=(46, 24, 40), mid=[f_gown], front=[f_crown], trim=(46, 24, 40)),
+    "mokou_1": dict(SPECS["mokou"], sleeve=(110, 58, 54), mid=[f_overalls((150, 50, 56)), f_haori((110, 58, 54), (240, 196, 120)), f_scarf((240, 150, 80))]),
+    "mokou_2": dict(SPECS["mokou"], dress=(250, 240, 226), top=(250, 240, 226), sleeve=(250, 240, 226), mid=[f_yukata((250, 240, 226), "flame", (232, 84, 50), (92, 54, 60))], front=[f_hiponytail(_MK, RED), f_pin((240, 120, 60))], style="bob"),
+    "mokou_3": dict(SPECS["mokou"], hair=(44, 38, 54), eye=(110, 70, 60), dress=(232, 130, 150), top=(246, 206, 214), sleeve=(246, 176, 190), back=[f_stringbow((250, 232, 214))], mid=[f_yukata((236, 150, 168), "flower", (255, 244, 236), (156, 60, 92)), f_haori((246, 196, 206), (156, 60, 92))], front=[f_hime((44, 38, 54)), f_pin((250, 214, 120))], shoe=(150, 60, 70)),
+    "renko_1": dict(SPECS["renko"], sleeve=(196, 156, 112), mid=[f_coat((204, 164, 118), (96, 66, 52)), f_scarf((176, 60, 70))], shoe=(90, 60, 50)),
+    "renko_2": dict(SPECS["renko"], robe=True, dress=(48, 56, 96), top=(48, 56, 96), sleeve=(48, 56, 96), mid=[f_yukata((48, 56, 96), "line", (190, 226, 255), (232, 232, 244))], front=[f_pin((190, 226, 255))]),
+    "renko_3": dict(SPECS["renko"], sleeve=(246, 248, 252), mid=[f_tie((206, 56, 66)), f_labcoat], front=[f_goggles]),
+    "youmu_1": dict(SPECS["youmu"], sleeve=(70, 116, 96), mid=[f_coat((70, 116, 96), WHITE, WHITE), f_scarf((250, 206, 216))]),
+    "youmu_2": dict(SPECS["youmu"], robe=True, dress=(226, 240, 232), top=(226, 240, 232), sleeve=(226, 240, 232), mid=[f_yukata((226, 240, 232), "flower", (244, 150, 180), (84, 140, 110))], front=[f_headband((46, 44, 58)), f_pin((250, 176, 200))]),
+    "youmu_3": dict(SPECS["youmu"], robe=True, top=WHITE, sleeve=WHITE, dress=(50, 60, 92), mid=[f_kimonotop((190, 200, 220)), f_hakama((50, 60, 92), (30, 36, 60))], front=[f_headband((206, 56, 66))]),
+}
+for name, sp in OUTFITS.items():
+    draw_char(sp, S).save(os.path.join(OUT, "c_" + name + ".png")); draw_char(sp, 4).crop((0, 0, 192, 240)).save(os.path.join(OUT, "p_" + name + ".png"))
+
 # 舞和里乃两个人一起上：并排的小人和立绘
 im = Image.new("RGBA", (76 * S, 76 * S), (0, 0, 0, 0)); im.alpha_composite(char_img("satono", S), (0, 0)); im.alpha_composite(char_img("mai", S), (28 * S, 0)); im.save(os.path.join(OUT, "c_maisatono.png"))
 im = Image.new("RGBA", (192, 240), (0, 0, 0, 0))
