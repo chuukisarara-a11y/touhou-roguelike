@@ -5063,6 +5063,46 @@ def sc_fair(d):
     d.ell(140, 52, 3, 3.4, (220, 50, 50)); d.ell(153, 52, 2.6, 3.4, (250, 248, 244)); d.rect(162, 49, 168, 55, (140, 120, 240))
 scene("ev_fair", sc_fair)
 
+# —— 夜市的五个摊子（v0.102）：背景和摊子分开画，今晚来哪三家就拼哪三家
+def sc_fairbg(d):
+    grad(d, (16, 14, 44), (70, 40, 84)); stars(d, 98, 30, 1); moon(d, 160, 12, 6); trees(d, 50, 98, (26, 36, 52), 3); d.rect(0, 50, SW, SH, (74, 60, 66))
+    d.line([(0, 8), (60, 16), (120, 10), (184, 18)], (60, 44, 60), 0.8)
+    for i in range(10):
+        x = 6 + i * 19; y = 12 + 3 * ((i % 3) - 1); c = ((246, 120, 90), (255, 206, 110), (240, 150, 170))[i % 3]; d.ell(x, y + 4, 4, 4.6, c); d.ell(x, y + 4, 2, 4, light(c, 0.5)); d.rect(x - 2, y - 1, x + 2, y, (50, 36, 46))
+scene("ev_fairbg", sc_fairbg)
+def _stall(name, who, c, goods, cx=20):
+    def f(d):
+        d.rect(4, 6, 6, 33, (120, 84, 60)); d.rect(48, 6, 50, 33, (120, 84, 60)); d.rect(5, 11, 49, 24, (44, 32, 52)); put_char(d, who, cx, 8, 0.7)
+        d.rect(2, 23, 52, 35, (150, 104, 70)); d.rect(2, 23, 52, 25.4, (190, 140, 94))
+        for i in range(5):
+            a = i * 10.8; b = a + 10.8; d.poly([(a, 2), (b, 2), (b, 9), ((a + b) / 2, 12), (a, 9)], c if i % 2 == 0 else (250, 244, 232))
+        goods(d)
+    small("fr_st_" + name, 54, 36, f, False)
+def _st_cards(d):
+    for x in (9, 40, 47): d.rect(x - 3, 26, x + 3, 33, (250, 236, 214)); d.rect(x - 2, 27, x + 2, 32, (190, 50, 70))
+def _st_fish(d): d.ell(27, 29.6, 20, 4, (96, 170, 220)); d.ell(18, 29.6, 2.6, 1.2, (240, 90, 70)); d.ell(30, 30.4, 2.6, 1.2, (255, 206, 80)); d.ell(39, 29, 2.6, 1.2, (70, 66, 92))
+def _st_gun(d): d.ell(11, 29.4, 3, 3.4, (220, 50, 50)); d.ell(41, 29.4, 2.6, 3.4, (250, 248, 244)); d.rect(45, 26.4, 51, 32.6, (140, 120, 240)); d.rect(47.4, 26.4, 48.6, 32.6, (255, 214, 90))
+def _st_tower(d):
+    for x in (9, 45):
+        for y, c in ((31.4, (150, 206, 120)), (27.8, (252, 248, 236)), (24.2, (255, 176, 190))): d.ell(x, y, 2.9, 2.2, c)
+def _st_grill(d):
+    d.rect(7, 27, 47, 33, (62, 58, 72)); d.rect(8, 30, 46, 32, (255, 130, 60))
+    for x in (12, 20, 28, 36, 43): d.rect(x - 1.6, 25, x + 1.6, 31, (206, 132, 62)); d.rect(x - 0.3, 24, x + 0.3, 34, (236, 210, 160))
+for _n, _w, _c, _g, _x in (("cards", "tewi", (214, 70, 80), _st_cards, 18), ("fish", "wakasagi", (70, 120, 196), _st_fish, 18), ("gun", "reisen", (232, 164, 70), _st_gun, 18), ("tower", "ringo", (240, 140, 170), _st_tower, 18), ("grill", "mystia", (150, 90, 190), _st_grill, 18)): _stall(_n, _w, _c, _g, _x)
+def _ball(i, c):
+    def f(d): d.ell(13, 9, 12.4, 8.6, dark(c, 0.16) if "dark" in globals() else c); d.ell(13, 8, 11.6, 7.4, c); d.ell(9, 4.8, 3.6, 1.8, light(c, 0.7))
+    small("fr_ball%d" % i, 26, 18, f)
+for _i, _c in enumerate(((255, 176, 190), (252, 246, 232), (150, 206, 120))): _ball(_i, _c)
+def g_sanbou(d): d.rect(0, 0, 56, 4, (226, 178, 118)); d.rect(0, 3, 56, 5, (166, 112, 66)); d.poly([(9, 5), (47, 5), (43, 19), (13, 19)], (206, 152, 96)); d.ell(28, 12, 4, 4, (120, 76, 48))
+small("fr_sanbou", 56, 20, g_sanbou)
+def _eel(i, c, c2):
+    def f(d):
+        d.rect(9, 0, 10.4, 58, (222, 190, 136)); d.rect(12.8, 0, 14.2, 58, (222, 190, 136))
+        for y in (5, 20, 35): d.rect(2, y, 21, y + 13, c2); d.rect(3, y + 0.6, 20, y + 10.6, c); d.line([(5, y + 3), (18, y + 3)], light(c, 0.35), 1); d.line([(5, y + 7.4), (18, y + 7.4)], c2, 0.9)
+    small("fr_eel%d" % i, 23, 58, f)
+for _i, (_c, _d) in enumerate((((232, 196, 190), (190, 146, 146)), ((222, 168, 112), (170, 116, 76)), ((226, 136, 44), (150, 74, 26)), ((66, 50, 52), (34, 26, 32)))): _eel(_i, _c, _d)
+
+
 # 攻符图标：同一系列以前共用一张图，图鉴里排在一起分不清；每张按它的打法各画一个（最大 11×11，自动描边）
 spr("wi_amulet_fan", ["...RRRRR...", "...RWWWR...", "...RWRWR...", "...RWWWR...", "RRRRWRWRRRR", "RWWRWWWRWWR", "RRWRRRRRWRR", "RWWR...RWWR", "RRWR.Y.RWRR", "RWWR...RWWR", "RRRR.Y.RRRR"], True)   # 散札：一把撒开三张
 spr("wi_amulet_seal", ["..RRRRRRR..", "..RWWWWWR..", "..RWRRRWR..", "YYYWWRWWYYY", "..RWRRRWR..", "..RWRWRWR..", "YYYWRRRWYYY", "..RWWRWWR..", "..RWRWRWR..", "..RWWWWWR..", "..RRRRRRR.."], True)   # 封印札：大符，两道绳子捆住

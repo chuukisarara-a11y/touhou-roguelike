@@ -106,6 +106,44 @@ func run() -> void:
 		await wait(1.5)
 		if r == 0:
 			await snap("gun2")
+	for r in 5:   # 叠团子：手有快慢，差几十毫秒
+		f = await open()
+		f.start("tower"); await wait(0.5)
+		if r == 0:
+			await snap("tower0")
+		var aim := randf_range(-7.0, 7.0)
+		while f.game != "" and f.over < 0.0:
+			var n: int = f.tower.size()
+			var under: float = 100.0 if n == 0 else f.layer_pos(n - 1).x
+			if f.ball.is_empty() and absf(f.swing_x() - under - aim) < 3.0:
+				touch(Vector2(100, 200), true)
+				aim = randf_range(-9.0, 9.0) * (1.0 if randf() < 0.8 else 1.8)
+				if r == 0 and n == 6:
+					await snap("tower1")
+			await get_tree().process_frame
+		print("FAIRTEST 叠团子 %d 层，掉 %d，%.0f 秒：%s" % [f.tower.size(), f.drops, f.t, f.ops()])
+		await wait(1.5)
+		if r == 0:
+			await snap("tower2")
+	for r in 5:   # 烤八目鳗：看到金色以后 0.1～0.5 秒才点到
+		f = await open()
+		f.start("grill"); await wait(0.6)
+		var next := 0.0
+		while f.game != "" and f.over < 0.0:
+			if f.t > next:
+				for i in 4:
+					var e: Dictionary = f.eels[i]
+					if e.gone < 0.0 and e.k > 0.72 + randf_range(-0.08, 0.08):
+						touch(Vector2(f.eel_x(i), f.grill_y()), true)
+						next = f.t + randf_range(0.25, 0.5)
+						break
+			await wait(0.05)
+			if r == 0 and f.good == 4 and f.spoil == 0:
+				await snap("grill1")
+		print("FAIRTEST 烤好 %d 串，坏 %d，%.0f 秒：%s" % [f.good, f.spoil, f.t, f.ops()])
+		await wait(1.5)
+		if r == 0:
+			await snap("grill2")
 	# 地图上出现得够不够多
 	var n := 0
 	for i in 200:
@@ -113,6 +151,6 @@ func run() -> void:
 		n += 1 if MapGen.generate(1 + i % 4).any(func(x): return x.type == "fair") else 0
 	print("FAIRTEST 200 张地图里 %d 张有夜市" % n)
 	ok(n > 40, "夜市太少")
-	ok(G.meta.fair.size() == 3 and G.meta.ach.get("fair3", false), "没有记下玩过的摊子")
+	ok(G.meta.fair.size() == 5 and G.meta.ach.get("fair5", false), "没有记下玩过的摊子")
 	print("FAIRTEST 完成，失败 %d" % bad)
 	get_tree().quit()

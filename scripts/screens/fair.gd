@@ -1,6 +1,6 @@
 extends Node2D
-## 夜市（v0.98）：地图上的一种房间，三个摊子挑一个玩，二十秒左右的小游戏，赢到什么拿什么。
-## 翻牌（记位置）、捞金鱼（按住拖动）、打靶（点一下开枪）。手感和弹幕完全不同，路上换换口味。
+## 夜市（v0.98）：地图上的一种房间，五个摊子里今晚来三个，挑一个玩，二十秒左右的小游戏，赢到什么拿什么。
+## 翻牌（记位置）、捞金鱼（按住拖动）、打靶（点一下开枪）、叠团子（看准了放）、烤八目鳗（同时看四串的火候）。手感和弹幕完全不同，路上换换口味。
 
 const STALLS := {
 	"cards": {"name": "翻牌", "who": "tewi", "owner": "因幡帝", "short": "记位置，翻一样的两张", "say": "先给你看两眼。翻错三次，就收摊啦！",
@@ -9,6 +9,10 @@ const STALLS := {
 		"how": "按住屏幕把纸网放进水里，罩住金鱼一小会儿就捞到。网在水里会慢慢破，松手能省着用"},
 	"gun": {"name": "打靶", "who": "reisen", "owner": "铃仙", "short": "点一下开枪，打中就归你", "say": "六发木塞。打中什么，拿走什么。",
 		"how": "点一下，木塞就从那里往上飞。奖品在动，要打它前面一点；近的会挡住远的"},
+	"tower": {"name": "叠团子", "who": "ringo", "owner": "铃瑚", "short": "看准了点一下，越叠越高", "say": "月见团子就要高高地堆。掉下来的……我会负责吃掉。",
+		"how": "团子在上面左右晃，点一下放下来，叠在前一个上面。叠歪了会滑下去，掉 3 个就结束。放在正中间，钱更多"},
+	"grill": {"name": "烤八目鳗", "who": "mystia", "owner": "米斯蒂娅", "short": "看火候，烤成金黄就拿走", "say": "客人都坐满啦！帮我看一会儿火，别烤焦了哦～",
+		"how": "四串一起烤，快慢不一样。下面的指针走到金色那一格时点它，正好在中间更值钱。没熟就拿或者烤焦，坏 3 串就结束"},
 }
 ## 牌面：[编号, 贴图, 奖品的说法, 奖励]
 const PAIRS := [
@@ -22,6 +26,15 @@ const FISH := [["fr_fish0", 5, 26.0, 0.6], ["fr_fish1", 9, 38.0, 0.75], ["fr_fis
 const NET_R := 15.0
 const FISH_T := 25.0
 const SHOTS := 6
+const LAYERS := 10       # 叠团子
+const DROPS := 3
+const STEP := 15.0
+const LEAN := 12.0       # 和前一个差多少还站得住
+const LAYER_WIN := {5: ["gd_lantern", "五层！符卡槽充满", ["bomb"]], 8: ["fr_omamori", "八层！回 1 心", ["heal", 1]], 10: ["gd_mallet", "十层！改造一张符札", ["mod"]]}
+const GRILL_T := 24.0    # 烤八目鳗
+const DONE := [0.66, 0.89]
+const BEST := [0.74, 0.83]
+const GOOD_ACH := 18
 ## 靶：[贴图, 说法, 奖励, 半宽]
 const PRIZES := {
 	"dango": ["fr_dango", "团子：8 钱", ["money", 8], 8.0], "daruma": ["fr_daruma", "达摩：14 钱", ["money", 14], 9.0], "neko": ["fr_neko", "招财猫：22 钱", ["money", 22], 9.0],
@@ -46,6 +59,14 @@ var tg := []             # {k 种类, row, x, hit}
 var corks := []          # [位置]
 var hits := 0
 var gun_x := 100.0
+var tower := []          # 叠团子：每一个的 x
+var ball := {}           # 正在往下掉的：{x, y, v, c, off 滑下去的方向}
+var drops := 0
+var swing := 0.0
+var eels := []           # 烤八目鳗：{k 熟到几成, v 快慢, gone 拿走以后过了多久, how}
+var good := 0
+var spoil := 0
+var pick := []           # 今晚来的三家
 var _pops := []          # 飘字：[位置, 字, 过了多久]
 var _choices := []
 var _nodes := []
@@ -56,14 +77,25 @@ func _ready() -> void:
 	UI.backdrop(self)
 	UI.status(self)
 	net = Vector2(G.FIELD_W / 2.0, G.field_h() * 0.6)
+	var ids := STALLS.keys()
+	while pick.size() < 3:
+		pick.append(ids.pop_at(G.rng.randi_range(0, ids.size() - 1)))
 	_ask()
 
+## 背景上拼出今晚来的三家
+func _scene() -> void:
+	_nodes.append(UI.picture(self, "ev_fairbg", 22))
+	for i in 3:
+		var s := UI.picture(self, "fr_st_" + pick[i], 46)
+		s.position.x = roundf(G.FIELD_W / 2.0 + (i - 1) * 60.0 - s.texture.get_width() / 2.0)
+		_nodes.append(s)
+
 func _ask() -> void:
-	_nodes.append(UI.picture(self, "ev_fair", 22))
+	_scene()
 	_nodes.append(UI.label(self, "夜市", 90, 12, Color(1, 0.85, 0.5)))
 	_nodes.append(UI.label(self, "夜太长了，有人摆起了摊。挑一样玩。", 107, 10, Color(0.9, 0.9, 1.0), 4))
 	var y := 126.0
-	for id in STALLS:
+	for id in pick:
 		var d: Dictionary = STALLS[id]
 		var sid: String = id
 		y = _opt("%s（%s）\n%s" % [d.name, d.owner, d.short], y, func(): _intro(sid))
@@ -121,6 +153,9 @@ func start(id: String) -> void:
 			for r in 3:
 				for i in rows[r].size():
 					tg.append({"k": rows[r][i], "row": r, "x": (G.FIELD_W + 40.0) * i / rows[r].size(), "hit": -1.0})
+		"grill":
+			for i in 4:
+				eels.append(_eel(0.12 * i))
 
 func pool() -> Rect2:
 	return Rect2(8, 50, G.FIELD_W - 16.0, G.field_h() - 50.0 - 40.0)
@@ -274,6 +309,107 @@ func _t_gun(dt: float) -> void:
 	elif t > 40.0:
 		_end()
 
+## 团子从上面晃过去，越高晃得越快
+func swing_x() -> float:
+	return G.FIELD_W / 2.0 + sin(swing) * 56.0
+
+func base_y() -> float:
+	return G.field_h() - 72.0
+
+## 第 i 个团子现在在哪：叠得越歪，整摞晃得越厉害
+func layer_pos(i: int) -> Vector2:
+	var lean := 0.0
+	for k in range(1, tower.size()):
+		lean += absf(tower[k] - tower[k - 1])
+	return Vector2(tower[i] + sin(t * 1.8) * minf(0.55, lean * 0.012) * i, base_y() - i * STEP)
+
+func _t_tower(dt: float) -> void:
+	swing += dt * (1.6 + 0.14 * tower.size())
+	if ball.is_empty():
+		if tower.size() >= LAYERS or drops >= DROPS or t > 45.0:
+			_end()
+		return
+	ball.v += 900.0 * dt
+	ball.y += ball.v * dt
+	if ball.off != 0.0:   # 滑下去了
+		ball.x += ball.off * 70.0 * dt
+		if ball.y > G.field_h() + 20.0:
+			ball = {}
+		return
+	var n := tower.size()
+	var top: float = base_y() - n * STEP
+	if ball.y < top:
+		return
+	var under: float = G.FIELD_W / 2.0 if n == 0 else layer_pos(n - 1).x
+	var d: float = ball.x - under
+	if absf(d) > (24.0 if n == 0 else LEAN):
+		ball.off = signf(d)
+		ball.v = -90.0
+		drops += 1
+		_pops.append([Vector2(ball.x, top), "滑下去了", 0.0])
+		Au.sfx("deny", -4.0)
+		return
+	var fine := absf(d) <= 3.5 and n > 0
+	tower.append(ball.x if n == 0 else tower[n - 1] + (0.0 if fine else d))
+	ball = {}
+	won.append(["fr_dango", "", ["money", 7 if fine else 4]])
+	_pops.append([Vector2(under, top - 4.0), "正中！7 钱" if fine else "4 钱", 0.0])
+	Au.sfx("coin" if fine else "card", 0.0, 0.0, 1.0 + 0.06 * n)
+	if LAYER_WIN.has(n + 1):
+		var w: Array = LAYER_WIN[n + 1]
+		_win(w[0], w[1], w[2], Vector2(under, top - 20.0))
+		Au.sfx("power")
+
+func _drop() -> void:
+	if t > 0.3 and ball.is_empty() and tower.size() < LAYERS and drops < DROPS:
+		ball = {"x": swing_x(), "y": 78.0, "v": 60.0, "c": tower.size() % 3, "off": 0.0}
+		Au.sfx("click", -4.0)
+
+func _eel(k: float) -> Dictionary:
+	return {"k": k, "v": randf_range(0.14, 0.26), "gone": -1.0, "how": 0}
+
+func eel_x(i: int) -> float:
+	return 100.0 + (i - 1.5) * 44.0
+
+func grill_y() -> float:
+	return G.field_h() * 0.5
+
+func _t_grill(dt: float) -> void:
+	for i in eels.size():
+		var e: Dictionary = eels[i]
+		if e.gone >= 0.0:
+			e.gone += dt
+			if e.gone > 0.55:
+				eels[i] = _eel(0.0)
+			continue
+		e.k += e.v * dt
+		if e.k >= 1.0:
+			_take(i)
+	if spoil >= DROPS or t > GRILL_T:
+		_end()
+
+func _take(i: int) -> void:
+	var e: Dictionary = eels[i]
+	if e.gone >= 0.0 or t < 0.3:
+		return
+	e.gone = 0.0
+	var at := Vector2(eel_x(i), grill_y() - 24.0)
+	if e.k < DONE[0] or e.k > DONE[1]:
+		spoil += 1
+		e.how = 0
+		_pops.append([at, "还没熟" if e.k < DONE[0] else "焦了", 0.0])
+		Au.sfx("deny", -4.0)
+		return
+	var fine: bool = e.k >= BEST[0] and e.k <= BEST[1]
+	e.how = 2 if fine else 1
+	good += 1
+	won.append(["fr_eel2", "", ["money", 4 if fine else 2]])
+	_pops.append([at, "刚刚好！4 钱" if fine else "2 钱", 0.0])
+	Au.sfx("coin", 0.0, 0.0, 1.15 if fine else 1.0)
+	if good == 10:
+		_win("fr_omamori", "客人请你吃一串：回 1 心", ["heal", 1], Vector2(100, grill_y() - 50.0))
+		Au.sfx("heal")
+
 func _shoot(x: float) -> void:
 	if left <= 0 or t < 0.3 or not corks.is_empty() and corks[-1][0].y > G.field_h() * 0.62:
 		return
@@ -299,6 +435,12 @@ func _unhandled_input(ev: InputEvent) -> void:
 					Au.sfx("water", -8.0)
 			"gun":
 				_shoot(ev.position.x)
+			"tower":
+				_drop()
+			"grill":
+				if absf(ev.position.y - grill_y()) < 80.0:
+					var i := clampi(roundi((ev.position.x - 100.0) / 44.0 + 1.5), 0, 3)
+					_take(i)
 	elif ev is InputEventScreenTouch and ev.index == _finger:
 		_finger = -1
 		wet = false
@@ -330,17 +472,20 @@ func _result() -> void:
 	_done = true
 	_clear()
 	var d: Dictionary = STALLS[game]
-	var perfect: bool = {"cards": miss == 0 and won.size() == PAIRS.size(), "fish": caught >= 10, "gun": hits >= SHOTS}[game]
+	var perfect: bool = {"cards": miss == 0 and won.size() == PAIRS.size(), "fish": caught >= 10, "gun": hits >= SHOTS, "tower": tower.size() >= LAYERS and drops == 0, "grill": good >= GOOD_ACH and spoil == 0}[game]
 	_note(perfect)
 	var lines := Ops.apply(ops())
 	Quest.add("fair", 1)
 	G.save_run("map", {})
 	var say := {"cards": ["一张都没翻错？……你是不是在牌背上做记号了！", "还行嘛。下次我换大一点的牌。", "今天的运气全留在我这边啦！"],
 		"fish": ["十、十条……请好好养它们……", "这几条就拜托你了。它们喜欢吃饭粒。", "没关系，它们也想多玩一会儿。"],
-		"gun": ["六发全中……你要不要来我们部队？", "准头不错。剩下的奖品我收回去了。", "……枪没有问题。真的没有问题。"]}
+		"gun": ["六发全中……你要不要来我们部队？", "准头不错。剩下的奖品我收回去了。", "……枪没有问题。真的没有问题。"],
+		"tower": ["十层，一个都没掉……那我吃什么？", "堆得不错。掉下来的我已经吃掉了。", "没关系，全都在我肚子里了。"],
+		"grill": ["火候完美！明天也来帮忙，好不好？", "谢谢！客人们都吃得很开心～", "呜……这一炉，喂鸟好了。"]}
 	var i := 0 if perfect else 1 if won.size() > 0 else 2
-	UI.picture(self, "ev_fair", 22)
-	UI.label(self, "%s：%s" % [d.name, ["翻开 %d 对" % won.size() if game == "cards" else "", "捞到 %d 条" % caught if game == "fish" else "", "打中 %d 发" % hits if game == "gun" else ""].reduce(func(a, c): return a + c)], 90, 12, Color(1, 0.85, 0.5))
+	_scene()
+	var did: String = {"cards": "翻开 %d 对" % won.size(), "fish": "捞到 %d 条" % caught, "gun": "打中 %d 发" % hits, "tower": "叠了 %d 层" % tower.size(), "grill": "烤好 %d 串" % good}[game]
+	UI.label(self, "%s：%s" % [d.name, did], 90, 12, Color(1, 0.85, 0.5))
 	var l := UI.label(self, "%s：「%s」" % [d.owner, say[game][i]], 108, 12, Color(0.92, 0.92, 1.0), 10)
 	var y := 108.0 + l.size.y + 8.0
 	var got := UI.label(self, "\n".join(lines) if not lines.is_empty() else "什么都没有拿到。", y, 12, Color(1, 0.9, 0.55), 10)
@@ -354,8 +499,10 @@ func _note(perfect: bool) -> void:
 		return
 	var m: Dictionary = G.meta.get_or_add("fair", {})
 	m[game] = int(m.get(game, 0)) + 1
-	if m.size() >= STALLS.size():
+	if m.size() >= 3:
 		G.ach("fair3")
+	if m.size() >= STALLS.size():
+		G.ach("fair5")
 	if perfect:
 		G.ach("fair_" + game)
 	G.save_meta()
@@ -453,6 +600,57 @@ func _d_gun() -> void:
 		_tex("fr_cork", Vector2(12.0 + i * 11.0, h - 33.0))
 	_foot("点一下开枪　还有 %d 发" % left)
 
+func _d_tower() -> void:
+	_tex("fr_sanbou", Vector2(G.FIELD_W / 2.0, base_y() + 18.0))
+	draw_rect(Rect2(0, base_y() + 28.0, G.FIELD_W, G.field_h()), Color(0.45, 0.3, 0.22))
+	draw_rect(Rect2(0, base_y() + 28.0, G.FIELD_W, 2), Color(0.66, 0.46, 0.32))
+	for i in tower.size():
+		_tex("fr_ball%d" % (i % 3), layer_pos(i))
+	if not ball.is_empty():
+		_tex("fr_ball%d" % ball.c, Vector2(ball.x, ball.y))
+	elif over < 0.0 and tower.size() < LAYERS and drops < DROPS:
+		var x := swing_x()
+		draw_line(Vector2(G.FIELD_W / 2.0, 50.0), Vector2(x, 72.0), Color(0.8, 0.7, 0.55), 1.0)
+		_tex("fr_ball%d" % (tower.size() % 3), Vector2(x, 78.0))
+	for n in LAYER_WIN:   # 到这一层有奖
+		var y: float = base_y() - (n - 1) * STEP
+		var got: bool = tower.size() >= n
+		draw_dashed_line(Vector2(22, y), Vector2(G.FIELD_W - 8.0, y), Color(1, 0.9, 0.6, 0.12 if got else 0.3), 1.0, 4.0)
+		_tex(LAYER_WIN[n][0], Vector2(12, y), Color(1, 1, 1, 0.3 if got else 1.0), 0.8)
+	_foot("点一下放下来　%d 层　掉了 %d / %d" % [tower.size(), drops, DROPS])
+
+func _d_grill() -> void:
+	var y := grill_y()
+	draw_rect(Rect2(6, y - 34.0, 188, 68), Color(0.2, 0.17, 0.23))
+	draw_rect(Rect2(10, y - 30.0, 180, 60), Color(0.42, 0.13, 0.08))
+	for i in 26:   # 炭火
+		var a := 0.35 + 0.3 * sin(t * 3.0 + i * 1.9)
+		draw_circle(Vector2(14.0 + fposmod(i * 47.0, 172.0), y - 26.0 + fposmod(i * 29.0, 52.0)), 3.0, Color(1.0, 0.5, 0.2, a))
+	for i in 12:   # 网
+		draw_line(Vector2(10, y - 28.0 + i * 5.0), Vector2(190, y - 28.0 + i * 5.0), Color(0.6, 0.6, 0.66, 0.28), 1.0)
+	for i in eels.size():
+		var e: Dictionary = eels[i]
+		var p := Vector2(eel_x(i), y)
+		var st := 0 if e.k < 0.4 else 1 if e.k < DONE[0] else 2 if e.k <= DONE[1] else 3
+		if e.gone >= 0.0:
+			var a: float = clampf(1.0 - e.gone / 0.4, 0.0, 1.0)
+			_tex("fr_eel%d" % st, p + Vector2(0, (-60.0 if e.how > 0 else 40.0) * e.gone), Color(1, 1, 1, a))
+			continue
+		_tex("fr_eel%d" % st, p)
+		if st >= 2:
+			for k in 3:   # 冒烟
+				var q := fposmod(t * 0.9 + k * 0.33 + i * 0.2, 1.0)
+				draw_circle(p + Vector2(sin(t * 3.0 + k * 2.0) * 4.0, -26.0 - q * 22.0), 2.0 + q * 3.0, Color(0.9, 0.9, 0.95, (0.35 if st == 2 else 0.55) * (1.0 - q)))
+		var b := Rect2(p.x - 18.0, y + 42.0, 36, 9)   # 火候
+		draw_rect(b.grow(1.0), Color(0.05, 0.04, 0.1))
+		draw_rect(b, Color(0.36, 0.33, 0.44))
+		draw_rect(Rect2(b.position.x + 36.0 * DONE[0], b.position.y, 36.0 * (DONE[1] - DONE[0]), 9), Color(0.95, 0.66, 0.25))
+		draw_rect(Rect2(b.position.x + 36.0 * BEST[0], b.position.y, 36.0 * (BEST[1] - BEST[0]), 9), Color(1.0, 0.94, 0.6))
+		draw_rect(Rect2(b.position.x + 36.0 * DONE[1], b.position.y, 36.0 * (1.0 - DONE[1]), 9), Color(0.5, 0.16, 0.16))
+		var x: float = b.position.x + 36.0 * minf(1.0, e.k)
+		draw_rect(Rect2(x - 1.0, b.position.y - 3.0, 2, 15), Color.WHITE)
+	_foot("还有 %d 秒　烤好 %d 串　坏了 %d / %d" % [ceili(maxf(0.0, GRILL_T - t)), good, spoil, DROPS])
+
 ## 测试机器人：随便玩一样，拿一份普通人的成绩
 func bot_step() -> void:
 	if game != "" or _choices.is_empty():
@@ -460,7 +658,7 @@ func bot_step() -> void:
 	if _choices.size() == 1:
 		_choices[0].call()
 		return
-	game = STALLS.keys()[G.rng.randi_range(0, 2)]
+	game = pick[G.rng.randi_range(0, 2)]
 	match game:
 		"cards":
 			for i in [0, 1, 3]:
@@ -473,4 +671,10 @@ func bot_step() -> void:
 			for k in ["dango", "daruma", "neko"]:
 				won.append([PRIZES[k][0], PRIZES[k][1], PRIZES[k][2]])
 			hits = 3
+		"tower":
+			tower = [100.0, 100.0, 100.0, 100.0, 100.0, 100.0]
+			won = [["", "", ["money", 30]], LAYER_WIN[5]]
+		"grill":
+			good = 10
+			won = [["", "", ["money", 38]], ["", "", ["heal", 1]]]
 	_result()
