@@ -141,6 +141,19 @@ func _shard_info() -> void:
 func _arrive() -> void:
 	if G.bot:
 		return
+	if G.run.has("opened"):   # 第一次玩的人：花样一局一局慢慢开放
+		var op: Array = G.run.opened
+		G.run.erase("opened")
+		G.save_run("map", {})
+		var txt := "\n".join(op.map(func(k): return G.LATER_TIP[k]))
+		var oov := UI.Overlay.new("今晚多了些新东西", 74.0 + UI.text_h(txt, G.FIELD_W - 24.0, 12))
+		add_child(oov)
+		oov.add_label(txt).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		oov.add_button("知道了", func(): oov.close())
+		oov.tree_exited.connect(func():
+			if is_inside_tree():
+				_arrive.call_deferred())
+		return
 	if G.run.has("ally_bye"):   # 走满了：道别
 		var by: Dictionary = Allies.LIST[G.run.ally_bye]
 		G.run.erase("ally_bye")

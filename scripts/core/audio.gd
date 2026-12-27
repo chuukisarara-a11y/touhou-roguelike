@@ -1,7 +1,7 @@
 extends Node
 ## 音频单例：BGM（按槽位名找 assets/music/<名字>.ogg，没有文件就保持安静）与音效。
 
-const MIN_GAP := {"shoot": 0.09, "hit": 0.05, "graze": 0.05, "coin": 0.04, "kill": 0.03, "eshot": 0.075, "ebig": 0.12, "eknife": 0.09, "estar": 0.09, "charge": 0.2, "laser": 0.15,
+const MIN_GAP := {"shoot": 0.09, "hit": 0.05, "graze": 0.05, "coin": 0.04, "kill": 0.03, "eshot": 0.075, "ebig": 0.12, "eknife": 0.09, "estar": 0.09, "efire": 0.09, "eice": 0.09, "enote": 0.09, "esoul": 0.1, "charge": 0.2, "laser": 0.15,
 	"fire": 0.09, "ice": 0.1, "thunder": 0.12, "power": 0.05, "drum": 0.05, "smoke": 0.06}
 var bgm_db := -9.0
 var sfx_db := -6.0

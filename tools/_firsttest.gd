@@ -49,6 +49,30 @@ func run() -> void:
 		await wait(1.0)
 		await snap("reward")
 		await close()
+	G.dev_god = false   # 花样一局一局开放：第 1～5 局各关着什么，开局的说明放不放得下
+	G.fresh_rules = true
+	var want := {1: 10, 2: 6, 3: 2, 4: 0, 5: 0}
+	G.meta.runs = 0
+	for i in 5:
+		G.main.start_run("reimu")
+		var closed := G.LATER.keys().filter(func(k): return G.off(k))
+		print("FIRST 第 %d 局还关着 %s" % [G.meta.runs, closed])
+		if closed.size() != want[int(G.meta.runs)] or closed.has("quest") != G.run.get("quest_offer", []).is_empty():
+			print("TEST 失败 第 %d 局开放的东西不对" % G.meta.runs)
+		for k in 400:
+			var rr := G.roll_relic()
+			if G.NEED_SYS.has(rr) and closed.has(G.NEED_SYS[rr]):
+				print("TEST 失败 还没开放就出现了 ", rr)
+		for c in G.card_pool():
+			if c.kind == "skill" and closed.has(G.NEED_SYS.get(c.id, "")):
+				print("TEST 失败 还没开放就出现了 ", c.id)
+		await wait(2.0)
+		await snap("run%d" % G.meta.runs)
+		await close()
+	G.meta.wins = 1
+	G.meta.runs = 1
+	print("FIRST 通关过就全开：", G.LATER.keys().filter(func(k): return G.off(k)))
+	G.fresh_rules = false
 	G.main.goto("title")
 	await wait(1.0)
 	await snap("title2")

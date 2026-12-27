@@ -51,6 +51,8 @@ func _pick() -> Dictionary:
 	var here := func(e): return (not e.has("ch") or e.ch.has(run.chapter)) and (not e.has("way") or e.way == way)
 	var pool := Db.EVENTS.filter(func(e): return here.call(e) and not run.seen_ev.has(e.title) and not skip.has(e.title))
 	pool = pool.filter(func(e): return e.get("who", run.char) == run.char)
+	if G.off("acard"):   # 能力卡还没开放，送卡的事件先不来
+		pool = pool.filter(func(e): return not str(e).contains("acard"))
 	var own: Array = pool.filter(func(e): return e.has("who"))
 	if not own.is_empty() and G.rng.randf() < 0.5:   # 有专属事件时，一半概率遇到
 		pool = own

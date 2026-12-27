@@ -94,4 +94,10 @@ save("deny", cat(decay(tone(233, 0.07, "square"), 18), gap(0.02), decay(tone(196
 save("buy", cat(decay(tone(1568, 0.045), 28), decay(tone(1976, 0.05), 26), decay(tone(2637, 0.14), 16)), 0.45)
 save("power", decay(sweep(620, 1240, 0.09), 14), 0.3)
 save("full", mix(fm(1319, 1.0, 0.6, 0.35, 8), cat(gap(0.07), fm(1976, 1.0, 0.6, 0.35, 8))), 0.5)
+# ---- v0.104：火焰弹、冰晶弹、音符弹、灵弹出手的声音（都很短很轻，满屏时会一直响）
+rng = np.random.default_rng(104)
+save("efire", mix(decay(noise(0.11, 1900), 30), decay(sweep(520, 210, 0.08), 38) * 0.45), 0.34)
+save("eice", mix(fm(3900, 1.37, 1.3, 0.07, 48), cat(gap(0.022), fm(4900, 1.37, 1.0, 0.05, 60) * 0.6)), 0.24)
+save("enote", mix(decay(tone(1175, 0.13), 30), decay(tone(2350, 0.13), 42) * 0.35, decay(noise(0.012, 4000), 200) * 0.3), 0.3)
+save("esoul", decay(wob(560, 1.6, 21, 0.12), 24) * np.linspace(0.5, 1, int(SR * 0.12)), 0.3)
 print("sfx ok")

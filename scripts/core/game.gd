@@ -267,6 +267,24 @@ const SYSTEMS := {
 	"mids": ["路过的人", "普通战斗中途闯进来的"], "acard": ["能力卡", "一次性的小卡片"], "duo": ["助阵", "章末 Boss 叫来熟人"], "engr": ["刻印", "打赢 Boss 后在符卡上添一笔"],
 	"quest": ["委托", "左上角的卷轴"], "feats": ["战评", "打完给的称号和零钱"], "ally": ["偶遇", "同行者"], "fair": ["夜市", "三个摊子的小游戏"], "host": ["神社的主人", "神社的第三个选择"], "keeper": ["换人看店", "关掉就永远是香霖堂"],
 }
+## 第一次玩的人，这些花样从第几局开始出现（v0.104）。通关过、开发者模式、机器人和带参数的测试都不受影响
+const LATER := {"wx": 2, "feats": 2, "fair": 2, "acard": 2, "ground": 3, "quest": 3, "engr": 3, "keeper": 3, "raid": 4, "mids": 4}
+## 开放时说的一句话
+const LATER_TIP := {
+	"wx": "天气：地图上带小图标的战斗，会刮风、下雨、起雾。", "feats": "战评：打得漂亮，会得到称号和零钱。", "fair": "夜市：灯笼标记的房间，玩一次小游戏赢奖品。", "acard": "能力卡：只能用一次的小卡片，战斗里点一下小图标就用掉。",
+	"ground": "地利：每个地方都有自己的机关，只帮忙，不伤人。", "quest": "委托：地图左上角的卷轴，顺手做完有谢礼。", "engr": "刻印：打赢章末 Boss 后，在符卡上添一笔。", "keeper": "换人看店：不一定每次都是香霖堂。",
+	"raid": "小插曲：有些战斗里，会有一件顺手能做的小事。", "mids": "路过的人：打到一半，可能有人闯进来。",
+}
+## 哪张秘符、哪件宝具靠哪样花样才有用：那样没开放时就不出现
+const NEED_SYS := {"cardbook": "acard", "cardtag": "acard", "c_again": "acard", "c_combo": "acard", "compass": "ground", "g_use": "ground", "g_more": "ground"}
+var fresh_rules := false   # 测试用：带着参数也按第一次玩来算
+func later(k: String) -> bool:
+	return (fresh_rules or OS.get_cmdline_user_args().is_empty()) and not bot and not meta.dev and int(meta.wins) == 0 and int(meta.runs) < LATER.get(k, 0)
+
+## 花样没开放的头三局，少了能力卡、战评、刻印这些帮手，会比平时难一截，所以每进新的一章照应一下（--novice：机器人也算）
+func novice() -> bool:
+	return later("raid") or OS.get_cmdline_user_args().has("--novice")
+
 var _off_arg = null
 func off(k: String) -> bool:
 	if _off_arg == null:
@@ -274,7 +292,7 @@ func off(k: String) -> bool:
 		for a in OS.get_cmdline_user_args():
 			if a.begins_with("--off="):
 				_off_arg = Array(a.trim_prefix("--off=").split(","))
-	return _off_arg.has(k) or (meta.dev and not bot and meta.get("sys_off", []).has(k))
+	return later(k) or _off_arg.has(k) or (meta.dev and not bot and meta.get("sys_off", []).has(k))
 
 func new_run(ch := "reimu", asc_lv := 0, kit := 0) -> void:
 	var cd: Dictionary = Db.CHARS[ch]
@@ -629,6 +647,8 @@ func way4_open() -> bool:
 ## 这张秘符当前角色能不能用
 func skill_ok(id: String) -> bool:
 	var d: Dictionary = Db.SKILLS[id]
+	if NEED_SYS.has(id) and off(NEED_SYS[id]):
+		return false
 	if id == "g_use" and run.has("rush") and not has("g_more"):   # 连战里没有普通战斗，用不到地利
 		return false
 	return (not d.has("chars") or d.chars.has(run.char)) and d.get("kit", run.get("kit", 0)) == run.get("kit", 0) \
@@ -692,7 +712,7 @@ func roll_alt() -> void:
 	if not chap(run.chapter).has("boss2"):
 		return
 	var on := rng.randf() < 0.5
-	if (run.char == "mokou" and run.chapter == 3 and run.get("way", "") == "") or (run.chapter == 1 and meta.runs <= 1 and not bot) or (run.chapter == 4 and not meta.ach.has("true_end") and not bot):
+	if (run.char == "mokou" and run.chapter == 3 and run.get("way", "") == "") or (run.chapter == 1 and meta.runs <= 2 and not bot) or (run.chapter == 4 and not meta.ach.has("true_end") and not bot):
 		on = false
 	if run.chapter == 4 and run.get("way", "") == "" and way4_open():   # 想见隐岐奈，走后户之国
 		on = false
@@ -741,6 +761,11 @@ func next_chapter() -> void:
 		heal(2)
 	if run.char == "renko":
 		run.shield += 1
+	if novice() and run.chapter > 1:
+		heal(1)
+		run.shield += 2
+		if not bot:
+			main.toast("头几次走夜路，神明多照应一点：回 1 心，加 2 层护身结界")
 	run.floor = 0
 	run.pos = -1
 	run.chapter_first = true
@@ -1199,6 +1224,8 @@ func roll_relic(min_rar := 0, max_rar := 2, exclude := []) -> String:
 		if not Db.RELICS[id].get("chars", [run.char]).has(run.char):
 			continue
 		if Db.RELICS[id].get("need", "") == "familiar" and familiar_count() == 0:   # 没有使魔时不出使魔宝具
+			continue
+		if NEED_SYS.has(id) and off(NEED_SYS[id]):
 			continue
 		if id == "compass" and run.has("rush") and not has("g_more"):
 			continue

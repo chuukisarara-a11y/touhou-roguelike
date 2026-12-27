@@ -219,6 +219,7 @@ func _pick_bgm(name: String, arg: Dictionary) -> void:
 
 func start_run(ch := "reimu", asc_lv := 0, daily := {}, kit := 0) -> void:
 	G.clear_run()
+	G.meta.runs += 1   # 先记次数：开局要抽的委托、天气按「第几局」决定有没有
 	if daily.is_empty():
 		G.new_run(ch, asc_lv, kit)
 	else:
@@ -227,8 +228,10 @@ func start_run(ch := "reimu", asc_lv := 0, daily := {}, kit := 0) -> void:
 	G.see(ch)
 	if ch == "renko":
 		G.see("merry")
-	G.meta.runs += 1
 	G.save_meta()
+	var op := G.LATER.keys().filter(func(k): return G.LATER[k] == int(G.meta.runs))   # 第一次玩的人：这一局新开放的花样
+	if int(G.meta.wins) == 0 and not G.meta.dev and not op.is_empty():
+		G.run["opened"] = op
 	if daily.is_empty() and G.way_open():   # 第一章也有三条路
 		goto("fork", {"start": true})
 	else:

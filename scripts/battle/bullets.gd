@@ -136,17 +136,17 @@ func clear_near(pos: Vector2, radius: float, fx: FxLayer) -> void:
 			fx.spark(b.pos, Color(0.7, 0.95, 1.0))
 
 ## 敌弹出手的声音：一帧里不管出了多少颗，只按最多的那种响一声；颗数越多越响
-var _born := [0, 0, 0, 0]   # 小弹、大弹、刀、星和蝴蝶
-const VOICE := ["eshot", "ebig", "eknife", "estar"]
-const VOICE_OF := [0, 1, 0, 2, 3, 3, 0, 0, 0, 0, 3, 3, 0, 0, 3]
+var _born := [0, 0, 0, 0, 0, 0, 0, 0]   # 小弹、大弹、刀、星和蝴蝶、火焰、冰晶、音符、灵弹
+const VOICE := ["eshot", "ebig", "eknife", "estar", "efire", "eice", "enote", "esoul"]
+const VOICE_OF := [0, 1, 0, 2, 3, 3, 0, 0, 0, 4, 5, 6, 0, 7, 3]
 
 func _voice() -> void:
 	var m := 0
-	for i in 4:
+	for i in VOICE.size():
 		if _born[i] > _born[m]:
 			m = i
 	var n: int = _born[m]
-	_born = [0, 0, 0, 0]
+	_born.fill(0)
 	if n > 0 and not mute and G.meta.settings.get("eshot", true):
 		Au.sfx(VOICE[m], -13.0 + minf(7.0, 2.2 * log(n)), 0.03)
 
