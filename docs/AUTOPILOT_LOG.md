@@ -204,3 +204,5 @@
 - 验证：logictest（10811 条）uitest phototest reachtest practest youmutest（改了剑意数字后重跑）rushtest savetest forgetest owntest claytest flowertest trialtest metatest notchtest 没有失败；乱配 2 场没有脚本错误；叠字检查带刘海和菜单走了一局（202 个画面）；每帧脚本 1.7～2.7 毫秒。六个角色 × 三套装备各 12 局，216 局赢 147 局（68%），三套各 50、49、48。
 - 难题、「其他玩法」分组、高异变按章分配（详见 DECISIONS.md 的 v0.106 一节）。新测试：`--riddletest`（十三道题的开放、规则、记录，截图 `/tmp/riddle/`）。用某几条规则跑一局：`--autotest … --rules=r_solo,r_nobomb`。量异变等级：`python3 tools/curve.py 8 310000 --asc=10`。
 - 验证：riddletest logictest（10769 条）uitest metatest rushtest savetest dailytest ruletest devtest 没有失败；乱配 2 场没有脚本错误；叠字检查带菜单走了一局（198 个画面）没有发现。难题机器人 156 局没有脚本错误。异变 5：48 局赢 20（改前 24）；异变 10：48 局赢 13（改前 10），倒在第一章 33 → 20 局。打包 v0.106。
+- Extra 关拉平、63 张符卡加密（详见 DECISIONS.md 的 v0.107 一节）。量 Extra：`--autotest --fast --runs=1 --char=reimu --extra2 --human --mortal`；看符卡截图时别带 `--few`，只画截图那几帧，34 张 45 秒。
+- 验证：logictest（10861 条）uitest practest phototest metatest rushtest 没有失败；乱配 2 场没有脚本错误；叠字检查带助阵走了一局没有发现。普通难度 60 局赢 40（67%），四章倒下 8、7、2、3 局。Extra 六关各 18 局赢 7～8 局；符卡连战 18 局赢 11。打包 v0.107。
