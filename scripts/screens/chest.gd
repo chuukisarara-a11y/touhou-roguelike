@@ -25,6 +25,8 @@ func _ready() -> void:
 	var y := 142.0
 	y = _opt("木箱\n随机一件普通或稀有的宝具", y, true, func(): _open([_roll(0, 1)], ""))
 	var ids := BOXES.keys()
+	if G.off("acard"):
+		ids.erase("wet")
 	while boxes.size() < 2:
 		boxes.append(ids.pop_at(G.rng.randi_range(0, ids.size() - 1)))
 	for a in OS.get_cmdline_user_args():   # 测试：--box=dark,swap

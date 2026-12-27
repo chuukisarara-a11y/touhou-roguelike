@@ -52,7 +52,7 @@ var _late := []        # 过一会儿才放的：[还有几秒, Callable]
 
 ## 这个 Boss 会不会问：通关过一次以后才有；自己、同行者不会来当对手的帮手
 static func offer(boss: String) -> String:
-	if not PAIRS.has(boss) or G.run.has("rush") or not G.practice.is_empty() or G.meta.wins < 1 and not G.bot:
+	if not PAIRS.has(boss) or G.off("duo") or G.run.has("rush") or not G.practice.is_empty() or G.meta.wins < 1 and not G.bot:
 		return ""
 	var w: String = PAIRS[boss][0]
 	if w == G.run.char or Allies.cur().get("id", "") == w:

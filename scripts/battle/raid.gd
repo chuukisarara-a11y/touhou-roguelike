@@ -53,7 +53,7 @@ var _scd := SHOT_CD
 
 ## 生成一章的地图之后调用；第一层和有天气的节点不放
 static func roll() -> void:
-	if G.run.has("rush"):
+	if G.off("raid") or G.run.has("rush"):
 		return
 	for n in G.run.map:
 		if n.type == "battle" and n.f > 0 and n.get("wx", "") == "" and G.rng.randf() < CHANCE:

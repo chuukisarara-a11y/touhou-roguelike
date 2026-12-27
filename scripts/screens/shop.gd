@@ -119,7 +119,7 @@ func _stock_util() -> void:
 	_add(2, ["util", "偶"], "替身人偶", "心归零时复活一次并回 2 心（可叠加）", int(120 * disc), func(): run.dolls += 1, true)
 	_add(2, ["util", "盾"], "护身结界", "抵挡接下来 2 次被弹", int(100 * disc), func(): run.shield += 2, true)
 	_add(2, ["util", "符"], "灵符补充", "符卡槽充满", int(60 * disc), func(): G.fill_bomb(), true)
-	for i in (4 if who == "chimata" else 2):   # 能力卡：一次进两张
+	for i in (0 if G.off("acard") else 4 if who == "chimata" else 2):   # 能力卡：一次进两张
 		var ac := ACard.roll(items.map(func(it): return it.card[1]))
 		var ad: Dictionary = ACard.LIST[ac]
 		_add(2, ["acard", ac], "%s〔能力卡〕" % ad.name, ad.desc + "（用一次就没）", int(ACard.PRICE[ad.rar] * disc * (0.5 if who == "chimata" else 1.0)), func(): ACard.gain(ac))

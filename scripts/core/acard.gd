@@ -55,7 +55,7 @@ static func gain(id: String) -> void:
 
 ## 打完一场掉不掉：Boss 有自己的奖励，不掉；连战没有别的来路，多掉一点
 static func drop(info: Dictionary) -> String:
-	if info.get("skipped", false) or info.has("encore"):
+	if G.off("acard") or info.get("skipped", false) or info.has("encore"):
 		return ""
 	if G.rookie(2):   # 第一次玩的头两场不掉，一次少教一样
 		return ""

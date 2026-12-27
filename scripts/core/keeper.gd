@@ -44,7 +44,7 @@ static func pick() -> String:
 			return a.trim_prefix("--shop=")
 	var last: String = G.run.get("keeper", "")
 	var id := "rinnosuke"
-	if G.run.has("keeper") and G.rng.randf() < 0.65:   # 一局的第一家总是香霖堂
+	if G.run.has("keeper") and not G.off("keeper") and G.rng.randf() < 0.65:   # 一局的第一家总是香霖堂
 		var c: Dictionary = G.chap(G.run.chapter)
 		var foes: Array = c.get("elites", []) + [c.get("boss", ""), c.get("boss2", "")]
 		var left := LIST.keys().filter(func(k): return k != "rinnosuke" and k != last and not LIST[k].ids.any(func(x): return foes.has(x)))

@@ -115,7 +115,7 @@ static func roll() -> String:
 	for a in OS.get_cmdline_user_args():   # 测试：--mid=lily
 		if a.begins_with("--mid="):
 			return a.trim_prefix("--mid=")
-	if G.run.has("rush") or not G.practice.is_empty() or G.run.floor < 3:
+	if G.off("mids") or G.run.has("rush") or not G.practice.is_empty() or G.run.floor < 3:
 		return ""
 	if G.rng.randf() >= CHANCE:
 		return ""

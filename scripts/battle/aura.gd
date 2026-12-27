@@ -27,7 +27,7 @@ static func open() -> bool:
 
 ## 生成一章的地图之后调用
 static func roll() -> void:
-	if not open() or G.run.has("rush"):
+	if not open() or G.off("aura") or G.run.has("rush"):
 		return
 	for n in G.run.map:
 		if n.type == "elite" and G.rng.randf() < CHANCE:

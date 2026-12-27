@@ -53,7 +53,7 @@ var _note := false
 
 func setup(battle) -> void:
 	b = battle
-	if b.trial != null or not G.practice.is_empty() or b.raid.id != "" or G.is_extra():
+	if b.trial != null or not G.practice.is_empty() or b.raid.id != "" or G.off("ground") or G.is_extra():
 		return
 	if (b.kind != "battle" or b.boss_override != "" or G.run.has("rush")) and not G.has("g_more"):
 		return

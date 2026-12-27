@@ -122,7 +122,7 @@ func _shard_info() -> void:
 			ah.append("「%s」%s。打赢：%s" % [ad.name, ad.desc, ad.win])
 		lines = ah + ([""] if not lines.is_empty() else []) + lines
 	var gl := Ground.line(G.chap(G.run.chapter).bg)
-	if gl != "":
+	if gl != "" and not G.off("ground"):
 		lines = [gl, ""] + lines
 	var txt := "\n".join(lines)
 	var th := UI.text_h(txt, G.FIELD_W - 24.0, 10)

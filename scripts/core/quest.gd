@@ -10,7 +10,7 @@ static func roll() -> void:
 	if run.get("quest", {}).get("st", "") != "done":   # 刚完成、还没领谢礼的留着
 		run.erase("quest")
 	run["quest_offer"] = []
-	if run.chapter > 3:
+	if run.chapter > 3 or G.off("quest"):
 		return
 	var ch: Dictionary = G.chap(run.chapter)
 	var here: Array = [ch.boss, ch.get("boss2", "")] + ch.elites + [run.char]
@@ -20,7 +20,7 @@ static func roll() -> void:
 	var seen: Array = run.get("quest_seen", [])
 	var pool := Db.QUESTS.keys().filter(func(id):
 		var q: Dictionary = Db.QUESTS[id]
-		return id != run.char and not here.has(id) and not seen.has(id) and not q.get("skip", []).has(run.char) and (q.type != "wx" or wx) and (q.type != "raid" or rd) and (q.type != "fair" or fr) and (q.type != "card" or not run.has("rush")))
+		return id != run.char and not G.off({"card": "acard"}.get(q.type, q.type)) and not here.has(id) and not seen.has(id) and not q.get("skip", []).has(run.char) and (q.type != "wx" or wx) and (q.type != "raid" or rd) and (q.type != "fair" or fr) and (q.type != "card" or not run.has("rush")))
 	for i in 2:
 		if pool.is_empty():
 			break

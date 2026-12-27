@@ -260,6 +260,22 @@ func clear_run() -> void:
 func tune(k: String) -> float:
 	return meta.get("dev_" + k, 10) / 10.0 if meta.dev and not bot else 1.0
 
+## 开发者菜单的「系统开关」（v0.103）：觉得花样太多时，关掉几样比比看。测试：--off=raid,ground
+## 编号: [名字, 说明]。关掉以后不再出现，已经拿到手的不收走
+const SYSTEMS := {
+	"raid": ["小插曲", "普通战斗里顺手做的小事"], "ground": ["地利", "每个地方自己的机关"], "wx": ["天气", "约四成普通战斗带天气"], "aura": ["妖气", "精英身上的附加本事"],
+	"mids": ["路过的人", "普通战斗中途闯进来的"], "acard": ["能力卡", "一次性的小卡片"], "duo": ["助阵", "章末 Boss 叫来熟人"], "engr": ["刻印", "打赢 Boss 后在符卡上添一笔"],
+	"quest": ["委托", "左上角的卷轴"], "feats": ["战评", "打完给的称号和零钱"], "ally": ["偶遇", "同行者"], "fair": ["夜市", "三个摊子的小游戏"], "host": ["神社的主人", "神社的第三个选择"], "keeper": ["换人看店", "关掉就永远是香霖堂"],
+}
+var _off_arg = null
+func off(k: String) -> bool:
+	if _off_arg == null:
+		_off_arg = []
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--off="):
+				_off_arg = Array(a.trim_prefix("--off=").split(","))
+	return _off_arg.has(k) or (meta.dev and not bot and meta.get("sys_off", []).has(k))
+
 func new_run(ch := "reimu", asc_lv := 0, kit := 0) -> void:
 	var cd: Dictionary = Db.CHARS[ch]
 	var st: String = (cd.kit3 if kit == 2 else cd.kit if kit == 1 else cd).start

@@ -51,7 +51,7 @@ func _ready() -> void:
 	if info.has("aura"):
 		var aul := UI.label(self, info.aura, y, 12, Color(0.8, 0.75, 1.0), 8)
 		y += aul.size.y + 4
-	if not info.get("feats", []).is_empty():
+	if not info.get("feats", []).is_empty() and not G.off("feats"):
 		if not info.has("feat_say"):   # 退回来再进时不重复发
 			info["feat_say"] = Feats.award(info.feats)
 		var ftl := UI.label(self, info.feat_say, y, 12, Color(0.75, 0.95, 0.85), 8)
@@ -176,7 +176,7 @@ func _offer(y: float, opts: Array, left: int) -> void:
 
 ## 最后一步：她在你的符卡上添一笔（刻印，三选一）。连战和跳过的战斗没有
 func _engrave(y: float) -> void:
-	var opts := [] if info.kind != "boss" or G.run.has("rush") or info.get("skipped", false) else Engrave.roll()
+	var opts := [] if info.kind != "boss" or G.off("engr") or G.run.has("rush") or info.get("skipped", false) else Engrave.roll()
 	if opts.is_empty():
 		G.main.node_done()
 		return

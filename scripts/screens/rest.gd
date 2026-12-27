@@ -44,7 +44,11 @@ func _ready() -> void:
 	var note: String = no if no != "" else "%d 钱" % hd.cost if hd.cost > 0 else ""
 	var b5 := UI.button(self, "%s%s\n%s" % [hd.do, "（%s）" % note if note != "" else "", hd.desc], y, func(): _ask(who), 28.0)
 	UI.set_disabled(b5, _used() or no != "")
-	y += b5.size.y + 6.0
+	if G.off("host"):
+		b5.queue_free()
+		y += 2.0
+	else:
+		y += b5.size.y + 6.0
 	var b3 := UI.button(self, "遗忘秘符", y, _pick_forget, 24.0, false, {}, 8.0, 88.0)
 	UI.set_disabled(b3, G.run.skills.is_empty())
 	var price := _omikuji_price()
@@ -149,7 +153,7 @@ func _pick_forget() -> void:
 func bot_step() -> void:
 	if not _used():
 		var who := Host.who()
-		if G.run.hearts >= G.run.max_hearts - 1 and G.rng.randf() < 0.4 and Host.why_not(who) == "":
+		if G.run.hearts >= G.run.max_hearts - 1 and G.rng.randf() < 0.4 and not G.off("host") and Host.why_not(who) == "":
 			Host.ask(who)
 		elif G.run.hearts < G.run.max_hearts and not G.rule("d_norest"):
 			G.heal(2)

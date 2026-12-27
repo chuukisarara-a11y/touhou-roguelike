@@ -43,12 +43,13 @@ static func generate(chapter: int) -> Array:
 	_ensure(nodes, "chest", 1, 5)
 	if chapter <= 3:
 		_ensure(nodes, "trial", 1, 5)
-	_ensure(nodes, "ally", 1, 5)   # 偶遇：找人同行
+	if not G.off("ally"):
+		_ensure(nodes, "ally", 1, 5)   # 偶遇：找人同行
 	var evs := nodes.filter(func(n): return n.type == "event")   # 夜市：事件多于一个时，有七成机会把其中一个换成夜市
-	if evs.size() >= 2 and rng.randf() < 0.7:
+	if evs.size() >= 2 and not G.off("fair") and rng.randf() < 0.7:
 		evs[rng.randi_range(0, evs.size() - 1)].type = "fair"
 	for n in nodes:   # 道中天气：第 2 层起，约四成普通战斗有天气
-		if n.type == "battle" and n.f > 0 and rng.randf() < 0.4:
+		if n.type == "battle" and n.f > 0 and not G.off("wx") and rng.randf() < 0.4:
 			var ids := Db.WEATHER.keys()
 			n["wx"] = ids[G._weighted(ids.map(func(x): return Db.WEATHER[x][2]))]
 	var boss := nodes.size()
