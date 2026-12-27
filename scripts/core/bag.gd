@@ -145,7 +145,7 @@ static func detail(parent: Node, kind: String, id: String) -> void:
 				lines.append("已觉醒：伤害 +60%")
 	elif kind == "acard":
 		var ad: Dictionary = ACard.LIST[id]
-		head = "能力卡 · %s · 印着%s" % [Db.RAR[ad.rar], ad.who]
+		head = "能力卡 · %s · %s" % [Db.RAR[ad.rar], ad.who]
 		lines.append(ad.desc)
 		lines.append("（用一次就没。不算放符卡，收取不会断）")
 	else:

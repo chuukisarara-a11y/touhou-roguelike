@@ -149,7 +149,18 @@ func _ask_duo() -> void:
 		var b := UI.button(self, c[0], 0, func(): _pick_duo(on), 26.0)
 		y -= b.size.y + 4
 		b.position.y = y
+		_solid(b)
 		_buttons.append(b)
+
+## 选项压在立绘上：底色做实，描一圈边，字才看得清
+func _solid(b: Button) -> void:
+	for st in ["normal", "hover", "pressed"]:
+		var x := StyleBoxFlat.new()
+		x.bg_color = Color(0.24, 0.18, 0.42, 0.97) if st == "pressed" else Color(0.12, 0.09, 0.25, 0.95)
+		x.border_color = Color(0.62, 0.55, 0.85, 0.9)
+		x.set_border_width_all(1)
+		x.set_corner_radius_all(3)
+		b.add_theme_stylebox_override(st, x)
 
 func _pick_duo(on: bool) -> void:
 	for b in _buttons:
@@ -174,6 +185,7 @@ func _show_choices() -> void:
 		var b := UI.button(self, ch.text, 0, func(): _choose(ch), 26.0)
 		y -= b.size.y + 4
 		b.position.y = y
+		_solid(b)
 		_buttons.append(b)
 
 func _choose(ch: Dictionary) -> void:

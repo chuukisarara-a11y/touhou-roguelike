@@ -1,5 +1,5 @@
 extends Node
-## 开发用：跟着机器人走一整局，每换一个画面拍一张（--autotest --fast --runs=1 --seed= --char= --ch4 --human --tourtest [--dir=]）→ /tmp/tour/编号_画面.png
+## 开发用：跟着机器人走一整局，每换一个画面拍一张（--autotest --fast --runs=1 --seed= --char= --ch4 --human --tourtest [--menus [--snap]] [--dir=]）→ /tmp/tour/编号_画面.png
 var n := 0
 var last = null
 var t := 0.0
@@ -122,6 +122,7 @@ func _menus() -> void:
 			await _wait(1.0)
 			last = G.main.screen
 			look(m)
+			await _snap(m)
 			var n := _btns(last).size()
 			for i in mini(n, 26):
 				_reset()
@@ -136,6 +137,7 @@ func _menus() -> void:
 				bs[i].pressed.emit()
 				await _wait(0.7)
 				look(m + " → " + txt.left(10))
+				await _snap(m)
 				if _overs().is_empty() and G.main.screen_name == m:   # 翻到别的页了：再挑几格点开看详情
 					var k := i
 					var tn := _taps(G.main.screen).size()
@@ -156,6 +158,17 @@ func _menus() -> void:
 						look("%s → %s → 第 %d 格" % [m, txt.left(10), (q * 37 + k * 5) % tp.size()])
 	print("TOURTEST 菜单完成")
 	get_tree().quit()
+
+## --menus --snap：标题那边的每个画面也拍下来
+func _snap(tag: String) -> void:
+	if not "--snap" in OS.get_cmdline_user_args():
+		return
+	RenderingServer.render_loop_enabled = true
+	for i in 3:
+		await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("%s/m%03d_%s.png" % [dir, n, tag])
+	n += 1
+	RenderingServer.render_loop_enabled = false
 
 func look(tag: String) -> void:
 	var g := {}

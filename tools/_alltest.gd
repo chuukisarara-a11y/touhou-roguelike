@@ -9,6 +9,10 @@ func bottom() -> void:
 	for sc in G.main.screen.get_children():
 		if sc is UI.Scroll:
 			sc.content.position.y = -maxf(0.0, sc.content_h - sc.size.y)
+func scroll(d: float) -> void:
+	for sc in G.main.screen.get_children():
+		if sc is UI.Scroll:
+			sc.content.position.y = -d
 func close_all() -> void:
 	for o in get_tree().get_nodes_in_group("overlay"):
 		o.queue_free()
@@ -33,6 +37,8 @@ func _ready() -> void:
 	for i in 6:
 		add.call("codex%d" % i, func(): G.main.goto("codex"); if i < 5: G.main.screen.tab = i; G.main.goto("codex"))
 		add.call("codex%d_b" % i, bottom)
+	for k in 5:   # 攻符整页
+		add.call("weapon%d" % k, func(): G.main.goto("codex"); G.main.screen.tab = 1; G.main.goto("codex"); scroll(k * 260.0))
 	for who in Db.CHARS:
 		add.call("dev_" + who, func(): close_all(); G.main.goto("title"); Dev._pick_route_boss(G.main.screen, who))
 	add.call("dev_pick", func(): close_all(); Dev._pick_boss(G.main.screen))

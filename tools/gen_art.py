@@ -5063,6 +5063,48 @@ def sc_fair(d):
     d.ell(140, 52, 3, 3.4, (220, 50, 50)); d.ell(153, 52, 2.6, 3.4, (250, 248, 244)); d.rect(162, 49, 168, 55, (140, 120, 240))
 scene("ev_fair", sc_fair)
 
+# 攻符图标：同一系列以前共用一张图，图鉴里排在一起分不清；每张按它的打法各画一个（最大 11×11，自动描边）
+spr("wi_amulet_fan", ["...RRRRR...", "...RWWWR...", "...RWRWR...", "...RWWWR...", "RRRRWRWRRRR", "RWWRWWWRWWR", "RRWRRRRRWRR", "RWWR...RWWR", "RRWR.Y.RWRR", "RWWR...RWWR", "RRRR.Y.RRRR"], True)   # 散札：一把撒开三张
+spr("wi_amulet_seal", ["..RRRRRRR..", "..RWWWWWR..", "..RWRRRWR..", "YYYWWRWWYYY", "..RWRRRWR..", "..RWRWRWR..", "YYYWRRRWYYY", "..RWWRWWR..", "..RWRWRWR..", "..RWWWWWR..", "..RRRRRRR.."], True)   # 封印札：大符，两道绳子捆住
+spr("wi_yy_big", ["...RRRRR...", "..RRRRRRR..", ".RRRRRRRRW.", "RRRRWWRRRWW", "RRRRWWRRWWW", "RRRRRRRWWWW", "RRRRWWWWWWW", "RRRWWRRWWWW", ".RRWWRRWWW.", "..RWWWWWW..", "...WWWWW..."], True)
+spr("wi_yy_meteor", [".........OY", ".......OOY.", "......OYO..", "....OOYO...", "..RRRYO....", ".RRRRROO...", "RRWRRWWO...", "RRRRWWW....", "RRWWRWW....", ".RWWWW.....", "..WWW......"], True)   # 流星：拖着火的玉
+spr("wi_needle_wide", ["....W....", "...WWW...", "...WWW...", "..WWWWW..", "..WWcWW..", "..WWcWW..", "..WWcWW..", "..WWcWW..", "...WcW...", "...RRR...", "...RYR..."], True)
+spr("wi_needle_side", ["W.........W", "WW.......WW", ".Ww.....wW.", ".WWw...wWW.", "..WWw.wWW..", "...WW.WW...", "...wW.Ww...", "....R.R....", "....RRR....", ".....R....."], True)
+spr("wi_laser_diag", ["c.........c", "Wc.......cW", ".Wc.....cW.", ".cWc...cWc.", "..cWc.cWc..", "...cWcWc...", "....cWc....", "...BWWWB...", "..BBBWBBB..", "..bBBBBBb.."], True)
+spr("wi_laser_sweep", ["W..c...c..b", "Wc.c..c..b.", ".W..c.c.b..", ".Wc.c.cb...", "..W.cc.b...", "..Wc.cb....", "...WcBb....", "...BWWWB...", "..BBBWBBB..", "..bBBBBBb.."], True)   # 一道亮的，两道扫过去留下的影子
+spr("wi_star_tail", ["......YY...", "......YY...", "...YYYYYYYY", "....YWWWYY.", "....YWWWY..", "...OYYYYYY.", "..O.YY..YY.", ".O.O.......", "O.O.c......", ".O.c.......", "O.c........"], True)
+spr("wi_twin_star", ["...Y.......", "..YYY......", "YYYWYYY....", ".YYWYY.....", "..YYY...V..", ".YY.YY.VVV.", ".Y...VVVWVV", "......VVWV.", "......VVVV.", ".....VV..VV", "..........."], True)   # 一黄一紫两颗
+spr("wi_familiar", ["...YYYYY...", ".YY.....YY.", ".Y...V...Y.", "Y...VPV...Y", "Y..VPWPV..Y", "Y.VPWWWPV.Y", "Y..VPWPV..Y", "Y...VPV...Y", ".Y...V...Y.", ".YY.....YY.", "...YYYYY..."], True)   # 魔法阵里的光球
+spr("wi_pillar_side", ["O.OOOOOOO.O", "OYYYYYYYYYO", "OoWoYoYoWoO", "OYYYYYYYYYO", "O.OOOOOOO.O", "...........", ".w.ww.www..", "ww.www.ww.."], True)
+spr("wi_shimenawa", ["OO.......OO", "OYo.....oYO", "OYWYo.oYWYO", "OYoYWYWYoYO", "OYo.oYo.oYO", "OYo.W.W.oYO", "OYo.WW..oYO", "OYo..W..oYO", "OYo.WW..oYO", "OYo.W...oYO", "OOO.....OOO"], True)   # 两根柱子，中间拉绳、垂着纸垂
+spr("wi_rift_gate", ["..vvvvvvv..", "vvKKRWRKKvv", "vKKKKKKKKKv", "vvKKKKKKKvv", "..vvvvvvv..", "....VWV....", "...VWWWV...", "....VWV....", ".....V.....", "....VWV....", ".....V....."], True)
+spr("wi_knife_phantom", ["..W...W...W", ".WW..WW..WW", ".Ww..Ww..Ww", ".Ww..Ww..Ww", ".Ww..Ww..Ww", ".KK..KK..KK", ".b...b...b.", "...........", ".ccccccccc.", "c.c.c.c.c.c"], True)   # 三把停在半空
+spr("wi_gungnir", ["........RRR", ".......RRPR", "......RPWPR", "....RRRPPR.", ".....RWRR..", "....RWR.R..", "...RWR..R..", "..RWR......", ".RWR.......", "RWR........", "RR........."], True)
+spr("wi_bat_vamp", ["R...R.R...R", "RR..RRR..RR", "RRRRYRYRRRR", "RRRRRRRRRRR", "RrRRWRWRRrR", "Rr.rRRRr.rR", "r...rRr...r", ".....R.....", "....RPR....", "....RRR....", ".....R....."], True)   # 大蝙蝠，滴一滴血
+spr("wi_bat_swarm", ["R.R.R......", "RRRRR..R.RR", ".RRR...RRRR", "..R.....RR.", "....R.R.R..", "....RRRRR..", ".....RRR...", "R.R.R.R....", "RRRRR...R.R", ".RRR....RRR", "..R......R."], True)
+spr("wi_ice_lance", [".....W.....", "....WWW....", "....WcW....", "....WcW....", "...WWcWc...", "...WccWc...", "...WccWc...", "..WWccccc..", "..WcccBcc..", "...cBcBc...", "....B.B...."], True)
+spr("wi_ice_mist", ["...cccc....", "..cWWWWc...", ".cWWWWWWcc.", "cWWWWWWWWWc", ".ccccccccc.", "...........", "..W..c..W..", ".WcW...WcW.", "..W..W..W..", "....WcW....", ".....W....."], True)   # 雾里落下冰晶
+spr("wi_flame_claw", ["O...O...O..", "YO..YO..YO.", "YYO.YYO.YYO", ".YO..YO..YO", ".YYO.YYO.YO", "..YO..YO.YO", "..YYO.YOYYO", "...YO.YOYO.", "...RYOYYO..", "....RRRR...", ".....RR...."], True)
+spr("wi_fire_bird", ["O.........O", "OO...Y...OO", "OYO.YYY.OYO", "OYYOYWYOYYO", ".OYYYYYYYO.", "..OYYYYYO..", "...ROYOR...", "...R.O.R...", "..RR.O.RR..", "..R..R..R..", ".....R....."], True)
+spr("wi_moon_wave", ["..RR.......", ".R..R......", "R....R....R", ".....R....R", "......R..R.", ".......RR..", "..YYY......", ".YYY.......", ".YYY...YYY.", ".YYY..YYY..", "..YYY..YYY."], True)
+spr("wi_slash_iai", ["..........W", ".........Wc", "W.......Wc.", ".Wc....Wc..", "..Wc..Wc...", "...WcWc....", "....Wc.....", "..GGcWc....", "..GG..Wc...", ".b.....Wc..", "b.......Wc."], True)   # 短刀，一道斩痕
+spr("wi_scarlet", ["........rr.", "...RRR.rRRr", "..RPPPR.rr.", ".RPWWWPR...", ".RPWWWPR...", ".RPWWWPR...", "..RPPPR....", "...RRR..rr.", "..rr...rRRr", ".rRRr...rr.", "..rr......."], True)
+spr("wi_amulet", [".RRRRRRR.", ".RWWWWWR.", ".RWRRRWR.", ".RWWRWWR.", ".RWRRRWR.", ".RWRWRWR.", ".RWRRRWR.", ".RWWWWWR.", ".RWWRWWR.", ".RRRRRRR."], True)
+spr("wi_yinyang", ["..RRRRR..", ".RRRRRRW.", "RRRWWRRWW", "RRRWWRWWW", "RRRRRWWWW", "RRRWWWWWW", "RRWWRRWWW", ".RWWRRWW.", "..WWWWW.."], True)
+spr("wi_needle", ["....W....", "....W....", "....W....", "...WWc...", "...WWc...", "...WWc...", "...WWc...", "...WWc...", "...RRR...", "...rRr...", "....r...."], True)
+spr("wi_laser", ["...cWc...", "...cWc...", "...cWc...", "...cWc...", "...cWc...", "...cWc...", "..BcWcB..", ".BBBWBBB.", ".BbBBBbB.", "..bBBBb..", "...bbb..."], True)
+spr("wi_star", ["....YY....", "....YY....", "...YYYY...", "YYYYWWYYYY", ".YYWWWWYY.", "..YWWWWY..", "..YYWWYY..", ".YYYYYYYY.", ".YYO..OYY.", ".O......O."], True)
+spr("wi_starmap", ["Y.........w", ".w.......w.", "..w.....Y..", "...Y...w...", "....w.w....", "Y....W.....", ".w..w.w....", "..Y....w...", "...w....Y..", "....w..w...", ".....YY...."], True)   # 连成星座
+spr("wi_pillar", ["OOOOOOOOO", ".OYYYYYO.", ".oYWYoYo.", ".oYWYoYo.", ".RRRRRRR.", ".oYWYoYo.", ".oYWYoYo.", ".oYWYoYo.", ".oYWYoYo.", ".OYYYYYO.", "OOOOOOOOO"], True)
+spr("wi_rift", ["R.........R", "RR.vvvvv.RR", "..vKKKKKv..", ".vKRKKKRKv.", "vKRWRKRWRKv", "vKKRKKKRKKv", "vKKKKRKKKKv", ".vKKRWRKKv.", "..vKKRKKv..", "RR.vvvvv.RR", "R.........R"], True)   # 隙间：里面有眼睛，两头扎着蝴蝶结
+spr("wi_knife", ["........WW", ".......WWw", "......WWw.", ".....WWw..", "....WWw...", ".Y.WWw....", "..YWw.....", "..bYY.....", ".bB..Y....", "bB........", "b........."], True)
+spr("wi_bat", ["R...R.R...R", "RR..RRR..RR", "RRR.RYR.RRR", "RRRRRRRRRRR", "RrRRRRRRRrR", "Rr..rRr..rR", "r....r....r"], True)
+spr("wi_ice", [".....W.....", "..c..W..c..", "...c.W.c...", "....cWc....", ".c.ccWcc.c.", "WWWWWBWWWWW", ".c.ccWcc.c.", "....cWc....", "...c.W.c...", "..c..W..c..", ".....W....."], True)   # 雪花
+spr("wi_fire", ["......R..", ".....RR..", "....ROR..", "...ROOR.R", "R.ROOYRRR", "RRROYYOOR", "ROOYYWYOR", "ROYYWWYOR", "ROYWWWYOR", ".ROYWYOR.", "..RRRRR.."], True)
+spr("wi_moon", ["....YYYY.", "..YYYY...", ".YYYW....", ".YYW.....", "YYYW.....", "YYYW.....", "YYYYW....", ".YYYYW..Y", ".YYYYYYYY", "..OYYYYO.", "....OO..."], True)
+spr("wi_ghost", ["....www....", "..wWWWWw...", ".wWWWWWWw..", ".WWWWWWWW..", ".WWWWWWWW..", ".wWWWWWWW..", "..wWWWWWw..", "....wWWWw..", "......wWWw.", ".......wWw.", "........ww."], True)
+spr("wi_arrow", ["....YWY....", "....YWY....", "....YW.....", "...YWY.....", "..YWWYYY...", "....YWY....", "...YWY.....", "R..YW...R..", ".Y.WY..Y...", "..YWWYY....", ".YYYWYYYY.."], True)   # 劈下来炸开
+
 names = ["c_marisa", "c_alice"]
 sheet = Image.new("RGBA", (len(names) * 104, 560), (50, 46, 80, 255))
 for i, n in enumerate(names):

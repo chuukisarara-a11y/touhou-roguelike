@@ -750,7 +750,7 @@ class Card extends Control:
 		draw_rect(Rect2(Vector2.ZERO, size), border, false, maxf(1.0, size.x / 36.0))
 		if kind == "weapon":
 			var t := G.tex(Db.WEAPON_ICON.get(id, id))
-			var k := minf(size.x * 0.55 / t.get_width(), size.y * 0.55 / t.get_height())
+			var k := minf(size.x * 0.62 / t.get_width(), size.y * 0.6 / t.get_height())
 			var sz := t.get_size() * k
 			draw_texture_rect(t, Rect2((size - sz) / 2.0 - Vector2(0, size.y * 0.06), sz), false)
 			var w = G.weapon(id)
