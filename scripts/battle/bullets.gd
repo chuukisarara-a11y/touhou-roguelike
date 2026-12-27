@@ -2,6 +2,8 @@ class_name BulletLayer
 extends Node2D
 ## 敌弹与激光：统一更新、碰撞（被弹/擦弹）与绘制（含加法柔光、出弹闪光）。
 
+var by := ""   # 正在行动的敌人
+
 class Bullet:
 	var pos: Vector2
 	var vel: Vector2
@@ -12,6 +14,7 @@ class Bullet:
 	var grazed := false
 	var dead := false
 	var tag := ""
+	var by := ""       # 谁放的（enemies.gd 在轮到它行动时写进 Bullets.by）
 	var age := 0.0
 	var spd := 0.0      # 停顿后再出发的速度
 	var w := 0.0        # 转向（弧度/秒）
@@ -31,6 +34,7 @@ class Bullet:
 	var face := -PI / 2.0   # 朝向：随速度更新，停住时保持最后的方向（时停的刀不会全朝上）
 
 class Laser:
+	var by := ""
 	var o: Vector2
 	var a := 0.0
 	var length := 400.0
@@ -93,6 +97,7 @@ func raw(pos: Vector2, vel: Vector2, shape := 0, col := 0, tag := "") -> Bullet:
 	if vel != Vector2.ZERO:
 		b.face = vel.angle()
 	b.r = RADII[shape]
+	b.by = by
 	if list.size() + _new.size() < CAP:
 		_new.append(b)
 	return b
@@ -100,6 +105,7 @@ func raw(pos: Vector2, vel: Vector2, shape := 0, col := 0, tag := "") -> Bullet:
 func laser(o: Vector2, a: float, length: float, width: float, warn: float, life: float, col := 0, rot := 0.0, follow = null) -> Laser:
 	var l := Laser.new()
 	l.o = o; l.a = a; l.length = length; l.width = width; l.warn = warn; l.life = life; l.col = col; l.rot = rot; l.follow = follow
+	l.by = by
 	lasers.append(l)
 	return l
 
@@ -218,7 +224,7 @@ func tick(dt: float, battle) -> void:
 				_van(b)
 		elif d2 < hr * hr:
 			b.dead = true
-			battle.player_hit()
+			battle.player_hit(b.by)
 		elif not b.grazed and d2 < (b.r + graze_r) * (b.r + graze_r):
 			b.grazed = true
 			battle.on_graze(b.pos)
@@ -268,7 +274,7 @@ func _tick_lasers(dt: float, battle, pp: Vector2, graze_r: float, alive: bool) -
 		var dist: float = (rel - dir * along).length()
 		var half: float = l.cur_w() * 0.35
 		if dist < half + battle.player.hit_r():
-			battle.player_hit()
+			battle.player_hit(l.by)
 		elif dist < half + graze_r:
 			l.graze_cd -= dt
 			if l.graze_cd <= 0.0:

@@ -468,7 +468,7 @@ func _process(real_dt: float) -> void:
 				G.save_meta()
 			if G.bot:
 				var at = G.main.get_children().filter(func(c): return c.has_method("note"))
-				at[0].note("%s%s hits=%d kills=%d t=%.0fs%s g=%d c=%d s=%d b=%d p=%d" % [kind, "" if boss == null else ":" + boss.kind, hits, kills, _bt, "" if _phase_log.is_empty() else " " + "/".join(_phase_log), grazes, top_combo, top_sweep, bombs, _peak])
+				at[0].note("%s%s hits=%d kills=%d t=%.0fs%s g=%d c=%d s=%d b=%d p=%d%s" % [kind, "" if boss == null else ":" + boss.kind, hits, kills, _bt, "" if _phase_log.is_empty() else " " + "/".join(_phase_log), grazes, top_combo, top_sweep, bombs, _peak, "" if _hit_by.is_empty() else " by=" + ",".join(_hit_by.keys().map(func(k): return "%s*%d" % [k, _hit_by[k]]))])
 				at[0].add_dmg(_dmg)
 				if raid.id != "":
 					raid_say = raid.result()
@@ -508,12 +508,18 @@ func _play_log() -> void:
 	lg.push_front(s)
 	G.meta["log"] = lg.slice(0, 80)
 
+var _by := ""       # 这一下是谁打的
+var _hit_by := {}   # 这一场里谁打中了几次
+
 ## 把这一场的伤害来源、被弹、擦弹记进整局统计（结算页用）
 func _merge_stats() -> void:
 	var st: Dictionary = G.run.get("stats", {"dmg": {}, "hits": 0, "graze": 0, "time": 0.0})
 	for k in _dmg:
 		st.dmg[k] = st.dmg.get(k, 0.0) + _dmg[k]
 	st.hits += hits
+	var hb: Dictionary = st.get_or_add("by", {})
+	for k in _hit_by:
+		hb[k] = hb.get(k, 0) + _hit_by[k]
 	st.graze += grazes
 	st.time += G.battle_t
 	G.run["stats"] = st
@@ -1347,7 +1353,7 @@ func on_boss_phase(e) -> void:
 func _fell() -> void:
 	if G.bot:   # 测试：记下机器人倒在第几章的谁手里
 		for c in G.main.get_children().filter(func(c): return c.has_method("note")):
-			c.note("fell@%d.%d %s hits=%d sum=%d" % [G.run.chapter, G.run.floor, boss.kind if boss != null else kind, hits, G.run.get("stats", {}).get("hits", 0)])
+			c.note("fell@%d.%d %s hits=%d sum=%d by=%s" % [G.run.chapter, G.run.floor, boss.kind if boss != null else kind, hits, G.run.get("stats", {}).get("hits", 0), ",".join(_hit_by.keys().map(func(k): return "%s*%d" % [k, _hit_by[k]]))])
 	if boss == null or boss.dead or G.bot or not G.practice.is_empty():
 		return
 	var nm: String = boss.phase_name()
@@ -1402,9 +1408,10 @@ func _spell_result(ph: Dictionary) -> void:
 		Au.sfx("capture")
 	phase_clean = true
 
-func player_hit() -> void:
+func player_hit(by := "") -> void:
 	if player.invuln > 0.0 or state != "play" or G.dev_god:
 		return
+	_by = by
 	if encore >= 0:   # 加演：碰到一下就结束，不扣心
 		Au.sfx("phit")
 		G.buzz(40)
@@ -1471,6 +1478,8 @@ func _can_deathbomb() -> bool:
 func _apply_hit(after_window := false) -> void:
 	db_t = 0.0
 	hits += 1
+	if _by != "":
+		_hit_by[_by] = _hit_by.get(_by, 0) + 1
 	G.clean_t = 0.0
 	if boss != null and not boss.dead and boss.phases[0].pat == "yrg0" and G.practice.is_empty() and G.run.money > 0:   # 疫病神：打中了就摸走钱
 		var lost := mini(12, G.run.money)

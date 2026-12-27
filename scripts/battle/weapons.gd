@@ -215,7 +215,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 		"fire_bird":
 			for i in (2 if br == 1 else 1):
 				var off5 := 0.0 if br != 1 else (i * 2 - 1) * 14.0
-				s.spawn("fire", pos + Vector2(off5, -8), Vector2(0, -170.0), 16.0 * m * (1.5 if lv >= 2 else 1.0), {"burn": 14.0 * m, "pierce": 99, "big": true, "radius": 6.0, "trail": true, "life": 3.0})
+				s.spawn("fire", pos + Vector2(off5, -8), Vector2(0, -170.0), 20.0 * m * (1.5 if lv >= 2 else 1.0), {"burn": 18.0 * m, "pierce": 99, "big": true, "radius": 6.0, "trail": true, "life": 3.0})
 			return 1.1
 		"ice":
 			var n7: int = [0, 1, 2, 2][lv] + (1 if br == 1 else 0)

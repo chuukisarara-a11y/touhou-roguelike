@@ -43,7 +43,7 @@ func _next() -> void:
 	seed(sd)
 	G.rng.seed = sd
 	var ch: String = _pick(Db.CHARS.keys(), 1)[0]
-	G.new_run(ch, 0, sd % 2)
+	G.new_run(ch, 0, sd % 3)
 	var chap := r.randi_range(1, 4)
 	while G.run.chapter < chap:
 		var ways: Array = [""] + Db.WAYS.get(int(G.run.chapter) + 1, {}).keys()

@@ -191,6 +191,9 @@ func _src_name(k: String) -> String:
 		return Db.RELICS[k].name
 	return SRC.get(k, SRC[""])
 
+func _foe(k: String) -> String:
+	return Db.BOSSES[k].name if Db.BOSSES.has(k) else MobDex.name_of(k)
+
 func _stats() -> void:
 	var st: Dictionary = G.run.stats
 	var sum := {}
@@ -202,9 +205,15 @@ func _stats() -> void:
 	var ks := sum.keys()
 	ks.sort_custom(func(a, c): return sum[a] > sum[c])
 	ks = ks.slice(0, 7)
-	var ov := UI.Overlay.new("这一局的统计", 130.0 + ks.size() * 25.0)
+	var hb: Dictionary = st.get("by", {})   # 打中你最多的三位
+	var hk := hb.keys().filter(func(k): return _foe(k) != "")
+	hk.sort_custom(func(a, c): return hb[a] > hb[c])
+	var ht := "打中你最多的：" + "、".join(hk.slice(0, 3).map(func(k): return "%s %d 次" % [_foe(k), hb[k]])) if not hk.is_empty() else ""
+	var ov := UI.Overlay.new("这一局的统计", 130.0 + ks.size() * 25.0 + (0.0 if ht == "" else UI.text_h(ht, G.FIELD_W - 24.0) + 6.0))
 	add_child(ov)
 	ov.add_label("被弹 %d 次　擦弹 %d 次\n战斗时间 %d 分 %02d 秒" % [st.hits, st.graze, int(st.time) / 60, int(st.time) % 60], Color(0.85, 0.85, 1.0))
+	if ht != "":
+		ov.add_label(ht, Color(1.0, 0.72, 0.72))
 	ov.add_label("伤害来源", Color(1, 0.85, 0.55))
 	for k in ks:
 		var pct: float = sum[k] / maxf(tot, 1.0)

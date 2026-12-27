@@ -239,13 +239,15 @@ func tick(dt: float, battle) -> void:
 			e.slow_t -= dt
 			edt *= 0.5
 		e.t += edt
+		battle.bullets.by = e.kind
 		if e.is_boss:
 			_tick_boss(e, battle.ts_real if battle.timestop > 0.0 else edt, battle)
 		else:
 			_tick_mob(e, edt, h, battle)
 		if battle.state == "play" and e.pos.distance_squared_to(pp) < (e.radius + 2.0) * (e.radius + 2.0):
 			if not battle.ram(e):
-				battle.player_hit()
+				battle.player_hit(e.kind)
+	battle.bullets.by = ""
 	# 钻进隙间的敌人：从 list 拿出来，预警结束后从屏幕下方冲出
 	for e in list:
 		if e.mphase == 3 and not e.dead and not e.gone:

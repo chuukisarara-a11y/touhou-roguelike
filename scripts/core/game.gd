@@ -259,7 +259,7 @@ func new_run(ch := "reimu", asc_lv := 0, kit := 0) -> void:
 	var hp: int = cd.hearts - (1 if asc_lv >= 6 else 0) + (2 if asc_lv < 0 else 0)
 	run = {
 		"char": ch, "kit": kit, "asc": asc_lv, "hearts": hp, "max_hearts": hp, "money": 0, "bomb": 0.0 if asc_lv >= 10 else 1.0,
-		"weapons": [{"id": st, "lv": 1, "cd": 0.0}], "relics": [],
+		"weapons": [{"id": st, "lv": 2 if kit == 2 else 1, "cd": 0.0}], "relics": [],   # 第三套装备的攻符单带着偏弱，从 Lv2 开始
 		"chapter": 1, "floor": 0, "pos": -1, "map": [],
 		"kills": 0, "battles": 0, "revived": false, "tea_kills": 0, "onigiri": 0,
 		"chapter_first": true,
