@@ -113,6 +113,7 @@ func _cut(bl, count := true, wave := true) -> void:
 	bl.dead = true
 	b.bullets._van(bl)
 	b.fx.spark(bl.pos, Color(1, 1, 1))
+	b.own.on_cut()
 	if count:
 		_gain(1)
 	if wave and G.has("sl_bolt") and b.state == "play":
@@ -132,6 +133,7 @@ func _gain(n: int) -> void:
 		b.player.invuln = maxf(b.player.invuln, 0.8)
 		b.fx.text(b.player.position + Vector2(0, -30), "六根清净斩", COL)
 		b.youmu.on_six()
+		b.own.on_six()
 		if G.has("sl_epic"):
 			b.freeze_bullets(1.4)
 		if G.pair("swordknife"):

@@ -62,6 +62,13 @@ const WEAPONS := {
 	"bolt": {"name": "入鹿之雷", "fam": "bolt", "tag": "雷", "desc": ["雷电打中最近的敌人，再跳向旁边2个敌人，每跳一次威力-25%", "伤害+30%，多跳2次"], "br": [["连环雷", "多跳4次，跳跃时威力不减"], ["集束雷", "不再跳跃，伤害×1.5，每次留下2层静电"]]},
 	"bolt_drum": {"name": "雷鼓弹", "fam": "bolt", "tag": "雷", "desc": ["慢慢上升的雷球，不断电击身边最多5个敌人", "伤害+45%"], "br": [["双鼓", "一次放出2颗（每颗65%伤害）"], ["停雷", "碰到敌人后停在那里电2.4秒，伤害+15%"]]},
 	"bolt_arrow": {"name": "雷矢", "fam": "bolt", "tag": "雷", "desc": ["雷从天上劈向最近的敌人，炸伤一片，留下2层静电，并打掉落点附近最多4发敌弹", "伤害+45%"], "br": [["元兴寺的旋风", "落雷范围+60%，最多打掉10发敌弹"], ["连珠雷", "同时劈向2个敌人；只有1个时劈它两次（每次65%伤害）"]]},
+	# —— 各角色的第二张专属攻符（v0.84，battle/own.gd）
+	"own_ward": {"chars": ["reimu"], "name": "警醒阵", "fam": "amulet", "tag": "结界", "desc": ["一道结界慢慢往前推，压伤碰到的敌人；最多挡5发敌弹，每挡1发就还回去1张追踪符札", "结界变宽，伤害+40%，最多挡8发"], "br": [["常置阵", "结界推到前方后停下来，留2.5秒"], ["加倍奉还", "每挡1发敌弹，还回去2张符札"]]},
+	"own_potion": {"chars": ["marisa"], "name": "魔法瓶", "fam": "star", "tag": "爆炸", "desc": ["轮流扔出三种药水，在敌人身上炸开：红的点燃，蓝的减速并清掉敌弹，黄的给符卡充能", "伤害+40%"], "br": [["连环瓶", "一次扔2瓶（每瓶68%伤害）"], ["大锅熬制", "爆炸范围+50%"]]},
+	"own_scarlet": {"chars": ["remilia"], "name": "绯红射击", "fam": "bat", "tag": "扩散", "desc": ["射出一颗大红弹，后面跟着一串小红弹，和她当对手时一样", "伤害+40%"], "br": [["绯红大师", "同时朝三个方向射击（每串75%伤害）"], ["红弹破裂", "大红弹命中后裂成2颗"]]},
+	"own_ring": {"chars": ["mokou"], "name": "焰环", "fam": "fire", "tag": "火", "desc": ["以自己为中心放出一圈火，烧过敌人和最多3发敌弹；每缺1颗心，伤害+12%（最多+60%）", "伤害+40%，最多烧掉5发敌弹"], "br": [["二重焰", "一圈后面紧跟着第二圈"], ["焚尽", "每圈多烧掉5发敌弹"]]},
+	"own_scope": {"chars": ["renko"], "name": "天体望远镜", "fam": "star", "tag": "特殊", "desc": ["镜头追着体力最高的敌人，对准1.25秒就引下一颗星，砸伤那里的敌人", "对准只要1.05秒，伤害+45%"], "br": [["两台望远镜", "梅莉也拿一台（每台65%伤害）"], ["广角镜", "伤害+10%；镜头里的敌弹会一颗颗消失"]]},
+	"own_parry": {"chars": ["youmu"], "name": "炯眼剑", "fam": "slash", "tag": "斩击", "desc": ["敌弹贴到身边时自动格挡：斩掉身边最多7发敌弹，再朝最近的敌人反击一刀；没有弹时照常出刀", "伤害+40%，最多斩掉10发"], "br": [["后发先至", "反击的那一刀伤害+60%"], ["残心", "格挡的范围+35%，更快就能再挡一次"]]},
 	# —— 花系（养花流）：场上种着花，擦弹给所有花添养分，养满就盛开：撒出追踪花瓣、清掉旁边的敌弹
 	"flower": {"name": "向日葵", "fam": "flower", "tag": "花", "desc": ["每3秒在脚下种一朵向日葵，它会朝敌人吐瓜子。擦弹能养花，养满就盛开：撒出追踪的花瓣，清掉花旁边的敌弹", "伤害+45%"], "br": [["花之火花", "向日葵盛开时，朝正上方射出一道光，重创整列敌人"], ["太阳花田", "一次种2朵（每朵65%伤害），场上能多留2朵花"]]},
 	"flower_bell": {"name": "铃兰", "fam": "flower", "tag": "花", "desc": ["把种子扔到最近的敌人脚下，长出铃兰，毒雾持续伤害周围的敌人。擦弹能养花，养满就盛开", "伤害+45%"], "br": [["剧毒", "敌人在毒雾里待得越久越疼，最多伤害×2"], ["无名之丘", "毒雾范围+45%，并慢慢化掉里面的敌弹"]]},
@@ -71,7 +78,7 @@ const WEAPONS := {
 ## 系列的显示名
 const FAMS := {"amulet": "符札", "yinyang": "阴阳玉", "needle": "封魔针", "laser": "镭射", "star": "星屑", "familiar": "使魔", "pillar": "御柱", "rift": "境界裂隙", "knife": "飞刀", "bat": "蝙蝠", "fire": "火", "ice": "冰", "moon": "月", "slash": "斩", "bolt": "雷", "flower": "花"}
 
-const WEAPON_ICON := {"kekka": "ic_kekka", "twin_star": "star", "flame_claw": "fire", "laser": "ic_laser", "pillar": "ic_pillar", "starmap": "ic_starmap", "rift": "gap", "amulet_fan": "amulet", "amulet_seal": "amulet", "yinyang_big": "yinyang", "yinyang_meteor": "yinyang", "needle_wide": "needle", "needle_side": "needle", "laser_diag": "ic_laser", "laser_sweep": "ic_laser", "star_tail": "star", "familiar": "doll", "pillar_side": "ic_pillar", "shimenawa": "ic_pillar", "rift_gate": "gap", "knife_phantom": "knife", "bat_vamp": "bat", "bat_swarm": "bat", "ice_lance": "ice", "ice_mist": "ice", "fire_bird": "fire", "moon_wave": "moon", "slash": "ic_katana", "slash_iai": "ic_katana", "slash_ghost": "halfghost", "bolt": "ic_bolt", "bolt_drum": "ic_drum", "bolt_arrow": "ic_arrow", "flower": "ic_sunfl", "flower_bell": "ic_bellfl", "flower_petal": "ic_petal"}
+const WEAPON_ICON := {"kekka": "ic_kekka", "twin_star": "star", "flame_claw": "fire", "laser": "ic_laser", "pillar": "ic_pillar", "starmap": "ic_starmap", "rift": "gap", "amulet_fan": "amulet", "amulet_seal": "amulet", "yinyang_big": "yinyang", "yinyang_meteor": "yinyang", "needle_wide": "needle", "needle_side": "needle", "laser_diag": "ic_laser", "laser_sweep": "ic_laser", "star_tail": "star", "familiar": "doll", "pillar_side": "ic_pillar", "shimenawa": "ic_pillar", "rift_gate": "gap", "knife_phantom": "knife", "bat_vamp": "bat", "bat_swarm": "bat", "ice_lance": "ice", "ice_mist": "ice", "fire_bird": "fire", "moon_wave": "moon", "slash": "ic_katana", "slash_iai": "ic_katana", "slash_ghost": "halfghost", "bolt": "ic_bolt", "bolt_drum": "ic_drum", "bolt_arrow": "ic_arrow", "flower": "ic_sunfl", "flower_bell": "ic_bellfl", "flower_petal": "ic_petal", "own_ward": "ic_ward", "own_potion": "ic_potion", "own_scarlet": "scarlet", "own_ring": "ic_fring", "own_scope": "ic_scope", "own_parry": "ic_parry"}
 
 ## 符札改造：装在某一张符札上，每张最多 2 个。shot=true 表示只能装在发射子弹的符札上
 const MODS := {
@@ -86,7 +93,7 @@ const MODS := {
 	"leech": {"name": "吸灵", "desc": "命中时为符卡槽充能", "shot": true},
 	"homing": {"name": "追尾", "desc": "子弹会缓缓转向敌人", "shot": true},
 }
-const SHOT_WEAPONS := ["twin_star", "gungnir", "flame_claw", "amulet", "amulet_fan", "amulet_seal", "needle", "needle_wide", "needle_side", "star", "knife", "bat", "fire", "ice", "doll", "moon", "rift", "rift_gate", "bat_vamp", "bat_swarm", "ice_lance", "fire_bird", "moon_wave", "slash", "flower_petal"]
+const SHOT_WEAPONS := ["twin_star", "gungnir", "flame_claw", "amulet", "amulet_fan", "amulet_seal", "needle", "needle_wide", "needle_side", "star", "knife", "bat", "fire", "ice", "doll", "moon", "rift", "rift_gate", "bat_vamp", "bat_swarm", "ice_lance", "fire_bird", "moon_wave", "slash", "flower_petal", "own_scarlet"]
 ## 装了也没有效果的搭配，不会出现在奖励和商店里（本来就穿透一切、本来就点火、飞不到边缘等等）
 const MOD_SKIP := {
 	"pierce": ["needle_wide", "gungnir", "rift_gate", "fire_bird", "slash"],
@@ -334,6 +341,18 @@ const SKILLS := {
 	"yb_long": {"kit": 1, "chars": ["youmu"], "g": "契", "name": "幽明的契约", "rar": 1, "arch": "符卡", "desc": "半灵化成人形的时间 +50%"},
 	"yb_soul": {"kit": 1, "chars": ["youmu"], "g": "聪", "name": "求闻持", "rar": 1, "arch": "符卡", "desc": "半灵化成人形时，攒到的剑意翻倍"},
 	# —— 灵梦专属（v0.26 补到 12 张）
+	"b_hunt": {"chars": ["reimu"], "g": "治", "name": "退治的心得", "rar": 0, "desc": "每打倒一位精英或 Boss，这一局的伤害 +4%（最多 +48%）"},
+	"b_rise": {"chars": ["reimu"], "g": "蹴", "name": "天霸风神脚", "rar": 1, "arch": "高速", "desc": "猛地往上冲一段时，把前面的敌弹踢散，并踢伤前面的敌人（3 秒冷却）"},
+	"m_broom": {"chars": ["marisa"], "g": "帚", "name": "扫帚回旋", "rar": 0, "arch": "高速", "desc": "快速左右折返时，甩出 3 颗星星"},
+	"m_book": {"chars": ["marisa"], "g": "典", "name": "借来的魔导书", "rar": 1, "desc": "手上每有一个不同系列的攻符，伤害 +7%"},
+	"r_calm": {"chars": ["remilia"], "g": "王", "name": "王者的从容", "rar": 0, "desc": "满心时伤害 +20%"},
+	"r_mist": {"chars": ["remilia"], "g": "雾", "name": "红雾", "rar": 1, "arch": "符卡", "desc": "使用符卡后，战场被红雾笼罩 7 秒：敌弹慢 30%"},
+	"k_ash": {"chars": ["mokou"], "g": "灰", "name": "灰里的火", "rar": 0, "desc": "每缺 1 颗心，攻符打得快 5%（最多 30%）"},
+	"k_smoke": {"chars": ["mokou"], "g": "烟", "name": "不死之烟", "rar": 1, "arch": "爆发", "desc": "被弹的地方升起一根火柱，烧 3 秒：伤到整列敌人，烧掉碰到的敌弹"},
+	"h_class": {"chars": ["renko"], "g": "课", "name": "趁教授没来", "rar": 0, "desc": "每来一波敌人、Boss 每换一张符卡，前 8 秒伤害 +35%"},
+	"h_note": {"chars": ["renko"], "g": "记", "name": "秘封笔记", "rar": 1, "desc": "每收取 4 张符卡，随机强化一张攻符（都满级了就改成符卡 +1 格）"},
+	"y_prune": {"chars": ["youmu"], "g": "剪", "name": "修剪枝叶", "rar": 0, "arch": "斩", "desc": "每斩掉 30 发敌弹，掉 1 个 P 和 1 枚钱"},
+	"y_swift": {"chars": ["youmu"], "g": "势", "name": "余势", "rar": 1, "arch": "斩", "desc": "放出六根清净斩后的 5 秒里，斩系攻符的间隔 -40%"},
 	"b_fly": {"chars": ["reimu"], "g": "飞", "name": "飞行的程度", "rar": 1, "arch": "高速", "desc": "快速移动时，自机的判定点缩小一半"},
 	"b_scatter": {"kit": 0, "chars": ["reimu"], "g": "散", "name": "梦想封印·散", "rar": 0, "arch": "符卡", "desc": "符卡的灵力光球命中时，消除那个敌人身边的敌弹"},
 	"b_gather": {"kit": 0, "chars": ["reimu"], "g": "集", "name": "梦想封印·集", "rar": 1, "arch": "符卡", "desc": "符卡的灵力光球一起飞向体力最高的敌人，伤害 +40%"},

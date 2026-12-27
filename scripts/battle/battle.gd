@@ -52,6 +52,7 @@ var counter_cd := 0.0
 var phase_clean := true
 var defeat_line := ""
 var youmu: YoumuFx   # 妖梦的半灵、符卡、专属秘符（youmu_fx.gd）
+var own: OwnFx          # 各角色的第二张专属攻符
 var wayfx: WayFx     # 岔路上学来的秘符（way_fx.gd）
 var raid_say := ""
 var raid: Raid         # 普通战斗的小插曲（raid.gd）
@@ -208,10 +209,12 @@ func _ready() -> void:
 			aura.id = ar.trim_prefix("--aura=")
 	wayfx = WayFx.new(); add_child(wayfx); wayfx.setup(self)
 	youmu = YoumuFx.new(); add_child(youmu)
+	own = OwnFx.new(); add_child(own)
 	player.position = Vector2(G.FIELD_W / 2, field_h - 70)
 	_ally_in()
 	merry = player.position + Vector2(18, 0)
 	youmu.setup(self)
+	own.setup(self)
 	bullets = BulletLayer.new(); add_child(bullets)
 	if G.rule("c_dark") and trial == null:
 		var night := NightLayer.new()
@@ -291,6 +294,7 @@ func _next_wave() -> void:
 	pending = waves[wave_i].duplicate()
 	wayfx.on_wave()
 	youmu.on_wave()
+	own.on_wave()
 
 func _input(ev: InputEvent) -> void:
 	if ev is InputEventKey and ev.pressed and ev.keycode in [KEY_ESCAPE, KEY_P]:
@@ -386,6 +390,7 @@ func _process(real_dt: float) -> void:
 		sealfx.tick(dt)
 		wayfx.tick(dt)
 		youmu.tick(dt)
+		own.tick(dt)
 		aura.tick(dt)
 		raid.tick(dt)
 	if ally != null:
@@ -1292,6 +1297,8 @@ func on_enemy_killed(e) -> void:
 		_clear_to_points()
 		shake = 0.4
 	elif e.is_boss:
+		if G.has("b_hunt"):
+			G.run["hunt_n"] = G.run.get("hunt_n", 0) + 1
 		_rec_phase(e.phases[e.phase_i].name)
 		_spell_result(e.phases[e.phase_i])
 		var aid: String = "boss_" + e.def.get("ach", e.kind.trim_suffix("_b"))
@@ -1335,6 +1342,7 @@ func on_boss_phase(e) -> void:
 	_rec_phase(e.phases[e.phase_i - 1].name)
 	wayfx.on_wave()
 	youmu.on_wave()
+	own.on_wave()
 	_spell_result(e.phases[e.phase_i - 1])
 	hud.cutin("p_" + e.phases[e.phase_i].get("tex", e.def.tex).trim_prefix("c_"))
 	Au.sfx("phase")
@@ -1396,6 +1404,7 @@ func _spell_result(ph: Dictionary) -> void:
 		G.meta.spells[key] = rec
 	if ph.name != "" and phase_clean:
 		caps += 1
+		own.on_capture()
 		if G.has("mokugyo"):
 			G.run["mokugyo_n"] = G.run.get("mokugyo_n", 0) + 1
 		var bonus: int = 12 * G.run.chapter
@@ -1493,6 +1502,7 @@ func _apply_hit(after_window := false) -> void:
 		Au.sfx("phit")
 	bullets.clear_near(player.position, 128.0 if G.has("karakasa") else 64.0, fx)   # 只消掉身边的子弹
 	fx.burst(player.position, Color(1, 0.3, 0.4), 24, 36.0)
+	own.on_hit()
 	shake = 0.3
 	G.buzz(70)
 	player.invuln = 2.0 + (1.0 if G.has("camo") else 0.0) + (1.0 if G.has("l_egret") else 0.0)
@@ -1575,6 +1585,7 @@ func use_bomb() -> void:
 		fx.text(player.position + Vector2(0, -18), "还没存满", Color(1, 0.8, 0.5))
 		return
 	wayfx.on_bomb()
+	own.on_bomb()
 	k = mini(k, 3)
 	if k >= 3:
 		G.ach("bomb3")

@@ -222,7 +222,7 @@ func _on_hit(s: Shot, e, battle) -> void:
 		d *= 1.3
 	if s.frost > 0:
 		battle.fams.add_frost(e, s.frost)
-	if s.kind == "bat" or s.kind == "gungnir":
+	if s.kind == "bat" or s.kind == "gungnir" or s.kind == "scarlet":
 		battle.fams.on_bat_hit(d, s.vamp)
 	if s.src == "flower_petal":
 		battle.fams.flower.on_petal_hit()

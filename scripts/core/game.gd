@@ -26,6 +26,7 @@ var me_pos := Vector2.ZERO   # 自机在哪（山姥的菜刀用）
 var plate_t := 0.0        # 一叠平瓮：还有几秒
 var knob_t := 0.0         # 后户的门把手：还有几秒
 var dense := 0            # 凤蝶的发夹：屏幕上的敌弹每 20 颗算一层
+var own_k := 0.0          # 莲子「趁教授没来」的伤害加成（own.gd 每帧写）
 var youmu_k := 0.0        # 妖梦「其实怕黑」的伤害加成（youmu_fx.gd 每帧写）
 var way_k := 0.0          # 岔路秘符的伤害加成（way_fx.gd 每帧写）
 var way_graze := 1.0      # 同上：擦弹充能的倍数
@@ -948,7 +949,16 @@ func dmg_mult() -> float:
 		m += 0.3
 	if torch_on:
 		m += 0.3
-	m += way_k + youmu_k
+	m += way_k + youmu_k + own_k
+	if has("b_hunt"):
+		m += 0.04 * mini(12, run.get("hunt_n", 0))
+	if has("m_book"):
+		var bk := {}
+		for w in run.weapons:
+			bk[Db.WEAPONS[w.id].get("fam", w.id)] = true
+		m += 0.07 * bk.size()
+	if has("r_calm") and run.hearts >= run.max_hearts:
+		m += 0.2
 	if has("leaf_mark"):
 		m += 0.04 * mini(6, run.get("seen_ev", []).size())
 	if has("sprout"):
@@ -992,7 +1002,7 @@ var sutra := 0
 
 ## 制御棒：存着的整格符卡越多，攻符打得越快；后户的门把手：放完符卡一阵子更快
 func nuke_cd() -> float:
-	return (1.0 - 0.07 * minf(3.0, floorf(run.bomb)) if has("l_nuke") else 1.0) * (0.7 if knob_t > 0.0 else 1.0) * (1.0 - Twins.total("cd"))
+	return (1.0 - 0.07 * minf(3.0, floorf(run.bomb)) if has("l_nuke") else 1.0) * (0.7 if knob_t > 0.0 else 1.0) * (1.0 - 0.05 * clampi(run.max_hearts - run.hearts, 0, 6) if has("k_ash") else 1.0) * (1.0 - Twins.total("cd"))
 
 ## 对某个敌人的伤害倍率（银制小刀、绯想之剑）
 func target_mult(e) -> float:

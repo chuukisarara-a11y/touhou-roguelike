@@ -1501,6 +1501,13 @@ spr("swave", [".....cWWWWWc.....", "...cWWWWWWWWWc...", "..cWWWWWWWWWWWc..", ".c
 spr("ic_kekka", ["c.......c", "cW.....Wc", ".cW...Wc.", "..cW.Wc..", "...WWW...", "..cW.Wc..", ".cW...Wc.", "YW.....WY", ".Y.....Y."], True)
 spr("soulshot", [".ww..", "wWWw.", "wWWWw", ".wWWw", "...ww"])
 spr("petalshot", [".PP..", "PWPP.", "PPPPP", ".PPP.", "..P.."])
+# 各角色的第二张专属攻符
+spr("ic_ward", ["RRRRRRRRR", "R.WWWWW.R", "R.WRRRW.R", "R.WWRWW.R", "R.WRRRW.R", "R.WWRWW.R", "R.WWWWW.R", "RRRRRRRRR"], True)
+spr("ic_potion", ["...DD...", "...ww...", "...ww...", "..wWWw..", ".wWWWWw.", "wVVVVVPw", "wVVPVVVw", ".wVVVVw.", "..wwww.."], True)
+spr("ic_fring", ["...OYO...", ".OYY.YYO.", "OY.....YO", "OY..R..YO", "Y..RYR..Y", "OY.RYR.YO", "OY..R..YO", ".OYY.YYO.", "...OYO..."], True)
+spr("ic_scope", ["......BB.", ".....BccB", "....BBccB", "...YBBBB.", "..YYYB...", "..YYY....", "..w.w....", ".w...w...", "w.....w.."], True)
+spr("ic_parry", ["W.......W", ".Wc...cW.", "..Wc.cW..", "...WWW...", "...WWW...", "..cW.Wc..", ".Yc...cY.", "b.Y...Y.b", "........."], True)
+spr("scarlet", ["..RRR..", ".RPPPR.", "RPWWWPR", "RPWWWPR", "RPWWWPR", ".RPPPR.", "..RRR.."])
 # 花系
 spr("fl_sun", ["...YYY...", "..YOYOY..", ".YoDDDoY.", ".YDoDoDY.", ".YoDDDoY.", "..YOYOY..", "...YYY...", "....G....", ".G..G..G.", "..G.G.G..", "...GGG...", "....G...."], True)
 spr("fl_bell", ["...GGG...", "..G...G..", ".WWW...G.", ".WwW..WWW", "W...W.WwW", "..WWW.G..", "..WwW.G..", ".W...WG..", "..G...G.G", "...GG.GG.", ".....GG..", ".....G..."], True)

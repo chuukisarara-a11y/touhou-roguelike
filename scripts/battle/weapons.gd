@@ -26,6 +26,8 @@ static func fire_at(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> flo
 	cd *= G.nuke_cd()   # 制御棒、后户的门把手
 	if G.wx("souten"):
 		cd *= 1.12
+	if b.own.swift_t > 0.0 and Db.WEAPONS[w.id].get("fam", "") == "slash":   # 余势
+		cd *= 0.6
 	if G.beat_on:
 		cd *= 0.5
 	return cd
@@ -362,6 +364,38 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			for i in (2 if br == 1 else 1):
 				b.fams.bolt.arrow(al4[i % al4.size()], d13, 26.0 * (1.6 if br == 0 else 1.0), 10 if br == 0 else 4)
 			return 1.2
+		"own_ward":   # 灵梦：警醒阵
+			b.own.ward(pos, 9.5 * m * (1.4 if lv >= 2 else 1.0), lv, br)
+			return 2.2
+		"own_potion":   # 魔理沙：魔法瓶
+			var tp = s.nearest(pos, b.enemies.list)
+			if tp == null or tp.pos.y < 0.0:
+				return 0.2
+			w["n"] = w.get("n", 0) + 1
+			for i in (2 if br == 0 else 1):
+				b.own.bottle(pos, tp.pos + Vector2((i * 2 - 1) * 16.0 if br == 0 else 0.0, 0), 38.0 * m * (1.4 if lv >= 2 else 1.0) * (0.68 if br == 0 else 1.0), (w["n"] + i) % 3, 30.0 * (1.5 if br == 1 else 1.0))
+			return 1.05
+		"own_scarlet":   # 蕾米莉亚：一颗大红弹带着一串小的，像她自己当对手时那样
+			var ts = s.nearest(pos, b.enemies.list)
+			var as0: float = -PI / 2.0 if ts == null else (ts.pos - pos).angle()
+			var kk: float = 1.4 if lv >= 2 else 1.0
+			for i in (3 if br == 0 else 1):
+				var a10: float = as0 + (i - (1 if br == 0 else 0)) * 0.5
+				var kb := kk * (0.75 if br == 0 else 1.0)
+				s.spawn("scarlet", pos + Vector2(0, -8), Vector2.from_angle(a10) * 230.0, 30.0 * m * kb, {"big": true, "radius": 8.0, "pierce": 1, "split_mod": br == 1})
+				for j in 6:
+					s.spawn("scarlet", pos + Vector2(0, -6), Vector2.from_angle(a10 + randf_range(-0.22, 0.22)) * randf_range(130.0, 215.0), 7.6 * m * kb, {"radius": 4.0})
+			return 1.1
+		"own_ring":   # 妹红：焰环
+			b.own.ring(pos, 38.0 * m * (1.4 if lv >= 2 else 1.0), (3 if lv < 2 else 5) + (5 if br == 1 else 0), br)
+			w["n"] = w.get("n", 0) + 1
+			if br == 0:   # 二重：隔一会儿再跟一圈
+				return 0.35 if w["n"] % 2 == 1 else 1.65
+			return 1.35
+		"own_scope":   # 莲子：天体望远镜，由 own.gd 每帧处理
+			return 1.0
+		"own_parry":   # 妖梦：炯眼剑
+			return b.own.parry(w, pos, 60.0 * m * (1.4 if lv >= 2 else 1.0), lv, br)
 		"flower":   # 向日葵：种在自己脚下
 			var two := br == 1
 			var d14 := m * (1.45 if lv >= 2 else 1.0) * (0.65 if two else 1.0)
