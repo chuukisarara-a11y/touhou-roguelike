@@ -196,3 +196,4 @@
 - 旧存档：把 v0.17、v0.29、v0.60、v0.80 的代码各自取出来，真的跑出 144 份存档（每个角色 × 地图、战斗、精英、商店、事件、神社、宝箱、奖励），再用 `--oldtest --dir=/tmp/olds` 逐个读进新版本，走一遍主要画面，没有脚本错误，没有读不出来的。
 - 验证：hosttest shoptest rewtest fairtest savetest logictest metatest uitest dbtest tiptest rewardtest talktest rushtest practest wxtest endtest twintest owntest questtest 没有失败（twintest 有一条是抽样太少碰上的偏差，样本从 4000 加到 20000 后通过）；乱配 4 场没有脚本错误；叠字检查带菜单走了一局（202 个画面）没有发现。60 局赢 39（65%），上一版 42，在波动范围内。打包 v0.102。
 - 开发者菜单、弹幕撞号、敌弹新样子（详见 DECISIONS.md 的 v0.103 一节）。新测试：`--devtest`（每个入口都进得去、每个系统都关得掉，截图 `/tmp/dev/`）。关掉某些系统跑曲线：`python3 tools/curve.py 10 100500 --off=raid,ground,…`。只看某几张符卡：`--spelltest --few --pat=mok2,lwsat --at=6 [--part=0/4]`，截图 `/tmp/spx/`。`--spelltest --dense` 现在多输出一行 HIST：每张符卡用了哪些形状和颜色。
+- 新测试 `--reachtest`：每个角色、装备、章节、岔路都抽一遍，查有没有写了却遇不到的东西。182 个事件、56 张攻符、222 张秘符、110 件宝具、251 种小怪、127 位对手全部遇得到。只看某几种小怪：`--mobtest --mobs=wisp,snowman`。

@@ -48,6 +48,12 @@ func _ready() -> void:
 			for k in 8:
 				b.pending.append(Waves._hover(f.mobs[k % 4], 0.1 * k, 35.0 + (k % 4) * 43.0, 60.0 + (k / 4) * 40.0, 20.0))
 			b.bg.mode = f.bg
+		if a.begins_with("--mobs="):   # --mobs=wisp,snowman：指定哪几种普通小怪
+			var ms := a.trim_prefix("--mobs=").split(",")
+			tag = ms[0]
+			b.pending.clear()
+			for k in 8:
+				b.pending.append(Waves._hover(ms[k % ms.size()], 0.1 * k, 35.0 + (k % 4) * 43.0, 60.0 + (k / 4) * 40.0, 20.0))
 		if a.begins_with("--sp="):   # --sp=m_heal,m_twin：只放这几种机制小怪
 			tag = a.trim_prefix("--sp=").replace(",", "_") + "_"
 			b.pending = Waves._line(4, 0.0)
