@@ -57,7 +57,7 @@ func moon() -> void:
 				G.main.goto("event")
 				evs[G.main.screen.ev.title] = true
 			for e in Db.EVENTS:
-				if e.has("way"):
+				if e.get("way", "") != "":
 					ok(way == "moon" or not evs.has(e.title), "竹林里不会有 " + e.title)
 			for t in Moon.BAMBOO:
 				ok(way == "" or not evs.has(t), "月都里不会有 " + t)
