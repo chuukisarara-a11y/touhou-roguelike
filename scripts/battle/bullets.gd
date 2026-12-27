@@ -209,6 +209,7 @@ func tick(dt: float, battle) -> void:
 				var n: Vector2 = b.vel.normalized().orthogonal()
 				for s in [1.0, -1.0]:
 					var em := raw(b.pos, n * s * 20.0, 0, 3)
+					em.by = b.by
 					em.acc = n * s * 30.0
 					em.maxs = 60.0
 		if b.pos.x < -12 or b.pos.x > G.FIELD_W + 12 or b.pos.y < -12 or b.pos.y > h + 12:
@@ -241,6 +242,7 @@ func _split(b: Bullet) -> void:
 	for i in b.split_n:
 		var a := base if b.split_n == 1 else base - b.split_spread / 2.0 + b.split_spread * i / (b.split_n - 1)
 		var c := raw(b.pos, Vector2.from_angle(a) * b.vel.length(), b.shape if b.split_depth > 0 else 0, b.col)
+		c.by = b.by
 		if b.split_depth > 0:
 			c.split = b.split
 			c.split_n = b.split_n

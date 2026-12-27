@@ -1411,7 +1411,7 @@ func _spell_result(ph: Dictionary) -> void:
 func player_hit(by := "") -> void:
 	if player.invuln > 0.0 or state != "play" or G.dev_god:
 		return
-	_by = by
+	_by = by if by != "" or boss == null else boss.kind   # 晚一拍才放出来的弹，算在场上的对手头上
 	if encore >= 0:   # 加演：碰到一下就结束，不扣心
 		Au.sfx("phit")
 		G.buzz(40)

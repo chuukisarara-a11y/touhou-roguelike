@@ -572,7 +572,10 @@ func ease_ch(kind: String) -> float:
 		return 1.0
 	if run.get("night", 1) > 1:   # 长夜：哪一章都按终章的密度，每章再密一点点
 		return EASE_CH[kind][3] * minf(2.4, 1.0 + 0.12 * night_step())
-	return EASE_CH[kind][clampi(run.get("chapter", 1) - 1, 0, 3)]
+	var k: float = EASE_CH[kind][clampi(run.get("chapter", 1) - 1, 0, 3)]
+	if kind == "mob" and run.get("chapter", 1) == 2 and run.get("way", "") == "under":   # 旧地狱的小怪比原路凶一倍，出弹放慢
+		k *= 0.74
+	return k
 
 ## 第三章的岔路开了没有：打赢过一次第三章（每日异变所有人走同一条路，不开）
 func way_open() -> bool:
