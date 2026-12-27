@@ -16,10 +16,11 @@ static func roll() -> void:
 	var here: Array = [ch.boss, ch.get("boss2", "")] + ch.elites + [run.char]
 	var wx: bool = run.map.any(func(n): return n.get("wx", "") != "" and n.type == "battle")
 	var rd: bool = run.map.filter(func(n): return n.get("rd", "") != "" and n.type == "battle").size() >= 2   # 至少有两处，免得走的路上一处也碰不到
+	var fr: bool = run.map.any(func(n): return n.type == "fair")
 	var seen: Array = run.get("quest_seen", [])
 	var pool := Db.QUESTS.keys().filter(func(id):
 		var q: Dictionary = Db.QUESTS[id]
-		return id != run.char and not here.has(id) and not seen.has(id) and not q.get("skip", []).has(run.char) and (q.type != "wx" or wx) and (q.type != "raid" or rd))
+		return id != run.char and not here.has(id) and not seen.has(id) and not q.get("skip", []).has(run.char) and (q.type != "wx" or wx) and (q.type != "raid" or rd) and (q.type != "fair" or fr) and (q.type != "card" or not run.has("rush")))
 	for i in 2:
 		if pool.is_empty():
 			break
@@ -92,6 +93,9 @@ static func on_battle(b) -> void:
 	add("bomb", b.bombs)
 	add("wx", 1 if b.kind == "battle" and G.weather != "" else 0)
 	add("raid", 1 if b.raid.id != "" and b.raid.good else 0)
+	add("ground", b.ground.used)
+	add("card", b.cards.used)
+	add("ally", 1 if b.ally != null else 0)
 	top("combo", b.top_combo)
 	top("sweep", b.top_sweep)
 	if _on("hits"):   # 这一份反过来：被弹不能超过上限，撑到打赢 Boss

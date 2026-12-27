@@ -333,6 +333,7 @@ func _result() -> void:
 	var perfect: bool = {"cards": miss == 0 and won.size() == PAIRS.size(), "fish": caught >= 10, "gun": hits >= SHOTS}[game]
 	_note(perfect)
 	var lines := Ops.apply(ops())
+	Quest.add("fair", 1)
 	G.save_run("map", {})
 	var say := {"cards": ["一张都没翻错？……你是不是在牌背上做记号了！", "还行嘛。下次我换大一点的牌。", "今天的运气全留在我这边啦！"],
 		"fish": ["十、十条……请好好养它们……", "这几条就拜托你了。它们喜欢吃饭粒。", "没关系，它们也想多玩一会儿。"],

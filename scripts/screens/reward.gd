@@ -74,7 +74,7 @@ func _ready() -> void:
 			UI.label(self, "捡到能力卡「%s」" % ACard.LIST[ac].name, y, 12, UI.RAR_COL[ACard.LIST[ac].rar], 4)
 			y += 18
 		else:
-			y += UI.card_row(self, y, ["acard", ac], "捡到能力卡　" + ACard.text(ac)) + 5
+			y += UI.card_row(self, y, ["acard", ac], "捡到　" + ACard.text(ac)) + 5
 	if info.kind == "boss":
 		if G.run.has("rush"):   # 连战不回满
 			G.heal(2)

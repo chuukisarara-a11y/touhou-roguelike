@@ -183,3 +183,5 @@
 - 验证：allytest acardtest dueltest logictest metatest midtest dbtest savetest uitest rewardtest endtest tiptest evtest encoretest 没有失败（acardtest 第一次有 1 处，是新存档头两场不掉卡引起的，已改测试）；乱配 5 场没有脚本错误；叠字检查走了三整局没有发现。打包 v0.96。
 - 第六个 Extra 关「虚构都市」（详见 DECISIONS.md 的 v0.97 一节）。机器人打这一关：`--autotest --fast --runs=1 --char=reimu --extra6 --human`；看弹幕：`--spelltest --only=yuiman_ex,beiko_ex --at=8`；看小怪：`--mobtest --ex=extra6`；量难度：`python3 tools/spellbench.py --only=yuiman_ex,beiko_ex`。
 - 验证：rushtest endtest dbtest logictest outfittest talktest phototest savetest uitest practest 没有失败；四局机器人都打通虚构都市；文花帖新页五张 7～8/8（原来选的三张机器人拍不到，已换）；叠字检查带菜单走了两局，查出结局列表换行压字，已修。v0.96 的通关率：48 局赢 33，和 v0.91～v0.93 的 31～36 一样。打包 v0.97。
+- 地利、夜市、背景（详见 DECISIONS.md 的 v0.98 一节）。新测试：`--groundtest [--only=lake]`（截图 `/tmp/ground/`）、`--fairtest`（用真的触摸事件玩三个摊子，截图 `/tmp/fair/`）。
+- 验证：rewardtest logictest dbtest metatest uitest savetest raidtest auratest wayfxtest tiptest acardtest rushtest practest allytest evtest questtest nighttest groundtest fairtest dailytest waytest wxtest 没有失败；乱配 7 场没有脚本错误；叠字检查走了 7 局，查出图鉴「能力卡」标题和奖励画面长卡名两处，已修。通关率 72 局赢 51。打包 v0.98。

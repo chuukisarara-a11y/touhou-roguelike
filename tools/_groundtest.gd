@@ -56,6 +56,7 @@ func run() -> void:
 		ok(not g.os.is_empty(), id + " 没有出现")
 		if g.os.is_empty():
 			continue
+		await snap(id + "_bg")
 		for i in 40:   # 撒一些敌弹，看挡弹、变慢、清弹
 			b.bullets.add(Vector2(randf() * G.FIELD_W, randf_range(90, 260)), Vector2(0, 14), i % 3, i % 8)
 		await wait(0.3)

@@ -30,23 +30,23 @@ func _ready() -> void:
 		Quest.accept(id)
 		var t: String = Db.QUESTS[id].type
 		var nd: int = G.run.quest.need
-		var fake := {"hits": 0, "grazes": 0, "kills": 0, "kind": "boss", "bombs": 0, "caps": 0, "top_combo": 0, "top_sweep": 0, "raid": {"id": "lamp", "good": true}}
+		var fake := {"hits": 0, "grazes": 0, "kills": 0, "kind": "boss", "bombs": 0, "caps": 0, "top_combo": 0, "top_sweep": 0, "raid": {"id": "lamp", "good": true}, "ground": {"used": 9}, "cards": {"used": 9}, "ally": true}
 		match t:
 			"hold": G.run.money = nd; Quest.check()
 			"lv": G.run.weapons[0].lv += nd; Quest.check()
-			"nodes": Quest.add("nodes", nd)
+			"nodes", "fair": Quest.add(t, nd)
 			_:
 				fake.merge({"grazes": nd, "kills": nd, "bombs": 0 if t == "nobomb" else nd, "caps": nd, "top_combo": nd, "top_sweep": nd, "kind": "battle" if t in ["fast", "wx"] else "boss"}, true)
 				G.battle_t = 30.0
 				G.weather = "taifuu"
-				for i in (nd if t in ["nohit", "fast", "wx"] else 1):
+				for i in (nd if t in ["nohit", "fast", "wx", "ally"] else 1):
 					Quest.on_battle(fake)
 				G.weather = ""
 		ok(G.run.quest.st == "done", "%s 没有完成 %s" % [id, G.run.quest])
 		ok(not Quest.claim().is_empty() and not G.run.has("quest"), id + " 没有谢礼")
 	G.new_run("reimu")   # 过期、失败
 	Quest.accept("reisen")
-	Quest.on_battle({"hits": 4, "grazes": 0, "kills": 0, "kind": "battle", "bombs": 0, "caps": 0, "top_combo": 0, "top_sweep": 0, "raid": {"id": "", "good": false}})
+	Quest.on_battle({"hits": 4, "grazes": 0, "kills": 0, "kind": "battle", "bombs": 0, "caps": 0, "top_combo": 0, "top_sweep": 0, "raid": {"id": "", "good": false}, "ground": {"used": 0}, "cards": {"used": 0}, "ally": null})
 	ok(G.run.quest.st == "fail", "被弹超过上限应该失败")
 	G.next_chapter()
 	ok(not G.run.has("quest") and G.run.quest_offer.size() == 2, "下一章应该换新委托")
