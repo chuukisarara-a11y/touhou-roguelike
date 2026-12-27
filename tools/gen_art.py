@@ -2505,7 +2505,7 @@ small("coin", 8, 8, b_coin)
 # ------------------------------------------------------------------ 敌弹图集（每格 16 单位）
 # 行 = 形状：0小圆 1大圆 2米粒 3小刀 4星弹 5蝴蝶 6札弹；列 = 颜色：0红 1蓝 2绿 3粉 4紫 5青 6白 7黄
 COLS = [(240, 60, 70), (70, 120, 250), (70, 210, 100), (255, 130, 200), (175, 90, 245), (90, 220, 240), (225, 228, 240), (250, 200, 60)]   # 7黄
-atlas = Dr(16 * len(COLS), 16 * 8, S)
+atlas = Dr(16 * len(COLS), 16 * 15, S)
 for i, c in enumerate(COLS):
     ox = i * 16 + 8
     dk = dark(c, 0.5)
@@ -2543,6 +2543,29 @@ for i, c in enumerate(COLS):   # 第 7 行：人偶弹
     atlas.poly([(ox, 118.6), (ox + 4.2, 125.6), (ox - 4.2, 125.6)], c)
     atlas.ell(ox, 116.6, 3.9, 3.9, dk); atlas.ell(ox, 116.6, 3.1, 3.1, (255, 236, 214)); atlas.ell(ox, 115.2, 3.1, 1.9, c)
     atlas.ell(ox - 1.2, 117.2, 0.5, 0.7, K); atlas.ell(ox + 1.2, 117.2, 0.5, 0.7, K)
+for i, c in enumerate(COLS):   # 第 8～14 行（v0.103）：花瓣、火焰、冰晶、音符、鳞弹、灵弹、心弹。头朝上，跟着飞行方向转（音符不转）
+    ox = i * 16 + 8; dk = dark(c, 0.5); lt = light(c, 0.55)
+    y = 136
+    atlas.poly([(ox, y + 5.6), (ox - 3.6, y + 0.6), (ox - 3.2, y - 3.6), (ox - 1.4, y - 5.6), (ox, y - 3.6), (ox + 1.4, y - 5.6), (ox + 3.2, y - 3.6), (ox + 3.6, y + 0.6)], dk)
+    atlas.poly([(ox, y + 4.4), (ox - 2.7, y + 0.4), (ox - 2.4, y - 3.2), (ox - 1.3, y - 4.4), (ox, y - 2.5), (ox + 1.3, y - 4.4), (ox + 2.4, y - 3.2), (ox + 2.7, y + 0.4)], lt); atlas.line([(ox, y - 1.4), (ox, y + 3.4)], c, 0.8); atlas.ell(ox, y - 0.4, 1.0, 1.5, WHITE)
+    y = 152
+    atlas.poly([(ox - 1.2, y + 7), (ox - 3.9, y + 1.4), (ox - 3.9, y - 2.4), (ox - 1.8, y - 5.2), (ox + 1.8, y - 5.2), (ox + 3.9, y - 2.4), (ox + 3.9, y + 1.0), (ox + 2.4, y + 5.6), (ox + 1.2, y + 3.2)], dk)
+    atlas.poly([(ox - 1.1, y + 5.4), (ox - 3.0, y + 1.0), (ox - 3.0, y - 2.2), (ox - 1.4, y - 4.3), (ox + 1.4, y - 4.3), (ox + 3.0, y - 2.2), (ox + 3.0, y + 0.8), (ox + 2.2, y + 3.9), (ox + 0.9, y + 1.8)], c); atlas.ell(ox, y - 1.4, 1.8, 2.3, WHITE)
+    y = 168
+    atlas.poly([(ox, y - 6.4), (ox + 2.7, y - 2.6), (ox + 2.7, y + 2.6), (ox, y + 6.4), (ox - 2.7, y + 2.6), (ox - 2.7, y - 2.6)], dk)
+    atlas.poly([(ox, y - 5.2), (ox + 1.9, y - 2.3), (ox + 1.9, y + 2.3), (ox, y + 5.2), (ox - 1.9, y + 2.3), (ox - 1.9, y - 2.3)], c); atlas.poly([(ox, y - 5.0), (ox, y + 5.0), (ox - 1.8, y + 2.2), (ox - 1.8, y - 2.2)], light(c, 0.8)); atlas.line([(ox, y - 4), (ox, y + 4)], WHITE, 0.7)
+    y = 184
+    atlas.ell(ox - 1.6, y + 3.2, 3.5, 2.9, dk); atlas.rect(ox + 0.2, y - 6, ox + 2.8, y + 3.4, dk); atlas.poly([(ox + 1, y - 6), (ox + 6, y - 2.8), (ox + 5.4, y + 1.2), (ox + 1, y - 1.6)], dk)
+    atlas.ell(ox - 1.6, y + 3.2, 2.6, 2.0, c); atlas.rect(ox + 0.8, y - 5.2, ox + 2.0, y + 3.2, WHITE); atlas.poly([(ox + 1.8, y - 5), (ox + 5.1, y - 2.5), (ox + 4.8, y - 0.4), (ox + 1.8, y - 2.4)], c); atlas.ell(ox - 1.8, y + 2.9, 1.3, 1.0, WHITE)
+    y = 200
+    atlas.poly([(ox, y - 5.2), (ox + 3.2, y - 2.0), (ox + 3.6, y + 3.6), (ox, y + 2.0), (ox - 3.6, y + 3.6), (ox - 3.2, y - 2.0)], dk)
+    atlas.poly([(ox, y - 4.0), (ox + 2.3, y - 1.6), (ox + 2.6, y + 2.2), (ox, y + 1.0), (ox - 2.6, y + 2.2), (ox - 2.3, y - 1.6)], c); atlas.poly([(ox, y - 3.0), (ox + 1.2, y - 1.2), (ox, y + 0.2), (ox - 1.2, y - 1.2)], WHITE)
+    y = 216
+    atlas.poly([(ox - 3.4, y - 1), (ox + 3.4, y - 1), (ox + 1.6, y + 4.4), (ox + 0.2, y + 3.0), (ox - 1.0, y + 7), (ox - 1.8, y + 3.6)], dk); atlas.ell(ox, y - 1.8, 4.1, 4.1, dk)
+    atlas.poly([(ox - 2.6, y - 1), (ox + 2.6, y - 1), (ox + 1.2, y + 3.0), (ox, y + 1.8), (ox - 0.9, y + 5), (ox - 1.4, y + 2.6)], c); atlas.ell(ox, y - 1.8, 3.2, 3.2, lt); atlas.ell(ox - 1.2, y - 2.0, 0.7, 1.0, dk); atlas.ell(ox + 1.2, y - 2.0, 0.7, 1.0, dk)
+    y = 232
+    atlas.poly([(ox, y + 6.0), (ox - 5.4, y + 0.2), (ox - 5.4, y - 2.6), (ox + 5.4, y - 2.6), (ox + 5.4, y + 0.2)], dk); atlas.ell(ox - 2.7, y - 2.2, 2.9, 2.9, dk); atlas.ell(ox + 2.7, y - 2.2, 2.9, 2.9, dk)
+    atlas.poly([(ox, y + 4.6), (ox - 4.3, y - 0.2), (ox - 4.3, y - 2.2), (ox + 4.3, y - 2.2), (ox + 4.3, y - 0.2)], c); atlas.ell(ox - 2.4, y - 2.0, 2.2, 2.2, c); atlas.ell(ox + 2.4, y - 2.0, 2.2, 2.2, c); atlas.poly([(ox, y + 2.4), (ox - 2.2, y - 0.6), (ox, y - 1.6), (ox + 2.2, y - 0.6)], WHITE)
 atlas.save("bullets")
 # 使魔（护盾型敌人的护卫）
 def b_fam(d):

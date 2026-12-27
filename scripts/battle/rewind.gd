@@ -58,7 +58,7 @@ func seal(battle) -> void:
 		foe = MobDex.name_of(by)
 	clip = {"frames": frames.duplicate(), "hit": hit.duplicate(), "foe": foe, "h": battle.field_h, "ch": G.run.char}
 
-const SHAPE := ["小圆弹", "大圆弹", "米粒弹", "小刀", "星弹", "蝴蝶弹", "札弹", "人偶弹"]
+const SHAPE := ["小圆弹", "大圆弹", "米粒弹", "小刀", "星弹", "蝴蝶弹", "札弹", "人偶弹", "花瓣", "火焰", "冰晶", "音符", "鳞弹", "灵弹", "心弹"]
 const DIR := ["右边", "右下方", "下面", "左下方", "左边", "左上方", "上面", "右上方"]
 
 ## 一句话说明：哪种弹、从哪边来

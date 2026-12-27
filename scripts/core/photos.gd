@@ -130,7 +130,7 @@ const PAGES := [
 		["keiki_ex", "hny7", "空中赛马开跑，记者押了第三匹"],
 		["keiki_ex", "hny8", "鬼脸忽然张嘴，记者拍到了它的喉咙", 0.85]]},
 	{"name": "畜生特派", "ch": 3, "way": "beast", "need": 5, "list": [
-		["eika", "eik2", "圣诞树提前上市，本报确认是石头做的", 0.55, 0.5],
+		["eika", "eka2", "圣诞树提前上市，本报确认是石头做的", 0.55, 0.5],
 		["urumi", "uru3", "牛奶促销活动现场，记者被热情包围"],
 		["saki_b", "skb2", "马一叫就打雷，气象台表示没有收到通知"],
 		["yachie", "yac1", "龟甲花纹墙纸大流行，记者在里面迷了路"],
@@ -154,15 +154,19 @@ const PAGES := [
 		["shinmyo_b", "smb6", "小人军团夜间操练，步伐整齐得吓人"],
 		["seija_b", "sjb4", "金字塔倒过来盖，工头是天邪鬼"]]},
 	{"name": "虚构都市特派", "ch": 3, "bg": "mirage", "need": 5, "list": [
-		["yuiman_ex", "yma1", "天上跑鹿，地上有人拉弓，记者趴下了"],
+		["yuiman_ex", "yui1", "天上跑鹿，地上有人拉弓，记者趴下了"],
 		["beiko_ex", "bko1", "三角形里的眼睛，拍它的时候它也在拍你"],
 		["beiko_ex", "bko4", "白弹集体变绿，目击者称「早就知道了」"],
 		["beiko_ex", "bko10", "恐怖大王如期从天而降，只迟到了几十年"],
 		["beiko_ex", "bko9", "巧克力河实拍，记者的手帐黏住了"]]}
 ]
 
+## 这两张弹幕 v0.103 改过编号（以前和别的 Boss 撞了）；存档里的照片还是用老编号
+const OLD_KEY := {"eka2": "eik2", "yui1": "yma1"}
+
 static func key(p: int, i: int) -> String:
-	return PAGES[p].list[i][1]
+	var k: String = PAGES[p].list[i][1]
+	return OLD_KEY.get(k, k)
 
 static func phase(p: int, i: int) -> Dictionary:
 	for ph in Db.BOSSES[PAGES[p].list[i][0]].phases:

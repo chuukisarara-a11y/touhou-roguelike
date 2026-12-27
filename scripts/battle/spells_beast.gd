@@ -2,7 +2,7 @@ class_name SpellsBeast
 ## 第三章的第三条路「畜生界」（v0.90）：戎璎花、牛崎润美、三头慧之子、杖刀偶磨弓（借用 spells_kikei 的 mym1～3）、吉吊八千慧、骊驹早鬼。
 ## 符卡名出自《鬼形兽》和《兽王园》。
 
-const IDS := ["eik0", "eik1", "eik2", "eik3", "uru0", "uru1", "uru2", "uru3", "eno0", "eno1", "mym0", "yac1", "yac2", "yac3", "yac4", "lwyac", "skb1", "skb2", "skb3", "skb4", "skb5", "lwskb"]
+const IDS := ["eka0", "eka1", "eka2", "eka3", "uru0", "uru1", "uru2", "uru3", "eno0", "eno1", "mym0", "yac1", "yac2", "yac3", "yac4", "lwyac", "skb1", "skb2", "skb3", "skb4", "skb5", "lwskb"]
 
 static func _n(e, key: String) -> int:
 	var k: int = e.tm.get(key, 0)
@@ -61,12 +61,12 @@ static func run(e, id: String, dt: float, b) -> void:
 	SpellsSenkai._zigs(e)
 	match id:
 		# ---------------------------------------------------------------- 戎璎花
-		"eik0":
+		"eka0":
 			if Spells.every(e, "a", 0.9, dt):
 				Spells.ring(b, P, 16, 50.0, _n(e, "k") * 0.2, 0, 3)
 			if Spells.every(e, "b", 1.5, dt):
 				_pile(e, b, Vector2(clampf(pp.x + randf_range(-40.0, 40.0), 14.0, W - 14.0), H * 0.3), 4, 0.8, randf_range(-0.6, 0.6), 3)
-		"eik1":  # 石符「Stone Woods」：石头堆成一片树林，一棵接一棵地往旁边倒
+		"eka1":  # 石符「Stone Woods」：石头堆成一片树林，一棵接一棵地往旁边倒
 			if Spells.every(e, "_a", 1.7, dt):
 				var k := _n(e, "k")
 				for i in 5:
@@ -75,7 +75,7 @@ static func run(e, id: String, dt: float, b) -> void:
 						_pile(e, b, Vector2(x, H * (0.34 + 0.05 * ((i + k) % 3))), 7, 0.9 + i * 0.12, 1.0 if (i + k) % 2 else -1.0, [3, 5, 2][(i + k) % 3])
 			if Spells.every(e, "b", 1.2, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 5, 0.9, 66.0, 0, 6)
-		"eik2":  # 石符「Stone Conifer」：三层三角形叠成一棵针叶树，整棵落下来，一层一层地散开
+		"eka2":  # 石符「Stone Conifer」：三层三角形叠成一棵针叶树，整棵落下来，一层一层地散开
 			if Spells.every(e, "_a", 1.25, dt):
 				var k := _n(e, "k")
 				var c := Vector2(W * [0.25, 0.75, 0.5, 0.15, 0.85][k % 5], H * 0.09)
@@ -83,7 +83,7 @@ static func run(e, id: String, dt: float, b) -> void:
 					SpellsKikei._form(b, c + Vector2(0, m * 11.0), 3, 5, 9.0 + m * 5.0, -PI / 2.0, Vector2(0, 50.0 - m * 3.0), 3.0 + m * 5.0, 2 if m < 2 else 0, [2, 5, 6][m])
 			if Spells.every(e, "b", 1.6, dt):
 				Spells.ring(b, P, 20, 46.0, randf() * TAU, 0, 3)
-		"eik3":  # 石符「Children's Limbo」：刚堆好，鬼就来推倒。一道光扫过去，石头跟着哗啦啦地塌
+		"eka3":  # 石符「Children's Limbo」：刚堆好，鬼就来推倒。一道光扫过去，石头跟着哗啦啦地塌
 			if Spells.every(e, "_a", 2.6, dt):
 				var k := _n(e, "k")
 				var s := 1.0 if k % 2 else -1.0

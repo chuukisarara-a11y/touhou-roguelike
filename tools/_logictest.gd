@@ -12,7 +12,23 @@ func ok(c: bool, msg: String) -> void:
 func _ready() -> void:
 	_run.call_deferred()
 
+## 每张符卡的弹幕编号只能有一处写法：撞了号，后写的那张会悄悄打出前一张的弹幕（v0.103 查出过 8 张）
+func _pats() -> void:
+	var re := RegEx.create_from_string("(?m)^\\t+((?:\"\\w+\"(?:, )?)+):")
+	var one := RegEx.create_from_string("\"(\\w+)\"")
+	var at := {}
+	for f in DirAccess.get_files_at("res://scripts/battle"):
+		if not f.begins_with("spells") or not f.ends_with(".gd"):
+			continue
+		for m in re.search_all(FileAccess.get_file_as_string("res://scripts/battle/" + f)):
+			for w in one.search_all(m.get_string(1)):
+				at.get_or_add(w.get_string(1), []).append(f)
+	for id in Db.BOSSES:
+		for ph in Db.BOSSES[id].phases:
+			ok(at.get(ph.pat, []).size() == 1, "%s 的弹幕 %s 写了 %s 处 %s" % [id, ph.pat, at.get(ph.pat, []).size(), at.get(ph.pat, [])])
+
 func _run() -> void:
+	_pats()
 	# 心上限：剃刀边缘 / 蓬莱人形遗忘后恢复，期间拿到的上限也算
 	G.new_run("reimu", 3)
 	var base: int = G.run.max_hearts

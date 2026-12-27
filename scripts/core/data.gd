@@ -1048,8 +1048,8 @@ const BOSSES := {
 		{"name": "", "hp": 480.0, "pat": "yma0", "ease": 0.8},
 		{"name": "精炼「被诅咒之血的追忆」", "hp": 820.0, "pat": "yma1", "ease": 0.62},
 		{"name": "刚欲「不应存在于此世的暴食」", "hp": 820.0, "pat": "yma2", "ease": 1.3, "alt": 1},
-		{"name": "宿怨「Gorge Riser」", "hp": 820.0, "pat": "yma3", "ease": 0.52, "alt": 1},
-		{"name": "「刚欲兽神饕餮的晚餐」", "hp": 820.0, "pat": "yma4", "ease": 0.85, "alt": 1}]},
+		{"name": "宿怨「Gorge Riser」", "hp": 820.0, "pat": "yma3", "ease": 0.48, "alt": 1},
+		{"name": "「刚欲兽神饕餮的晚餐」", "hp": 820.0, "pat": "yma4", "ease": 0.78, "alt": 1}]},
 	"chimata": {"name": "天弓千亦", "tex": "c_chimata", "r": 9.0, "coins": 45, "phases": [
 		{"name": "", "hp": 460.0, "pat": "chm0"},
 		{"name": "「献给无主的供物」", "hp": 780.0, "pat": "chm1"},
@@ -1309,10 +1309,10 @@ const BOSSES := {
 		{"name": "虹光「光风霁月」", "hp": 1250.0, "pat": "lwmgb", "ease": .8, "lw": 6}]},
 	# 畜生界（第三章的第三条路）
 	"eika": {"name": "戎璎花", "tex": "c_eika", "r": 9.0, "coins": 55, "ease": 0.94, "phases": [
-		{"name": "", "hp": 480.0, "pat": "eik0"},
-		{"name": "石符「Stone Woods」", "hp": 820.0, "pat": "eik1", "ease": 0.95},
-		{"name": "石符「Stone Conifer」", "hp": 820.0, "pat": "eik2", "ease": 0.94, "alt": 1},
-		{"name": "石符「Children's Limbo」", "hp": 820.0, "pat": "eik3", "alt": 1}]},
+		{"name": "", "hp": 480.0, "pat": "eka0"},
+		{"name": "石符「Stone Woods」", "hp": 820.0, "pat": "eka1", "ease": 0.95},
+		{"name": "石符「Stone Conifer」", "hp": 820.0, "pat": "eka2", "ease": 0.88, "alt": 1},
+		{"name": "石符「Children's Limbo」", "hp": 820.0, "pat": "eka3", "alt": 1}]},
 	"urumi": {"name": "牛崎润美", "tex": "c_urumi", "r": 9.0, "coins": 55, "ease": 0.94, "phases": [
 		{"name": "", "hp": 480.0, "pat": "uru0"},
 		{"name": "石符「Heavy Stone Baby」", "hp": 820.0, "pat": "uru1"},
@@ -1406,9 +1406,9 @@ const BOSSES := {
 		{"name": "「平安京的恶梦」", "hp": 1200.0, "pat": "nue9", "ease": 1.15},
 		{"name": "恨弓「源三位赖政之弓」", "hp": 1900.0, "pat": "nue10", "ease": 0.95, "time": 60.0}]},
 	"yuiman_ex": {"name": "维缦·浅间", "tex": "c_yuiman", "r": 9.0, "coins": 60, "phases": [
-		{"name": "鹿符「Deer Genocider」", "hp": 1200.0, "pat": "yma1"},
-		{"name": "蛇姬「Snakelander」", "hp": 1200.0, "pat": "yma2", "ease": 1.3},
-		{"name": "「Zoltax Communication」", "hp": 1350.0, "pat": "yma3"}]},
+		{"name": "鹿符「Deer Genocider」", "hp": 1200.0, "pat": "yui1"},
+		{"name": "蛇姬「Snakelander」", "hp": 1200.0, "pat": "yui2", "ease": 1.3},
+		{"name": "「Zoltax Communication」", "hp": 1350.0, "pat": "yui3"}]},
 	"beiko_ex": {"name": "渡里贝子", "tex": "c_beiko", "r": 9.0, "coins": 120, "phases": [
 		{"name": "真相「Tetra Monoeye」", "hp": 1100.0, "pat": "bko1", "ease": 1.5},
 		{"name": "真相「Old Illuminati」", "hp": 1100.0, "pat": "bko2", "ease": 0.85},
@@ -1480,8 +1480,8 @@ const BOSSES := {
 		{"name": "凭依「喜怒哀乐附体」", "hp": 620.0, "pat": "kok2", "ease": 1.0, "time": 30.0, "alt": 0},
 		{"name": "喜符「昂扬的神乐狮子」", "hp": 620.0, "pat": "kok3", "ease": 0.88, "time": 30.0, "alt": 0}]},
 	"seiga": {"name": "霍青娥", "tex": "c_seiga", "r": 9.0, "coins": 20, "mid": true, "phases": [
-		{"name": "邪符「养小鬼」", "hp": 620.0, "pat": "sei1", "ease": 1.0, "time": 30.0},
-		{"name": "道符「道胎动」", "hp": 620.0, "pat": "sei2", "ease": 1.0, "time": 30.0, "alt": 0},
+		{"name": "邪符「养小鬼」", "hp": 620.0, "pat": "seg1", "ease": 1.0, "time": 30.0},
+		{"name": "道符「道胎动」", "hp": 620.0, "pat": "seg2", "ease": 1.0, "time": 30.0, "alt": 0},
 		{"name": "仙术「穿墙虫洞」", "hp": 620.0, "pat": "seg3", "ease": 1.0, "time": 30.0, "alt": 0}]},
 	"raiko": {"name": "堀川雷鼓", "tex": "c_raiko", "r": 9.0, "coins": 20, "mid": true, "phases": [
 		{"name": "一鼓「暴乱宫太鼓」", "hp": 620.0, "pat": "rai1", "ease": 0.92, "time": 30.0},

@@ -2,7 +2,7 @@ class_name SpellsJinkei
 ## 第六个 Extra 关「虚构都市」（v0.97）：维缦·浅间，渡里贝子。符卡名出自《东方锦上京》。
 ## 浅间的弹幕是她记得的东西：鹿、蛇、听不懂的信号；贝子的弹幕是她在信息海里捡到的「真相」，一张比一张离谱。
 
-const IDS := ["yma1", "yma2", "yma3", "bko1", "bko2", "bko3", "bko4", "bko5", "bko6", "bko7", "bko8", "bko9", "bko10"]
+const IDS := ["yui1", "yui2", "yui3", "bko1", "bko2", "bko3", "bko4", "bko5", "bko6", "bko7", "bko8", "bko9", "bko10"]
 ## 跳起来的鹿（朝右）：角、头、脖子、身子、四条腿、尾巴
 const DEER := [Vector2(17, -25), Vector2(21, -20), Vector2(13, -20), Vector2(18, -15), Vector2(24, -11), Vector2(17, -9), Vector2(13, -3), Vector2(8, 1), Vector2(1, 1), Vector2(-6, 1), Vector2(-13, 0), Vector2(-17, -5), Vector2(-9, 8), Vector2(2, 8), Vector2(14, 7), Vector2(20, 11), Vector2(10, 13), Vector2(-16, 8), Vector2(-21, 13), Vector2(-13, 15)]
 ## 圆顶的高塔：尖、洋葱顶、塔身、底座
@@ -28,7 +28,7 @@ static func run(e, id: String, dt: float, b) -> void:
 	SpellsMid._tick_later(e, dt)
 	match id:
 		# ---------------------------------------------------------------- 维缦·浅间
-		"yma1":  # 鹿符「Deer Genocider」：鹿从天上跳过去，一箭追上它；中箭的鹿散成一地
+		"yui1":  # 鹿符「Deer Genocider」：鹿从天上跳过去，一箭追上它；中箭的鹿散成一地
 			if Spells.every(e, "_a", 2.1, dt):
 				var k := _n(e, "k")
 				var s := 1.0 if k % 2 else -1.0
@@ -62,7 +62,7 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "b", 1.05, dt):
 				for a in [-0.5, 0.0, 0.5]:
 					SpellsKikei._arrow(e, b, P, Spells.aim(b, P) + a, 96.0, 7, 4)
-		"yma2":  # 蛇姬「Snakelander」：几条蛇从两边游下来，身子跟着头走过的路；蛇嘴里吐出小弹
+		"yui2":  # 蛇姬「Snakelander」：几条蛇从两边游下来，身子跟着头走过的路；蛇嘴里吐出小弹
 			if Spells.every(e, "_a", 1.25, dt):
 				var k := _n(e, "k")
 				var x: float = W * [0.18, 0.82, 0.5, 0.32, 0.68][k % 5]
@@ -81,7 +81,7 @@ static func run(e, id: String, dt: float, b) -> void:
 				for bl in Spells.ring(b, P, 18, 46.0, k2 * 0.31, 2, 6):
 					if bl != null:
 						bl.w = 0.35 if k2 % 2 else -0.35
-		"yma3":  # 「Zoltax Communication」：两边的石碑互相发信号。一排「0」和「1」横着送过去，停一停，翻译成一片落下来的弹
+		"yui3":  # 「Zoltax Communication」：两边的石碑互相发信号。一排「0」和「1」横着送过去，停一停，翻译成一片落下来的弹
 			if Spells.every(e, "_a", 1.15, dt):
 				var k := _n(e, "k")
 				var s := 1.0 if k % 2 else -1.0

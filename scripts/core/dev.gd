@@ -72,6 +72,7 @@ const TOUR := [
 	["偶遇", "同行的人有没有存在感？", "go:ally"],
 	["弹幕试炼", "只躲不打，换换口味。", "go:trial"],
 	["助阵", "对话里可以叫来她的熟人，更难，多一件宝具。", "boss:yukari"],
+	["新样子的弹·冰晶", "冰、火、花瓣、音符……看得清吗？", "boss:cirno"], ["新样子的弹·心弹", "对手：古明地觉", "boss:satori"],
 	["能力卡", "行囊里带了两张，战斗中点左边的卡。", "cards"],
 	["长夜", "通关以后继续走。", "night"],
 	["Extra·竹林深处", "", "extra:extra"], ["Extra·地狱", "", "extra:extra2"], ["Extra·夜空", "", "extra:extra3"],
@@ -170,7 +171,7 @@ static func systems(parent: Node) -> void:
 	ov.add_close()
 	var sc := UI.Scroll.new(Vector2(4, 26), Vector2(G.FIELD_W - 8.0, h - 34.0))
 	ov.panel.add_child(sc)
-	var note := UI.label(sc.content, "点一下开或关，从下一章、下一场开始。只在开发者模式下有用。", 0, 10, Color(0.75, 0.75, 0.92), 8, G.FIELD_W - 24.0)
+	var note := UI.label(sc.content, "点一下开或关，从下一章、下一场开始。只在开发者模式下有用。全部关掉会变难：机器人从 60 局赢 39 局掉到 24 局。", 0, 10, Color(0.75, 0.75, 0.92), 8, G.FIELD_W - 24.0)
 	var y := note.size.y + 6.0
 	for k in G.SYSTEMS:
 		var id: String = k

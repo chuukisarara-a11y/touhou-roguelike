@@ -2,7 +2,7 @@ class_name SpellsMid
 ## 道中乱入（v0.62，v0.86 扩充）：一场普通战斗打到最后，偶尔会有人路过，放一张符卡就走。名单和台词在 mids.gd。
 
 const IDS := ["lily1", "shi1", "shi2", "min1", "min2", "kyo1", "kyo2", "yam1", "yam2", "par1", "par2",
-	"kok1", "kok2", "sei1", "sei2", "rai1", "rai2", "ten1", "ten2",
+	"kok1", "kok2", "seg1", "seg2", "rai1", "rai2", "ten1", "ten2",
 	"shi3", "min3", "kyo3", "yam3", "par3", "kok3", "seg3", "rai3", "ten3",
 	"sja1", "sja2", "shm1", "shm2", "mke1", "mke2", "sky1", "sky2", "mgm1", "mgm2"]   # 第二、三行在 spells_mid2.gd
 
@@ -233,7 +233,7 @@ static func run(e, id: String, dt: float, b) -> void:
 							for bl in Spells.ring(b, o, 18, 56.0, t, 0, 2):
 								bl.w = 0.5
 		# ---------------------------------------------------------------- 霍青娥
-		"sei1":  # 邪符「养小鬼」：放出一群小鬼，慢慢朝你飘，一路洒下鬼火
+		"seg1":  # 邪符「养小鬼」：放出一群小鬼，慢慢朝你飘，一路洒下鬼火
 			if Spells.every(e, "_a", 1.9, dt):
 				var k := _n(e, "k")
 				for i in 5:
@@ -245,7 +245,7 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "c", 1.4, dt):
 				for i in 3:
 					Spells.shot(b, P, Spells.aim(b, P), 58.0 + i * 9.0, 0, 6)
-		"sei2":  # 道符「道胎动」：一黑一白两股气从同一点转出来，越转越开，每转一圈换一次方向
+		"seg2":  # 道符「道胎动」：一黑一白两股气从同一点转出来，越转越开，每转一圈换一次方向
 			if Spells.every(e, "a", 0.09, dt):
 				var turn := 1.0 if fmod(t, 6.0) < 3.0 else -1.0
 				for m in 2:

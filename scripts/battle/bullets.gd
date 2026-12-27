@@ -57,8 +57,11 @@ class Laser:
 		var k := minf(1.0, (t - warn) / 0.12) * minf(1.0, (warn + life - t) / 0.15)
 		return width * k
 
-const RADII := [2.5, 5.0, 2.0, 2.0, 3.0, 3.2, 2.4, 3.2]   # 最后一种是人偶弹
-const ROT_SHAPES := [2, 3, 5, 6]
+## 形状：0小圆 1大圆 2米粒 3小刀 4星弹 5蝴蝶 6札弹 7人偶弹 8花瓣 9火焰 10冰晶 11音符 12鳞弹 13灵弹 14心弹
+const RADII := [2.5, 5.0, 2.0, 2.0, 3.0, 3.2, 2.4, 3.2, 2.2, 2.5, 2.0, 2.5, 2.2, 2.6, 3.2]
+const ROT_SHAPES := [2, 3, 5, 6, 8, 9, 10, 12, 13, 14]
+var skin := {}   # 当前符卡换用的样子（battle/skins.gd）：只换画，判定大小照原来的
+var boss_skin := {}   # Boss 正在用的那一套：飞到一半分裂、洒火星时也照这套换
 const COLORS := [Color(1, 0.3, 0.35), Color(0.35, 0.55, 1), Color(0.35, 0.9, 0.5), Color(1, 0.55, 0.85), Color(0.75, 0.45, 1), Color(0.45, 0.9, 1), Color(0.9, 0.92, 1), Color(1, 0.85, 0.35)]   # 0红 1蓝 2绿 3粉 4紫 5青 6白 7黄
 const CAP := 1400
 var list := []
@@ -93,7 +96,8 @@ func add(pos: Vector2, vel: Vector2, shape := 0, col := 0, tag := "") -> Bullet:
 ## 不乘难度系数（分裂、洒出的子弹用）
 func raw(pos: Vector2, vel: Vector2, shape := 0, col := 0, tag := "") -> Bullet:
 	var b := Bullet.new()
-	b.pos = pos; b.vel = vel; b.spd = vel.length(); b.shape = shape; b.col = col; b.tag = tag
+	b.pos = pos; b.vel = vel; b.spd = vel.length(); b.col = col; b.tag = tag
+	b.shape = skin.get(shape * 8 + col, skin.get(-1 - shape, shape)) if not skin.is_empty() else shape
 	if vel != Vector2.ZERO:
 		b.face = vel.angle()
 	b.r = RADII[shape]
@@ -134,7 +138,7 @@ func clear_near(pos: Vector2, radius: float, fx: FxLayer) -> void:
 ## 敌弹出手的声音：一帧里不管出了多少颗，只按最多的那种响一声；颗数越多越响
 var _born := [0, 0, 0, 0]   # 小弹、大弹、刀、星和蝴蝶
 const VOICE := ["eshot", "ebig", "eknife", "estar"]
-const VOICE_OF := [0, 1, 0, 2, 3, 3, 0, 0]
+const VOICE_OF := [0, 1, 0, 2, 3, 3, 0, 0, 0, 0, 3, 3, 0, 0, 3]
 
 func _voice() -> void:
 	var m := 0
@@ -159,6 +163,7 @@ func tick(dt: float, battle) -> void:
 	var inv: bool = battle.player.invuln > 0.0
 	var phr: float = battle.player.hit_r() if alive else 0.0
 	var wind: float = battle.weather.wind   # 台风的横风
+	skin = boss_skin
 	for v in vanish:
 		v[3] += dt
 	vanish = vanish.filter(func(v): return v[3] < 0.25)
@@ -234,6 +239,7 @@ func tick(dt: float, battle) -> void:
 				b.dead = true
 	list = list.filter(func(b): return not b.dead)
 	_tick_lasers(dt, battle, pp, graze_r, alive)
+	skin = {}
 	_voice()
 	queue_redraw()
 
@@ -312,6 +318,8 @@ func _draw() -> void:
 			s = 1.0 + (1.0 - k) * 1.4
 			a = 0.35 + 0.65 * k
 		var rect := Rect2(-8.0 * s, -8.0 * s, 16.0 * s, 16.0 * s)
+		if b.shape == 9:   # 火苗一窜一窜的
+			rect.size.y *= 1.08 + 0.14 * sin(b.age * 22.0 + b.pos.x)
 		if b.life > 0.0 and b.life - b.age < 1.0:   # 快消失时闪烁
 			a *= 0.45 + 0.55 * absf(sin(b.age * 14.0))
 		var mod := Color(1, 1, 1, a)

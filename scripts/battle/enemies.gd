@@ -420,7 +420,9 @@ func _tick_mob(e: Enemy, dt: float, h: float, battle) -> void:
 		e.atk_t -= dt * _crowd
 		if e.atk_t <= 0.0:
 			e.atk_t = e.def.cd / (G.DIFF_RATE * G.asc_rate() * G.ease_ch("mob")) * randf_range(0.85, 1.15)
+			battle.bullets.skin = Skins.MOB.get(e.def.atk, {})
 			Pat.enemy_attack(e, battle)
+			battle.bullets.skin = {}
 
 func _tick_boss(e: Enemy, dt: float, battle) -> void:
 	battle.bullets.ease_v = pow(minf(1.0, e.ease_k), 0.45)   # 放慢出弹的符卡，弹也飞得稍慢一点
@@ -433,7 +435,10 @@ func _tick_boss(e: Enemy, dt: float, battle) -> void:
 	e.pt += dt
 	if G.bot:
 		G.bot_pat.get_or_add(e.phases[e.phase_i].pat, [0.0, 0])[0] += dt
+	battle.bullets.boss_skin = Skins.BOSS.get(e.phases[e.phase_i].pat, {})
+	battle.bullets.skin = battle.bullets.boss_skin
 	Pat.boss(e, e.phases[e.phase_i].pat, dt, battle)
+	battle.bullets.skin = {}
 
 ## 下方的隙间预警：闪烁的裂缝 + 红色感叹号 + 冲出路线
 func _draw_dive_warn(h: float) -> void:

@@ -19,7 +19,7 @@ func _ready() -> void:
 			pats = Array(arg.trim_prefix("--pat=").split(","))
 		if arg.begins_with("--only="):   # 例：--only=kaguya,sakuya
 			ids = Array(arg.trim_prefix("--only=").split(","))
-	for id in (["alice", "patchouli_b"] if OS.get_cmdline_user_args().has("--few") and ids.size() == Db.BOSSES.size() else ids):
+	for id in (["alice", "patchouli_b"] if OS.get_cmdline_user_args().has("--few") and pats.is_empty() and ids.size() == Db.BOSSES.size() else ids):
 		for i in Db.BOSSES[id].phases.size():
 			var ph: Dictionary = Db.BOSSES[id].phases[i]
 			var args := OS.get_cmdline_user_args()
@@ -57,6 +57,7 @@ func _next() -> void:
 	maxb = 0
 	fps_min = 999
 	dn.clear()
+var hist := {}
 func _process(dt: float) -> void:
 	t += dt
 	if not OS.get_cmdline_user_args().has("--few"):   # 只画截图前后那几帧；配合 --fixed-fps 60 跑，快好几倍
@@ -80,18 +81,22 @@ func _process(dt: float) -> void:
 	if OS.get_cmdline_user_args().has("--dense"):   # 不截图，只数弹：headless 就能跑
 		if t > 4.0 and int(t * 2) != int((t - dt) * 2):
 			var hh: float = b.field_h * 0.5
+			for x in b.bullets.list:   # 哪种形状、哪种颜色各有多少（给 skins.gd 用）
+				hist[x.shape * 8 + x.col] = hist.get(x.shape * 8 + x.col, 0) + 1
 			dn.append([b.bullets.list.size(), b.bullets.list.filter(func(x): return x.pos.y > hh).size(), b.bullets.lasers.size()])
 		if t > 18.0:
 			var s := [0.0, 0.0, 0.0]
 			for d in dn:
 				for k in 3:
 					s[k] += float(d[k]) / dn.size()
+			print("HIST %s %s" % [b.boss.phases[0].pat, hist])
+			hist = {}
 			print("DENSE %d %s %d %s 弹%.0f 下半%.0f 激光%.1f 最多%d %s" % [G.run.chapter, cur[0], cur[1], b.boss.phases[0].pat, s[0], s[1], s[2], maxb, b.boss.phases[0].name])
 			_next()
 		return
-	for st in ([at] if not OS.get_cmdline_user_args().has("--few") else [4.0, 6.5]):
+	for st in ([at] if not OS.get_cmdline_user_args().has("--few") or not pats.is_empty() else [4.0, 6.5]):
 		if t > st and t < st + dt * 1.5:
 			get_viewport().get_texture().get_image().save_png("/tmp/spx/sp_%s_%d%s.png" % [cur[0], cur[1], "" if st == at else "_%d" % int(st * 10)])
-	if t > (at + 0.3 if not OS.get_cmdline_user_args().has("--few") else 7.3):
+	if t > (at + 0.3 if not OS.get_cmdline_user_args().has("--few") or not pats.is_empty() else 7.3):
 		print("SPELL %s %d %s | 最多子弹 %d" % [cur[0], cur[1], b.boss.phases[0].name, maxb])
 		_next()
