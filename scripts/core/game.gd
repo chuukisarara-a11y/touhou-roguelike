@@ -751,18 +751,21 @@ func night_step() -> int:
 	var n: int = run.get("night", 1)
 	return 0 if n <= 1 else (n - 2) * 4 + run.chapter
 
-## 被弹一次扣几颗心：平时 1，长夜第三夜起 2，第五夜起 3；「雪上加霜」再加 1
+## 被弹一次扣几颗心：平时 1，长夜第三夜起 2，第五夜起 3，之后每一夜再多 1；「雪上加霜」再加 1
 func hit_cost() -> int:
 	var n: int = run.get("night", 1)
-	return (3 if n >= 5 else 2 if n >= 3 else 1) + (1 if rule("c_double") else 0)
+	return (n - 2 if n >= 5 else 2 if n >= 3 else 1) + (1 if rule("c_double") else 0)
 
-## 长夜里存不住保命的东西：护身结界最多 3 层，替身人偶最多 1 个（不然越攒越多，永远打不死）
+## 长夜里存不住保命的东西：护身结界最多 3 层，替身人偶最多 1 个，心最多 10 颗（不然越攒越多，永远打不死）
 const NIGHT_SHIELD := 3
 const NIGHT_DOLL := 1
+const NIGHT_HEARTS := 10
 func night_trim() -> void:
 	if run.get("night", 1) > 1:
 		run.shield = mini(run.shield, NIGHT_SHIELD)
 		run.dolls = mini(run.dolls, NIGHT_DOLL)
+		run.max_hearts = mini(run.max_hearts, NIGHT_HEARTS)
+		run.hearts = mini(run.hearts, run.max_hearts)
 
 ## 长夜的最好成绩：夜 × 10 + 章
 func night_note() -> bool:

@@ -45,7 +45,7 @@ func _ready() -> void:
 		y = 90.0
 	UI.label(self, "长夜　" + num(n), y, 12, Color(1, 0.85, 0.5))
 	y += 16.0
-	var note := "挑一张入夜帖，代价会一直跟着你" + ("\n从今晚起，被弹一次扣 %d 颗心" % (2 if n == 3 else 3) if n in [3, 5] else "\n（结界最多 3 层，人偶最多 1 个）" if n == 2 else "")
+	var note := "挑一张入夜帖，代价会一直跟着你" + ("\n从今晚起，被弹一次扣 %d 颗心" % (2 if n == 3 else n - 2) if n == 3 or n >= 5 else "\n（心最多 10 颗，结界最多 3 层，人偶最多 1 个）" if n == 2 else "")
 	var nh := UI.text_h(note, G.FIELD_W - 20.0, 10) + 5.0
 	var hs := _cards.map(_need)
 	var sum: float = hs.reduce(func(a, x): return a + x + 5.0, 0.0)

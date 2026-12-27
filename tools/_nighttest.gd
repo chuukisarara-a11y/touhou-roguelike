@@ -107,7 +107,8 @@ func run() -> void:
 		ok(G.run.chapter == 1, "第 %d 夜没有回到第一章" % G.run.night)
 		while G.run.chapter < 4:
 			G.next_chapter()
-	ok(G.hit_cost() == 4, "十四夜之后被弹扣的心不对 %d" % G.hit_cost())
+	ok(G.run.max_hearts <= G.NIGHT_HEARTS, "长夜里心超过上限 %d" % G.run.max_hearts)
+	ok(G.hit_cost() == G.run.night - 2 + 1, "十四夜之后被弹扣的心不对 %d" % G.hit_cost())
 	var rs: Array = G.run.night_rules
 	for r in rs:
 		ok(rs.count(r) == 1, "代价重复：" + r)
