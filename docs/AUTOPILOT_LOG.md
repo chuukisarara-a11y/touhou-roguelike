@@ -199,3 +199,4 @@
 - 新测试 `--reachtest`：每个角色、装备、章节、岔路都抽一遍，查有没有写了却遇不到的东西。182 个事件、56 张攻符、222 张秘符、110 件宝具、251 种小怪、127 位对手全部遇得到。只看某几种小怪：`--mobtest --mobs=wisp,snowman`。
 - 验证：devtest logictest savetest uitest phototest practest rushtest talktest hosttest shoptest rewtest duotest midtest metatest reachtest 没有失败；乱配 4 场没有脚本错误；叠字检查带菜单和助阵走了一局（202 个画面）没有发现。60 局赢 44（73%），四章倒下 6、3、4、3 局。打包 v0.103。
 - 新玩家分批开放、弹的声音（详见 DECISIONS.md 的 v0.104 一节）。`--firsttest` 现在会连开五局，检查每局关着哪些、没开放的牌有没有露头。带任何启动参数时「分批开放」不生效，免得影响其他测试；要量头三局的难度：`python3 tools/curve.py 10 100500 --novice --off=raid,wx,quest,feats,engr,ground,mids,keeper,fair,acard,duo,aura`。
+- 验证：logictest（10867 条）firsttest uitest rushtest talktest phototest practest reachtest forgetest savetest 没有失败；乱配 2 场没有脚本错误；叠字检查走了一局。60 局普通难度赢 45 局（四章各倒下 5/5/4/1），上一版同样条件赢 44 局。
