@@ -57,6 +57,7 @@ var eng_haste := 0.0     # 刻印「余威」剩余秒数
 var after_t := 0.0       # 「残心」剩余秒数
 var battle_t := 0.0      # 本场战斗已进行的秒数
 var rice := false         # 能力卡「大天狗的麦饭」：这一场伤害 +30%
+var centi := 0.0          # 能力卡「暴食的蜈蚣」：现在涨到多少
 var card_t := 0.0        # 秘符「卡组连击」还剩几秒
 var mush := -1           # 「魔法蘑菇」本场的增益：0 伤害 1 移速 2 符卡
 var spirit_lv := 0       # 本场战斗的灵压等级（吸收灵点提升，战斗结束清零）
@@ -904,6 +905,7 @@ func dmg_mult() -> float:
 	m += 0.1 * run.power
 	if rice:
 		m += 0.3
+	m += centi
 	if card_t > 0.0:   # 卡组连击
 		m += 0.35
 	if rule("c_duo"):

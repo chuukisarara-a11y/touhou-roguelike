@@ -178,3 +178,4 @@
 - 验证：20 项回归没有失败（rushtest 的名单检查漏了新的两位章末 Boss，补上后 0 失败）；终章三条路的 waytest 0 失败；乱配 5 场没有脚本错误；叠字检查走了三整局，查出奖励画面那一处，修完重走没有发现。48 局走辉针城过 35，终章只倒下 1 局，章末每场被弹 1.2。打包 v0.94。
 - 结局收集、第一次玩的第一场（详见 DECISIONS.md 的 v0.95 一节）。新测试：`--endtest`（每个结局的正文、插图、记录，截图 `/tmp/end/`）；全新存档走一遍：`--firsttest`（截图 `/tmp/first/`）。
 - 验证：endtest metatest savetest logictest rewardtest uitest rushtest 没有失败。性能（`--perftest`，电脑上量的）：每帧脚本平均不超过 2.5 毫秒，最慢一帧 5.6 毫秒；手机上还没量过。打包 v0.95。
+- 能力卡 10 张、提示排队（详见 DECISIONS.md 的 v0.96 一节）。只看几张卡：`--acardtest --only=ac_ice,ac_frog`。

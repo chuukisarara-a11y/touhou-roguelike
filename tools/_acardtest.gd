@@ -62,7 +62,13 @@ func run() -> void:
 		if G.tex(id) == null:
 			ok(false, "没有图标 " + id)
 	var dmg := {}
+	var only := ""   # --only=ac_ice,ac_frog：只看这几张
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--only="):
+			only = a.trim_prefix("--only=")
 	for id in ACard.LIST:
+		if only != "" and not id in only.split(","):
+			continue
 		var b = await start([id])
 		var fang: bool = id == "ac_fang"
 		if fang:
@@ -71,13 +77,14 @@ func run() -> void:
 		var hp0: float = e.hp
 		G.run.hearts = 2
 		G.run.bomb = 1.0
+		G.run.money = 80
 		var money: int = G.run.money
 		await rain(b, 60, b.player.position + Vector2(0, -50), 60.0)
 		if id != "ac_mallet":
 			await rain(b, 40, Vector2(100, 110), 40.0)
 		var n0 := live(b)
 		ok(b.cards.use(0), "用不出来 " + id)
-		ok(ACard.held().is_empty(), "用完还在 " + id)
+		ok(ACard.held().is_empty() or id == "ac_blank", "用完还在 " + id)
 		await wait(0.25 if fang or id == "ac_drum" or id == "ac_mallet" else 0.45)
 		await snap(id)
 		await wait(1.6)
@@ -86,6 +93,29 @@ func run() -> void:
 			await wait(3.6)
 		dmg[id] = int(hp0 - e.hp)
 		match id:
+			"ac_ice", "ac_frog", "ac_doll": ok(dmg[id] > 60 and live(b) < n0 + int(id == "ac_doll"), "%s 伤害 %d 弹 %d→%d" % [id, dmg[id], n0, live(b)])
+			"ac_geta":
+				ok(b.player.geta and b.bullets.list.all(func(x): return x.dead or x.pos.distance_to(b.player.position) > 24.0), "木屐没吹开")
+				ok(b.player.hit_r() < b.player.HIT_RADIUS * 0.6, "判定没变小")
+			"ac_turtle": ok(e.stun_t > 0.5, "恐吓 %.1f" % e.stun_t)
+			"ac_blank":
+				ok(ACard.held().size() == 2 and not ACard.held().has("ac_blank"), "空白卡 %s" % [ACard.held()])
+			"ac_ufo":
+				ok(live(b) < n0, "飞碟没收弹")
+				await wait(12.6)
+				ok(b.cards.its.is_empty() and G.run.money > money, "飞碟没走 / 没给钱")
+			"ac_centi":
+				ok(G.centi > 0.01, "蜈蚣没涨")
+				b.cards.on_hit()
+				ok(G.centi < 0.01, "被弹没清零")
+			"ac_usagi":
+				var luck := 0
+				for i in 400:
+					luck += int(b.cards.guard())
+				ok(luck > 110 and luck < 210, "兔脚 %d/400" % luck)
+			"ac_coin":
+				G.run.money = 80
+				ok(b.cards.guard() and G.run.money == 50 and b.cards.guard() and G.run.money == 5 and not b.cards.guard(), "付钱 %d" % G.run.money)
 			"ac_drum": ok(live(b) < n0 and e.hp < hp0, "大鼓")
 			"ac_mallet": ok(G.run.money > money and live(b) < n0 / 2, "万宝槌 %d→%d 钱%d" % [n0, live(b), G.run.money - money])
 			"ac_vial": ok(G.run.bomb >= 1.99, "标本瓶")
@@ -126,6 +156,10 @@ func run() -> void:
 				ok(b.player.position.x > 150.0, "没有穿过去 %.0f" % b.player.position.x)
 				await snap("ac_gap_2")
 	print("ACARDTEST 伤害（第一章，敌人在正上方） ", dmg)
+	if only != "":
+		print("ACARDTEST 完成，失败 %d 条" % bad)
+		get_tree().quit()
+		return
 	# 相关的秘符
 	var cb = await start(["ac_vial", "ac_drum"])
 	G.run.skills = ["c_combo", "c_again"]

@@ -40,7 +40,7 @@ func setup(arg: Dictionary) -> void:
 	if win and not G.bot:
 		G.meta.wins += 1
 		if G.meta.wins == 1:
-			G.main.toast("前三章各多了一条路，下一局出发时就能选")
+			G.main.toast("前三章各多了两条新路，出发时能选")
 		var ch: String = G.run.char
 		if G.asc() >= G.meta.asc.get(ch, 0):   # 解锁下一级异变
 			G.meta.asc[ch] = mini(10, G.asc() + 1)

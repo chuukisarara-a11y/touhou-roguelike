@@ -10,6 +10,10 @@ var ghost := false
 var ghost_n := 0
 var psy_t := 0.0
 var hat_t := 0.0
+var geta_t := 0.0
+var centi := false
+var usagi := false
+var coin_n := 0      # 有钱能使鬼推磨：0 没用，之后是下一次要付的钱
 var back := {}       # 「再版印刷」：这一场已经回来过的卡
 var used := 0        # 这一场用了几张
 var _cd := 0.0
@@ -19,6 +23,7 @@ var _acc := 0.0
 func setup(battle) -> void:
 	b = battle
 	G.rice = false
+	G.centi = 0.0
 	G.card_t = 0.0
 
 ## 伤害跟着章节走：卡片不会升级，靠这个才不会越往后越没用
@@ -40,6 +45,10 @@ func why_not(id: String) -> String:
 		return "两边已经连着了"
 	if id == "ac_ghost" and ghost:
 		return "亡灵已经在身边了"
+	if id == "ac_centi" and centi or id == "ac_usagi" and usagi or id == "ac_coin" and coin_n > 0:
+		return "已经在生效了"
+	if id == "ac_coin" and G.run.money < 30:
+		return "钱不够 30"
 	return ""
 
 func use(i: int) -> bool:
@@ -154,6 +163,54 @@ func cast(id: String) -> void:
 			hat_t = 6.0
 			b.player.invuln = maxf(b.player.invuln, 6.0)
 			Au.sfx("stop", -3.0)
+		"ac_ice":
+			var near: Array = b.bullets.list.filter(func(x): return not x.dead and x.pos.y < pp.y + 20.0)
+			near.sort_custom(func(x, y): return x.pos.distance_squared_to(pp) < y.pos.distance_squared_to(pp))
+			var ps := []
+			for bl in near.slice(0, 36):
+				ps.append(bl.pos)
+				bl.dead = true
+			for i in maxi(0, 8 - ps.size()):   # 没什么弹的时候，自己也结几根
+				ps.append(pp + Vector2.from_angle(-PI * (i + 0.5) / 8.0) * 34.0)
+			its.append({"k": "ice", "p": pp, "t": 0.0, "ps": ps, "done": false})
+			b.player.invuln = maxf(b.player.invuln, 0.5)
+			Au.sfx("ice", 2.0, 0.0, 0.8)
+		"ac_frog":
+			for i in 6:
+				its.append({"k": "frog", "p": pp, "from": pp, "to": pp + Vector2((i - 2.5) * 30.0, -90.0), "n": 0, "s": 0.0, "t": -i * 0.13})
+			Au.sfx("estar", 0.0, 0.0, 0.7)
+		"ac_geta":
+			geta_t = 10.0
+			Au.sfx("graze", 3.0, 0.0, 1.5)
+		"ac_turtle":
+			for e in _alive():
+				e.stun_t = maxf(e.stun_t, 1.3 if e.is_boss else 4.0)
+				b.items.drop_coins(e.pos, 5 if e.is_boss else 1)
+			its.append({"k": "turtle", "p": pp, "t": 0.0})
+			b.shake = 0.2
+			Au.sfx("ebig", 3.0, 0.0, 0.6)
+		"ac_blank":
+			for i in 2:
+				var got := ACard.roll(["ac_blank"])
+				ACard.gain(got)
+				b.fx.text(pp + Vector2(0, -44 - i * 12), ACard.LIST[got].name, Color(0.8, 0.95, 1.0))
+			Au.sfx("power")
+		"ac_doll":
+			for i in 3:
+				its.append({"k": "doll", "p": pp + Vector2((i - 1) * 14.0, -8.0), "t": 0.0, "i": i, "s": 0.4 + i * 0.12, "st": 0.0, "to": pp})
+			Au.sfx("shield", 0.0, 0.0, 1.5)
+		"ac_ufo":
+			its.append({"k": "ufo", "p": pp, "t": 0.0, "n": 0})
+			Au.sfx("stop", -2.0, 0.0, 1.6)
+		"ac_centi":
+			centi = true
+			Au.sfx("drum", 2.0)
+		"ac_usagi":
+			usagi = true
+			Au.sfx("bell")
+		"ac_coin":
+			coin_n = 30
+			Au.sfx("coin", 2.0)
 
 func _alive() -> Array:
 	return b.enemies.list.filter(func(x): return not x.dead)
@@ -174,9 +231,29 @@ func _eat(p: Vector2, r: float) -> int:
 			n += 1
 	return n
 
-## 死秽回避之药：这次被弹不算
+## 真的被打中了：蜈蚣饿回去
+func on_hit() -> void:
+	if G.centi > 0.1:
+		b.fx.text(b.player.position + Vector2(0, -28), "蜈蚣松口了", Color(0.85, 0.7, 1.0))
+	G.centi = 0.0
+
+func _saved(col: Color, s: String) -> bool:
+	b.player.invuln = 1.6
+	b.bullets.clear_near(b.player.position, 60.0, b.fx)
+	b.fx.burst(b.player.position, col, 20, 50.0)
+	b.fx.text(b.player.position + Vector2(0, -16), s, col)
+	Au.sfx("shield_break")
+	return true
+
+## 死秽回避之药、兔脚、付钱：这次被弹不算。先碰运气，再吃药，最后才花钱
 func guard() -> bool:
+	if usagi and randf() < 0.4:
+		return _saved(Color(1.0, 0.85, 0.9), "运气真好！")
 	if guard_n <= 0:
+		if coin_n > 0 and G.run.money >= coin_n:
+			G.run.money -= coin_n
+			coin_n += 15
+			return _saved(Color(1, 0.88, 0.4), "付了 %d 钱" % (coin_n - 15))
 		return false
 	guard_n -= 1
 	b.player.invuln = 1.6
@@ -218,6 +295,16 @@ func tick(dt: float) -> void:
 	G.card_t = maxf(0.0, G.card_t - dt)
 	if hat_t > 0.0:
 		hat_t -= dt
+	b.player.geta = geta_t > 0.0
+	if geta_t > 0.0:
+		geta_t -= dt
+		var pp: Vector2 = b.player.position
+		for bl in b.bullets.list:
+			var d: Vector2 = bl.pos - pp
+			if d.length_squared() < 1024.0:
+				bl.pos += (d.normalized() if d != Vector2.ZERO else Vector2.UP) * 46.0 * dt
+	if centi and b.state == "play" and not _alive().is_empty():
+		G.centi = minf(0.6, G.centi + 0.015 * dt)
 	if not its.is_empty() or psy_t > 0.0:
 		_tick_its(dt)
 	queue_redraw()
@@ -285,7 +372,63 @@ func _tick_its(dt: float) -> void:
 					_hurt(e, (260.0 if e.pos.distance_to(x.p) < r + e.radius else 135.0) * dt)
 				_eat(x.p, r + 6.0)
 				b.shake = maxf(b.shake, 0.05)
-	its = its.filter(func(x): return x.t < {"stone": 9.0, "drum": 0.5, "mallet": 0.6, "halo": 0.9, "moon": 9.0, "fang": 0.6, "lily": 6.0, "sun": 5.0}[x.k] and x.p.y > -30.0)
+			"ice":
+				if x.t >= 1.1 and not x.done:
+					x.done = true
+					for q in x.ps:
+						var tg = b.shots.nearest(q, b.enemies.list)
+						b.shots.spawn("ice", q, (Vector2.UP if tg == null else (tg.pos - q).normalized()) * 230.0, 8.0 * power(), {"homing": 4.0, "life": 2.5, "rot": true, "src": "acard"})
+						b.fx.spark(q, Color(0.7, 0.95, 1.0))
+					Au.sfx("shield_break", 0.0, 0.0, 1.5)
+			"frog":
+				if x.t < 0.0 or x.n >= 3:
+					continue
+				if x.s == 0.0:   # 起跳前挑一个落点
+					var tg = b.shots.nearest(x.p, b.enemies.list)
+					if tg != null:
+						var d: Vector2 = tg.pos - x.p
+						x.to = x.p + d.limit_length(120.0) + Vector2(randf_range(-10, 10), 0)
+					x.from = x.p
+				x.s += dt / 0.42
+				x.p = x.from.lerp(x.to, minf(1.0, x.s))
+				if x.s >= 1.0:
+					x.s = 0.0
+					x.n += 1
+					var on := _alive().any(func(e): return e.pos.distance_to(x.p) < 26.0 + e.radius)
+					if on or x.n >= 3:
+						x.n = 3
+						for e in _alive():
+							if e.pos.distance_to(x.p) < 30.0 + e.radius:
+								_hurt(e, 62.0)
+						_eat(x.p, 34.0)
+						b.fx.burst(x.p, Color(1, 0.35, 0.25), 18, 40.0)
+						Au.sfx("bosskill", -14.0, 0.0, 1.8)
+					else:
+						x.to += Vector2(0, -60.0)
+			"doll":
+				var tg = b.shots.nearest(x.p, b.enemies.list)
+				var a0: float = x.t * 1.3 + TAU * x.i / 3.0
+				var goal: Vector2 = pp + Vector2.from_angle(a0) * 18.0 if tg == null else tg.pos + Vector2.from_angle(a0) * (tg.radius + 13.0)
+				x.p = x.p.move_toward(goal, 210.0 * dt)
+				x.to = goal if tg == null else tg.pos
+				x.st = maxf(0.0, x.st - dt * 5.0)
+				x.s -= dt
+				if tg != null and x.s <= 0.0 and x.p.distance_to(goal) < 6.0:
+					x.s = 0.36
+					x.st = 1.0
+					_hurt(tg, 7.0)
+					b.fx.spark(tg.pos + Vector2(randf_range(-5, 5), randf_range(-5, 5)), Color(1, 0.95, 0.8))
+			"ufo":
+				x.p = pp
+				for i in 3:
+					x.n += _eat(ufo_at(x, i), 11.0)
+				if x.t >= 13.9 and x.t - dt < 13.9:
+					for i in clampi(x.n / 8, 1, 15):
+						b.items.drop_coins(ufo_at(x, i % 3) + Vector2(randf_range(-8, 8), 0), 1)
+	its = its.filter(func(x): return x.t < {"ice": 1.5, "frog": 2.6, "turtle": 0.9, "doll": 14.0, "ufo": 14.0, "stone": 9.0, "drum": 0.5, "mallet": 0.6, "halo": 0.9, "moon": 9.0, "fang": 0.6, "lily": 6.0, "sun": 5.0}[x.k] and x.p.y > -30.0)
+
+func ufo_at(x: Dictionary, i: int) -> Vector2:
+	return x.p + Vector2.from_angle(x.t * 3.4 + TAU * i / 3.0) * Vector2(31.0, 27.0) * minf(1.0, x.t * 3.0)
 
 func _sun_r(x: Dictionary) -> float:
 	return lerpf(10.0, 50.0, minf(1.0, x.t / 3.5)) * minf(1.0, (5.0 - x.t) * 3.0)
@@ -304,7 +447,8 @@ func _bot(dt: float) -> void:
 		var go := false
 		match id:
 			"ac_tail": go = G.run.hearts <= G.run.max_hearts - 2
-			"ac_drum", "ac_halo", "ac_psy", "ac_stone", "ac_mallet", "ac_hat": go = n > 70
+			"ac_drum", "ac_halo", "ac_psy", "ac_stone", "ac_mallet", "ac_hat", "ac_ice", "ac_geta", "ac_ufo", "ac_turtle": go = n > 70
+			"ac_blank": go = true
 			"ac_fang": go = _alive().any(func(e): return e.pos.distance_to(b.player.position + Vector2(0, -46)) < 50.0 + e.radius)
 			_: go = b.boss != null
 		if go:
@@ -331,6 +475,26 @@ func _draw() -> void:
 			var k := fposmod(_t * 0.7 + i / 3.0, 1.0)
 			draw_arc(pp, 8.0 + k * 22.0, 0, TAU, 28, Color(0.6, 1.0, 0.75, 0.5 * (1.0 - k)), 1.0)
 		draw_arc(pp, 14.0, -PI / 2.0, -PI / 2.0 + TAU * hat_t / 6.0, 28, Color(0.7, 1.0, 0.8, 0.9), 1.5)
+	if geta_t > 0.0:   # 疾风木屐：绕着身子的几道风
+		var wa := minf(1.0, geta_t)
+		for i in 4:
+			var h1 := _t * 7.0 + TAU * i / 4.0
+			draw_arc(pp, 20.0 + (i % 2) * 9.0, h1, h1 + 0.9, 10, Color(0.75, 1.0, 0.85, 0.65 * wa), 1.5)
+		draw_arc(pp, 14.0, -PI / 2.0, -PI / 2.0 + TAU * geta_t / 10.0, 28, Color(0.75, 1.0, 0.85, 0.9), 1.0)
+	if centi and G.centi > 0.0:   # 蜈蚣：一节一节长出来，绕在脚边
+		var seg := 2 + int(G.centi / 0.6 * 10.0)
+		for i in seg:
+			var cq := pp + Vector2.from_angle(_t * 1.8 - i * 0.36) * Vector2(22.0, 13.0) + Vector2(0, 6)
+			draw_circle(cq, 3.0 if i == 0 else 2.3, Color(0.95, 0.4, 0.3, 0.8) if i == 0 else Color(0.5, 0.3, 0.7, 0.75))
+	if usagi:
+		var up := pp + Vector2(-13, -13 + sin(_t * 3.0) * 1.5)
+		for sx in [-1.8, 1.8]:
+			draw_line(up + Vector2(sx, 0), up + Vector2(sx * 1.3, -5), Color(1, 0.95, 0.97, 0.85), 2.0)
+		draw_circle(up + Vector2(0, 1), 2.8, Color(1, 0.95, 0.97, 0.85))
+	if coin_n > 0:
+		var ok2: bool = G.run.money >= coin_n
+		for i in 3:
+			draw_circle(pp + Vector2.from_angle(_t * 1.5 + TAU * i / 3.0) * 17.0, 2.0, Color(1, 0.85, 0.35, 0.9 if ok2 else 0.25))
 	if guard_n > 0:
 		for i in guard_n:
 			var g := pp + Vector2.from_angle(_t * 2.4 + TAU * i / guard_n) * 15.0
@@ -343,6 +507,40 @@ func _draw() -> void:
 	for x in its:
 		var p: Vector2 = x.p
 		match x.k:
+			"ice":
+				if not x.done:
+					var it := G.tex("ice")
+					for q in x.ps:
+						draw_circle(q, 6.0, Color(0.6, 0.9, 1.0, 0.25))
+						var jit := Vector2(randf_range(-1, 1), 0) if x.t > 0.8 else Vector2.ZERO
+						draw_texture(it, q + jit - it.get_size() / 2.0, Color(1, 1, 1, minf(1.0, x.t * 6.0)))
+			"frog":
+				if x.t >= 0.0 and x.n < 3:
+					var ft := G.tex("ac_frog")
+					var hop := Vector2(0, -sin(PI * minf(1.0, x.s)) * 26.0)
+					draw_circle(p + Vector2(0, 6), 5.0, Color(0, 0, 0, 0.25))
+					draw_texture_rect(ft, Rect2(p + hop - Vector2(11, 11), Vector2(22, 22)), false)
+			"turtle":
+				var ta: float = 1.0 - x.t / 0.9
+				draw_rect(Rect2(0, 0, G.FIELD_W, b.field_h), Color(0.5, 0.05, 0.1, 0.25 * ta))
+				for sx in [-1.0, 1.0]:   # 一双瞪大的眼睛
+					var ec := Vector2(G.FIELD_W / 2.0 + sx * 30.0, b.field_h * 0.42)
+					var op2 := minf(1.0, x.t * 8.0) * 13.0
+					draw_colored_polygon(PackedVector2Array([ec + Vector2(-24, sx * 5.0), ec + Vector2(0, -op2 + 3), ec + Vector2(24, -sx * 5.0), ec + Vector2(0, op2)]), Color(1, 0.9, 0.5, ta))
+					draw_circle(ec, 7.0, Color(0.85, 0.1, 0.15, ta))
+					draw_rect(Rect2(ec + Vector2(-1.2, -7), Vector2(2.4, 14)), Color(0.1, 0, 0, ta))
+			"doll":
+				var dt2 := G.tex("doll")
+				var da := minf(1.0, (14.0 - x.t) * 2.0)
+				var dir: Vector2 = (x.to - p).normalized()
+				draw_line(p + dir * 5.0, p + dir * (11.0 + 7.0 * x.st), Color(0.95, 0.97, 1.0, da), 1.5)
+				draw_texture(dt2, p - dt2.get_size() / 2.0, Color(1, 1, 1, da))
+			"ufo":
+				for i in 3:
+					var ut := G.tex(["mob_ufo", "mob_ufo_b", "mob_ufo_g"][i])
+					var up2 := ufo_at(x, i)
+					draw_circle(up2, 11.0, Color(1, 1, 1, 0.12))
+					draw_texture_rect(ut, Rect2(up2 - Vector2(12, 10), Vector2(24, 20)), false, Color(1, 1, 1, minf(1.0, (14.0 - x.t) * 3.0)))
 			"stone":
 				var up := (1.0 - minf(1.0, x.t * 5.0)) * -14.0
 				var al := minf(1.0, (9.0 - x.t) * 2.0)

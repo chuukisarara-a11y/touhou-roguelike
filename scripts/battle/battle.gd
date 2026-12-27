@@ -1550,6 +1550,7 @@ func _apply_hit(after_window := false) -> void:
 	bullets.clear_near(player.position, 128.0 if G.has("karakasa") else 64.0, fx)   # 只消掉身边的子弹
 	fx.burst(player.position, Color(1, 0.3, 0.4), 24, 36.0)
 	own.on_hit()
+	cards.on_hit()
 	shake = 0.3
 	G.buzz(70)
 	player.invuln = 2.0 + (1.0 if G.has("camo") else 0.0) + (1.0 if G.has("l_egret") else 0.0) + (1.5 if G.has("q_umb") else 0.0)

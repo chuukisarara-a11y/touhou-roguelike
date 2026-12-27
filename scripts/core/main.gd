@@ -31,7 +31,8 @@ var screen: Node
 var screen_name := ""
 var _fade: ColorRect
 var _cl: CanvasLayer
-var _toasts := 0
+var _toasts: Array[String] = []   # 顶上的小提示：一次一条，后面的排队
+var _toast: ColorRect
 
 ## 章节过场：屏幕中间渐显再渐隐「第二幕　红魔馆」
 func chapter_card(n: int) -> void:
@@ -90,24 +91,33 @@ func apply_view() -> void:
 		_fps = null
 
 func toast(text: String) -> void:
+	if text in _toasts or (_toast != null and _toast.get_meta("text") == text):   # 连点时不重复排队
+		return
+	_toasts.append(text)
+	if _toast == null:
+		_next_toast()
+
+func _next_toast() -> void:
+	if _toasts.is_empty():
+		return
+	var text: String = _toasts.pop_front()
 	var bg := ColorRect.new()
+	_toast = bg
+	bg.set_meta("text", text)
 	bg.color = Color(0.2, 0.14, 0.34, 0.95)
-	bg.size = Vector2(G.FIELD_W - 20, 20)
-	bg.position = Vector2(10, -24)
+	bg.size = Vector2(G.FIELD_W - 20, UI.text_h(text, G.FIELD_W - 32.0, 12) + 6.0)
+	bg.position = Vector2(10, -bg.size.y - 4.0)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cl.add_child(bg)
-	var l := UI.label(bg, text, 4, 12, Color(1, 0.9, 0.6), 0, G.FIELD_W - 20)
-	l.autowrap_mode = TextServer.AUTOWRAP_OFF
-	l.clip_text = true
-	var y := 24.0 + _toasts * 24.0
-	_toasts += 1
+	UI.label(bg, text, 3, 12, Color(1, 0.9, 0.6), 6, G.FIELD_W - 32.0)
 	var tw := bg.create_tween()
-	tw.tween_property(bg, "position:y", y, 0.25).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	tw.tween_interval(2.4)
-	tw.tween_property(bg, "modulate:a", 0.0, 0.4)
+	tw.tween_property(bg, "position:y", 24.0, 0.2).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(1.3 if not _toasts.is_empty() else 2.2)   # 后面还有就快一点
+	tw.tween_property(bg, "modulate:a", 0.0, 0.25)
 	tw.tween_callback(func():
-		_toasts = maxi(0, _toasts - 1)
-		bg.queue_free())
+		_toast = null
+		bg.queue_free()
+		_next_toast())
 
 ## 战斗里的教学提示：屏幕上方的小字，一次只出一条，后面的排队
 var _hints := []
