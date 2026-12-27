@@ -105,6 +105,8 @@ func _ready() -> void:
 	if n > int(G.meta.get("outfit_n", 0)) and not G.bot:
 		G.main.toast("新衣服 %d 套，在角色下面换" % (n - int(G.meta.get("outfit_n", 0))))
 		G.meta["outfit_n"] = n
+		if n >= 18:
+			G.ach("dress_all")
 		G.save_meta()
 
 ## 衣柜：四套衣服，只换样子

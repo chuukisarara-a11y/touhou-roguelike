@@ -36,6 +36,7 @@ func setup(arg: Dictionary) -> void:
 	for x in Db.TALK_EXTRA:
 		if x.char == G.run.char and x.boss == boss_id and (G.weapon(x.need) != null or G.has(x.need)):
 			lines.append_array(x.lines)
+	lines.append_array(Outfit.lines(G.run.char, boss_id))   # 特别的衣服
 	var mf := G.main_family()   # 构筑彩蛋对话
 	if (G.run.char == "mokou" and mf == "fire") or (boss_id == "flandre" and G.run.char != "remilia"):   # 芙兰的几句都是对姐姐说的
 		mf = ""

@@ -37,6 +37,17 @@ func run() -> void:
 	G.meta["night"] = {"mokou": 21, "renko": 14}
 	ok(Outfit.open("marisa", 3) and not Outfit.open("reimu", 3) and Outfit.open("mokou", 3) and not Outfit.open("renko", 3), "第三套")
 	ok(Outfit.total() == 4, "一共 %d 套" % Outfit.total())
+	var said := 0
+	for ch in Outfit.TALK:
+		var can := []   # 这个角色一局里碰得到的对手
+		for c in range(1, 5):
+			for cc in [Db.CHARS[ch].get("route", {}).get(c, Db.CHAPTERS[c])] + Db.WAYS.get(c, {}).values():
+				can.append_array(cc.get("elites", Db.CHAPTERS[c].elites) + [cc.get("boss", Db.CHAPTERS[c].boss), cc.get("boss2", Db.CHAPTERS[c].get("boss2", ""))])
+		for i in Outfit.TALK[ch]:
+			for bs in Outfit.TALK[ch][i]:
+				said += 1
+				ok(can.has(bs), "%s 碰不到 %s" % [ch, bs])
+	print("OUTFITTEST 对话 %d 段" % said)
 	G.main.goto("chars")
 	await wait(1.0)
 	await snap("chars")
@@ -59,7 +70,7 @@ func run() -> void:
 		Outfit.wear(ch, 1 + i % 3)
 		G.main.start_run(ch, 0, {}, 0)
 		await wait(0.3)
-		G.main.goto("talk", {"kind": "boss", "boss": Db.CHARS[ch].bosses[0] if Db.CHARS[ch].has("bosses") else "sakuya"})
+		G.main.goto("talk", {"kind": "boss", "boss": Outfit.TALK[ch][1 + i % 3].keys()[0]})
 		await wait(1.0)
 		await snap("talk_" + ch)
 		G.main.goto("battle", {"kind": "battle"})
