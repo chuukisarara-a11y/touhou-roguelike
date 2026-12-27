@@ -146,7 +146,13 @@ const PAGES := [
 		["hatate", "hat3", "偷拍正在偷拍的人，这才是记者", 0.75, 0.75],
 		["kasen", "kas1", "山顶惊现巨龙！华扇：是我家养的"],
 		["kanako", "kan5", "泉水自己开成一朵花，参拜人数暴增"],
-		["kanako", "kan1", "御柱从天而降，请勿在下面停车"]]}
+		["kanako", "kan1", "御柱从天而降，请勿在下面停车"]]},
+	{"name": "倒城特派", "ch": 4, "way": "castle", "need": 5, "list": [
+		["kokoro_b", "kkb3", "大车轮上街，车主表示没有表情"],
+		["tsukumo_b", "tkb3", "姐妹合奏，星星听得掉了下来"],
+		["tenshi_b", "tnb3", "要石坠落现场，记者站位略有失误"],
+		["shinmyo_b", "smb6", "小人军团夜间操练，步伐整齐得吓人"],
+		["seija_b", "sjb4", "金字塔倒过来盖，工头是天邪鬼"]]}
 ]
 
 static func key(p: int, i: int) -> String:

@@ -44,6 +44,8 @@ func _pick() -> Dictionary:
 		skip = skip + ["寻宝的小老鼠"] + Db.EVENTS.filter(func(e): return e.get("ch", []) == [1] and not e.has("way")).map(func(e): return e.title)
 	elif way == "yama":   # 同上；山上没有湖边的妖精
 		skip = skip + Db.EVENTS.filter(func(e): return e.get("ch", []) == [1] and not e.has("way")).map(func(e): return e.title)
+	elif way == "castle":   # 同上
+		skip = skip + Db.EVENTS.filter(func(e): return e.get("ch", []) == [4] and not e.has("way")).map(func(e): return e.title)
 	elif way == "back":   # 同上；童子的排练、走廊和字条本来就是这边的事，留着
 		skip = skip + Db.EVENTS.filter(func(e): return e.get("ch", []) == [4] and not e.has("way") and not e.title in ["没有尽头的走廊", "两位童子的排练", "另一个自己的字条"]).map(func(e): return e.title)
 	var here := func(e): return (not e.has("ch") or e.ch.has(run.chapter)) and (not e.has("way") or e.way == way)

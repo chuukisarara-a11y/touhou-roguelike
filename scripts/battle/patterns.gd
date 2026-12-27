@@ -684,6 +684,66 @@ static func enemy_attack(e, b) -> void:
 			for i in 6:
 				var gu = b.bullets.add(e.pos + Vector2(gs * (i - 2.5) * 5.0, 0), Vector2(gs * (i - 2.5) * 12.0, 52.0 + i * 3.0), 5 if i % 3 == 0 else 2, 6)
 				gu.w = gs * 0.3
+		"lid":   # 茶碗：盖子转着圈飞出去，热气往两边冒
+			for i in 7:
+				var li = b.bullets.add(e.pos + Vector2((i - 3) * 5.0, -4.0 + absf(i - 3) * 1.6), (b.player.position - e.pos).normalized() * 58.0, 0, 6 if i != 3 else 0)
+				li.w = 0.35 if e.pos.x < G.FIELD_W / 2.0 else -0.35
+			for s in [-1.0, 1.0]:
+				b.bullets.add(e.pos, Vector2(s * 26.0, 34.0), 2, 5).w = -s * 0.4
+		"stitch":   # 缝衣针：一针扎过来，后面跟着一串线脚
+			var sv: Vector2 = (b.player.position - e.pos).normalized()
+			b.bullets.add(e.pos, sv * 92.0, 3, 6)
+			for i in 4:
+				Spells.hold(b.bullets.add(e.pos + sv.orthogonal() * (3.0 if i % 2 else -3.0), sv * 74.0, 2, 0), 0.12 + i * 0.1)
+		"goldhit":   # 小槌：敲一下，金币往上蹦，再哗啦啦掉下来
+			for i in 13:
+				var gh = b.bullets.add(e.pos, Vector2((i - 6) * 11.0, -30.0 - (i * 7) % 26), 1 if i % 4 == 0 else 0, 7)
+				gh.acc = Vector2(0, 58.0)
+				gh.maxs = 82.0
+		"pinch":   # 筷子：左右两排，斜着往中间夹
+			for s in [-1.0, 1.0]:
+				for i in 5:
+					var pc = b.bullets.add(e.pos + Vector2(s * (12.0 + i * 2.0), -i * 6.0), Vector2(s * 16.0, 58.0), 2, 0 if s > 0.0 else 7)
+					pc.w = s * 0.26
+		"pluck":   # 琵琶：一拨一扇，后面的比前面的快
+			var pk := Spells.aim(b, e.pos)
+			for i in 6:
+				Spells.hold(b.bullets.add(e.pos, Vector2.from_angle(pk + (i - 2.5) * 0.2) * (50.0 + i * 5.0), 6, 4), i * 0.06)
+		"paradiddle":   # 鼓槌：右左右右、左右左左
+			var pd := Spells.aim(b, e.pos)
+			for i in 6:
+				var ps := 1.0 if i in [0, 2, 3] else -1.0
+				Spells.hold(b.bullets.add(e.pos + Vector2(ps * 5.0, 0), Vector2.from_angle(pd + ps * 0.12) * 76.0, 0, 0 if ps > 0.0 else 6), i * 0.09)
+		"boom":   # 太鼓：两圈，一圈实一圈虚
+			for i in 20:
+				b.bullets.add(e.pos, Vector2.from_angle(TAU * i / 20.0 + e.t) * 58.0, 1 if i % 2 else 0, 0)
+			for i in 14:
+				Spells.hold(b.bullets.add(e.pos, Vector2.from_angle(TAU * i / 14.0) * 52.0, 2, 7), 0.45)
+		"twang":   # 三味线：三根弦绷紧，再一起弹出去
+			for j in 3:
+				for i in 4:
+					Spells.hold(b.bullets.add(e.pos + Vector2((j - 1) * 13.0, i * 7.0 - 8.0), Vector2((j - 1) * 14.0, 66.0), 2, [4, 6, 0][j]), 0.35 + j * 0.12)
+		"pit":   # 仙桃：桃子慢慢掉，桃核半路蹦出来
+			var pt = b.bullets.add(e.pos, Vector2(0, 44.0), 1, 3)
+			pt.split = 1.0
+			pt.split_n = 5
+			pt.split_spread = 1.5
+		"tiles":   # 屋瓦：先往上掉，再落下来
+			for i in 7:
+				var tl = b.bullets.add(e.pos + Vector2((i - 3) * 8.0, 0), Vector2((i - 3) * 7.0, -36.0 - (i % 2) * 8.0), 6, 1 if i % 2 else 5)
+				tl.acc = Vector2(0, 52.0)
+				tl.maxs = 76.0
+		"spout":   # 金鯱：一股水柱喷出来，散成一把伞
+			for i in 14:
+				var so2 = b.bullets.add(e.pos + Vector2(0, -8.0), Vector2((i - 6.5) * 8.0, -58.0 + absf(i - 6.5) * 4.0), 0 if i % 3 else 4, 5 if i % 3 else 7)
+				so2.acc = Vector2(0, 66.0)
+				so2.maxs = 84.0
+			Spells.fan(b, e.pos, Spells.aim(b, e.pos), 3, 0.4, 72.0, 1, 1)
+		"flipshot":   # 反转的药瓶：斜着飞出去，飞到一半往另一边拐
+			for s in [-1.0, 1.0]:
+				for i in 4:
+					var fl = b.bullets.add(e.pos, Vector2(s * (28.0 + i * 9.0), 44.0), 3, 4 if s > 0.0 else 0)
+					fl.acc = Vector2(-s * (30.0 + i * 9.0), 4.0)
 		"headline":   # 报纸卷：哗啦抖开，三行字
 			for r in 3:
 				for i in 4 - r:

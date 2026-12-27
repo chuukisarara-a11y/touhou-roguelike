@@ -1,5 +1,5 @@
 extends "res://scripts/screens/talk.gd"
-## 幕间：两章之间的一小段对话。arg：ch = 要进入的那一章（11 = 走命莲寺的第一章，12 = 走旧地狱的第二章，13 = 走月都的第三章，15 = 走畜生界的第三章，16 = 走虹龙洞的第二章，17 = 走妖怪之山的第一章）；char 不为空 = 从「幕间回顾」来的，看完回去。
+## 幕间：两章之间的一小段对话。arg：ch = 要进入的那一章（11 = 走命莲寺的第一章，12 = 走旧地狱的第二章，13 = 走月都的第三章，15 = 走畜生界的第三章，16 = 走虹龙洞的第二章，17 = 走妖怪之山的第一章，18 = 走辉针城的终章）；char 不为空 = 从「幕间回顾」来的，看完回去。
 
 var _char := ""
 var _ch := 2
@@ -17,7 +17,7 @@ func setup(arg: Dictionary) -> void:
 
 ## 编号对应的是第几章
 static func chapter(n: int) -> int:
-	return {15: 3, 16: 2, 17: 1}.get(n, n % 10)
+	return {15: 3, 16: 2, 17: 1, 18: 4}.get(n, n % 10)
 
 static func key(c: String, ch: int) -> String:
 	return "%s%d" % [c, ch]

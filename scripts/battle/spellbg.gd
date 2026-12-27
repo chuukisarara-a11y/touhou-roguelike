@@ -12,6 +12,7 @@ const THEME := {
 	"eternity": Color(0.45, 0.85, 0.9), "nemuno": Color(1.0, 0.65, 0.35), "aunn": Color(0.5, 0.9, 0.55), "maisatono": Color(0.95, 0.6, 0.75), "okina_b": Color(0.95, 0.7, 0.45),
 	"nazrin": Color(0.6, 0.7, 0.95), "ichirin": Color(1.0, 0.65, 0.8), "murasa": Color(0.35, 0.75, 1.0), "shou": Color(1.0, 0.8, 0.35), "byakuren": Color(0.8, 0.5, 1.0),
 	"kisume": Color(0.5, 0.95, 0.8), "kutaka": Color(1.0, 0.85, 0.5), "orin": Color(1.0, 0.45, 0.6), "yuugi": Color(1.0, 0.5, 0.4), "utsuho": Color(1.0, 0.65, 0.35),
+	"kokoro_b": Color(0.7, 0.75, 1.0), "tsukumo_b": Color(0.85, 0.6, 1.0), "raiko_b": Color(1.0, 0.5, 0.45), "tenshi_b": Color(1.0, 0.6, 0.55), "shinmyo_b": Color(1.0, 0.75, 0.45), "seija_b": Color(1.0, 0.4, 0.5),
 	"aki": Color(1.0, 0.62, 0.35), "mike_b": Color(1.0, 0.85, 0.5), "momiji_b": Color(1.0, 0.45, 0.4), "hatate": Color(0.8, 0.55, 1.0), "kanako": Color(0.6, 0.6, 1.0), "kasen": Color(1.0, 0.6, 0.75),
 	"takane": Color(0.5, 0.85, 0.5), "sannyo": Color(0.8, 0.6, 0.95), "misumaru": Color(1.0, 0.8, 0.5), "tsukasa": Color(0.95, 0.85, 0.5), "momoyo": Color(1.0, 0.65, 0.3), "megumu_b": Color(0.5, 0.65, 1.0),
 	"eika": Color(1.0, 0.7, 0.85), "urumi": Color(0.95, 0.5, 0.45), "enoko": Color(0.75, 0.55, 0.95), "mayumi": Color(1.0, 0.75, 0.4), "yachie": Color(0.45, 0.9, 0.65), "saki_b": Color(0.95, 0.45, 0.4),

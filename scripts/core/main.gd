@@ -516,6 +516,10 @@ func node_done() -> void:
 			G.ach("ch2all")
 		if ch == 3 and ["3", "3moon", "3beast"].all(func(k): return int(G.meta.get("ways", {}).get(k, 0)) > 0):
 			G.ach("ch3all")
+		if ch == 4 and ["4", "4back", "4castle"].all(func(k): return int(G.meta.get("ways", {}).get(k, 0)) > 0):
+			G.ach("ch4all")
+		if G.run.get("way", "") == "castle" and ch == 4:
+			G.ach("castleway")
 		if G.run.get("way", "") == "back" and ch == 4:
 			G.ach("backway")
 			if G.run.get("been_moon", false) and G.run.get("been_under", false) and G.run.get("way1", "") == "temple":
@@ -547,8 +551,8 @@ func go_next() -> void:
 	var key: int = {"moon": 13, "beast": 15}.get(G.run.get("way", ""), 3) if G.run.chapter == 3 else G.run.chapter
 	if G.run.chapter == 2:
 		key = {"under": 12, "cave": 16}.get(G.run.get("way", ""), 2)
-	if G.run.chapter == 4 and G.run.get("way", "") == "back":
-		key = 14
+	if G.run.chapter == 4:
+		key = {"back": 14, "castle": 18}.get(G.run.get("way", ""), 4)
 	if load(SCREENS.inter).fresh(key):
 		goto("inter", {"ch": key})
 		return

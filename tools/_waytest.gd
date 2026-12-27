@@ -286,7 +286,7 @@ func under() -> void:
 func back() -> void:
 	G.meta.ach["true_end"] = true
 	for c in Db.CHARS:
-		for way in ["", "back"]:
+		for way in ["", "back", "castle"]:
 			for from in ["", "moon"]:
 				G.new_run(c)
 				G.next_chapter()
@@ -300,12 +300,12 @@ func back() -> void:
 					await snap("fork_b", 4.5)
 				G.main.screen._go(way)
 				ok(G.run.chapter == 4 and G.run.way == way, "%s 终章走上「%s」" % [c, way])
-				ok((G.chap(4).bg == "backdoor") == (way == "back"), "终章背景 " + G.chap(4).bg)
+				ok((G.chap(4).bg == "backdoor") == (way == "back") and (G.chap(4).bg == "castle") == (way == "castle"), "终章背景 " + G.chap(4).bg)
 			var met := {}
 			for i in 40:
 				G.roll_alt()
 				met[G.chap(4).boss] = true
-			ok(met.keys().size() == (2 if way == "back" else 1) and met.has("yukari") == (way == ""), "%s 的 Boss %s" % [way, met])
+			ok(met.keys().size() == (1 if way == "" else 2) and met.has("yukari") == (way == "") and met.has("seija_b") == (way == "castle"), "%s 的 Boss %s" % [way, met])
 			var evs := {}
 			for i in 80:
 				G.run.seen_ev = []
@@ -315,11 +315,18 @@ func back() -> void:
 				if e.has("way") and e.way != way:
 					ok(not evs.has(e.title), "%s 不该有 %s" % [way, e.title])
 			ok(not evs.has("缝隙里的自动贩卖机") or way == "", "后户之国里不该有缝隙的事件")
-			ok(Db.EVENTS.any(func(e): return e.get("way", "") == "back" and evs.has(e.title)) == (way == "back"), "后户之国有自己的事件")
+			for w in ["back", "castle"]:
+				ok(Db.EVENTS.any(func(e): return e.get("way", "") == w and evs.has(e.title)) == (way == w), w + " 自己的事件")
 			G.run.pos = G.run.map.size() - 1
 			G.main.node_done()
 			ok(G.main.screen_name == "result" and G.main.screen.true_end, "%s 打完终章到结局" % c)
+			if c == "youmu" and way == "castle":
+				await snap("c_end", 2.5)
 		ok(Back.TALKS[c].size() == 5, c + " 后户之国的对话齐全")
+		ok(Castle.TALKS[c].size() == 6 and Castle.END.has(c) and Db.INTER[c].has(18), c + " 辉针城的对话齐全")
+		for b in Castle.TALKS[c]:
+			for l in Castle.TALKS[c][b].lines:
+				ok(UI.text_h(l[1], G.FIELD_W - 20.0) <= 62.0, "太长 " + l[1])
 		for b in Back.TALKS[c]:
 			for l in Back.TALKS[c][b].lines:
 				ok(UI.text_h(l[1], G.FIELD_W - 20.0) <= 62.0, "太长 " + l[1])
@@ -355,5 +362,19 @@ func back() -> void:
 	for b in ["eternity", "nemuno", "aunn", "maisatono", "okina", "okina_b"]:
 		G.main.goto("talk", {"boss": b, "kind": "boss" if b.begins_with("okina") else "elite"})
 		await snap("b_talk_" + b)
+	ok(G.meta.ach.has("castleway") and G.meta.ach.has("ch4all"), "辉针城的成就")
+	G.run["way"] = "castle"
+	G.main.goto("map")
+	await snap("c_map", 4.5)
+	for e in Db.EVENTS:
+		if e.get("way", "") == "castle":
+			G.main.goto("event", {"id": e.title})
+			await snap("c_ev%d" % Db.EVENTS.find(e))
+	for b in ["kokoro_b", "tsukumo_b", "raiko_b", "tenshi_b", "shinmyo_b", "seija_b"]:
+		G.main.goto("talk", {"boss": b, "kind": "boss" if b in ["shinmyo_b", "seija_b"] else "elite"})
+		await snap("c_talk_" + b)
+	G.main.goto("inter", {"ch": 18})
+	await snap("c_inter")
+	G.run["way"] = "back"
 	G.main.goto("inter", {"ch": 14})
 	await snap("b_inter")

@@ -55,7 +55,7 @@ func setup(arg: Dictionary) -> void:
 		if true_end:
 			if not G.extra_open():
 				G.main.toast("Extra 关开放了，在「其他玩法」里")
-				G.main.toast("终章多了一条路：后户之国")
+				G.main.toast("终章多了两条路：后户之国、辉针城")
 			G.ach("true_end")
 		if ch == "marisa":
 			G.ach("marisa_win")
@@ -114,7 +114,7 @@ func _ready() -> void:
 	const PIC_H := 70.0
 	if win:
 		UI.label(self, "Extra 通关" if G.is_extra() else "连战全胜" if rush else "真·异变解决" if true_end else "异变解决", y, 24, Color(1, 0.9, 0.6))
-		var msg: String = Db.END_OKINA[run.char] if true_end and (run.get("alt_boss", false) or run.get("way", "") == "back") else G.cdef().end
+		var msg: String = Castle.END[run.char] if true_end and run.get("way", "") == "castle" else Db.END_OKINA[run.char] if true_end and (run.get("alt_boss", false) or run.get("way", "") == "back") else G.cdef().end
 		if rush:
 			msg = "%s\n用时 %s，被弹 %d 次。" % [{"extra": Db.EXTRA_END, "extra2": Db.EXTRA2_END, "extra3": Db.EXTRA3_END, "extra4": Db.EXTRA4_END, "extra5": Db.EXTRA5_END}[G.rush_key()][run.char] if G.is_extra() else "七个对手全部认输了。", G.clock(run.stats.time), run.stats.hits]
 		elif not true_end:
