@@ -130,6 +130,17 @@ func _ready() -> void:
 		UI.label(self, "天还没亮" if run.get("night", 1) > 1 else "满身疮痍", y, 24, Color(1, 0.45, 0.55))
 		body = UI.label(sc.content, "打赢了 %d 场，倒在了%s面前。\n下次会更顺利的。" % [run.rush.i, _by(run.rush.list[run.rush.i].name if run.rush.list[run.rush.i].id == "" else Db.BOSSES[run.rush.list[run.rush.i].id].name)] if rush else ("在%s的第 %d 层倒下了。" % [G.chap(run.chapter).name, run.floor] if not run.has("fell") else "在%s倒在了%s面前。" % [G.chap(run.chapter).name, _by("")]) + ("\n下次会更顺利的。" if G.asc() != 0 or G.meta.wins > 0 or G.meta.runs < 3 else "\n觉得太难的话，选角色时可以把难度换成「轻松」。"), PIC_H, 12, Color(0.9, 0.9, 1.0), 10)
 	y = body.position.y + body.size.y + 10
+	var fw: String = run.get("fell", {}).get("boss", "")
+	if not win and not rush and Again.WON.has(fw):   # 打赢你的那位 Boss 留下一句话
+		var ql := UI.label(sc.content, Again.WON[fw], y, 12, Color(1.0, 0.85, 0.75), 44, G.FIELD_W - 54.0)
+		ql.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var qh := maxf(26.0, ql.size.y)
+		var fx: String = Db.BOSSES[fw].tex
+		if not ResourceLoader.exists("res://assets/sprites/%s.png" % fx):   # 会动的那几位有两帧
+			fx += "_0"
+		var fs := G.tex(fx).get_size()
+		UI.picture(sc.content, fx, y + (qh - fs.y) / 2.0).position.x = 24.0 - fs.x / 2.0
+		y += qh + 10.0
 	var ws := []
 	for w in run.weapons:
 		ws.append("%s Lv%d" % [Db.WEAPONS[w.id].name, w.lv])

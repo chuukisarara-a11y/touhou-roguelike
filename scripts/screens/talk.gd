@@ -31,6 +31,10 @@ func setup(arg: Dictionary) -> void:
 	choices = d.choices
 	if G.is_extra():
 		return
+	if kind == "boss" and not G.run.has("rush"):   # 以前打过：换成记得上次结果的两句
+		var ag := Again.lines(boss_id)
+		if not ag.is_empty():
+			lines = ag
 	var al: Dictionary = Allies.cur()   # 同行者认识对手的话，插两句嘴
 	if not al.is_empty():
 		_ally = al.id

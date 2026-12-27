@@ -125,7 +125,7 @@ func _volley(f: Dictionary, n: int) -> void:
 	var w = G.weapon("clay_bow")
 	var fire := 6.0 * G.dmg_mult() if G.br("clay_bow") == 1 else 0.0
 	for i in n:
-		b.shots.spawn("clayarrow", f.pos + Vector2(0, -6), Vector2.from_angle(a + (i - (n - 1) / 2.0) * 0.13) * 290.0, (13.0 if w.lv < 2 else 18.5) * _mult("clay_bow"), {"rot": true, "pierce": 1, "src": "clay_bow", "burn": fire})
+		b.shots.spawn("clayarrow", f.pos + Vector2(0, -6), Vector2.from_angle(a + (i - (n - 1) / 2.0) * 0.13) * 290.0, (14.5 if w.lv < 2 else 20.5) * _mult("clay_bow"), {"rot": true, "pierce": 1, "src": "clay_bow", "burn": fire})
 
 func tick(dt: float, play: bool) -> void:
 	for r in rings:

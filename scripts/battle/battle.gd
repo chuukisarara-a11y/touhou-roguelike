@@ -1425,6 +1425,8 @@ func _fell() -> void:
 		return
 	var nm: String = boss.phase_name()
 	G.run["fell"] = {"boss": boss.kind, "name": nm}
+	if kind == "boss" and not G.run.has("rush"):
+		Again.note(boss_override if boss_override != "" else boss.kind, false)
 	if nm != "":
 		var key: String = boss.kind + ":" + nm
 		var rec: Dictionary = G.meta.spells.get(key, {"try": 0, "cap": 0})
