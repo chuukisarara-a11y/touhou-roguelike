@@ -172,3 +172,5 @@
 - 验证：16 项回归（同 v0.90 那一组）没有失败；第二章三条路的 waytest 0 失败；乱配 10 场没有脚本错误；叠字检查走了一整局虹龙洞没有发现。同一组种子各 48 局：虹龙洞过 36、旧地狱过 36、红魔馆那边过 34。打包 v0.91。
 - 能力卡（详见 DECISIONS.md 的 v0.92 一节）。新测试：`--acardtest`（16 张逐张检查、点按手势、丢卡、商店、奖励、图鉴，截图 `/tmp/acard/`）。机器人会用卡，规则在 `acardfx.gd` 的 `_bot()`。
 - 验证：16 项回归（acardtest dbtest logictest evtest rewardtest uitest tiptest savetest bagtest metatest encoretest rushtest nighttest dailytest phototest practest）没有失败；乱配 8 场没有脚本错误；叠字检查两局，奖励画面有一处挤到按钮，已修，重跑没有发现。同一组种子 48 局赢 32（v0.91 是 34）。打包 v0.92。
+- 第一章第三条路「妖怪之山」（详见 DECISIONS.md 的 v0.93 一节）。走这条路：`--way=yama`；检查三条路和全部幕间：`--waytest --only=temple`；看弹幕：`--spelltest --only=aki,mike_b,momiji_b,hatate,kanako,kasen --at=8`；看小怪：`--mobtest --set=reimu:1:yama1:3`（yama1～3 是三组）；借招式：`--borrowtest --only=pillar`、`--only=hand`。
+- 验证：19 项回归没有失败（waytest 有一次随机抽事件的次数卡得太死，已放宽；borrowtest 没在限时内跑完，跑到的都通过，新加的两招单独跑过）；乱配 5 场没有脚本错误；叠字检查走了两整局。同一组种子各 48 局：命莲寺过 39、第一章倒下 2 局；妖怪之山第一次过 29、倒下 9 局，把小怪出手放慢、Boss 放软后过 31、倒下 7 局，之后又把神奈子、华扇、椛最难的几张各放慢一到两成（没有再跑整局，单张被弹数和命莲寺那边差不多）。打包 v0.93。

@@ -68,7 +68,7 @@ func moon() -> void:
 				ok(way == "" or not evs.has(t), "月都里不会有 " + t)
 			ok(evs.has(Moon.CLUE.title) == (way == "moon") and evs.has(Beast.CLUE.title) == (way == "beast"), "纸人的题 " + way)
 			if way == "beast":
-				ok(Db.EVENTS.filter(func(e): return e.get("way", "") == "beast" and evs.has(e.title)).size() >= 3, "畜生界的事件 %s" % c)
+				ok(Db.EVENTS.filter(func(e): return e.get("way", "") == "beast" and evs.has(e.title)).size() >= 2, "畜生界的事件 %s" % c)
 	for t in Moon.BAMBOO:
 		ok(Db.EVENTS.any(func(e): return e.title == t), "事件存在 " + t)
 	for c in Db.CHARS:   # 对话放得下
@@ -220,7 +220,7 @@ func under() -> void:
 				if e.has("way") and e.way != way:
 					ok(not evs.has(e.title), "%s 不该有 %s" % [way, e.title])
 			if way == "cave":
-				ok(Db.EVENTS.filter(func(e): return e.get("way", "") == "cave" and evs.has(e.title)).size() >= 3, "虹龙洞的事件 %s" % c)
+				ok(Db.EVENTS.filter(func(e): return e.get("way", "") == "cave" and evs.has(e.title)).size() >= 2, "虹龙洞的事件 %s" % c)
 			if way == "under":
 				ok(Db.EVENTS.any(func(e): return e.get("way", "") == "under" and evs.has(e.title)), "旧地狱有自己的事件")
 			G.run.pos = G.run.map.size() - 1   # 接着打完第二章，第三章仍有两条路

@@ -177,7 +177,7 @@ static func run(e, id: String, dt: float, b) -> void:
 				for i in 7:
 					var a := Spells.aim(b, P) + (i - 3) * 0.16
 					b.bullets.add(P + Vector2.from_angle(a) * 12.0, Vector2.from_angle(Spells.aim(b, P)) * 54.0, 1, 0)
-		"inu1":  # 狗符「Rabies Bite」：你头顶脚下各亮出一排獠牙，停一停，咔嚓合上，碎牙往两边飞
+		"inu1":  # 狗符「Rabies Bite」：你头顶脚下各亮出一排獠牙，停一停，咔嚓合上，碎牙往天上崩
 			if Spells.every(e, "_a", 2.6, dt):
 				var c := Vector2(clampf(pp.x, 30.0, W - 30.0), clampf(pp.y, H * 0.42, H - 34.0))
 				for s in [-1.0, 1.0]:
@@ -192,9 +192,10 @@ static func run(e, id: String, dt: float, b) -> void:
 				_later(e, 1.62, func():
 					Au.sfx("eknife", -14.0)
 					b.fx.burst(c, Color(1.0, 0.5, 0.45), 12, 30.0)
-					for i in 14:
-						var a := TAU * i / 14.0 + 0.2
-						b.bullets.add(c + Vector2(cos(a) * 30.0, 0), Vector2(cos(a) * 52.0, sin(a) * 26.0 + 14.0), 2 if i % 2 else 0, 0 if i % 2 else 6))
+					for i in 12:   # 碎牙先往上崩，再落下来
+						var bl = b.bullets.add(c, Vector2((i - 5.5) * 9.0, -74.0 + absf(i - 5.5) * 5.0), 2 if i % 2 else 0, 0 if i % 2 else 6)
+						bl.acc = Vector2(0, 62.0)
+						bl.maxs = 74.0)
 			if Spells.every(e, "b", 1.25, dt):
 				Spells.ring(b, P, 11, 46.0, t * 0.8, 0, 0)
 		"inu2":  # 山窝「Expellees' Canaan」：三圈弯弯的山路绕着她盘上去，走到一半掉头，散成满山的叶子
