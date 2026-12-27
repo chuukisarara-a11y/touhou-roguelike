@@ -206,3 +206,5 @@
 - 验证：riddletest logictest（10769 条）uitest metatest rushtest savetest dailytest ruletest devtest 没有失败；乱配 2 场没有脚本错误；叠字检查带菜单走了一局（198 个画面）没有发现。难题机器人 156 局没有脚本错误。异变 5：48 局赢 20（改前 24）；异变 10：48 局赢 13（改前 10），倒在第一章 33 → 20 局。打包 v0.106。
 - Extra 关拉平、63 张符卡加密（详见 DECISIONS.md 的 v0.107 一节）。量 Extra：`--autotest --fast --runs=1 --char=reimu --extra2 --human --mortal`；看符卡截图时别带 `--few`，只画截图那几帧，34 张 45 秒。
 - 验证：logictest（10861 条）uitest practest phototest metatest rushtest 没有失败；乱配 2 场没有脚本错误；叠字检查带助阵走了一局没有发现。普通难度 60 局赢 40（67%），四章倒下 8、7、2、3 局。Extra 六关各 18 局赢 7～8 局；符卡连战 18 局赢 11。打包 v0.107。
+- 背景压高光、音符弹拉开（详见 DECISIONS.md 的 v0.108 一节）。`--spelltest --dense` 现在多输出一行 OVER：有样子的弹有几成叠在一起。连拍战斗：`--film --char=reimu --ch=4 --way=castle --n=9 --gap=4 --dir=/tmp/fl1`。
+- 验证：logictest uitest groundtest wayfxtest 没有失败；乱配 1 场没有脚本错误。没有改数值，通关率沿用 v0.107 的 60 局赢 40。打包 v0.108。

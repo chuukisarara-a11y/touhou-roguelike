@@ -137,7 +137,7 @@ const MOB := {
 	"petal": {-1: PETAL, -3: PETAL}, "cherry": {-1: PETAL, -3: PETAL}, "bloom": {-1: PETAL, -3: PETAL}, "lily": {-1: PETAL, -3: PETAL}, "lotus": {-1: PETAL, -3: PETAL}, "thorn": {-1: PETAL, -3: PETAL},
 	"ember": {-1: FIRE, -3: FIRE}, "emberring": {-1: FIRE, -3: FIRE}, "lamp": {-1: FIRE, -3: FIRE}, "candle": {-1: FIRE, -3: FIRE}, "cinder": {-1: FIRE, -3: FIRE}, "geyser": {-1: FIRE, -3: FIRE},
 	"icicle": {-1: ICE, -3: ICE}, "snow": {-1: ICE, -3: ICE}, "flake": {-1: ICE, -3: ICE}, "shards": {-1: ICE, -3: ICE}, "crystal": {-1: ICE, -3: ICE},
-	"twang": {-1: NOTE, -3: NOTE}, "chirp": {-1: NOTE, -3: NOTE}, "chime": {-1: NOTE, -3: NOTE}, "hoot": {-1: NOTE, -3: NOTE}, "ringing": {-1: NOTE, -3: NOTE}, "beat": {-1: NOTE, -3: NOTE}, "encore": {-1: NOTE, -3: NOTE}, "paradiddle": {-1: NOTE, -3: NOTE},
+	"chirp": {-1: NOTE, -3: NOTE}, "chime": {-1: NOTE, -3: NOTE}, "hoot": {-1: NOTE, -3: NOTE}, "ringing": {-1: NOTE, -3: NOTE}, "beat": {-1: NOTE, -3: NOTE}, "encore": {-1: NOTE, -3: NOTE}, "paradiddle": {-1: NOTE, -3: NOTE},
 	"slither": {-1: SCALE, -3: SCALE}, "coil": {-1: SCALE, -3: SCALE}, "shell": {-1: SCALE, -3: SCALE}, "nibble": {-1: SCALE, -3: SCALE}, "tailflip": {-1: SCALE, -3: SCALE},
 	"wisp": {-1: SOUL, -3: SOUL}, "soul": {-1: SOUL, -3: SOUL}, "soulring": {-1: SOUL, -3: SOUL}, "grave": {-1: SOUL, -3: SOUL}, "float": {-1: SOUL, -3: SOUL}, "veil": {-1: SOUL, -3: SOUL},
 }

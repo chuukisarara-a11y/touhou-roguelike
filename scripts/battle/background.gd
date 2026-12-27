@@ -99,7 +99,7 @@ func _ambient() -> void:
 				"petal":
 					p.x += sin(t * 1.3 * k + i) * 9.0
 					draw_set_transform(p, t * k + i, Vector2(1.0, 0.35 + 0.4 * absf(sin(t * 1.7 * k + i))))
-					draw_colored_polygon(PackedVector2Array([Vector2(-s, 0), Vector2(-s * 0.2, -s * 0.8), Vector2(s, 0), Vector2(-s * 0.2, s * 0.8)]), c)
+					draw_colored_polygon(PackedVector2Array([Vector2(-s, 0), Vector2(-s * 0.2, -s * 0.8), Vector2(s, 0), Vector2(-s * 0.2, s * 0.8)]), Color(c, c.a * 0.6))   # 比「花瓣」敌弹淡得多
 				"ember":
 					p.x += sin(t * 2.0 * k + i * 2.0) * 5.0
 					draw_rect(Rect2(p, Vector2(s, s)), Color(c, c.a * (0.4 + 0.6 * absf(sin(t * 3.0 * k + i)))))

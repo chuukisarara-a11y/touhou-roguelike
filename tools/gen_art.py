@@ -5247,3 +5247,15 @@ for i, n in enumerate(["ev_shrine", "ev_kappa", "ev_fairies", "ev_tea", "ev_keda
 sc.alpha_composite(Image.open(os.path.join(ROOT, "assets", "icon.png")).resize((128, 128)), (SW * S + 100, 3 * (SH * S + 4)))
 sc.save("/tmp/art_scenes.png")
 print("ok")
+
+# ---- 战斗背景统一压掉高光：再亮的花、纸垂、灯笼也比敌弹暗一截，不会看成子弹
+def tone_bg(im, lim=0.33, keep=0.35):
+    import numpy as np
+    a = np.asarray(im.convert("RGBA")).astype(np.float32) / 255.0
+    v = a[..., :3].max(axis=2, keepdims=True)
+    k = np.where(v > lim, (lim + (v - lim) * keep) / np.maximum(v, 1e-4), 1.0)
+    a[..., :3] *= k
+    return Image.fromarray((a * 255.0 + 0.5).astype(np.uint8), "RGBA")
+import glob
+for f in glob.glob(os.path.join(OUT, "bg_*.png")):
+    tone_bg(Image.open(f)).save(f)

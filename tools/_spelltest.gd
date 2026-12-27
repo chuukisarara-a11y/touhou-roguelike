@@ -58,6 +58,7 @@ func _next() -> void:
 	fps_min = 999
 	dn.clear()
 var hist := {}
+var ov := [0, 0]
 func _process(dt: float) -> void:
 	t += dt
 	if not OS.get_cmdline_user_args().has("--few"):   # 只画截图前后那几帧；配合 --fixed-fps 60 跑，快好几倍
@@ -83,6 +84,13 @@ func _process(dt: float) -> void:
 			var hh: float = b.field_h * 0.5
 			for x in b.bullets.list:   # 哪种形状、哪种颜色各有多少（给 skins.gd 用）
 				hist[x.shape * 8 + x.col] = hist.get(x.shape * 8 + x.col, 0) + 1
+			var big: Array = b.bullets.list.filter(func(x): return x.shape >= 4 and x.shape != 6 and x.pos.distance_to(b.boss.pos) > 60.0)   # 有样子的弹叠在一起就看不清了
+			for i in big.size():
+				ov[0] += 1
+				for j in big.size():
+					if i != j and big[i].pos.distance_squared_to(big[j].pos) < 25.0:
+						ov[1] += 1
+						break
 			dn.append([b.bullets.list.size(), b.bullets.list.filter(func(x): return x.pos.y > hh).size(), b.bullets.lasers.size()])
 		if t > 18.0:
 			var s := [0.0, 0.0, 0.0]
@@ -91,6 +99,8 @@ func _process(dt: float) -> void:
 					s[k] += float(d[k]) / dn.size()
 			print("HIST %s %s" % [b.boss.phases[0].pat, hist])
 			hist = {}
+			print("OVER %s %d %.0f%%" % [b.boss.phases[0].pat, ov[0] / 28, 100.0 * ov[1] / maxi(1, ov[0])])
+			ov = [0, 0]
 			print("DENSE %d %s %d %s 弹%.0f 下半%.0f 激光%.1f 最多%d %s" % [G.run.chapter, cur[0], cur[1], b.boss.phases[0].pat, s[0], s[1], s[2], maxb, b.boss.phases[0].name])
 			_next()
 		return

@@ -713,7 +713,7 @@ static func enemy_attack(e, b) -> void:
 			var pd := Spells.aim(b, e.pos)
 			for i in 6:
 				var ps := 1.0 if i in [0, 2, 3] else -1.0
-				Spells.hold(b.bullets.add(e.pos + Vector2(ps * 5.0, 0), Vector2.from_angle(pd + ps * 0.12) * 76.0, 0, 0 if ps > 0.0 else 6), i * 0.09)
+				Spells.hold(b.bullets.add(e.pos + Vector2(ps * 5.0, 0), Vector2.from_angle(pd + ps * 0.12) * 76.0, 0, 0 if ps > 0.0 else 6), i * 0.15)
 		"boom":   # 太鼓：两圈，一圈实一圈虚
 			for i in 20:
 				b.bullets.add(e.pos, Vector2.from_angle(TAU * i / 20.0 + e.t) * 58.0, 1 if i % 2 else 0, 0)
@@ -722,7 +722,7 @@ static func enemy_attack(e, b) -> void:
 		"twang":   # 三味线：三根弦绷紧，再一起弹出去
 			for j in 3:
 				for i in 4:
-					Spells.hold(b.bullets.add(e.pos + Vector2((j - 1) * 13.0, i * 7.0 - 8.0), Vector2((j - 1) * 14.0, 66.0), 2, [4, 6, 0][j]), 0.35 + j * 0.12)
+					Spells.hold(b.bullets.add(e.pos + Vector2((j - 1) * 13.0, i * 7.0 - 8.0), Vector2((j - 1) * 14.0, 66.0), 11 if i == 3 else 2, [4, 6, 0][j]), 0.35 + j * 0.12)   # 最前面一颗是音符，后面拖着一截弦
 		"pit":   # 仙桃：桃子慢慢掉，桃核半路蹦出来
 			var pt = b.bullets.add(e.pos, Vector2(0, 44.0), 1, 3)
 			pt.split = 1.0
