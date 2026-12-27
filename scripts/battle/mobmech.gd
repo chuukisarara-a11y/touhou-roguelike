@@ -6,6 +6,7 @@ const MARK := {"heal": "mk_heal", "bell": "mk_bell", "twin": "mk_twin", "curtain
 const HEAL_R := 62.0
 const MAG_R := 78.0
 const REVIVE := 3.5
+const REVIVES := 2      # 一对最多叫回来几次（v0.111：以前没有上限，总打同一只就永远打不完）
 const FADE := 3.4      # 一轮多长；前 2 秒看得见
 
 static func faded(e) -> bool:
@@ -51,6 +52,7 @@ static func tick(e, dt: float, battle) -> void:
 					o.pos = at
 					o.coins = 0
 					o.tm["mate"] = e
+					o.tm["called"] = e.tm.get("called", 0)   # 两只算在一起，轮流倒也不能多叫
 					e.tm["mate"] = o
 					battle.fx.burst(at, Color(1.0, 0.6, 0.8), 16, 24.0)
 		"curtain":
@@ -90,8 +92,9 @@ static func on_kill(e, battle) -> void:
 		"twin":
 			var m = e.tm.get("mate")
 			if m != null and not m.dead and not m.gone:
-				if e.tm.has("mourn"):
+				if e.tm.has("mourn") or m.tm.get("called", 0) >= REVIVES:
 					return
+				m.tm["called"] = m.tm.get("called", 0) + 1
 				m.tm["mourn"] = REVIVE
 				m.tm["at"] = Vector2(clampf(e.pos.x, 14.0, G.FIELD_W - 14.0), clampf(e.pos.y, 34.0, 120.0))
 

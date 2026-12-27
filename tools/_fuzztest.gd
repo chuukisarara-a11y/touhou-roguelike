@@ -1,12 +1,14 @@
 extends Node
 ## 开发用：乱配构筑找脚本错误（--fuzztest --n=局数 --seed=起始种子，配 --headless --fixed-fps 30）。
 ## 每局随机：角色、四把攻符（等级、方向、改造、觉醒）、十张秘符、十件宝具、同行者、天气、章节和路线、对手，打 12 秒：
+## --long：改成把终章的普通战斗整场打完，超过 200 秒还没完就打印「FUZZ 打不完」和场上剩下的敌人（查卡死）。
 ## 强制擦弹、放符卡、挨打。每局先打印配置，紧跟在后面的 SCRIPT ERROR 就是它的。
 var n := 40
 var sd := 1
 var t := 0.0
 var did := 0
 var snap := false
+var long := false
 var r := RandomNumberGenerator.new()
 
 func _ready() -> void:
@@ -16,6 +18,7 @@ func _ready() -> void:
 			n = int(a.trim_prefix("--n="))
 		elif a.begins_with("--seed="):
 			sd = int(a.trim_prefix("--seed="))
+	long = OS.get_cmdline_user_args().has("--long")
 	snap = OS.get_cmdline_user_args().has("--snap")
 	DirAccess.make_dir_recursive_absolute("/tmp/fuzz")
 	_next()
@@ -44,7 +47,7 @@ func _next() -> void:
 	G.rng.seed = sd
 	var ch: String = _pick(Db.CHARS.keys(), 1)[0]
 	G.new_run(ch, 0, sd % 3)
-	var chap := r.randi_range(1, 4)
+	var chap := 4 if long else r.randi_range(1, 4)
 	while G.run.chapter < chap:
 		var ways: Array = [""] + Db.WAYS.get(int(G.run.chapter) + 1, {}).keys()
 		G.run["way"] = _pick(ways, 1)[0]
@@ -73,6 +76,18 @@ func _next() -> void:
 	G.run.hearts = G.run.max_hearts
 	var c := G.chap(chap)
 	var kind: String = ["battle", "elite", "boss"][r.randi_range(0, 2)]
+	if long:
+		kind = "battle"
+		var nd: Dictionary = G.run.map[G.run.pos]   # 天气、小插曲也随机
+		nd.type = "battle"
+		nd.erase("wx")
+		nd.erase("rd")
+		if r.randf() < 0.7:
+			nd["wx" if r.randf() < 0.5 else "rd"] = "x"
+		if nd.has("wx"):
+			nd.wx = _pick(Db.WEATHER.keys(), 1)[0]
+		if nd.has("rd"):
+			nd.rd = _pick(Raid.LIST.keys(), 1)[0]
 	var foe: String = "" if kind == "battle" else _pick(c.elites, 1)[0] if kind == "elite" else c.boss
 	print("FUZZ %d %s 章%d%s %s %s | %s | %s | %s | %s" % [sd, ch, chap, G.run.get("way", ""), kind, foe, G.run.weapons.map(func(w): return "%s%d%s%s" % [w.id, w.lv, w.mods, "觉" if w.get("awake", false) else ""]), G.run.skills, G.run.relics, G.run.get("ally", {}).get("id", "") + " 借" + G.borrowed()])
 	sd += 1
@@ -89,6 +104,13 @@ func _process(dt: float) -> void:
 	var b = G.main.screen
 	if G.main.screen_name != "battle" or b == null or not ("_dmg" in b):   # 打完了、打输了，都换下一局
 		if t > 1.0:
+			_next()
+		return
+	if long:
+		if t > 200.0:
+			print("FUZZ 打不完 %d 天气%s 小插曲%s 乱入%s 第%d波 还没出场%d 状态%s 时停%.1f wave_t=%.1f 钻着%d" % [sd - 1, G.weather, b.raid.id, b.mid, b.wave_i, b.pending.size(), b.state, b.timestop, b.wave_t, b.enemies.diving.size()])
+			for e in b.enemies.list:
+				print("    %s %s 阶段%d 位置%s 停留%.1f 血%.0f/%.0f t=%.1f 冻%.1f dead=%s gone=%s 机制%s %s" % [e.kind, e.move, e.mphase, e.pos, e.stay, e.hp, e.max_hp, e.t, e.frozen_t, e.dead, e.gone, e.mech, e.tm])
 			_next()
 		return
 	if int(t / 1.5) > did:

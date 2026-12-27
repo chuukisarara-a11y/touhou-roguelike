@@ -323,17 +323,17 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			return 0.6
 		"slash":   # 楼观剑：身前一刀 + 飞出去的剑气
 			var r1 := 58.0 * (1.3 if br == 1 else 1.0)
-			b.fams.slash.swing(pos, -PI / 2.0, r1, 1.25, (24.0 if lv < 2 else 34.0) * m, (2 if lv < 2 else 3) * (2 if br == 1 else 1), "slash", true)
-			s.spawn("swave", pos + Vector2(0, -14), Vector2(0, -250.0), (11.0 if lv < 2 else 17.0) * m * (1.7 if br == 0 else 1.0), {"pierce": 99, "rot": true, "radius": 15.0 if br == 0 else 9.0, "big": br == 0})
-			return 0.42
+			b.fams.slash.swing(pos, -PI / 2.0, r1, 1.25, (28.0 if lv < 2 else 40.0) * m, (2 if lv < 2 else 3) * (2 if br == 1 else 1), "slash", true)
+			s.spawn("swave", pos + Vector2(0, -14), Vector2(0, -250.0), (13.0 if lv < 2 else 20.0) * m * (1.7 if br == 0 else 1.0), {"pierce": 99, "rot": true, "radius": 15.0 if br == 0 else 9.0, "big": br == 0})
+			return 0.5
 		"kekka":   # 妖梦：十字形的斩击慢慢往前飞，一路切碎敌弹
-			var kd := (9.5 if lv < 2 else 12.5) * m * (0.62 if br == 0 else (0.62 if br == 1 else 1.0))
+			var kd := (11.0 if lv < 2 else 14.5) * m * (0.62 if br == 0 else (0.62 if br == 1 else 1.0))
 			for i in (2 if br == 1 else 1):
 				var kx := 0.0 if br != 1 else (i * 2 - 1) * 1.0
 				b.youmu.cross(pos + Vector2(kx * 8.0, -12), Vector2(kx * 26.0, -135.0), 18.0 if lv < 2 else 21.0, kd, 2 if lv < 2 else 3, 1.3 if br == 0 else 0.0, 1 if br == 1 else 2)
 			b.youmu.echo(kd * 3.0)
 			Au.sfx("eknife", -8.0, 0.1, 1.2)
-			return 0.95
+			return 1.12
 		"misdir":   # 咲夜：刀先往两边飞，消失，再从敌人四周扎过来
 			b.saku.feint(pos, 6.7 * m, (4 if lv < 2 else 6) + (1 if br == 1 else 0), br)
 			return 0.62

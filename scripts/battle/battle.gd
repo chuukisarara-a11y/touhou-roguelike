@@ -24,6 +24,8 @@ var state := "play"   # play / won / lost
 var waves := []
 var wave_i := -1
 var wave_t := 0.0
+var _late_t := 0.0       # 这一波全出场以后过了多久
+const LATE := 60.0
 var pending := []
 var feat := {}         # 战评要用的几个数（core/feats.gd）
 var met := false        # 这一场已经介绍过一种没见过的机制小怪
@@ -728,6 +730,16 @@ func _tick_waves(dt: float) -> void:
 			if en.mech == "shield":
 				for i in 3:
 					enemies.spawn("familiar", {"type": "orbit", "owner": en, "ang": TAU * i / 3.0, "r": 20.0}, hp_mult)
+	if not pending.is_empty() or (boss != null and not boss.dead):
+		_late_t = 0.0
+	else:   # 保险：这一波全出场以后拖了太久，剩下的小怪自己走，免得哪只打不到就永远打不完
+		_late_t += dt
+		if _late_t > LATE:
+			_late_t = 0.0
+			for e in enemies.list + enemies.diving:
+				e.gone = true
+				fx.burst(e.pos, Color(0.7, 0.7, 0.85), 10, 22.0)
+			enemies.diving.clear()
 	if pending.is_empty() and enemies.alive() == 0:
 		if wave_i + 1 < waves.size():
 			_next_wave()

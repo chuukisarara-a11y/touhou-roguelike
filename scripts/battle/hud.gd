@@ -106,7 +106,9 @@ func _draw() -> void:
 		var by: float = battle.field_h
 		draw_rect(Rect2(bx - 13, by - 3, 26, 3), Color(1, 0.25, 0.35, 0.9))
 		draw_colored_polygon(PackedVector2Array([Vector2(bx - 5, by - 3), Vector2(bx + 5, by - 3), Vector2(bx, by - 9)]), Color(1, 0.25, 0.35, 0.9))
-		draw_string(f, Vector2(bx - 13, by - 11), "敌", HORIZONTAL_ALIGNMENT_CENTER, 26, 12, Color(1, 0.6, 0.65, 0.9))
+		var tag := Rect2(bx - 8, by - 23, 16, 14)
+		if not (bomb_rect.intersects(tag) or (G.familiar_count() > 0 and fam_rect.intersects(tag)) or card_rects.any(func(x): return x.intersects(tag))):   # 和按钮叠在一起时只画箭头
+			draw_string(f, Vector2(bx - 13, by - 11), "敌", HORIZONTAL_ALIGNMENT_CENTER, 26, 12, Color(1, 0.6, 0.65, 0.9))
 	elif battle.kind == "battle":
 		var wt := "第 %d/%d 波" % [battle.wave_i + 1, battle.waves.size()]
 		draw_rect(Rect2(G.FIELD_W / 2.0 - 27.0, 4, 54, 14), Color(0.04, 0.02, 0.1, 0.45))   # 敌人从上面进场时也看得清
