@@ -22,9 +22,9 @@ var _hit_t := 0.0
 func setup(battle) -> void:
 	b = battle
 
-## 攒满要多少：妖梦只要 32
+## 攒满要多少：妖梦只要 36（v0.105 前是 32，她赢得太多）
 func need() -> int:
-	return 32 if b.youmu.on else NEED
+	return 36 if b.youmu.on else NEED
 
 func on_graze() -> void:
 	if G.has("sl_see"):
