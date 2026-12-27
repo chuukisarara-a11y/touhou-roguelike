@@ -72,6 +72,7 @@ func damage() -> void:
 		for k in [1, 2, 3]:
 			b = await start(kit, [], [])
 			G.run.bomb = float(k)
+			b.saku.clock = -200.0   # 别让怀表自己走满，和符卡的时停混在一起
 			b.use_bomb()
 			for i in 4:
 				await wait(0.42)
