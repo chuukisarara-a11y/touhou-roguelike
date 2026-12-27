@@ -165,7 +165,25 @@ func run() -> void:
 	await snap("hud_left")
 	G.meta.settings["left"] = false
 	G.touch_mode = false
+	# 和别的按钮、系列计量摆在一起（两种惯用手）
+	for lf in [false, true]:
+		G.meta.settings["left"] = lf
+		G.new_run("reimu", 0, 0)
+		G.run.chapter = 2
+		G.run.relics = ["cardbook"]
+		G.run.weapons = [{"id": "needle", "lv": 3, "cd": 0.0}, {"id": "yinyang", "lv": 2, "cd": 0.0}, {"id": "shanghai", "lv": 2, "cd": 0.0}, {"id": "star", "lv": 2, "cd": 0.0}].filter(func(w): return Db.WEAPONS.has(w.id))
+		G.run["cards"] = ["ac_sun", "ac_lily", "ac_mallet"]
+		G.main.goto("battle", {"kind": "boss", "boss": "momoyo"})
+		await wait(6.0)
+		await snap("boss_left" if lf else "boss")
+		G.main.screen.cards.use(1)
+		await wait(2.0)
+		G.main.screen.cards.use(0)
+		await wait(2.2)
+		await snap("boss_left_2" if lf else "boss_2")
+	G.meta.settings["left"] = false
 	# 界面
+	G.new_run("reimu", 0, 0)
 	G.run["cards"] = ["ac_sun", "ac_hat", "ac_moon"]
 	ok(ACard.cap() == 2, "上限")
 	G.main.goto("map")

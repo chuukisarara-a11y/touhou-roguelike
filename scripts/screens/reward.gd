@@ -68,7 +68,11 @@ func _ready() -> void:
 	var ac := ACard.drop(info)
 	if ac != "":
 		ACard.gain(ac)
-		y += UI.card_row(self, y, ["acard", ac], "捡到能力卡　" + ACard.text(ac)) + 5
+		if G.field_h() - y < 210.0:   # 上面的话多，再放一整行就挤到按钮了：只写名字
+			UI.label(self, "捡到能力卡「%s」" % ACard.LIST[ac].name, y, 12, UI.RAR_COL[ACard.LIST[ac].rar], 4)
+			y += 18
+		else:
+			y += UI.card_row(self, y, ["acard", ac], "捡到能力卡　" + ACard.text(ac)) + 5
 	if info.kind == "boss":
 		if G.run.has("rush"):   # 连战不回满
 			G.heal(2)

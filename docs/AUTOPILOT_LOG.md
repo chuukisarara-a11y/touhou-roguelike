@@ -171,3 +171,4 @@
 - 第二章第三条路「虹龙洞」（详见 DECISIONS.md 的 v0.91 一节）。走这条路：`--way=cave`；检查三条路和全部幕间：`--waytest --only=under`；看弹幕：`--spelltest --only=takane,sannyo,misumaru,tsukasa,momoyo,megumu_b --at=8`；看小怪：`--mobtest --set=reimu:2:cave1:2`（cave1～3 是三组）；借符：`--borrowtest --only=centipede,rainbow`。
 - 验证：16 项回归（同 v0.90 那一组）没有失败；第二章三条路的 waytest 0 失败；乱配 10 场没有脚本错误；叠字检查走了一整局虹龙洞没有发现。同一组种子各 48 局：虹龙洞过 36、旧地狱过 36、红魔馆那边过 34。打包 v0.91。
 - 能力卡（详见 DECISIONS.md 的 v0.92 一节）。新测试：`--acardtest`（16 张逐张检查、点按手势、丢卡、商店、奖励、图鉴，截图 `/tmp/acard/`）。机器人会用卡，规则在 `acardfx.gd` 的 `_bot()`。
+- 验证：16 项回归（acardtest dbtest logictest evtest rewardtest uitest tiptest savetest bagtest metatest encoretest rushtest nighttest dailytest phototest practest）没有失败；乱配 8 场没有脚本错误；叠字检查两局，奖励画面有一处挤到按钮，已修，重跑没有发现。同一组种子 48 局赢 32（v0.91 是 34）。打包 v0.92。
