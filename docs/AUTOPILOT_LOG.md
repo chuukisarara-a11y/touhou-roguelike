@@ -214,3 +214,5 @@
 - 验证：logictest（11232 条）owntest reachtest endtest sakutest uitest metatest rushtest savetest talktest practest devtest evtest twintest 没有失败；乱配 2 场没有脚本错误；叠字检查带菜单和助阵走了一局（198 个画面）没有发现。整局机器人 56 局赢 35（63%）。打包 v0.109。
 - 交换、立绘表情、难度重新分配、左下角短条（详见 DECISIONS.md 的 v0.110 一节）。新测试：`--moodtest [--show=表情] [--dump [--elite]]`（数每种表情、查指定的台词还在不在）；`--talkshot --char= --boss=`（把一段对话从头拍到尾）；`--rewardtest` 多了栏位满时的交换；`--film` 可加 `--left`。比较新旧数值时，每个种子只跑一套装备：同一个种子跑多套，地图和对手都一样，等于只有一个样本。
 - 验证：logictest（11204 条）sakutest uitest talktest rewardtest rushtest moodtest nighttest practest devtest（32 样）没有失败；乱配 1 场没有脚本错误；叠字检查带菜单和助阵走了一局（199 个画面）没有发现。最终版 83 局赢 55（66%）。打包 v0.110。
+- 双子无限复活、斩系和镭射、交换说明（详见 DECISIONS.md 的 v0.111 一节）。新测试：`--stucktest`（普通战斗会不会打不完，配 `--headless --fixed-fps 60`）；`--fuzztest --long`（随机构筑把终章普通战整场打完，超过 200 秒就打印场上剩什么）；`--moodtest --dump --again`（重逢的台词）。机器人成绩里出现 TIMEOUT，就是有一场打不完，要查。
+- 验证：logictest（11214 条）stucktest uitest shoptest talktest rewardtest rushtest youmutest mobtest devtest（32 样）没有失败；乱配 2 场没有脚本错误；叠字检查带菜单走了一局（198 个画面）没有发现；长跑 345 场终章普通战都能打完。打包 v0.111。
