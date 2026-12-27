@@ -15,6 +15,8 @@ var _buttons := []
 var _chosen := false
 var _ally := ""
 var _reply := ""
+var _lf: Mood        # 左右两张立绘的脸
+var _rf: Mood
 var _duo := ""        # 可以叫来助阵的人
 var _duo_on := false
 var _duo_asked := false
@@ -76,8 +78,10 @@ func _ready() -> void:
 	_left = UI.picture(self, Outfit.tex("p_", _me()), py)
 	_left.position.x = -6
 	_left.flip_h = true
+	_lf = Mood.attach(_left, Outfit.tex("p_", _me()))
 	_right = UI.picture(self, "p_" + _right_id(), py)
 	_right.position.x = G.FIELD_W - 90
+	_rf = Mood.attach(_right, "p_" + _right_id())
 	var box := ColorRect.new()
 	box.color = Color(0.07, 0.05, 0.16, 0.92)
 	box.position = Vector2(4, h - 100)
@@ -101,11 +105,15 @@ func _ready() -> void:
 		_duo = Duo.offer(boss_id)
 	_advance()
 
-func _say(who: String, text: String) -> void:
+## mood：不写就按字句猜
+func _say(who: String, text: String, mood = null) -> void:
 	var is_me := who == "reimu" or who == "me" or who == "ally"   # 同行者站在自己这边
 	_name.text = Allies.LIST[_ally].name if who == "ally" else Db.CHARS[_me()].name if is_me else _right_name()
 	if is_me:
-		_left.texture = G.tex("p_" + _ally if who == "ally" else Outfit.tex("p_", _me()))
+		var ln: String = "p_" + _ally if who == "ally" else Outfit.tex("p_", _me())
+		_left.texture = G.tex(ln)
+		_lf.wear(ln)
+	(_lf if is_me else _rf).show_mood(Mood.of(text, _ally if who == "ally" else _me() if is_me else _duo if _duo_on else _right_id()) if mood == null else str(mood))
 	UI.put(_text, text)
 	UI.fit(_text, 62.0)
 	_text.visible_ratio = 0.0
@@ -117,6 +125,11 @@ func _say(who: String, text: String) -> void:
 	var tw := sp.create_tween()
 	tw.tween_property(sp, "position:y", y0 - 4.0, 0.08)
 	tw.tween_property(sp, "position:y", y0, 0.12)
+
+func _process(_dt: float) -> void:
+	var run := _text != null and _text.visible_ratio < 1.0
+	_lf.speaking = run and _left.modulate.r > 0.7
+	_rf.speaking = run and _right.modulate.r > 0.7
 
 func _advance() -> void:
 	if _chosen:
@@ -134,7 +147,7 @@ func _advance() -> void:
 		return
 	idx += 1
 	if idx < lines.size():
-		_say(lines[idx][0], lines[idx][1])
+		_say(lines[idx][0], lines[idx][1], lines[idx][2] if lines[idx].size() > 2 else null)
 		Au.sfx("click", -6.0)
 	elif choices.is_empty():
 		_chosen = true
@@ -176,6 +189,7 @@ func _pick_duo(on: bool) -> void:
 		_finish()
 		return
 	_right.texture = G.tex("p_" + _duo)
+	_rf.wear("p_" + _duo)
 	_say("boss", Duo.PAIRS[boss_id][5])
 	_name.text = UI.GALLERY[_duo][0]
 	_hint.visible = true

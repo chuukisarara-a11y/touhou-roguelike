@@ -69,6 +69,61 @@ BANGS = {
     3: [(11, 17, (12.5, 25)), (16, 24, (21, 22.5)), (23, 32, (26, 23.5)), (31, 37, (35.5, 25))],
 }
 
+MOODS = ["blink", "talk", "smile", "angry", "shock", "trouble", "smug"]   # 顺序和 scripts/core/mood.gd 的 LIST 一样
+def draw_face(d, mood, eye, H, k):
+    """眼睛、腮红、嘴。mood 为空 = 平常的脸（和以前逐像素一样）"""
+    brow = dark(H, 0.5)
+    for cx in (18, 30):
+        m = 1 if cx < 24 else -1   # 1 = 画面左边那只；内侧在右
+        if mood == "blink":
+            d.line([(cx - 3.2, 24.8), (cx - 1.4, 26.3), (cx + 1.4, 26.3), (cx + 3.2, 24.8)], K, 0.8)
+            continue
+        if mood == "smile":
+            d.line([(cx - 3.2, 26.9), (cx - 1.5, 24.4), (cx + 1.5, 24.4), (cx + 3.2, 26.9)], K, 0.9)
+            continue
+        if mood == "shock":
+            d.ell(cx, 25.0, 3.4, 4.5, K); d.ell(cx, 25.1, 2.8, 3.9, WHITE); d.ell(cx, 25.4, 1.5, 1.9, dark(eye, 0.6)); d.ell(cx - 0.5, 24.7, 0.6, 0.6, WHITE)
+            d.line([(cx - 2.4, 18.4), (cx, 17.8), (cx + 2.4, 18.4)], brow, 0.7)
+            continue
+        cy, ry = {"angry": (25.9, 3.3), "smug": (26.3, 2.8), "trouble": (25.7, 3.5)}.get(mood, (25.2, 4.0))
+        d.ell(cx, cy, 3.0, ry, dark(eye, 0.42))
+        d.ell(cx, cy + 0.7, 2.3, ry - 0.9, eye)
+        d.ell(cx, 27.3, 1.7, 1.4 if ry == 4.0 else 1.1, light(eye, 0.5))
+        d.ell(cx - 1.0, cy - ry * 0.375, 1.05, 1.15 if ry == 4.0 else 0.9, WHITE)
+        if k >= 3:
+            d.ell(cx + 1.1, 27.6, 0.5, 0.5, WHITE)
+        if mood == "angry":     # 眉眼往中间压
+            d.line([(cx - 3.4 * m, 21.6), (cx + 3.2 * m, 24.0)], K, 1.1); d.line([(cx - 3.2 * m, 18.6), (cx + 2.8 * m, 21.4)], brow, 0.9)
+        elif mood == "trouble":   # 眉眼往两边垂
+            d.line([(cx - 3.4 * m, 23.9), (cx + 3.2 * m, 21.9)], K, 0.8); d.line([(cx - 3.0 * m, 20.6), (cx + 2.4 * m, 18.2)], brow, 0.8)
+        elif mood == "smug":    # 半睁着
+            d.line([(cx - 3.4, 23.5), (cx + 3.4, 23.5)], K, 1.1); d.line([(cx - 2.8 * m, 19.2), (cx + 2.4 * m, 20.0 if m == 1 else 18.6)], brow, 0.7)
+        else:
+            d.line([(cx - 3.3, 21.8), (cx + 3.3, 21.6)], K, 0.8)
+    for m in (1, -1):
+        d.ell(mx(13.6, m), 29.2, 2.3 + (0.5 if mood == "smile" else 0), 1.15 + (0.3 if mood == "smile" else 0), (255, 158, 162, 255) if mood == "smile" else (255, 176, 176, 255))
+    if mood == "talk":
+        d.ell(24, 31.4, 1.7, 1.3, (170, 62, 72)); d.ell(24, 32.1, 1.0, 0.5, (240, 130, 130))
+    elif mood == "smile":
+        d.poly([(21.6, 30.2), (26.4, 30.2), (25.6, 32.4), (24, 33.2), (22.4, 32.4)], (170, 62, 72)); d.ell(24, 32.3, 1.2, 0.6, (240, 130, 130))
+    elif mood == "angry":
+        d.line([(22.2, 32.2), (23.4, 31.2), (24.6, 31.2), (25.8, 32.2)], (150, 60, 70), 0.7)
+    elif mood == "shock":
+        d.ell(24, 31.7, 1.2, 1.6, (170, 62, 72))
+    elif mood == "trouble":
+        d.line([(21.8, 31.7), (22.9, 31.0), (24, 31.8), (25.1, 31.0), (26.2, 31.7)], (176, 84, 90), 0.6)
+    elif mood == "smug":
+        d.line([(22.2, 31.3), (24.4, 31.9), (26.3, 30.3)], (176, 84, 90), 0.7)
+    else:
+        d.line([(22.8, 30.8), (24, 31.5), (25.2, 30.8)], (196, 104, 104), 0.6)
+
+def mood_sheet(name, sp):
+    """立绘的脸：七种表情横着排，只切脸那一块（立绘里 40..152、104..192 的像素），对话时盖上去"""
+    im = Image.new("RGBA", (112 * len(MOODS), 88), (0, 0, 0, 0))
+    for i, m in enumerate(MOODS):
+        im.paste(draw_char(dict(sp, mood=m), 4).crop((40, 104, 152, 192)), (112 * i, 0))
+    im.save(os.path.join(OUT, "pf_%s.png" % name))
+
 def draw_char(sp, k, frame=0):
     d = Dr(48, 76, k, oy=13)
     H = sp["hair"]; Hd = dark(H, 0.74); Hl = light(H, 0.4)
@@ -123,17 +178,7 @@ def draw_char(sp, k, frame=0):
     if k >= 3:   # 立绘细节：发丝
         for pts in ([(15, 9), (13.5, 16)], [(21, 7), (19.5, 15)], [(30, 7.5), (32, 15)], [(35, 11), (36.5, 18)]):
             d.line(pts, Hd, 0.4)
-    for cx in (18, 30):
-        d.ell(cx, 25.2, 3.0, 4.0, dark(eye, 0.42))
-        d.ell(cx, 25.9, 2.3, 3.1, eye)
-        d.ell(cx, 27.3, 1.7, 1.4, light(eye, 0.5))
-        d.ell(cx - 1.0, 23.7, 1.05, 1.15, WHITE)
-        if k >= 3:
-            d.ell(cx + 1.1, 27.6, 0.5, 0.5, WHITE)
-        d.line([(cx - 3.3, 21.8), (cx + 3.3, 21.6)], K, 0.8)
-    for m in (1, -1):
-        d.ell(mx(13.6, m), 29.2, 2.3, 1.15, (255, 176, 176, 255))
-    d.line([(22.8, 30.8), (24, 31.5), (25.2, 30.8)], (196, 104, 104), 0.6)
+    draw_face(d, sp.get("mood", ""), eye, H, k)
     for fn in sp.get("front", []):
         fn(d, frame)
     return outlined(d.im, max(1, int(round(k * 0.55))))
@@ -1591,6 +1636,7 @@ char_img("sekibanki", S).crop((0, 0, 48 * S, 47 * S)).save(os.path.join(OUT, "c_
 for name in PORTRAITS:   # 立绘：4 倍放大的半身像
     im = char_img(name, 4)
     im.crop((0, 0, 192, 240)).save(os.path.join(OUT, "p_%s.png" % name))
+    mood_sheet(name, SPECS[name])
 
 # ---- 换装：六个角色各三套（冬夜、夏祭、旧日）
 def f_coat(c, btn=YEL, fur=None):   # 长大衣：盖住裙子，两排扣子
@@ -1687,6 +1733,7 @@ OUTFITS = {
 }
 for name, sp in OUTFITS.items():
     draw_char(sp, S).save(os.path.join(OUT, "c_" + name + ".png")); draw_char(sp, 4).crop((0, 0, 192, 240)).save(os.path.join(OUT, "p_" + name + ".png"))
+    mood_sheet(name, sp)
 
 # 舞和里乃两个人一起上：并排的小人和立绘
 im = Image.new("RGBA", (76 * S, 76 * S), (0, 0, 0, 0)); im.alpha_composite(char_img("satono", S), (0, 0)); im.alpha_composite(char_img("mai", S), (28 * S, 0)); im.save(os.path.join(OUT, "c_maisatono.png"))

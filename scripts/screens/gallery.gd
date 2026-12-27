@@ -43,18 +43,24 @@ func _ready() -> void:
 func _show(id: String) -> void:
 	var ov := UI.Overlay.new("", 300.0)
 	add_child(ov)
-	var tr := TextureRect.new()
+	var tr := Sprite2D.new()
 	tr.texture = G.tex("p_" + id)
-	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.centered = false
+	tr.scale = Vector2(1.5, 1.5)
 	tr.position = Vector2(28, 8)
-	tr.size = Vector2(144, 180)
+	var face := Mood.attach(tr, "p_" + id)
 	ov.panel.add_child(tr)
 	ov.y = 192
 	UI.label(ov.panel, UI.GALLERY[id][0], ov.y, 12, Color(1, 0.85, 0.55))
 	ov.y += 18
 	ov.add_label(UI.GALLERY[id][1])
-	ov.add_button("关闭", func(): ov.close())
+	if face.texture != null and not id in Mood.STILL:   # 换个表情：笑、生气、吃惊……一圈以后回到平常
+		var order := ["smile", "angry", "shock", "trouble", "smug", ""]
+		UI.button(ov.panel, "换个表情", ov.y, func():
+			face.show_mood(order[(order.find(face.mood) + 1) % order.size()]), 24.0, false, {}, 8.0, 90.0)
+		UI.button(ov.panel, "关闭", ov.y, func(): ov.close(), 24.0, false, {}, 102.0, 90.0)
+	else:
+		ov.add_button("关闭", func(): ov.close())
 
 func on_back() -> void:
 	G.main.goto("title")

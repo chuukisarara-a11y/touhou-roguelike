@@ -12,6 +12,7 @@ func _ready() -> void:
 	UI.picture(self, "title_art", top + 62)
 	_moon = Vector2(152, top + 62 + 36)
 	var pr := UI.picture(self, Outfit.tex("p_", G.meta.get("last_char", "reimu")), top + 62 + 150 - 120 - 2)
+	Mood.attach(pr, Outfit.tex("p_", G.meta.get("last_char", "reimu")))   # 会眨眼
 	var tw := pr.create_tween().set_loops()
 	tw.tween_property(pr, "position:y", pr.position.y - 3.0, 1.4).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(pr, "position:y", pr.position.y, 1.4).set_trans(Tween.TRANS_SINE)

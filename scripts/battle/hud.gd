@@ -13,7 +13,7 @@ var _btn_a := 1.0   # 人物走到按钮底下时，按钮变淡
 var cutin_tex: Texture2D
 
 func cutin(tex_name: String) -> void:
-	cutin_tex = G.tex(tex_name)
+	cutin_tex = Mood.whole(tex_name, Mood.fight(tex_name))
 	cutin_t = 1.8
 
 func setup(b) -> void:

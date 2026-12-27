@@ -1,0 +1,75 @@
+extends Node
+## 开发用：把所有对话过一遍，数每种表情各有多少，抽样打印（--moodtest [--show=angry] [--n=40]）；没有参数时另拍几张 /tmp/mood_*.png
+func _ready() -> void:
+	await get_tree().create_timer(0.5).timeout
+	var show := ""
+	var n := 40
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--show="): show = a.trim_prefix("--show=")
+		if a.begins_with("--n="): n = int(a.trim_prefix("--n="))
+	var re := RegEx.create_from_string("\\[\"(me|boss|it|ally|reimu)\", \"([^\"]+)\"")
+	var by := {}
+	for dir in ["res://scripts/core/", "res://scripts/battle/"]:
+		for f in DirAccess.get_files_at(dir):
+			if f.ends_with(".gd"):
+				for m in re.search_all(FileAccess.get_file_as_string(dir + f)):
+					by.get_or_add(Mood.of(m.get_string(2)), []).append(m.get_string(2))
+	for k in Mood.TEMPER:
+		for id in Mood.TEMPER[k]:
+			if not ResourceLoader.exists("res://assets/sprites/p_%s.png" % id):
+				print("MOODTEST 失败 没有这个人 " + id)
+	for k in by:
+		print("MOODTEST %s %d" % [k if k != "" else "平常", by[k].size()])
+	if show != "":
+		var l: Array = by.get("" if show == "none" else show, [])
+		seed(7)
+		l.shuffle()
+		for t in l.slice(0, n):
+			print("  ", t)
+		get_tree().quit()
+		return
+	# 每张脸图的大小要对
+	for f in DirAccess.get_files_at("res://assets/sprites/"):
+		var g := f.trim_suffix(".import")
+		if g.begins_with("pf_") and g.ends_with(".png") and (load("res://assets/sprites/" + g) as Texture2D).get_size() != Vector2(112 * Mood.LIST.size(), 88):
+			print("MOODTEST 失败 尺寸不对 " + g)
+	var i := 0
+	for m in ["smile", "angry", "shock", "trouble", "smug", "blink"]:
+		G.new_run(["reimu", "marisa", "remilia", "mokou", "renko", "youmu"][i])
+		G.main.goto("talk", {"boss": ["cirno", "nazrin", "sakuya", "meiling", "reisen", "yuyuko"][i], "kind": "elite"})
+		var s = G.main.screen
+		await get_tree().create_timer(0.5).timeout
+		s._say("me", "这是「%s」的脸。" % m, m)
+		s._rf.show_mood(m)
+		await get_tree().create_timer(0.35).timeout
+		get_viewport().get_texture().get_image().save_png("/tmp/mood_%d.png" % i)
+		i += 1
+	G.main.goto("gallery")
+	await get_tree().create_timer(0.3).timeout
+	G.main.screen._show("yuyuko")
+	await get_tree().create_timer(0.4).timeout
+	var hit := 0
+	for b in G.main.screen.find_children("*", "Button", true, false):
+		if b.text == "换个表情" or b.find_children("*", "Label", true, false).any(func(l): return l.text == "换个表情"):
+			b.pressed.emit()
+			hit += 1
+	if hit != 1:
+		print("MOODTEST 失败 没有换表情的按钮")
+	await get_tree().process_frame
+	for f in G.main.screen.find_children("*", "Sprite2D", true, false):
+		if f is Mood and f.mood != "smile":
+			print("MOODTEST 失败 换了没变")
+	await get_tree().create_timer(0.4).timeout
+	get_viewport().get_texture().get_image().save_png("/tmp/mood_6.png")
+	G.new_run("mokou")
+	G.main.goto("battle", {"kind": "boss", "boss": "keine"})
+	for k in 3:
+		await get_tree().create_timer(0.8).timeout
+		G.main.screen.hud.cutin(["p_keine", "p_remilia", "p_aya"][k])
+		await get_tree().create_timer(0.5).timeout
+		get_viewport().get_texture().get_image().save_png("/tmp/mood_%d.png" % (7 + k))
+	G.main.goto("title")
+	await get_tree().create_timer(0.8).timeout
+	get_viewport().get_texture().get_image().save_png("/tmp/mood_10.png")
+	print("MOODTEST 完成")
+	get_tree().quit()
