@@ -487,6 +487,10 @@ const ENEMIES := {
 	"lotuslamp": {"tex": "mob_lotuslamp", "hp": 54.0, "r": 7.0, "coins": 2, "atk": "lotus", "cd": 1.9},
 	"bigbell": {"tex": "mob_bigbell", "hp": 265.0, "r": 10.0, "coins": 5, "atk": "toll", "cd": 2.2},
 	"beads": {"tex": "mob_beads", "hp": 22.0, "r": 6.0, "coins": 1, "atk": "rosary", "cd": 1.8},
+	"shinrei": {"tex": "mob_shinrei", "hp": 22.0, "r": 6.0, "coins": 1, "atk": "soul", "cd": 1.7},
+	"hiraka": {"tex": "mob_hiraka", "hp": 42.0, "r": 7.0, "coins": 1, "atk": "dish", "cd": 2.0},
+	"crownhat": {"tex": "mob_crownhat", "hp": 56.0, "r": 7.0, "coins": 2, "atk": "ranks", "cd": 1.9},
+	"bigshinrei": {"tex": "mob_bigshinrei", "hp": 290.0, "r": 10.0, "coins": 5, "atk": "soulring", "cd": 2.1},
 	"ladle": {"tex": "mob_ladle", "hp": 42.0, "r": 7.0, "coins": 1, "atk": "scoop", "cd": 2.0},
 	"minianchor": {"tex": "mob_minianchor", "hp": 56.0, "r": 7.0, "coins": 2, "atk": "anchorlet", "cd": 1.9},
 	"takaraship": {"tex": "mob_takaraship", "hp": 265.0, "r": 10.0, "coins": 5, "atk": "cargo", "cd": 2.2},
@@ -898,6 +902,18 @@ const BOSSES := {
 		{"name": "夜符「夜雀之歌」", "hp": 800.0, "pat": "rumia1", "ease": 0.75},
 		{"name": "暗符「境界线」", "hp": 800.0, "pat": "rumia2", "ease": 0.67, "alt": 1},
 		{"name": "月符「月亮光」", "hp": 800.0, "pat": "rumia3", "alt": 1}]},
+	"yuuma": {"name": "饕餮尤魔", "tex": "c_yuuma", "r": 9.0, "coins": 50, "phases": [
+		{"name": "", "hp": 480.0, "pat": "yma0", "ease": 0.8},
+		{"name": "精炼「被诅咒之血的追忆」", "hp": 820.0, "pat": "yma1", "ease": 0.62},
+		{"name": "刚欲「不应存在于此世的暴食」", "hp": 820.0, "pat": "yma2", "ease": 1.3, "alt": 1},
+		{"name": "宿怨「Gorge Riser」", "hp": 820.0, "pat": "yma3", "ease": 0.52, "alt": 1},
+		{"name": "「刚欲兽神饕餮的晚餐」", "hp": 820.0, "pat": "yma4", "ease": 0.85, "alt": 1}]},
+	"chimata": {"name": "天弓千亦", "tex": "c_chimata", "r": 9.0, "coins": 45, "phases": [
+		{"name": "", "hp": 460.0, "pat": "chm0"},
+		{"name": "「献给无主的供物」", "hp": 780.0, "pat": "chm1"},
+		{"name": "「Bullet Market」", "hp": 780.0, "pat": "chm2", "alt": 1},
+		{"name": "「虹人环」", "hp": 780.0, "pat": "chm3", "alt": 1},
+		{"name": "「弹幕的庇护所」", "hp": 780.0, "pat": "chm4", "alt": 1}]},
 	"sange": {"name": "光之三妖精", "tex": "c_sange", "r": 10.0, "coins": 45, "phases": [
 		{"name": "", "hp": 460.0, "pat": "sge0"},
 		{"name": "虹光「Prism Flash」", "hp": 780.0, "pat": "sge1"},
@@ -963,18 +979,18 @@ const BOSSES := {
 	"nazrin": {"ease": 0.9, "name": "娜兹玲", "tex": "c_nazrin", "r": 9.0, "coins": 45, "phases": [
 		{"name": "", "hp": 480.0, "pat": "naz0", "ease": 1.7},
 		{"name": "棒符「忙碌探宝棒」", "hp": 800.0, "pat": "naz1"},
-		{"name": "搜符「黄金探测器」", "hp": 800.0, "pat": "naz2", "ease": 1.4, "alt": 1},
+		{"name": "搜符「黄金探测器」", "hp": 800.0, "pat": "naz2", "ease": 1.2, "alt": 1},
 		{"name": "视符「娜兹玲灵摆」", "hp": 800.0, "pat": "naz3", "ease": 1.25, "alt": 1}]},
 	"ichirin": {"name": "云居一轮", "tex": "c_ichirin", "r": 9.0, "coins": 45, "phases": [
 		{"name": "", "hp": 480.0, "pat": "ich0", "ease": 1.5},
-		{"name": "铁拳「问答无用妖怪拳」", "hp": 800.0, "pat": "ich1", "ease": 0.76},
-		{"name": "拳符「天网沙袋」", "hp": 800.0, "pat": "ich2", "ease": 0.9, "alt": 1},
+		{"name": "铁拳「问答无用妖怪拳」", "hp": 800.0, "pat": "ich1", "ease": 0.64},
+		{"name": "拳符「天网沙袋」", "hp": 800.0, "pat": "ich2", "ease": 0.8, "alt": 1},
 		{"name": "忿怒「天变巨眼焚身」", "hp": 800.0, "pat": "ich3", "ease": 1.7, "alt": 1}]},
 	"murasa": {"name": "村纱水蜜", "tex": "c_murasa", "r": 9.0, "coins": 45, "phases": [
 		{"name": "", "hp": 480.0, "pat": "mur0", "ease": 1.5},
 		{"name": "倾覆「击沉之锚」", "hp": 800.0, "pat": "mur1", "ease": 0.85},
 		{"name": "溺符「沉底漩涡」", "hp": 800.0, "pat": "mur2", "alt": 1},
-		{"name": "港符「幽灵船之港」", "hp": 800.0, "pat": "mur3", "ease": 0.6, "alt": 1}]},
+		{"name": "港符「幽灵船之港」", "hp": 800.0, "pat": "mur3", "ease": 0.5, "alt": 1}]},
 	"shou": {"ease": 0.64, "name": "寅丸星", "tex": "c_shou", "r": 9.0, "coins": 90, "phases": [
 		{"name": "宝塔「闪亮财宝」", "hp": 1400.0, "pat": "sho1", "ease": 1.55},
 		{"name": "法力「至宝之独钴杵」", "hp": 1500.0, "pat": "sho3", "ease": 1.5},
@@ -1104,6 +1120,22 @@ const BOSSES := {
 		{"name": "真相不明「恐怖的虹色UFO袭来」", "hp": 1300.0, "pat": "nue8"},
 		{"name": "「平安京的恶梦」", "hp": 1200.0, "pat": "nue9", "ease": 1.15},
 		{"name": "恨弓「源三位赖政之弓」", "hp": 1900.0, "pat": "nue10", "ease": 0.95, "time": 60.0}]},
+	"futo_ex": {"name": "布都＆屠自古", "tex": "c_futotoji", "r": 10.0, "coins": 60, "phases": [
+		{"name": "投皿「物部氏的八十平瓮」", "hp": 1050.0, "pat": "ftj1", "ease": 1.12},
+		{"name": "雷矢「Gagouji Cyclone」", "hp": 1050.0, "pat": "ftj2", "ease": 1.3},
+		{"name": "炎符「火烧樱井寺」", "hp": 1100.0, "pat": "ftj3", "ease": 0.78},
+		{"name": "天符「雨之磐舟」", "hp": 1200.0, "pat": "ftj4", "ease": 0.75}]},
+	"miko_ex": {"name": "丰聪耳神子", "tex": "c_miko", "r": 9.0, "coins": 120, "phases": [
+		{"name": "名誉「十二阶之色彩」", "hp": 1100.0, "pat": "mik1", "ease": 0.85},
+		{"name": "仙符「日出之处的道士」", "hp": 1150.0, "pat": "mik2", "ease": 1.35},
+		{"name": "召唤「豪族乱舞」", "hp": 1150.0, "pat": "mik3"},
+		{"name": "秘宝「斑鸠寺的天球仪」", "hp": 1150.0, "pat": "mik4", "ease": 1.6},
+		{"name": "光符「救世观音的佛光」", "hp": 1100.0, "pat": "mik5"},
+		{"name": "眼光「十七条的光芒」", "hp": 1150.0, "pat": "mik6"},
+		{"name": "神光「无忤为宗」", "hp": 1150.0, "pat": "mik7", "ease": 0.8},
+		{"name": "「神灵大宇宙」", "hp": 1200.0, "pat": "mik8", "ease": 0.75},
+		{"name": "「星辰降落的神灵庙」", "hp": 1250.0, "pat": "mik9"},
+		{"name": "「新生的神灵」", "hp": 1900.0, "pat": "mik10", "ease": 1.15, "time": 60.0}]},
 	# —— 道中乱入（mids.gd）：每次只放一张
 	"lily": {"ease": 0.82, "name": "莉莉霍瓦特", "tex": "c_lily", "r": 9.0, "coins": 20, "mid": true, "phases": [
 		{"name": "春符「惊喜之春」", "hp": 620.0, "pat": "lily1", "ease": 1.10, "time": 30.0}]},
@@ -1138,8 +1170,8 @@ const BOSSES := {
 
 ## mobs: 波次生成用的四种角色 [排成一排的, 火力点, 大型, 成串冲下来的]；mobs2、mobs3: 另外的组，每场战斗随机用其中一组
 ## 某一章的另一条路：出发时（第一章）或打完上一章在岔路口选（run.way）。没写的沿用 CHAPTERS
-const WAYS := {1: {"temple": {"name": "第一章 命莲寺", "bg": "temple", "elites": ["nazrin", "ichirin", "murasa"], "boss": "shou", "boss2": "byakuren",
-	"mobs": ["mokugyo", "lotuslamp", "bigbell", "beads"], "mobs2": ["ladle", "minianchor", "takaraship", "jellyfish"], "mobs3": ["ufo", "minipagoda", "nyudo", "mouse"]}}, 2: {"under": {"name": "第二章 旧地狱", "bg": "under", "elites": ["kisume", "kutaka", "orin"], "boss": "yuugi", "boss2": "utsuho",
+const WAYS := {1: {"temple": {"name": "第一章 命莲寺", "bg": "temple", "elites": ["nazrin", "ichirin", "murasa", "chimata"], "boss": "shou", "boss2": "byakuren",
+	"mobs": ["mokugyo", "lotuslamp", "bigbell", "beads"], "mobs2": ["ladle", "minianchor", "takaraship", "jellyfish"], "mobs3": ["ufo", "minipagoda", "nyudo", "mouse"]}}, 2: {"under": {"name": "第二章 旧地狱", "bg": "under", "elites": ["kisume", "kutaka", "orin", "yuuma"], "boss": "yuugi", "boss2": "utsuho",
 	"mobs": ["onimask", "tokkuri", "sakebarrel", "dice"], "mobs2": ["coal", "geyser", "boiler", "hellcrow"], "mobs3": ["stainglass", "zfairy", "catcart", "heartrose"]}}, 3: {"moon": {"name": "第三章 寂静月都", "bg": "moon", "elites": ["doremy", "ringo", "clownpiece", "yorihime"], "boss": "sagume", "boss2": "junko",
 	"mobs": ["mrabbit", "lunapeach", "rover", "moonstone"], "mobs2": ["dsheep", "pillow", "baku", "alarm"], "mobs3": ["moonflag", "probe", "mooncannon", "robe"]}}, 4: {"back": {"name": "终章 后户之国", "bg": "backdoor", "elites": ["eternity", "nemuno", "aunn", "maisatono"], "boss": "okina", "boss2": "okina_b",
 	"mobs": ["foldfan", "dancer", "nohmask", "bambooshoot"], "mobs2": ["caterpillar", "acorn", "chrysalis", "scarecrow"], "mobs3": ["cleaver", "crystal", "komainu", "starlamp"]}}}
@@ -1264,6 +1296,8 @@ const ACH := {
 	"extra0": ["不死鸟也认输", "打通 Extra 关，全程被弹不超过 3 次"],
 	"extra2": ["欢迎来到地狱", "打通 Extra 关·地狱"],
 	"extra3": ["正体判明", "打通 Extra 关·夜空"],
+	"extra4": ["十人十愿", "打通 Extra 关·仙界"],
+	"extra40": ["一个字都没听漏", "打通 Extra 关·仙界，全程被弹不超过 3 次"],
 	"extra30": ["夜空里没有秘密", "打通 Extra 关·夜空，全程被弹不超过 3 次"],
 	"extra20": ["三个世界都认得你", "打通 Extra 关·地狱，全程被弹不超过 3 次"],
 	"rush": ["连战连胜", "在符卡连战里打赢全部 7 个对手"],
@@ -2586,6 +2620,8 @@ const DEFEAT := {
 	"byakuren": "很好的一拳……不，是很好的一张符。去把早晨带回来吧，花还等着开呢。",
 	"kisume": "……（她缩回桶里，绳子慢慢把桶收了上去。）",
 	"kutaka": "合格！……请问，刚才是第几题来着？",
+	"yuuma": "嗝……你这家伙，味道太冲了。算了，这次就只吃到这里。",
+	"chimata": "成交。这场胜负归你了，概不退换。",
 	"orin": "输了输了！把我装上车吧，喵。",
 	"yuugi": "哈哈哈！洒了，真的洒了一滴！痛快！这条路你随便走！",
 	"utsuho": "紧急停机……咦，停机的按钮是哪一个来着？",
@@ -2596,6 +2632,8 @@ const DEFEAT := {
 	"mokou_ex": "哈……好久没有打得这么痛快了。放心，躺一会儿就好。反正也死不了。",
 	"clownpiece_ex": "主人——！这个人真的好亮！您快来看！",
 	"mamizou_ex": "哎哟哟，老身的腰……年轻人下手真重。行，这回算你赢，酒钱老身出。",
+	"futo_ex": "布都：「盘子……我的盘子……」屠自古：「我早说了，别拿好的那套出来扔！」",
+	"miko_ex": "你的愿望，我从第一个字听到了最后一个字。没有杂音。——去吧，让早晨来。",
 	"nue_ex": "你看见了？……我的真面目。看见了就不可怕了啊，真没意思。……下次换个样子再来吓你。",
 	"hecatia_ex": "三个身体一起上都没有拦住你。好吧，这件衣服送你……不要？真的不要吗？",
 	"kaguya_ex": "呵呵……今晚是你赢了，妹红。明天，后天，大后天，还长着呢。",
@@ -2925,6 +2963,69 @@ const EXTRA2_TALKS := {
 		{"text": "「那就让我们亲眼见识一下！」", "op": "bomb", "reply": "好！回去记得告诉大家，要写得可怕一点！"},
 		{"text": "「我们信。衣服上写着呢。」", "op": "heal", "reply": "……我决定了，这两个孩子我要好好招待。"}]},
 	"youmu": YoumuTxt.EXTRA2.hecatia_ex,
+}
+## 第四个 Extra 关：走过旧地狱、又打败过终章的 Boss 之后开放
+const EXTRA4 := [
+	{"id": "", "ch": 2, "kind": "battle", "bg": "senkai", "name": "挤在门口的神灵", "pic": "p_yoshika", "tex": "mob_shinrei", "mobs": ["hiraka", "crownhat", "bigshinrei", "shinrei"], "mobs2": ["hiraka", "shinrei", "bigshinrei", "wisp"], "mobs3": ["crownhat", "beads", "bigshinrei", "shinrei"]},
+	{"id": "futo_ex", "ch": 2, "kind": "boss", "bg": "senkai"},
+	{"id": "miko_ex", "ch": 3, "kind": "boss", "bg": "senkai", "talk": true},
+]
+const EXTRA4_END := {
+	"reimu": "「所以，月亮的事你一开始就知道？」「听见了，但那不是我的愿望。」神子看着山那边一点点亮起来，「是你的。」灵梦打了个很长的哈欠。",
+	"marisa": "魔理沙走出仙界，帽子里鼓鼓的。「她把书借给你了？」「借了！还让我写了借条。」「……你写了？」「写了。写的是你的名字。」",
+	"remilia": "「下次来红魔馆喝茶。你一个人来，不许带耳朵。」「耳朵摘不下来。」「那就只准听本小姐说出口的话。」神子笑着答应了。",
+	"mokou": "「死不了的人和不想死的人，坐在一起等天亮。」布都端来的盘子缺了一个角。妹红把它转了个方向，喝了一口：「挺好，热的。」",
+	"renko": "「梅莉，我们的论文题目有了：《论圣德太子没有胡子》。」「参考文献写什么？」「写『本人』。」神子在旁边认真地点了点头。",
+	"youmu": YoumuTxt.EXTRA4_END,
+}
+const EXTRA4_TALKS := {
+	"reimu": {"lines": [
+		["boss", "欢迎，博丽的巫女。你身后，跟着上千个愿望。"],
+		["me", "难怪一路上肩膀这么重。它们想要什么？"],
+		["boss", "「天快点亮」「再晚一点亮」。正好一半一半，吵了整整一夜。"],
+		["me", "那我的愿望呢，你听见了吗？"],
+		["boss", "……「想睡觉」。非常响亮。"]],
+	 "choices": [
+		{"text": "「听见了就让我回去睡。」", "op": "bomb", "reply": "可以。先让我看看，你有没有替千人作主的本事。"},
+		{"text": "「说了这么久，茶呢？」", "op": "heal", "reply": "失礼了。屠自古，上茶。不要让布都端。"}]},
+	"marisa": {"lines": [
+		["me", "这就是仙界？看着没什么值钱的……哦，那把剑不错。"],
+		["boss", "你还没开口，我就听见了十遍「借」。"],
+		["me", "那正好，省得我说了。借我！"],
+		["boss", "借走的东西，你从来没有想过要还。这一句，倒是一点杂音都没有。"]],
+	 "choices": [
+		{"text": "「那就用魔炮跟你说！」", "op": "bomb", "reply": "很好。我也用光来回答你。"},
+		{"text": "「不借剑，借一本仙术书。」", "op": "heal", "reply": "……第一次听见你在后面加上「看完就还」。准了。"}]},
+	"remilia": {"lines": [
+		["boss", "五百岁的夜之王。久仰了。"],
+		["me", "一千四百岁的老太子。久仰了。"],
+		["boss", "你心里有一句话，和你的脸完全相反。"],
+		["me", "……不许念出来。"],
+		["boss", "「想在天亮之前回家，咲夜在等。」"],
+		["me", "念出来了啊啊啊！"]],
+	 "choices": [
+		{"text": "「本小姐要让你把它忘掉！」", "op": "bomb", "reply": "忘不掉的。不过，可以陪你打到出气为止。"},
+		{"text": "「……斗篷，借我看看。」", "op": "heal", "reply": "好眼光。内里是红的，和你很配。"}]},
+	"mokou": {"lines": [
+		["boss", "藤原家的女儿。你父亲那一辈，听过我的名字吧。"],
+		["me", "小时候背过。背不出来就不许吃饭。"],
+		["boss", "那可真是抱歉。"],
+		["me", "现在见到本人了。……原来不是留胡子的大叔。"],
+		["boss", "你是今晚第三个这么说的人。"]],
+	 "choices": [
+		{"text": "「十七条，我只记得第一条。」", "op": "bomb", "reply": "「以和为贵」。那么，我们就和和气气地打一场。"},
+		{"text": "「你也是不想死，才躺了那么久？」", "op": "heal", "reply": "是的。醒来以后才发现，早晨比长生更难得。……喝一杯吧。"}]},
+	"renko": {"lines": [
+		["me", "梅莉！是课本上的人！"],
+		["boss", "外面的客人。千年之后，他们还记得我吗？"],
+		["me", "以前印在一万日元的钞票上！不过那张脸……有胡子。"],
+		["boss", "胡子？"],
+		["me", "而且现在的学者说，您可能不存在。"],
+		["boss", "那么，站在这里的我，由你来作证如何？"]],
+	 "choices": [
+		{"text": "「请让我用弹幕做实证！」", "op": "bomb", "reply": "好学。那我就一条一条地讲给你听，一共十七条。"},
+		{"text": "「可以签在学生证上吗？」", "op": "heal", "reply": "当然。……你同伴的愿望，也是「想要一张」呢。"}]},
+	"youmu": YoumuTxt.EXTRA4.miko_ex,
 }
 ## 第三个 Extra 关：走过命莲寺、又打败过终章的 Boss 之后开放
 const EXTRA3 := [
@@ -3607,6 +3708,24 @@ const EVENTS := [
 		{"text": "进去翻翻考卷（获得一张专属秘符，失去 1 心）", "say": "（第三题正好问「夜晚有多长」。心口有点疼。）", "ops": [["skill"], ["hurt", 1]]},
 		{"text": "带走讲台上的点心（回 2 心）", "say": "（教授，对不起。）", "ops": [["heal", 2]]},
 		{"text": "把黑板上的「九点」擦掉（获得 60 钱）", "say": "（后排不知道是谁，丢过来六十文以示感谢。）", "ops": [["money", 60]]}]},
+	{"title": "寺门口的夜市", "art": "ev_nightmarket", "ch": [1], "way": "temple",
+	 "talk": [["旁白", "石阶两边挂满了灯笼，摊子一直摆到山脚。没有一件东西写着主人的名字。"], ["千亦", "随便看。合心意的话，价钱好商量。"]],
+	 "choices": [
+		{"text": "买一串烤团子（花 20 钱，回 2 心）", "cost": 20, "say": "（刚烤好的，烫得在两只手里倒了三遍。）", "ops": [["heal", 2]]},
+		{"text": "把用旧的符摆出来卖（心的上限 -1，获得 120 钱）", "say": "千亦：「上面有很多用过的痕迹。这种东西，最抢手了。」", "ops": [["maxhp", -1], ["money", 120]]},
+		{"text": "猜哪一件是真货（花 45 钱，获得一件宝具）", "cost": 45, "say": "千亦：「眼光不错。……其实全都是真货。」", "ops": [["relic", 0]]}]},
+	{"title": "血池边的勺子", "art": "ev_bloodpool", "ch": [2], "way": "under",
+	 "talk": [["旁白", "红黑色的池子咕嘟咕嘟冒着泡。岸边插着一把比人还高的叉勺，旁边立着一块牌子：「正在消化，请勿打扰」。"]],
+	 "choices": [
+		{"text": "把叉勺拔出来（失去 1 心，伤害永久 +10%）", "say": "（重得要命。插回去的时候，手臂好像粗了一圈。）", "ops": [["hurt", 1], ["power"]]},
+		{"text": "往池子里扔一个饭团（获得一件宝具，失去 20 钱）", "cost": 20, "say": "（池子打了个嗝，吐出来一样亮闪闪的东西。）", "ops": [["relic", 0]]},
+		{"text": "舀一瓢，兑水喝（回 2 心）", "say": "（一股铁锈味。身体倒是热起来了。）", "ops": [["heal", 2]]}]},
+	{"title": "掉在路上的耳罩", "art": "ev_spirits", "ch": [2, 3], "way": "",
+	 "talk": [["旁白", "路边落着一副紫色的耳罩。一群神灵围着它，叽叽喳喳说个不停。"], ["神子", "啊，备用的那副，原来掉在这里。今晚太吵，一副不够用。"]],
+	 "choices": [
+		{"text": "还给她（强化一张攻符）", "say": "神子：「谢谢。你心里正在想的那张符，再练三次就成了。」", "ops": [["upgrade"]]},
+		{"text": "先戴上听一听（符卡槽充满，获得 1 层护身结界）", "say": "（一下子全都安静了。只剩下自己的心跳，很稳。）", "ops": [["bomb"], ["shield", 1]]},
+		{"text": "问问神灵们在说什么（获得 45 钱）", "say": "神子：「它们说，第三棵树底下埋着一罐钱。……没有人要了，拿走吧。」", "ops": [["money", 45]]}]},
 	{"title": "敲不到早上的钟", "art": "ev_templebell", "ch": [1], "way": "temple",
 	 "talk": [["旁白", "看钟的小妖怪抱着撞木，眼睛已经睁不开了。"], ["小妖怪", "一百零七……一百零八……又、又要从一开始数了……"]],
 	 "choices": [

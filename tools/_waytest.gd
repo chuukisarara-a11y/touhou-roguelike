@@ -122,7 +122,7 @@ func temple() -> void:
 			ok(G.main.screen_name == "fork", c + " 从「%s」到第二章的岔路口" % way)
 			G.main.screen._go("")
 			ok(G.run.chapter == 2 and G.chap(2).bg != "temple", "第二章回到原来的路")
-		ok(Temple.TALKS[c].size() == 5, c + " 命莲寺的对话齐全")
+		ok(Temple.TALKS[c].size() == 6, c + " 命莲寺的对话齐全")
 		for b in Temple.TALKS[c]:
 			for l in Temple.TALKS[c][b].lines:
 				ok(UI.text_h(l[1], G.FIELD_W - 20.0) <= 62.0, "太长 " + l[1])
@@ -181,7 +181,7 @@ func under() -> void:
 			ok(G.main.screen_name == "fork", c + " 从「%s」到第三章的岔路口" % way)
 			G.main.screen._go("")
 			ok(G.run.chapter == 3 and G.chap(3).bg == "bamboo", "从「%s」到竹林" % way)
-		ok(Under.TALKS[c].size() == 5, c + " 旧地狱的对话齐全")
+		ok(Under.TALKS[c].size() == 6, c + " 旧地狱的对话齐全")
 		for b in Under.TALKS[c]:
 			for l in Under.TALKS[c][b].lines:
 				ok(UI.text_h(l[1], G.FIELD_W - 20.0) <= 62.0, "太长 " + l[1])

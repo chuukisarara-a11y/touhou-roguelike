@@ -255,7 +255,7 @@ static func run(e, id: String, dt: float, b) -> void:
 							bl.acc = Vector2(0, 18.0)
 							bl.maxs = 64.0)
 			if Spells.every(e, "b", 1.2, dt):
-				Spells.fan(b, P, PI / 2.0 + sin(t * 0.8) * 0.6, 7, 2.2, 52.0, 0, 0)
+				Spells.fan(b, P, PI / 2.0 + sin(t * 0.8) * 0.6, 5, 2.2, 52.0, 0, 0)
 		# ---------------------------------------------------------------- 寅丸星
 		"sho1":  # 宝塔「闪亮财宝」：宝塔里射出六道光，慢慢转；五颜六色的宝石从光里滚出来
 			if Spells.every(e, "_l", 4.4, dt):

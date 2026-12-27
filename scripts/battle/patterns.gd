@@ -585,6 +585,22 @@ static func enemy_attack(e, b) -> void:
 			for i in 4:
 				var rs = b.bullets.add(e.pos, Vector2(sin(e.pos.x) * 10.0, 62.0), 0, 0 if i == 0 else 4)
 				Spells.hold(rs, i * 0.12)
+		"soul":   # 神灵：两团小小的愿望，绕着弯飘下来
+			for s50 in [-1.0, 1.0]:
+				var so = b.bullets.add(e.pos, Vector2.from_angle(PI / 2.0 - s50 * 0.7) * 54.0, 0, 5 if s50 > 0.0 else 2)
+				so.w = s50 * 0.5
+		"dish":   # 平瓮：飞到半路碎成五片
+			var ds = b.bullets.add(e.pos, (b.player.position - e.pos).normalized() * 58.0, 1, 7)
+			ds.split = 0.95
+			ds.split_n = 5
+			ds.split_spread = 2.2
+		"ranks":   # 冠帽：六种颜色的位阶，从高到低排成一排
+			for i in 6:
+				b.bullets.add(e.pos, Vector2.from_angle(PI / 2.0 + (i - 2.5) * 0.24) * (72.0 - i * 5.0), 6, [4, 1, 0, 7, 6, 2][i])
+		"soulring":   # 大神灵：一圈绿的往左拐，一圈蓝的往右拐
+			for i in 16:
+				var sr = b.bullets.add(e.pos, Vector2.from_angle(TAU * i / 16.0 + e.t) * (46.0 if i % 2 else 56.0), 2 if i % 2 else 0, 2 if i % 2 else 5)
+				sr.w = 0.35 if i % 2 else -0.35
 		"scoop":   # 长勺：舀起一勺水往前一泼
 			for i in 5:
 				var sc = b.bullets.add(e.pos, Vector2((i - 2) * 15.0, -22.0 - absi(i - 2) * 5.0), 0, 5 if i % 2 else 1)

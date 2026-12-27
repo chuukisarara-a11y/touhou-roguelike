@@ -1025,6 +1025,79 @@ def f_flowershirt(d, fr):   # 阿吽：红衬衫上的白花
         d.ell(x, y, 0.6, 0.6, YEL)
     d.poly([(9.8, 53.4), (38.2, 53.4), (39, 56), (9, 56)], (210, 60, 66))
 
+# ---- v0.82：饕餮尤魔、天弓千亦；v0.83：物部布都、苏我屠自古、丰聪耳神子
+def f_yuumacurls(d, fr):   # 尤魔：一团团蓬松的白卷发
+    c = (240, 238, 244)
+    for m in (1, -1):
+        for x, y, r in ((8.4, 16, 5.6), (6.6, 24, 6), (7.8, 32, 6), (12, 38, 5)): d.ell(mx(x, m), y, r, r * 0.9, c); d.ell(mx(x - 0.6, m), y + 0.4, r * 0.55, r * 0.45, dark(c, 0.84)); d.ell(mx(x - 0.8, m), y + 0.2, r * 0.26, r * 0.2, c)
+def f_yuumahorns(d, fr):   # 尤魔：向下卷的红羊角，各系一只蓝蝴蝶结；尖耳朵
+    R = (206, 54, 58)
+    for m in (1, -1):
+        d.poly(mir([(13, 7), (8, 2), (1.6, 3), (-0.6, 10), (2.6, 16), (7, 15.4), (4.6, 11.6), (5.6, 7.6), (10, 9.4)], m), R); d.poly(mir([(8, 2), (1.6, 3), (-0.6, 10), (2.6, 16), (3, 10), (5, 5)], m), dark(R, 0.76))
+        for a in ([(7, 3), (8, 7)], [(2.6, 5), (5.4, 7.4)], [(0.6, 11), (4.4, 11)]): d.line(mir(a, m), light(R, 0.35), 0.7)
+        d.poly(mir([(10, 3), (5.4, -1.8), (5, 4.6)], m), (90, 140, 230)); d.poly(mir([(10, 3), (15, -1), (14.6, 5.4)], m), (90, 140, 230)); d.ell(mx(10, m), 3, 1.3, 1.3, (170, 205, 255))
+        d.poly(mir([(10, 24), (4.6, 21.4), (9.6, 27.6)], m), SKIN)
+def f_yuumadress(d, fr):   # 尤魔：蓝裙子上的饕餮纹，白灯笼裤
+    for x in (19, 29): d.ell(x, 57, 4, 3, WHITE)
+    c = (150, 196, 250)
+    d.line([(19, 48), (22, 48), (22, 51), (19.4, 51)], c, 0.8); d.line([(29, 48), (26, 48), (26, 51), (28.6, 51)], c, 0.8); d.line([(15, 52), (33, 52)], c, 0.7); d.ell(24, 46.6, 1, 1, RED)
+def f_spork(d, fr):   # 尤魔：比人还高的银色叉勺
+    c = (214, 222, 236)
+    d.line([(41, 62), (41, 10)], c, 1.7); d.line([(41.8, 62), (41.8, 12)], dark(c, 0.76), 0.6); d.ell(41, 4, 5.2, 7, c); d.ell(40, 4.6, 3, 4.6, dark(c, 0.84))
+    for x in (37, 41, 45): d.poly([(x - 1.5, 0), (x + 1.5, 0), (x, -9)], c)
+    d.ell(38.6, 48.6, 2.4, 2.2, SKIN)
+RB = [(236, 84, 90), (246, 160, 80), (250, 220, 100), (120, 206, 130), (110, 186, 240), (130, 120, 226), (206, 130, 220)]
+def f_chimatacape(d, fr):   # 千亦：里子是蓝天白云的披风
+    d.poly([(14, 34), (34, 34), (46, 58), (2, 58)], WHITE); d.poly([(15.6, 37), (32.4, 37), (42.6, 56.4), (5.4, 56.4)], (120, 190, 244))
+    for x, y in ((9, 51), (39, 49), (12.6, 45), (36, 54)): d.ell(x, y, 2.6, 1.3, WHITE); d.ell(x + 1.2, y - 0.9, 1.6, 1.2, WHITE)
+def f_chimatadress(d, fr):   # 千亦：七色布片拼成的裙子、棕腰带、黄布袋
+    xs = [15.6 + 16.8 * i / 7 for i in range(8)]; xb = [9 + 30 * i / 7 for i in range(8)]
+    for i in range(7):
+        d.poly([(xs[i], 44), (xs[i + 1], 44), ((xs[i + 1] + xb[i + 1]) / 2, 50), ((xs[i] + xb[i]) / 2, 50)], RB[i]); d.poly([((xs[i] + xb[i]) / 2, 50), ((xs[i + 1] + xb[i + 1]) / 2, 50), (xb[i + 1], 56), (xb[i], 56)], RB[(i + 3) % 7])
+    for i in range(4): d.poly([(17 + i * 3.5, 35), (20.5 + i * 3.5, 35), (20.5 + i * 3.5, 43), (17 + i * 3.5, 43)], RB[(i * 2 + 1) % 7])
+    d.poly([(16, 42.4), (32, 42.4), (32.4, 45), (15.6, 45)], (140, 90, 60)); d.ell(24, 43.7, 1.3, 1.2, YEL); d.ell(33.4, 47.4, 3, 3.3, (250, 214, 100)); d.line([(31.6, 45), (35.2, 45)], (160, 110, 50), 0.8)
+    d.poly([(20, 35), (28, 35), (24, 39.4)], WHITE)
+def f_chimataband(d, fr):   # 千亦：彩虹发箍，头顶一小道彩虹
+    for i in range(7):
+        a0 = math.pi * (1.14 + 0.72 * i / 7); a1 = math.pi * (1.14 + 0.72 * (i + 1) / 7)
+        q = lambda a, r: (24 + math.cos(a) * r * 1.06, 19 + math.sin(a) * r)
+        d.poly([q(a0, 13), q(a1, 13), q(a1, 15.8), q(a0, 15.8)], RB[i])
+def f_futohat(d, fr):   # 布都：蓝色的乌帽子，缠着白丝带
+    c = (70, 96, 176)
+    d.poly([(13, 9), (35, 9), (33.6, 0), (30, -9), (19, -10), (14.4, -1)], c); d.poly([(28, 9), (35, 9), (33.6, 0), (30, -9), (26.6, -9.4)], dark(c, 0.76)); d.line([(15.6, -1), (20.4, -8.4), (28, -8)], light(c, 0.35), 0.8)
+    d.poly([(12.4, 9.4), (35.6, 9.4), (35.4, 6.6), (12.6, 6.6)], WHITE); d.poly([(12.4, 8), (6, 12), (7.6, 18), (10, 12)], WHITE); d.poly([(35.6, 8), (42, 12), (40.4, 18), (38, 12)], WHITE)
+def f_futorobe(d, fr):   # 布都：白狩衣，领口露出绿的和黄的里衣
+    d.poly([(19, 35), (29, 35), (24, 41)], (120, 190, 120)); d.poly([(20.6, 35), (27.4, 35), (24, 39)], (246, 214, 110)); d.poly([(21.8, 35), (26.2, 35), (24, 37.6)], SKIN)
+    d.poly([(16, 43), (32, 43), (32.6, 46.6), (15.4, 46.6)], WHITE); d.line([(16, 43.6), (32, 43.6)], (70, 96, 176), 1)
+    for m in (1, -1):
+        d.poly(mir([(17, 36), (11, 38), (4, 50), (13.6, 53), (17.6, 43)], m), WHITE); d.poly(mir([(5.6, 48), (4, 50), (13.6, 53), (14.4, 50.6)], m), (150, 176, 236)); d.line(mir([(9, 43), (12.6, 45)], m), RED, 0.7); d.ell(mx(9.4, m), 52, 2.2, 2, SKIN)
+def f_dish(d, fr):   # 布都：手里托着一叠平瓮
+    for i in range(4): y = 50 - i * 2.4; d.ell(40, y, 5.6, 1.9, (206, 150, 96)); d.ell(40, y - 0.7, 4.8, 1.3, (240, 200, 146))
+def f_tojihat(d, fr):   # 屠自古：黑色冠帽，前面贴一张蓝边长贴
+    c = (46, 44, 56)
+    d.poly([(14.6, 8.6), (33.4, 8.6), (32, -1), (28, -6), (20, -6), (16, -1)], c); d.poly([(28, 8.6), (33.4, 8.6), (32, -1), (28, -6), (26, -6)], dark(c, 0.7)); d.poly([(33, 1), (44, -5), (45, 4), (35, 6)], (90, 150, 220)); d.poly([(20.8, -1), (27.2, -1), (26.6, 12.6), (21.4, 12.6)], (90, 130, 220)); d.poly([(21.8, 0), (26.2, 0), (25.7, 11.6), (22.3, 11.6)], WHITE); d.line([(24, 2), (24, 10)], (70, 100, 180), 0.7)
+def f_tojidress(d, fr):   # 屠自古：裙摆上的长贴；没有脚，两条白尾巴
+    d.poly([(12, 56), (24, 56), (20, 64), (9, 66), (13, 61)], (238, 246, 255)); d.poly([(24, 56), (36, 56), (35, 61), (40, 66), (28, 64)], (238, 246, 255)); d.poly([(20, 57), (24, 57), (20.6, 63), (17, 63.6)], (200, 216, 240))
+    for x in (11.4, 17.8, 24.2, 30.6): d.poly([(x, 49), (x + 4, 49), (x + 4.6, 56), (x - 0.4, 56)], (90, 130, 220)); d.poly([(x + 0.8, 49.8), (x + 3.2, 49.8), (x + 3.7, 55.2), (x + 0.5, 55.2)], WHITE)
+    for y in (38, 42): d.ell(21.4, y, 0.9, 0.9, (90, 140, 230)); d.ell(26.6, y, 0.9, 0.9, (90, 140, 230)); d.line([(21.4, y), (26.6, 80 - y)], WHITE, 0.6)
+def f_tojibolt(d, fr):   # 屠自古：手边的闪电
+    for m in (1, -1): d.poly(mir([(5, 36), (9, 36), (6.4, 42), (9.6, 42), (2.6, 53), (4.6, 45), (1.6, 45)], m), (255, 240, 130)); d.line(mir([(6.4, 37.4), (4.6, 43.4), (7, 43.4), (4.4, 49)], m), WHITE, 0.7)
+def f_mikotufts(d, fr):   # 神子：头顶两撮像猫头鹰耳朵的头发，和紫色的耳罩
+    c = (214, 180, 120)
+    for m in (1, -1):
+        d.poly(mir([(12, 9), (7.4, -6), (13, -3.6), (19, 6.6)], m), c); d.poly(mir([(9.4, 0), (7.4, -6), (13, -3.6), (13, 0)], m), light(c, 0.3))
+        d.ell(mx(9.4, m), 22, 3.4, 5, (110, 70, 160)); d.ell(mx(8.8, m), 22, 1.9, 3.2, (190, 150, 236)); d.ell(mx(8.8, m), 22, 0.8, 1.5, YEL)
+    d.line([(9, 18), (12, 8.6), (24, 4.4), (36, 8.6), (39, 18)], (110, 70, 160), 1.4); d.rect(21, 5.4, 27, 9.6, (246, 220, 120)); d.line([(22.4, 7.6), (25.6, 7.6)], (120, 60, 140), 0.9)
+def f_mikocape(d, fr):   # 神子：外紫内红、镶金边的披风，领子高高立着
+    d.poly([(12, 30), (36, 30), (47, 60), (1, 60)], (96, 60, 146)); d.poly([(15, 34), (33, 34), (41, 58), (7, 58)], (196, 50, 66)); d.line([(12, 30), (1, 60), (47, 60), (36, 30)], (250, 214, 110), 1)
+def f_mikodress(d, fr):   # 神子：白上衣、紫裙，腰间佩剑，手里一块笏板
+    d.poly([(20, 35), (28, 35), (24, 41)], (60, 46, 70)); d.poly([(22.8, 36), (25.2, 36), (25.2, 44), (22.8, 44)], (240, 160, 180))
+    for x, y in ((19, 40), (29, 40)): d.ell(x, y, 0.9, 0.9, (130, 80, 180))
+    d.poly([(15.6, 42.4), (32.4, 42.4), (32.8, 45), (15.2, 45)], (250, 214, 110))
+    for x in (13.6, 19.6, 25.6, 31.4): d.ell(x, 53.2, 1.4, 1.1, (246, 230, 250))
+    d.line([(33, 43), (45, 57)], (110, 70, 50), 2.2); d.line([(30, 39.6), (33.6, 43.6)], (250, 214, 110), 2); d.ell(29.6, 39.2, 1.9, 1.9, (255, 226, 120))
+    d.poly([(8, 36), (11.6, 36), (12.2, 50), (8.4, 50)], (246, 232, 200)); d.poly([(10.6, 36), (11.6, 36), (12.2, 50), (11, 50)], (214, 190, 150)); d.ell(10.6, 49.6, 2.5, 2.4, SKIN)
+
 # ---- 第三个 Extra 关：封兽鵺、二岩猯藏
 def f_nuewings(d, fr):   # 封兽鵺：右边三片红色的镰刀翅膀，左边三支蓝色的箭头翅膀
     R1, R2 = (214, 40, 60), (255, 120, 120); B1, B2 = (60, 90, 220), (140, 180, 255)
@@ -1065,6 +1138,11 @@ def f_kiseru(d, fr):   # 烟管和一缕烟
     for x, y, r in ((2, 26, 1.8), (4.4, 20.6, 2.3), (1.6, 14.6, 2.8)): d.ell(x, y, r, r * 0.8, (226, 226, 238, 150))
 
 SPECS = {
+    "yuuma": dict(hair=(240, 238, 244), dress=(66, 104, 190), top=(66, 104, 190), sleeve=SKIN, trim=(150, 196, 250), eye=(220, 46, 54), back=[f_yuumacurls], mid=[f_yuumadress], front=[f_yuumahorns, f_spork], style="bob", bangs=3, shoe=SKIN),
+    "chimata": dict(hair=(64, 74, 140), dress=(250, 220, 100), top=(250, 220, 100), sleeve=(206, 130, 220), trim=WHITE, eye=(110, 100, 220), back=[f_chimatacape], mid=[f_chimatadress], front=[f_chimataband], style="bob", bangs=1, shoe=(240, 140, 170)),
+    "futo": dict(hair=(196, 200, 214), dress=(90, 120, 206), top=WHITE, sleeve=WHITE, trim=(150, 176, 236), eye=(120, 130, 160), back=[f_hiponytail((196, 200, 214), WHITE)], mid=[f_futorobe], front=[f_futohat, f_dish], style="long", bangs=1, shoe=(60, 76, 140)),
+    "tojiko": dict(hair=(166, 206, 150), dress=(60, 112, 84), top=(60, 112, 84), sleeve=(60, 112, 84), trim=WHITE, eye=(70, 150, 90), mid=[f_collar(WHITE), f_tojidress], front=[f_tojihat, f_tojibolt], style="bob", bangs=2, shoe=(238, 246, 255)),
+    "miko": dict(hair=(214, 180, 120), dress=(130, 84, 180), top=(250, 244, 240), sleeve=SKIN, trim=(220, 190, 240), eye=(190, 140, 60), back=[f_mikocape], mid=[f_mikodress], front=[f_mikotufts], style="bob", bangs=3, shoe=(246, 210, 110)),
     "nue": dict(hair=(40, 40, 58), dress=(38, 34, 50), top=(38, 34, 50), sleeve=(38, 34, 50), trim=(206, 48, 62), eye=(226, 44, 60), back=[f_nuewings], mid=[f_nuedress], front=[f_nuehair, f_trident], style="bob", bangs=3, shoe=(206, 48, 62)),
     "mamizou": dict(hair=(160, 96, 58), dress=(142, 72, 52), top=(214, 120, 128), sleeve=(214, 120, 128), trim=(190, 120, 90), eye=(150, 80, 50), back=[f_tanukitail], mid=[f_tanukicoat], front=[f_tanukihead, f_kiseru], style="bob", bangs=2, shoe=(150, 110, 70)),
     "eternity": dict(hair=(130, 206, 236), dress=(110, 196, 150), top=(140, 214, 170), sleeve=(140, 214, 170), trim=WHITE, eye=(230, 130, 60), back=[f_swallowtail], mid=[f_collar((250, 210, 110)), f_leafskirt], front=[f_antennae], style="bob", bangs=2, shoe=(90, 140, 90)),
@@ -1173,7 +1251,7 @@ SPECS = {
     "starf": dict(hair=(70, 60, 92), dress=BLUE, eye=(130, 96, 70), back=[f_wings((214, 228, 255))], mid=[f_collar(WHITE)], front=[f_bow(BLUE)], style="long", bangs=3),
 }
 ANIM = {"fairy", "fairy_red", "bigfairy", "daiyousei", "cirno", "maid", "bamboo"}
-PORTRAITS = ["nue", "mamizou", "eternity", "nemuno", "aunn", "ichirin", "murasa", "shou", "byakuren", "nazrin", "kisume", "kutaka", "orin", "yuugi", "utsuho", "lily", "shizuha", "minoriko", "kyouko", "yamame", "parsee", "kokoro", "seiga", "raiko", "tenshi", "hecatia", "hecatia_e", "hecatia_m", "letty", "wriggle", "hina", "medicine", "kagerou", "koishi", "wakasagi", "narumi", "yuuka", "sekibanki", "yoshika", "eiki", "satori", "suwako", "reimu", "rumia", "daiyousei", "cirno", "nitori", "rinnosuke", "meiling", "patchouli", "tewi", "reisen", "sakuya", "kaguya", "eirin", "ran", "yukari", "okina", "mai", "satono", "seiran", "iku", "doremy", "ringo", "clownpiece", "yorihime", "sagume", "junko", "marisa", "alice", "remilia", "flandre", "koakuma", "mokou", "keine", "mystia", "chen", "youmu", "yuyuko", "renko", "merry", "sumireko", "sanae", "kogasa", "komachi", "aya", "suika"]
+PORTRAITS = ["yuuma", "chimata", "futo", "tojiko", "miko", "nue", "mamizou", "eternity", "nemuno", "aunn", "ichirin", "murasa", "shou", "byakuren", "nazrin", "kisume", "kutaka", "orin", "yuugi", "utsuho", "lily", "shizuha", "minoriko", "kyouko", "yamame", "parsee", "kokoro", "seiga", "raiko", "tenshi", "hecatia", "hecatia_e", "hecatia_m", "letty", "wriggle", "hina", "medicine", "kagerou", "koishi", "wakasagi", "narumi", "yuuka", "sekibanki", "yoshika", "eiki", "satori", "suwako", "reimu", "rumia", "daiyousei", "cirno", "nitori", "rinnosuke", "meiling", "patchouli", "tewi", "reisen", "sakuya", "kaguya", "eirin", "ran", "yukari", "okina", "mai", "satono", "seiran", "iku", "doremy", "ringo", "clownpiece", "yorihime", "sagume", "junko", "marisa", "alice", "remilia", "flandre", "koakuma", "mokou", "keine", "mystia", "chen", "youmu", "yuyuko", "renko", "merry", "sumireko", "sanae", "kogasa", "komachi", "aya", "suika"]
 
 def char_img(name, k, frame=0):
     return draw_char(SPECS[name], k, frame)
@@ -1318,6 +1396,12 @@ im.save(os.path.join(OUT, "c_sange.png"))
 im = Image.new("RGBA", (192, 240), (0, 0, 0, 0))
 for name, x, y in (("starf", 40, 0), ("sunny", -14, 54), ("luna", 88, 60)): q = char_img(name, 2.4); im.alpha_composite(q.crop((max(0, -x), 0, min(q.width, 192 - x), min(q.height, 240 - y))), (max(0, x), y))
 im.save(os.path.join(OUT, "p_sange.png"))
+
+# 布都和屠自古
+im = Image.new("RGBA", (76 * S, 76 * S), (0, 0, 0, 0)); im.alpha_composite(char_img("tojiko", S), (28 * S, 0)); im.alpha_composite(char_img("futo", S), (0, 0)); im.save(os.path.join(OUT, "c_futotoji.png"))
+im = Image.new("RGBA", (192, 240), (0, 0, 0, 0))
+for name, x, y in (("tojiko", 66, 8), ("futo", -10, 30)): q = char_img(name, 2.75); im.alpha_composite(q.crop((max(0, -x), 0, min(q.width, 192 - x), min(q.height, 240 - y))), (max(0, x), y))
+im.save(os.path.join(OUT, "p_futotoji.png"))
 
 # 毛玉（两帧）
 def kedama(k, f):
@@ -3320,6 +3404,46 @@ for key, col, mo in (("atk", (120, 70, 150), m_atk), ("graze", (50, 130, 160), m
                      ("fam", (170, 90, 150), m_fam), ("slow", (60, 130, 90), m_slow), ("misc", (86, 92, 130), m_misc)):
     card_bg(key, col, mo)
 
+# 仙界（v0.83）：神灵、平瓮、冠帽、大神灵
+def _spirit(d, x, y, r, c):
+    d.poly([(x - r, y), (x + r, y), (x + r * 0.5, y - r * 1.2), (x + r * 0.9, y - r * 2.1), (x - r * 0.1, y - r * 1.5), (x - r * 0.7, y - r * 1.9)], c); d.ell(x, y, r, r * 0.92, c); d.ell(x, y + r * 0.12, r * 0.7, r * 0.62, light(c, 0.5))
+def m_shinrei(d): _spirit(d, 8, 12, 5.6, (110, 214, 190)); face(d, 8, 12, 0.8, (30, 70, 80))
+small("mob_shinrei", 16, 19, m_shinrei)
+def m_hiraka(d):
+    c = (206, 146, 96); d.ell(10, 9, 9, 6.4, c); d.ell(10, 8, 7.4, 4.6, (238, 196, 142)); d.ell(10, 8, 5, 2.9, (222, 172, 116))
+    for x in (4, 10, 16): d.line([(x, 14 - abs(x - 10) * 0.4), (x + 0.8, 11.8)], dark(c, 0.7), 0.7)
+    face(d, 10, 8, 0.9)
+small("mob_hiraka", 20, 17, m_hiraka)
+def m_crownhat(d):
+    c = (120, 70, 170); d.poly([(3, 13), (17, 13), (16, 4), (12, 1), (6, 2)], c); d.poly([(12.6, 13), (17, 13), (16, 4), (12, 1)], dark(c, 0.74)); d.poly([(16, 6), (21, 2), (22, 9), (17, 10)], (246, 214, 110)); d.rect(1.6, 12.6, 18.4, 16, (246, 214, 110))
+    for i, q in enumerate(((150, 90, 200), (80, 130, 230), (220, 60, 70), (250, 220, 100), WHITE, (60, 56, 70))): d.rect(2.6 + i * 2.6, 13.4, 4.2 + i * 2.6, 15.2, q)
+    face(d, 9.4, 8, 0.9, (250, 230, 240))
+small("mob_crownhat", 23, 18, m_crownhat)
+def m_bigshinrei(d):
+    _spirit(d, 15, 22, 11, (110, 170, 240)); face(d, 15, 22, 1.5, (30, 50, 100))
+    for x, y in ((4, 9), (26, 7), (2.6, 24), (27.6, 25)): d.ell(x, y, 1.9, 1.9, (170, 240, 220)); d.ell(x, y, 0.9, 0.9, WHITE)
+small("mob_bigshinrei", 30, 35, m_bigshinrei)
+# 仙界的战斗背景：云海里的石板路，两边是道观的屋檐和点着的灯
+d = Dr(200, 256, S)
+d.rect(0, 0, 200, 256, (22, 34, 52)); r9 = random.Random(283)
+for i in range(30):
+    x = r9.uniform(0, 200); y = r9.uniform(0, 256); w = r9.uniform(10, 24); c = r9.choice([(28, 44, 64), (32, 48, 70), (26, 40, 58)])
+    for yy in (-256, 0, 256): d.ell(x, y + yy, w, w * 0.34, c); d.ell(x + w * 0.4, y + yy - w * 0.16, w * 0.5, w * 0.26, c)
+d.rect(74, 0, 126, 256, (38, 50, 70)); d.rect(76, 0, 124, 256, (46, 58, 78))
+for k in range(8):
+    y = k * 32; d.rect(76, y, 124, y + 0.9, (34, 44, 62))
+    for x in ((92, 108) if k % 2 else (100,)): d.rect(x, y, x + 0.8, y + 32, (34, 44, 62))
+    d.ell(100, y + 16, 4.4, 4.4, (54, 68, 92)); d.poly([(100, y + 11.6), (104.4, y + 16), (100, y + 20.4)], (38, 48, 68))
+for m in (0, 1):
+    f = (lambda v: 200 - v) if m else (lambda v: v)
+    for k in range(4):
+        y = k * 64 + m * 32
+        for yy in (-256, 0, 256):
+            d.poly([(f(0), y + yy), (f(34), y + yy + 7), (f(42), y + yy + 3), (f(38), y + yy + 12), (f(0), y + yy + 13)], (44, 62, 78)); d.poly([(f(0), y + yy + 13), (f(32), y + yy + 13), (f(32), y + yy + 30), (f(0), y + yy + 30)], (34, 40, 60)); d.poly([(f(0), y + yy), (f(34), y + yy + 7), (f(34), y + yy + 8.4), (f(0), y + yy + 1.6)], (110, 96, 70))
+            for x in (9, 24): d.rect(min(f(x), f(x + 7)), y + yy + 16, max(f(x), f(x + 7)), y + yy + 27, (96, 84, 72)); d.line([(f(x + 3.5), y + yy + 16), (f(x + 3.5), y + yy + 27)], (34, 40, 60), 0.8)
+            d.ell(f(58), y + yy + 40, 9, 9, (30, 44, 62)); d.ell(f(58), y + yy + 40, 3, 3.6, (190, 150, 90)); d.ell(f(58), y + yy + 40, 1.5, 2, (250, 226, 160))
+d.save("bg_senkai")
+
 # 宝具图标（字符像素画，单独放在 gen_relics.py）
 import gen_relics
 gen_relics.main()
@@ -3388,7 +3512,17 @@ def end_heian(d):
     d.poly([(0, 56), (SW, 50), (SW, SH), (0, SH)], (60, 46, 80))
     for i in range(24): d.line([(i * 8, 56 - i * 0.26), (i * 8 - 6, SH)], (44, 34, 62), 0.7)
     put_char(d, "nue", 48, 4, 1.35); put_char(d, "mamizou", 92, 6, 1.35)
-scene("end_heian", end_heian); scene("end_hell", end_hell); scene("end_moon", end_moon); scene("ev_moonsea", sc_moonsea); scene("ev_peach", sc_peach); scene("ev_dream", sc_dream); scene("ev_torch", sc_torch); scene("ev_fork", sc_fork)
+def end_senkai(d):
+    """Extra 关·仙界的通关画面：云海上的道观，太阳刚从云边露出来；神子站在台阶上，布都和屠自古还在吵"""
+    grad(d, (74, 84, 160), (250, 196, 150)); d.ell(150, 40, 17, 17, (252, 214, 150)); d.ell(150, 40, 13, 13, (255, 240, 200))
+    for x, y, r in ((20, 44, 20), (52, 48, 22), (120, 50, 20), (178, 48, 24), (90, 53, 24)): d.ell(x, y, r, r * 0.42, (244, 216, 214)); d.ell(x + 5, y - 3, r * 0.6, r * 0.32, (255, 238, 230))
+    d.rect(22, 26, 86, 54, (150, 80, 84)); d.poly([(10, 28), (98, 28), (84, 17), (24, 17)], (66, 92, 120)); d.poly([(10, 28), (4, 24), (20, 24)], (66, 92, 120)); d.poly([(98, 28), (104, 24), (88, 24)], (66, 92, 120)); d.rect(24, 16, 84, 17.6, (236, 200, 120)); d.poly([(34, 17), (74, 17), (66, 9), (42, 9)], (80, 108, 136)); d.rect(42, 8, 66, 9.4, (236, 200, 120))
+    for x in (26, 40, 64, 78): d.rect(x, 28, x + 3, 54, (110, 54, 62))
+    d.rect(48, 32, 60, 54, (60, 40, 56)); d.poly([(0, 54), (SW, 50), (SW, SH), (0, SH)], (176, 170, 190))
+    for i in range(5): d.line([(0, 57 + i * 4), (SW, 53 + i * 4)], (146, 140, 166), 0.7)
+    put_char(d, "tojiko", 6, 6, 1.3); put_char(d, "futo", 42, 8, 1.3); put_char(d, "miko", 98, 2, 1.45)
+    for x, y in ((88, 14), (134, 10), (158, 18), (6, 10)): _spirit(d, x, y, 2.6, (150, 236, 214))
+scene("end_senkai", end_senkai); scene("end_heian", end_heian); scene("end_hell", end_hell); scene("end_moon", end_moon); scene("ev_moonsea", sc_moonsea); scene("ev_peach", sc_peach); scene("ev_dream", sc_dream); scene("ev_torch", sc_torch); scene("ev_fork", sc_fork)
 def _night(d, seed, y=48, g=(50, 58, 66)):
     grad(d, (12, 14, 44), (58, 54, 108)); stars(d, 46, 30, seed); moon(d, 156, 14, 8); d.rect(0, y, SW, SH, g)
 def _lotus(d, x, y, k=1.0, c=(246, 150, 186)):
@@ -3659,6 +3793,37 @@ def sc_komagate(d):
     for m in (1, -1):
         x = 92 - m * 50; c = (160, 166, 178); d.rect(x - 9, 50, x + 9, 60, (110, 114, 128)); d.ell(x, 43, 8, 7.4, c); d.ell(x + m * 3, 33, 7.4, 6.8, light(c, 0.15)); d.ell(x + m * 5, 32, 1.2, 1.4, YEL); d.poly([(x + m * 5, 36), (x + m * 10, 35), (x + m * 5.4, 38.6)], (190, 60, 70)); d.poly([(x - m * 6, 42), (x - m * 12, 32), (x - m * 9, 45)], light(c, 0.2))
 scene("ev_fork3", sc_fork3); scene("ev_fourdoors", sc_fourdoors); scene("ev_nohstage", sc_stage); scene("ev_backview", sc_backview); scene("ev_whetstone", sc_whetstone); scene("ev_komagate", sc_komagate)
+def sc_nightmarket(d):
+    """寺门口的夜市：两排摊子，一串一串的灯笼，远处是山门"""
+    _night(d, 611, 40, (90, 84, 130)); _roof(d, 66, 126, 14, 9)
+    for x in (70, 118): d.rect(x, 14, x + 4, 46, (150, 66, 58))
+    d.poly([(80, 46), (112, 46), (150, SH), (42, SH)], (120, 112, 128))
+    for i, (x, y, k, c) in enumerate(((60, 34, 0.7, RB[5]), (132, 34, 0.7, RB[3]), (34, 38, 1.0, RB[0]), (158, 38, 1.0, RB[4]))):
+        w = 17 * k; d.rect(x - w, y + 6 * k, x + w, y + 20 * k, (84, 56, 60)); d.rect(x - w * 0.86, y + 7 * k, x + w * 0.86, y + 13 * k, (250, 214, 140))
+        for j in range(4): d.ell(x - w * 0.6 + j * w * 0.4, y + 12.4 * k, 2.2 * k, 2 * k, RB[(i * 2 + j) % 7])
+        d.rect(x - w, y + 13 * k, x + w, y + 20 * k, (150, 100, 72))
+        for j in range(6): a0 = x - w * 1.15 + j * w * 0.383; d.poly([(a0, y + 6 * k), (a0 + w * 0.383, y + 6 * k), (a0 + w * 0.36, y - 2 * k), (a0 + w * 0.03, y - 2 * k)], c if j % 2 else WHITE)
+    for i in range(12): x = 8 + i * 16; y = 20 + abs(6 - i) * 1.2 - (i % 2) * 2; d.ell(x, y, 2.6, 3.2, (236, 96, 70)); d.ell(x, y, 1.4, 2, (255, 226, 140)); d.line([(x, y - 3), (x + 16, y - 3 + (1.2 if i > 5 else -1.2))], (60, 44, 60), 0.5)
+    put_char(d, "chimata", 78, 6, 1.35)
+def sc_bloodpool(d):
+    """旧血池地狱：红黑色的池子，岸边插着一把大叉勺，水面露出一对角"""
+    grad(d, (26, 14, 28), (80, 26, 40)); r = random.Random(612)
+    for i in range(9): x = i * 24; d.poly([(x - 12, 0), (x + 12, 0), (x + r.uniform(-4, 4), r.uniform(10, 24))], (48, 28, 42))
+    d.poly([(0, 34), (SW, 30), (SW, SH), (0, SH)], (66, 38, 50)); d.ell(86, 50, 74, 14, (110, 20, 36)); d.ell(86, 50, 66, 11.4, (156, 30, 46)); d.ell(70, 48, 40, 5, (186, 48, 60))
+    for i in range(12): x = r.uniform(30, 142); y = r.uniform(43, 57); q = r.uniform(1.4, 3.6); d.ell(x, y, q, q * 0.8, (214, 80, 88)); d.ell(x - q * 0.3, y - q * 0.3, q * 0.35, q * 0.3, (255, 200, 200))
+    for m in (1, -1): d.poly([(62 + m * 6, 46), (62 + m * 13, 38), (62 + m * 19, 42), (62 + m * 17, 47), (62 + m * 14, 43), (62 + m * 10, 47)], (206, 54, 58))
+    d.ell(62, 47, 9, 4, (240, 238, 244)); c = (214, 222, 236)
+    d.line([(154, 58), (148, 16)], c, 2); d.ell(147, 11, 5, 7, c); d.ell(146.4, 11.6, 2.8, 4.4, dark(c, 0.82))
+    for q in (-4, 0, 4): d.poly([(147 + q - 1.4, 7), (147 + q + 1.4, 7), (146.4 + q, -2)], c)
+    d.rect(168, 36, 186, 47, (170, 130, 94)); d.rect(176, 47, 178, 56, (130, 94, 70)); d.line([(171, 39.6), (183, 39.6)], (90, 60, 50), 0.8); d.line([(171, 43), (180, 43)], (90, 60, 50), 0.8)
+def sc_spirits(d):
+    """路边的耳罩：神灵围着一副紫色的耳罩，神子从树后面走过来"""
+    _night(d, 613); trees(d, 46, 14, (22, 40, 56), 614); d.poly([(0, 50), (SW, 46), (SW, SH), (0, SH)], (64, 78, 92)); d.poly([(50, 50), (110, 48), (150, SH), (20, SH)], (92, 100, 116))
+    d.line([(62, 55), (64, 48), (72, 45), (80, 48), (82, 55)], (110, 70, 160), 1.8)
+    for x in (62, 82): d.ell(x, 55, 3.6, 4.6, (110, 70, 160)); d.ell(x, 55, 2, 2.8, (190, 150, 236)); d.ell(x, 55, 0.9, 1.2, YEL)
+    for i, (x, y, q) in enumerate(((44, 44, 4.4), (54, 32, 3.6), (72, 32, 4.2), (92, 38, 3.8), (100, 50, 4.6), (32, 54, 4), (84, 24, 2.8))): _spirit(d, x, y, q, ((110, 214, 190), (110, 170, 240), (240, 150, 190), (250, 214, 110))[i % 4]); face(d, x, y, q * 0.13, (30, 50, 90))
+    put_char(d, "miko", 126, 0, 1.5)
+scene("ev_nightmarket", sc_nightmarket); scene("ev_bloodpool", sc_bloodpool); scene("ev_spirits", sc_spirits)
 scene("ev_temple", sc_temple); scene("ev_templebell", sc_templebell); scene("ev_lotuspond", sc_lotuspond); scene("ev_deck", sc_deck); scene("ev_treasury", sc_treasury); scene("ev_fork0", sc_fork0)
 scene("ev_oldcity", sc_oldcity); scene("ev_onsen", sc_onsen); scene("ev_furnace", sc_furnace); scene("ev_palace", sc_palace); scene("ev_well", sc_well); scene("ev_fork2", sc_fork2)
 def sc_moonaltar(d):

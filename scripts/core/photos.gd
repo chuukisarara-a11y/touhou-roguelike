@@ -111,6 +111,12 @@ const PAGES := [
 		["tsukumo", "ttk3", "琴弦与琴弦合奏，路人纷纷投币"],
 		["prismriver", "pri3", "灵车巡演一票难求，活人请走侧门", 0.78, 0.78],
 		["yorigami", "yrg3", "记者钱包失窃，嫌疑人就在照片正中央"]]},
+	{"name": "仙界特派", "ch": 3, "bg": "senkai", "need": 5, "list": [
+		["futo_ex", "ftj1", "陶器市场大甩卖，送货方式为空投"],
+		["futo_ex", "ftj3", "佛寺失火疑云：现场目击一名笑容满面的道士"],
+		["miko_ex", "mik2", "独家：太阳在室内升起，原因正在调查"],
+		["miko_ex", "mik4", "一千四百年前的天文仪器，至今走时准确"],
+		["miko_ex", "mik8", "神灵集体夜游，本报记者许愿涨薪未果"]]},
 ]
 
 static func key(p: int, i: int) -> String:
