@@ -157,7 +157,7 @@ func _ready() -> void:
 	_cl = cl
 	apply_view()
 	goto("title")
-	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest", "_perftest", "_logictest", "_dailytest", "_rewardtest", "_wxtest", "_talktest", "_playshots", "_rushtest", "_devshot", "_questtest", "_spellbench", "_tiptest", "_film", "_trialtest", "_intertest", "_ruletest", "_allytest", "_midtest", "_sealtest", "_wayfxtest", "_auratest", "_bolttest", "_flowertest", "_phototest", "_waytest", "_fuzztest", "_nighttest", "_borrowtest", "_dueltest", "_encoretest", "_youmutest", "_owntest", "_mechtest", "_feattest", "_forgetest", "_followtest", "_tourtest", "_twintest", "_raidtest", "_outfittest"]:   # 开发用的自动测试脚本
+	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest", "_perftest", "_logictest", "_dailytest", "_rewardtest", "_wxtest", "_talktest", "_playshots", "_rushtest", "_devshot", "_questtest", "_spellbench", "_tiptest", "_film", "_trialtest", "_intertest", "_ruletest", "_allytest", "_midtest", "_sealtest", "_wayfxtest", "_auratest", "_bolttest", "_flowertest", "_phototest", "_waytest", "_fuzztest", "_nighttest", "_borrowtest", "_dueltest", "_encoretest", "_youmutest", "_owntest", "_mechtest", "_feattest", "_firsttest", "_forgetest", "_followtest", "_tourtest", "_twintest", "_raidtest", "_outfittest"]:   # 开发用的自动测试脚本
 		if OS.get_cmdline_user_args().has("--" + tn.trim_prefix("_")):
 			G.meta.tips["all"] = true   # 自动测试不弹教学提示
 			add_child(load("res://tools/%s.gd" % tn).new())
@@ -462,6 +462,8 @@ func battle_done(info: Dictionary) -> void:
 	if tc > 0 and not info.get("skipped", false):
 		run.money += tc
 		info.earned += tc
+	if not info.get("skipped", false):
+		Mids.gift_tick()
 	run.chapter_first = false
 	if run.has("bet") and info.has("hits"):   # 天狗的悬赏
 		run.erase("bet")

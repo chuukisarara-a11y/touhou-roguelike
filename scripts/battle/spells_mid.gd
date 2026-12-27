@@ -1,8 +1,10 @@
 class_name SpellsMid
-## 道中乱入的十个人（v0.62）：一场普通战斗打到最后，偶尔会有人路过，放一张符卡就走。名单和台词在 mids.gd。
+## 道中乱入（v0.62，v0.86 扩充）：一场普通战斗打到最后，偶尔会有人路过，放一张符卡就走。名单和台词在 mids.gd。
 
 const IDS := ["lily1", "shi1", "shi2", "min1", "min2", "kyo1", "kyo2", "yam1", "yam2", "par1", "par2",
-	"kok1", "kok2", "sei1", "sei2", "rai1", "rai2", "ten1", "ten2"]
+	"kok1", "kok2", "sei1", "sei2", "rai1", "rai2", "ten1", "ten2",
+	"shi3", "min3", "kyo3", "yam3", "par3", "kok3", "seg3", "rai3", "ten3",
+	"sja1", "sja2", "shm1", "shm2", "mke1", "mke2", "sky1", "sky2", "mgm1", "mgm2"]   # 第二、三行在 spells_mid2.gd
 
 static func _n(e, key: String) -> int:
 	var k: int = e.tm.get(key, 0)
@@ -30,6 +32,9 @@ static func run(e, id: String, dt: float, b) -> void:
 	var H: float = b.field_h
 	var pp: Vector2 = b.player.position
 	_tick_later(e, dt)
+	if SpellsMid2.IDS.has(id):
+		SpellsMid2.run(e, id, dt, b)
+		return
 	match id:
 		# ---------------------------------------------------------------- 莉莉霍瓦特
 		"lily1":  # 春符「惊喜之春」：花瓣一直往外撒，每隔一会儿「惊喜」一下，炸开一大团，飞出去又慢下来

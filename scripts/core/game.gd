@@ -493,7 +493,7 @@ func wx_dmg() -> float:
 	return 1.0
 
 func asc_speed() -> float:
-	return {"kaisei": 1.08, "hyou": 0.85, "fuuu": 1.1, "hisouten": 1.1}.get(weather, 1.0) * (0.92 if has("l_ice") else 1.0) * (0.85 if asc() < 0 else 1.0) * (1.05 if asc() >= 1 else 1.0) * (1.07 if asc() >= 9 else 1.0) * (1.15 if rule("d_fast") else 1.0)
+	return {"kaisei": 1.08, "hyou": 0.85, "fuuu": 1.1, "hisouten": 1.1}.get(weather, 1.0) * (0.92 if has("l_ice") else 1.0) * (1.0 - Mids.gift("slow")) * (0.85 if asc() < 0 else 1.0) * (1.05 if asc() >= 1 else 1.0) * (1.07 if asc() >= 9 else 1.0) * (1.15 if rule("d_fast") else 1.0)
 
 func asc_name(n: int) -> String:
 	return "轻松" if n < 0 else ("异变%d" % n if n > 0 else "")
@@ -1019,6 +1019,8 @@ func target_mult(e) -> float:
 		m += 0.5
 	if e.hp > e.max_hp * 0.5 and has("l_sake"):
 		m += 0.3
+	if e.is_boss:
+		m += Mids.gift("boss")
 	if e.is_boss and has("q_cap"):
 		m += 0.2
 	if e.is_boss and has("l_rod"):
@@ -1208,6 +1210,9 @@ func roll_cards(n: int) -> Array:
 		arr.remove_at(i)
 		if arr.is_empty():
 			by.erase(k)
+	# 攻符还不到两张时，至少给一张新攻符：不然开局几场只能靠一把武器硬撑
+	if run.weapons.size() < 2 and by.has("new") and not out.any(func(c): return c.kind == "new"):
+		out[-1] = by["new"][_weighted(by["new"].map(func(c): return 3.0 if has_fam(Db.WEAPONS[c.id].fam) else 1.0))]
 	while out.size() < n:
 		out.append({"kind": "money", "id": ""})
 	return out

@@ -64,7 +64,7 @@ static func on() -> Array:
 	return LIST.keys().filter(active)
 
 static func total(key: String) -> float:
-	var s := 0.0
+	var s := Mids.gift(key)   # 路人的谢礼用同样的几种效果
 	for t in LIST.values():
 		if t[3] == key and G.has(t[1]) and G.has(t[2]):
 			s += t[4]

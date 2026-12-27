@@ -76,8 +76,36 @@ func run() -> void:
 				ok(G.run.money < m0 + Mids.COINS * G.run.chapter, id + " 时间到也给了钱")
 			await wait(0.6)
 			ok(b.state == "won", id + " 没有结束：" + way)
+			ok(way == "bye" or Mids.GIFTS[id][1] in ["heal", "shield"] or G.run.get("gift", {}).get("id", "") == id, id + " 没给谢礼")
 			await snap(id + "_" + way)
 			await wait(3.4)
 			ok(G.main.screen != b, id + " 打完没有离开战斗")
+	# 谢礼：十五份齐全，收下以后三场内有效，刚收到的那一场不算
+	for id in Mids.LINES:
+		ok(Mids.GIFTS.has(id), id + " 没有谢礼")
+		G.new_run("reimu")
+		var line := Mids.give(id)
+		var key: String = Mids.GIFTS[id][1]
+		ok(G.font10.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x <= G.FIELD_W - 20.0, "谢礼太长：" + line)
+		if key in ["heal", "shield"]:
+			ok(not G.run.has("gift"), id + " 应该当场生效")
+			continue
+		ok(Mids.gift(key) > 0.0 and Mids.gift("none") == 0.0, id + " 谢礼没有效果")
+		ok(key in ["slow", "hit", "boss"] or Twins.total(key) >= Mids.gift(key), id + " 谢礼没有接上")
+		for i in Mids.GIFT_N + 1:
+			ok(G.run.has("gift"), "%s 第 %d 场就没了" % [id, i])
+			Mids.gift_tick()
+		ok(not G.run.has("gift"), id + " 过期了还在")
+	G.new_run("reimu")
+	G.run["gift"] = {"id": "shinmyo", "n": 3}
+	for al in [false, true]:   # 地图上的样子：没有同行者、有同行者
+		if al:
+			G.run["ally"] = {"id": Allies.LIST.keys()[0], "n": 4}
+		G.main.goto("map")
+		await wait(0.8)
+		await snap("map%d" % int(al))
+	Bag.open(G.main.screen)
+	await wait(0.4)
+	await snap("bag")
 	print("MIDTEST 完成，%d 处失败" % bad)
 	get_tree().quit()

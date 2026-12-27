@@ -22,6 +22,13 @@ static func open(parent: Node) -> void:
 		var bl := UI.label(sc.content, bs, y + 16, 12, Color(0.8, 0.85, 1.0), 10)
 		bl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		y += 16.0 + UI.text_h(bs, G.FIELD_W - 20.0, 12) + 6.0
+	var gt := Mids.gift_text()
+	if gt != "":
+		var g1 := UI.label(sc.content, "路人的谢礼", y, 12, Color(1, 0.85, 0.55), 10)
+		g1.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var g2 := UI.label(sc.content, gt, y + 16, 12, Color(0.8, 0.85, 1.0), 10)
+		g2.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		y += 16.0 + UI.text_h(gt, G.FIELD_W - 20.0, 12) + 6.0
 	var rs := []   # 系列共鸣
 	for f in Db.FAMS:
 		var n := G.fam_n(f)

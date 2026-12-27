@@ -1327,6 +1327,7 @@ func on_enemy_killed(e) -> void:
 			G.run.money += mb
 			earned += mb
 			G.main.toast("赶走了%s　+%d 钱" % [e.def.name, mb])
+			G.main.toast(Mids.give(mid))
 			if not G.bot:
 				G.ach("mid1")
 				G.meta.get_or_add("mids", {})[mid] = true

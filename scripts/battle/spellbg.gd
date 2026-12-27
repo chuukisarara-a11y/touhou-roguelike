@@ -15,6 +15,7 @@ const THEME := {
 	"doremy": Color(0.6, 0.5, 1.0), "ringo": Color(1.0, 0.8, 0.45), "clownpiece": Color(1.0, 0.45, 0.5), "yorihime": Color(0.8, 0.7, 1.0), "sagume": Color(0.8, 0.75, 0.95), "junko": Color(1.0, 0.45, 0.75), "hecatia": Color(1.0, 0.45, 0.5),
 	"mamizou": Color(0.75, 0.9, 0.45), "nue": Color(0.75, 0.35, 0.65), "lily": Color(1.0, 0.65, 0.8), "shizuha": Color(1.0, 0.5, 0.3), "minoriko": Color(1.0, 0.75, 0.3), "kyouko": Color(0.45, 0.95, 0.75), "yamame": Color(0.85, 0.6, 0.4), "parsee": Color(0.4, 0.95, 0.4),
 	"kokoro": Color(1.0, 0.6, 0.85), "seiga": Color(0.45, 0.7, 1.0), "raiko": Color(1.0, 0.4, 0.45), "tenshi": Color(1.0, 0.45, 0.35),
+	"seija": Color(0.95, 0.35, 0.45), "shinmyo": Color(0.95, 0.6, 0.75), "mike": Color(1.0, 0.8, 0.4), "saki": Color(0.6, 0.5, 0.9), "megumu": Color(0.45, 0.6, 1.0),
 	"ran": Color(1.0, 0.8, 0.35), "suika": Color(1.0, 0.55, 0.35), "yukari": Color(0.7, 0.35, 0.95), "okina": Color(1.0, 0.75, 0.3),
 }
 var battle

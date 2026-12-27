@@ -9,6 +9,14 @@ const BUILDS := {
 	"renko": ["twin_star:3", "star:3", "moon_wave:3", "rift:3", "amulet:3"],
 	"youmu": ["kekka:3", "slash:3", "slash_iai:3", "slash_ghost:3", "knife:3"],
 }
+const OWN := {
+	"reimu": ["own_ward:3", "flower:3", "flower_petal:3", "bolt:3", "amulet_fan:3"],
+	"marisa": ["own_potion:3", "bolt_drum:3", "star_tail:3", "familiar:3", "flower_bell:3"],
+	"remilia": ["own_scarlet:3", "gungnir:3", "bat_swarm:3", "bolt_arrow:3", "ice:3"],
+	"mokou": ["own_ring:3", "flame_claw:3", "fire_bird:3", "fire:3", "flower:3"],
+	"renko": ["own_scope:3", "twin_star:3", "star:3", "moon_wave:3", "rift:3"],
+	"youmu": ["own_parry:3", "kekka:3", "slash_ghost:3", "slash:3", "flower_petal:3"],
+}
 const DUR := 14.0
 var jobs := []
 var ji := -1
@@ -27,6 +35,8 @@ func _ready() -> void:
 	process_priority = -100
 	for c in BUILDS:
 		jobs.append([c, "battle", ""])
+	for c in OWN:   # 专属攻符和花、雷系
+		jobs.append([c, "battle", "", 0, OWN[c]])
 	for b in ["yukari", "okina", "yuyuko", "kaguya", "sanae", "flandre", "keine", "mokou_ex", "kaguya_ex", "cirno"]:
 		jobs.append(["reimu", "boss", b])
 	if "--cards" in OS.get_cmdline_user_args():   # 逐张量全部符卡（每张 9 秒），找最费的
@@ -36,6 +46,10 @@ func _ready() -> void:
 			for i in Db.BOSSES[id].phases.size():
 				jobs.append(["reimu", "boss", id, i])
 		for a in OS.get_cmdline_user_args():   # --from=0 --to=100：分段跑
+			if a.begins_with("--from="): ji = int(a.substr(7)) - 1
+			if a.begins_with("--to="): to = int(a.substr(5))
+	if not cards:
+		for a in OS.get_cmdline_user_args():
 			if a.begins_with("--from="): ji = int(a.substr(7)) - 1
 			if a.begins_with("--to="): to = int(a.substr(5))
 	_next()
@@ -48,7 +62,7 @@ func _next() -> void:
 		print("PERF %-8s %-7s %-8s 平均 %.2f  p95 %.2f  最长 %.2f ms  敌弹最多 %d 自机弹 %d 敌人 %d %s" % [jobs[ji][0], jobs[ji][1], jobs[ji][2], sum / fr.size(), fr[int(fr.size() * 0.95)], fr[-1], nb, ns, ne, _card()])
 	last_ok = true
 	ji += 1
-	if ji >= jobs.size() or (cards and ji >= to):
+	if ji >= jobs.size() or ji >= to:
 		get_tree().quit()
 		return
 	var j: Array = jobs[ji]
@@ -58,7 +72,7 @@ func _next() -> void:
 	while G.run.chapter < 4:
 		G.next_chapter()
 	G.run.weapons = []
-	for x in BUILDS[j[0]]:
+	for x in (j[4] if j.size() > 4 else BUILDS[j[0]]):
 		var p: PackedStringArray = x.split(":")
 		G.run.weapons.append({"id": p[0], "lv": int(p[1]), "cd": 0.0, "br": 0})
 	var arg := {"kind": j[1]}

@@ -1200,31 +1200,55 @@ const BOSSES := {
 		{"name": "春符「惊喜之春」", "hp": 620.0, "pat": "lily1", "ease": 1.10, "time": 30.0}]},
 	"shizuha": {"name": "秋静叶", "tex": "c_shizuha", "r": 9.0, "coins": 20, "mid": true, "phases": [
 		{"name": "叶符「纷乱的落叶」", "hp": 620.0, "pat": "shi1", "ease": 1.15, "time": 30.0},
-		{"name": "枯道「遗失的叶堆」", "hp": 620.0, "pat": "shi2", "ease": 1.10, "time": 30.0, "alt": 0}]},
+		{"name": "枯道「遗失的叶堆」", "hp": 620.0, "pat": "shi2", "ease": 1.10, "time": 30.0, "alt": 0},
+		{"name": "秋符「Fall in Blast」", "hp": 620.0, "pat": "shi3", "ease": 0.90, "time": 30.0, "alt": 0}]},
 	"minoriko": {"name": "秋穰子", "tex": "c_minoriko", "r": 9.0, "coins": 20, "mid": true, "phases": [
 		{"name": "秋符「无常秋日与少女的心」", "hp": 620.0, "pat": "min1", "ease": 1.35, "time": 30.0},
-		{"name": "丰收「谷物神的允诺」", "hp": 620.0, "pat": "min2", "ease": 0.62, "time": 30.0, "alt": 0}]},
+		{"name": "丰收「谷物神的允诺」", "hp": 620.0, "pat": "min2", "ease": 0.62, "time": 30.0, "alt": 0},
+		{"name": "秋符「五谷丰穰波」", "hp": 620.0, "pat": "min3", "ease": 1.0, "time": 30.0, "alt": 0}]},
 	"kyouko": {"name": "幽谷响子", "tex": "c_kyouko", "r": 9.0, "coins": 20, "mid": true, "phases": [
 		{"name": "响符「山谷回音」", "hp": 620.0, "pat": "kyo1", "ease": 0.80, "time": 30.0},
-		{"name": "大声「激动呀呼」", "hp": 620.0, "pat": "kyo2", "ease": 0.62, "time": 30.0, "alt": 0}]},
+		{"name": "大声「激动呀呼」", "hp": 620.0, "pat": "kyo2", "ease": 0.62, "time": 30.0, "alt": 0},
+		{"name": "山彦「山彦的本领发挥回音」", "hp": 620.0, "pat": "kyo3", "ease": 1.15, "time": 30.0, "alt": 0}]},
 	"yamame": {"name": "黑谷山女", "tex": "c_yamame", "r": 9.0, "coins": 20, "mid": true, "phases": [
 		{"name": "罠符「捕捉之网」", "hp": 620.0, "pat": "yam1", "ease": 1.0, "time": 30.0},
-		{"name": "瘴气「原因不明的热病」", "hp": 620.0, "pat": "yam2", "ease": 1.0, "time": 30.0, "alt": 0}]},
+		{"name": "瘴气「原因不明的热病」", "hp": 620.0, "pat": "yam2", "ease": 1.0, "time": 30.0, "alt": 0},
+		{"name": "细索「犍陀多绳索」", "hp": 620.0, "pat": "yam3", "ease": 1.30, "time": 30.0, "alt": 0}]},
 	"parsee": {"ease": 0.9, "name": "水桥帕露西", "tex": "c_parsee", "r": 9.0, "coins": 20, "mid": true, "phases": [
 		{"name": "妒符「绿眼怪兽」", "hp": 620.0, "pat": "par1", "ease": 1.50, "time": 30.0},
-		{"name": "开花爷爷「小白的灰烬」", "hp": 620.0, "pat": "par2", "ease": 1.20, "time": 30.0, "alt": 0}]},
+		{"name": "开花爷爷「小白的灰烬」", "hp": 620.0, "pat": "par2", "ease": 1.20, "time": 30.0, "alt": 0},
+		{"name": "剪舌麻雀「大葛笼与小葛笼」", "hp": 620.0, "pat": "par3", "ease": 1.50, "time": 30.0, "alt": 0}]},
 	"kokoro": {"name": "秦心", "tex": "c_kokoro", "r": 9.0, "coins": 20, "mid": true, "phases": [
 		{"name": "忧面「杞人忧地」", "hp": 620.0, "pat": "kok1", "ease": 1.0, "time": 30.0},
-		{"name": "凭依「喜怒哀乐附体」", "hp": 620.0, "pat": "kok2", "ease": 1.0, "time": 30.0, "alt": 0}]},
+		{"name": "凭依「喜怒哀乐附体」", "hp": 620.0, "pat": "kok2", "ease": 1.0, "time": 30.0, "alt": 0},
+		{"name": "喜符「昂扬的神乐狮子」", "hp": 620.0, "pat": "kok3", "ease": 0.88, "time": 30.0, "alt": 0}]},
 	"seiga": {"name": "霍青娥", "tex": "c_seiga", "r": 9.0, "coins": 20, "mid": true, "phases": [
 		{"name": "邪符「养小鬼」", "hp": 620.0, "pat": "sei1", "ease": 1.0, "time": 30.0},
-		{"name": "道符「道胎动」", "hp": 620.0, "pat": "sei2", "ease": 1.0, "time": 30.0, "alt": 0}]},
+		{"name": "道符「道胎动」", "hp": 620.0, "pat": "sei2", "ease": 1.0, "time": 30.0, "alt": 0},
+		{"name": "仙术「穿墙虫洞」", "hp": 620.0, "pat": "seg3", "ease": 1.0, "time": 30.0, "alt": 0}]},
 	"raiko": {"name": "堀川雷鼓", "tex": "c_raiko", "r": 9.0, "coins": 20, "mid": true, "phases": [
 		{"name": "一鼓「暴乱宫太鼓」", "hp": 620.0, "pat": "rai1", "ease": 0.92, "time": 30.0},
-		{"name": "五鼓「雷电拨浪鼓」", "hp": 620.0, "pat": "rai2", "ease": 0.92, "time": 30.0, "alt": 0}]},
+		{"name": "五鼓「雷电拨浪鼓」", "hp": 620.0, "pat": "rai2", "ease": 0.92, "time": 30.0, "alt": 0},
+		{"name": "二鼓「怨灵绫鼓」", "hp": 620.0, "pat": "rai3", "ease": 1.0, "time": 30.0, "alt": 0}]},
 	"tenshi": {"name": "比那名居天子", "tex": "c_tenshi", "r": 9.0, "coins": 20, "mid": true, "phases": [
 		{"name": "要石「天地开辟之挤压」", "hp": 620.0, "pat": "ten1", "ease": 0.90, "time": 30.0},
-		{"name": "「全人类的绯想天」", "hp": 620.0, "pat": "ten2", "ease": 1.40, "time": 30.0, "alt": 0}]},
+		{"name": "「全人类的绯想天」", "hp": 620.0, "pat": "ten2", "ease": 1.40, "time": 30.0, "alt": 0},
+		{"name": "要石「要石浮游炮」", "hp": 620.0, "pat": "ten3", "ease": 1.25, "time": 30.0, "alt": 0}]},
+	"seija": {"name": "鬼人正邪", "tex": "c_seija", "r": 9.0, "coins": 20, "mid": true, "phases": [
+		{"name": "逆符「天地有用」", "hp": 620.0, "pat": "sja1", "ease": 1.15, "time": 30.0},
+		{"name": "逆弓「天壤梦弓」", "hp": 620.0, "pat": "sja2", "ease": 0.75, "time": 30.0, "alt": 0}]},
+	"shinmyo": {"name": "少名针妙丸", "tex": "c_shinmyo", "r": 9.0, "coins": 20, "mid": true, "phases": [
+		{"name": "小弹「小人的荆棘路」", "hp": 620.0, "pat": "shm1", "ease": 1.0, "time": 30.0},
+		{"name": "小槌「变大吧」", "hp": 620.0, "pat": "shm2", "ease": 1.0, "time": 30.0, "alt": 0}]},
+	"mike": {"name": "豪德寺三花", "tex": "c_mike", "r": 9.0, "coins": 20, "mid": true, "phases": [
+		{"name": "招符「弹幕万来」", "hp": 620.0, "pat": "mke1", "ease": 0.85, "time": 30.0},
+		{"name": "金符「对三花猫谈小判」", "hp": 620.0, "pat": "mke2", "ease": 1.0, "time": 30.0, "alt": 0}]},
+	"saki": {"name": "骊驹早鬼", "tex": "c_saki", "r": 9.0, "coins": 20, "mid": true, "phases": [
+		{"name": "劲疾技「三角追击」", "hp": 620.0, "pat": "sky1", "ease": 1.0, "time": 30.0},
+		{"name": "劲疾技「黑色天马流星弹」", "hp": 620.0, "pat": "sky2", "ease": 1.0, "time": 30.0, "alt": 0}]},
+	"megumu": {"name": "饭纲丸龙", "tex": "c_megumu", "r": 9.0, "coins": 20, "mid": true, "phases": [
+		{"name": "祸星「星火燎原之舞」", "hp": 620.0, "pat": "mgm1", "ease": 1.25, "time": 30.0},
+		{"name": "光马「天马行空之舞」", "hp": 620.0, "pat": "mgm2", "ease": 0.85, "time": 30.0, "alt": 0}]},
 }
 
 ## mobs: 波次生成用的四种角色 [排成一排的, 火力点, 大型, 成串冲下来的]；mobs2、mobs3: 另外的组，每场战斗随机用其中一组
@@ -1414,7 +1438,7 @@ const ACH := {
 	"moball": ["百鬼夜行绘卷", "图鉴里认识全部小怪"],
 	"loot10": ["幻想乡失物招领处", "图鉴里集齐 10 件战利品"],
 	"mid1": ["不速之客", "赶走一位道中乱入的人"],
-	"midall": ["来者皆是客", "赶走过全部十位道中乱入的人"],
+	"midall": ["来者皆是客", "赶走过全部十五位道中乱入的人"],
 	"hanami": ["满开", "一局内让花盛开 40 次"],
 	"reso2": ["一门心思", "同一个系列凑齐 5 张符札，达成强共鸣"],
 	"allmax": ["炉火纯青", "同时拥有 4 张 Lv3 的攻符"],

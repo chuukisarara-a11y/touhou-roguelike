@@ -1,7 +1,7 @@
 class_name Dev
 ## 开发者菜单：跳章、直接打 Boss、无敌、素材一览、局内作弊。
 
-const SHORT := {"futo_ex": "布都屠自古", "miko_ex": "神子", "yuuma": "尤魔", "chimata": "千亦", "sange": "三妖精", "tsukumo": "九十九", "prismriver": "骚灵", "yorigami": "依神", "reisen": "铃仙", "seiran": "清兰", "tewi": "帝", "kagerou": "影狼", "doremy": "哆来", "yorihime": "依姬", "clownpiece": "皮丝", "ran": "蓝", "suika": "萃香", "koishi": "恋", "iku": "衣玖"}   # 一排四个人时的短名
+const SHORT := {"shinmyo": "针妙丸", "saki": "早鬼", "futo_ex": "布都屠自古", "miko_ex": "神子", "yuuma": "尤魔", "chimata": "千亦", "sange": "三妖精", "tsukumo": "九十九", "prismriver": "骚灵", "yorigami": "依神", "reisen": "铃仙", "seiran": "清兰", "tewi": "帝", "kagerou": "影狼", "doremy": "哆来", "yorihime": "依姬", "clownpiece": "皮丝", "ran": "蓝", "suika": "萃香", "koishi": "恋", "iku": "衣玖"}   # 一排四个人时的短名
 
 static func open(parent: Node) -> void:
 	var ov := UI.Overlay.new("开发者菜单", 350.0)
@@ -57,7 +57,7 @@ static func _pick_boss(parent: Node) -> void:
 
 static func _pick_mid(parent: Node) -> void:
 	var ids := Mids.LINES.keys()
-	var ov := UI.Overlay.new("道中乱入", 66.0 + ids.size() / 2 * 26.0)
+	var ov := UI.Overlay.new("道中乱入", 66.0 + (ids.size() + 1) / 2 * 26.0)
 	parent.add_child(ov)
 	var row := Control.new()
 	row.position = Vector2(0, ov.y)
@@ -65,7 +65,7 @@ static func _pick_mid(parent: Node) -> void:
 	for i in ids.size():
 		var id: String = ids[i]
 		UI.button(row, Db.BOSSES[id].name, (i / 2) * 26.0, func(): ov.close(); G.main.dev_fight(id), 23.0, false, {}, 8.0 + (i % 2) * 94.0, 90.0)
-	ov.y += ids.size() / 2 * 26.0
+	ov.y += (ids.size() + 1) / 2 * 26.0
 	ov.add_button("返回", func(): ov.close())
 
 static func _pick_route_boss(parent: Node, who: String) -> void:

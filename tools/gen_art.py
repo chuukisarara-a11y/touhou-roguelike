@@ -1025,6 +1025,52 @@ def f_flowershirt(d, fr):   # 阿吽：红衬衫上的白花
         d.ell(x, y, 0.6, 0.6, YEL)
     d.poly([(9.8, 53.4), (38.2, 53.4), (39, 56), (9, 56)], (210, 60, 66))
 
+# ---- v0.86：豪德寺三花、少名针妙丸、骊驹早鬼、饭纲丸龙
+def f_mikeears(d, fr):   # 三花：一只橙一只棕的猫耳，头发三色
+    for m, c in ((1, (240, 150, 70)), (-1, (110, 76, 60))):
+        d.poly(mir([(9, 14), (9.6, -1), (20, 6)], m), c); d.poly(mir([(11.4, 10), (11.6, 3), (16.6, 6.6)], m), (250, 190, 190))
+    d.poly([(11, 13), (20, 7), (18, 16), (13, 22)], (240, 150, 70)); d.poly([(31, 7), (38, 13), (36, 22), (30, 15)], (110, 76, 60))
+def f_miketail(d, fr):   # 三花：三色的尾巴
+    d.line([(32, 50), (41, 48), (44, 38), (41, 30)], WHITE, 3.4); d.line([(44, 42), (44, 36)], (240, 150, 70), 3.4); d.line([(42.6, 33), (41, 30)], (110, 76, 60), 3.4)
+def f_mikebody(d, fr):   # 三花：补丁、项圈和铃铛
+    d.ell(18, 40, 2.4, 2, (240, 150, 70)); d.ell(15, 50, 3.4, 2.4, (110, 76, 60)); d.ell(31, 51, 3.2, 2.2, (240, 150, 70))
+    for x, y in ((17.4, 39.6), (14, 49.6), (16, 50.6), (31.6, 50.6)): d.ell(x, y, 0.6, 0.6, WHITE)
+    d.line([(18.6, 35.4), (29.4, 35.4)], (50, 40, 50), 1.4); d.ell(24, 37, 1.8, 1.8, YEL); d.ell(24, 37.8, 0.6, 0.6, (120, 80, 30))
+def f_koban(d, fr):   # 三花：写着千万两的小判
+    d.ell(8, 44, 5, 7.4, (196, 140, 40)); d.ell(8, 44, 4.2, 6.6, (252, 214, 96))
+    for y in (40.6, 44, 47.4): d.line([(5.8, y), (10.2, y)], (180, 120, 40), 0.7)
+    d.line([(8, 39.4), (8, 48.6)], (180, 120, 40), 0.7)
+def f_bowlhat(d, fr):   # 针妙丸：扣在头上的碗盖
+    d.poly([(7, 11), (41, 11), (38, 3), (31, -3), (17, -3), (10, 3)], (70, 52, 60)); d.poly([(7, 11), (41, 11), (40.4, 13.4), (7.6, 13.4)], (206, 60, 60))
+    d.poly([(19.6, -3), (28.4, -3), (27.4, -6.4), (20.6, -6.4)], (206, 60, 60)); d.line([(13, 6), (17, 1.4), (22, -0.6)], (150, 120, 128), 1); d.ell(31, 5, 2, 1.6, (240, 190, 100)); d.ell(35, 7.6, 1.2, 1, (240, 190, 100))
+def f_needlesword(d, fr):   # 针妙丸：和她差不多高的针
+    d.line([(40, 58), (40, 12)], (226, 232, 246), 1.5); d.line([(40.6, 58), (40.6, 14)], (150, 160, 190), 0.5); d.ell(40, 12, 1.7, 2.8, (226, 232, 246)); d.ell(40, 12, 0.7, 1.6, (90, 80, 110)); d.poly([(37, 50), (43, 50), (43, 52), (37, 52)], (206, 60, 60))
+def f_shinkimono(d, fr):   # 针妙丸：红和服上的小花
+    for x, y in ((14, 51), (20, 53), (28, 50.6), (34, 52.6)): d.ell(x, y, 1.3, 1.1, (252, 214, 110)); d.ell(x, y, 0.5, 0.5, WHITE)
+def f_pegwings(d, fr):   # 早鬼：一对又大又黑的翅膀
+    c = (48, 44, 58)
+    for m in (1, -1):
+        d.poly(mir([(18, 38), (8, 22), (-6, 14), (-8, 26), (-5, 27), (-7, 35), (-2, 35), (-2, 43), (4, 41), (8, 47)], m), c); d.line(mir([(16, 38), (6, 27), (-5, 18)], m), (96, 90, 116), 0.9)
+        for a in ([(-5, 27), (4, 31)], [(-2, 35), (7, 36)]): d.line(mir(a, m), (96, 90, 116), 0.6)
+def f_cowboy(d, fr):   # 早鬼：深棕色牛仔帽
+    c = (112, 72, 48)
+    d.poly([(2, 9), (8, 11.6), (24, 9.6), (40, 11.6), (46, 9), (43, 5.4), (34, 7), (14, 7), (5, 5.4)], c); d.poly([(13, 8), (14.4, -4), (20, -6), (24, -3.6), (28, -6), (33.6, -4), (35, 8)], c)
+    d.poly([(13.2, 5), (34.8, 5), (35, 8), (13, 8)], (64, 40, 34)); d.line([(24, -3), (24, 3)], dark(c, 0.7), 0.9)
+def f_sakidress(d, fr):   # 早鬼：绿围巾，裙子中间开衩露出黄色
+    d.poly([(21, 44), (27, 44), (31, 55.6), (17, 55.6)], (246, 200, 90)); d.line([(9.6, 52), (17.6, 52)], (240, 150, 170), 1.2); d.line([(30.4, 52), (38.4, 52)], (240, 150, 170), 1.2)
+    d.poly([(16.6, 33.6), (31.4, 33.6), (32, 37.6), (16, 37.6)], (90, 170, 110)); d.poly([(27, 36), (33, 37), (35, 46), (30.6, 45)], (76, 150, 96))
+def f_megumucape(d, fr):   # 龙：左肩的黑披风，里面是星空
+    d.poly([(29, 34), (39, 37), (47, 57), (31, 56)], (40, 38, 56)); d.poly([(31, 38), (37, 40), (43, 54), (33, 53)], (56, 60, 120))
+    for x, y in ((36, 44), (39, 50), (35, 50.6)): d.ell(x, y, 0.8, 0.8, (255, 240, 170))
+    d.line([(31, 56.4), (47, 57.4)], WHITE, 1)
+def f_megumubody(d, fr):   # 龙：白垂领、金肩甲、腰上的管子
+    d.poly([(17, 35), (31, 35), (28, 39.4), (20, 39.4)], WHITE); d.ell(32.4, 37, 4, 2.8, (240, 196, 90)); d.ell(32.6, 37, 1.3, 1.3, (80, 140, 240))
+    d.poly([(15.6, 42.6), (32.4, 42.6), (32.8, 45), (15.2, 45)], WHITE); d.line([(12.6, 44), (15.4, 50)], (150, 230, 210), 1.7)
+def f_megumuhat(d, fr):   # 龙：小小的蓝冠帽
+    d.poly([(17, 5), (31, 5), (29.6, -4), (24, -6.6), (18.4, -4)], (50, 76, 160)); d.line([(17, 4.4), (31, 4.4)], (240, 196, 90), 1.4); d.ell(24, -0.6, 1.6, 1.6, (255, 236, 150))
+def f_tripod(d, fr):   # 龙：扛在右肩上的三脚架
+    d.line([(1, 20), (15, 40)], (90, 90, 110), 1.4); d.line([(-1, 23), (13, 41)], (120, 120, 140), 1); d.line([(4, 18), (16, 38)], (60, 60, 80), 1); d.poly([(-2, 17), (5, 14), (6, 20), (0, 23)], (70, 70, 90))
+
 # ---- v0.82：饕餮尤魔、天弓千亦；v0.83：物部布都、苏我屠自古、丰聪耳神子
 def f_yuumacurls(d, fr):   # 尤魔：一团团蓬松的白卷发
     c = (240, 238, 244)
@@ -1246,12 +1292,16 @@ SPECS = {
     "seiga": dict(hair=(90, 140, 220), dress=(120, 176, 236), top=(120, 176, 236), sleeve=(120, 176, 236), trim=WHITE, eye=(60, 100, 200), back=[f_shawl], mid=[f_collar(WHITE), f_jacket(WHITE)], front=[f_loops((90, 140, 220), (200, 150, 90))], style="bob", bangs=1, shoe=(60, 80, 140)),
     "raiko": dict(hair=(220, 70, 66), dress=(60, 50, 76), top=(60, 50, 70), sleeve=WHITE, trim=(60, 50, 76), eye=(200, 60, 60), back=[f_drumring], mid=[f_jacket(WHITE), f_tie((150, 80, 190)), f_checkskirt((70, 58, 92), (190, 110, 210))], front=[f_sticks], style="short", bangs=3, shoe=WHITE),
     "tenshi": dict(hair=(80, 130, 226), dress=(90, 150, 230), top=WHITE, sleeve=WHITE, trim=WHITE, eye=(206, 50, 60), mid=[f_collar(RED), f_rainbow], front=[f_peachhat, f_hisou], style="verylong", bangs=2, shoe=(120, 76, 60)),
+    "mike": dict(hair=(250, 246, 240), dress=(250, 246, 242), top=(250, 246, 242), sleeve=(250, 246, 242), trim=(250, 190, 200), eye=(240, 140, 50), back=[f_miketail], mid=[f_mikebody], front=[f_mikeears, f_koban], style="bob", bangs=3, shoe=SKIN),
+    "shinmyo": dict(hair=(176, 150, 206), dress=(214, 70, 76), top=(214, 70, 76), sleeve=(214, 70, 76), trim=(250, 214, 120), eye=(150, 70, 170), mid=[f_collar((250, 214, 120)), f_shinkimono, f_sash((250, 226, 150))], front=[f_bowlhat, f_needlesword], style="bob", bangs=2, shoe=SKIN),
+    "saki": dict(hair=(50, 46, 60), dress=(84, 120, 190), top=(84, 120, 190), sleeve=(84, 120, 190), trim=(140, 96, 70), eye=(214, 50, 56), back=[f_pegwings, f_hiponytail((50, 46, 60), RED)], mid=[f_sakidress], front=[f_cowboy], style="bob", bangs=1, shoe=(120, 80, 56)),
+    "megumu": dict(hair=(56, 72, 140), dress=(70, 110, 206), top=(70, 110, 206), sleeve=(70, 110, 206), trim=WHITE, eye=(214, 56, 60), back=[f_megumucape], mid=[f_megumubody], front=[f_megumuhat, f_tripod], style="long", bangs=2, shoe=(120, 80, 150)),
     "sunny": dict(hair=(252, 198, 104), dress=RED, eye=(70, 130, 206), back=[f_wings((255, 242, 206)), f_twin((252, 198, 104))], mid=[f_collar(WHITE)]),
     "luna": dict(hair=(252, 238, 160), dress=WHITE, trim=(200, 200, 220), eye=(200, 70, 70), back=[f_wings((232, 232, 255))], mid=[f_collar((60, 54, 70))], front=[f_bow((60, 54, 70))], style="long", bangs=2),
     "starf": dict(hair=(70, 60, 92), dress=BLUE, eye=(130, 96, 70), back=[f_wings((214, 228, 255))], mid=[f_collar(WHITE)], front=[f_bow(BLUE)], style="long", bangs=3),
 }
 ANIM = {"fairy", "fairy_red", "bigfairy", "daiyousei", "cirno", "maid", "bamboo"}
-PORTRAITS = ["yuuma", "chimata", "futo", "tojiko", "miko", "nue", "mamizou", "eternity", "nemuno", "aunn", "ichirin", "murasa", "shou", "byakuren", "nazrin", "kisume", "kutaka", "orin", "yuugi", "utsuho", "lily", "shizuha", "minoriko", "kyouko", "yamame", "parsee", "kokoro", "seiga", "raiko", "tenshi", "hecatia", "hecatia_e", "hecatia_m", "letty", "wriggle", "hina", "medicine", "kagerou", "koishi", "wakasagi", "narumi", "yuuka", "sekibanki", "yoshika", "eiki", "satori", "suwako", "reimu", "rumia", "daiyousei", "cirno", "nitori", "rinnosuke", "meiling", "patchouli", "tewi", "reisen", "sakuya", "kaguya", "eirin", "ran", "yukari", "okina", "mai", "satono", "seiran", "iku", "doremy", "ringo", "clownpiece", "yorihime", "sagume", "junko", "marisa", "alice", "remilia", "flandre", "koakuma", "mokou", "keine", "mystia", "chen", "youmu", "yuyuko", "renko", "merry", "sumireko", "sanae", "kogasa", "komachi", "aya", "suika"]
+PORTRAITS = ["mike", "shinmyo", "saki", "megumu", "seija", "yuuma", "chimata", "futo", "tojiko", "miko", "nue", "mamizou", "eternity", "nemuno", "aunn", "ichirin", "murasa", "shou", "byakuren", "nazrin", "kisume", "kutaka", "orin", "yuugi", "utsuho", "lily", "shizuha", "minoriko", "kyouko", "yamame", "parsee", "kokoro", "seiga", "raiko", "tenshi", "hecatia", "hecatia_e", "hecatia_m", "letty", "wriggle", "hina", "medicine", "kagerou", "koishi", "wakasagi", "narumi", "yuuka", "sekibanki", "yoshika", "eiki", "satori", "suwako", "reimu", "rumia", "daiyousei", "cirno", "nitori", "rinnosuke", "meiling", "patchouli", "tewi", "reisen", "sakuya", "kaguya", "eirin", "ran", "yukari", "okina", "mai", "satono", "seiran", "iku", "doremy", "ringo", "clownpiece", "yorihime", "sagume", "junko", "marisa", "alice", "remilia", "flandre", "koakuma", "mokou", "keine", "mystia", "chen", "youmu", "yuyuko", "renko", "merry", "sumireko", "sanae", "kogasa", "komachi", "aya", "suika"]
 
 def char_img(name, k, frame=0):
     return draw_char(SPECS[name], k, frame)

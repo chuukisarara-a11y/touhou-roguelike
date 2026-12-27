@@ -276,11 +276,23 @@ func _unhandled_input(ev: InputEvent) -> void:
 			av.add_label("还会陪你打 %d 场" % int(Allies.cur().n), Color(0.75, 0.72, 0.95))
 			av.add_button("知道了", func(): av.close())
 			return
+		if G.run.has("gift") and ev.position.distance_to(gift_pos() + Vector2(0, 5)) < 16.0:
+			Au.sfx("click")
+			var gtx := Mids.gift_text()
+			var go := UI.Overlay.new("谢礼", 74.0 + UI.text_h(gtx, G.FIELD_W - 24.0))
+			add_child(go)
+			go.add_label(gtx)
+			go.add_button("知道了", func(): go.close())
+			return
 		for i in reachable():
 			if node_pos(G.run.map[i]).distance_to(ev.position) < 17.0:
 				Au.sfx("select")
 				G.main.enter_node(i)
 				return
+
+## 谢礼画在同行的人左边；没有同行的人就画在她的位置上
+func gift_pos() -> Vector2:
+	return ALLY_POS + Vector2(-32.0 if not Allies.cur().is_empty() else 0.0, -2.0)
 
 func _draw() -> void:
 	draw_rect(Rect2(G.FIELD_W - 19, 3, 16, 14), Color(0, 0, 0, 0.35))
@@ -310,6 +322,15 @@ func _draw() -> void:
 		var as2 := "%d 场" % int(al.n)
 		var aw := G.font10.get_string_size(as2, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
 		draw_string(G.font10, (ALLY_POS + Vector2(-aw / 2.0, 23)).round(), as2, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Allies.LIST[al.id].col)
+	var gf: Dictionary = G.run.get("gift", {})
+	if not gf.is_empty():   # 路人的谢礼，和还剩几场
+		var gp := gift_pos()
+		var gt := G.tex(Db.BOSSES[gf.id].tex)
+		var gz := gt.get_size() * 0.5
+		draw_texture_rect(gt, Rect2(gp - gz / 2.0, gz), false)
+		var gs := "谢礼%d" % int(gf.n)
+		var gw := G.font10.get_string_size(gs, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+		draw_string(G.font10, (gp + Vector2(-gw / 2.0, 19)).round(), gs, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(1.0, 0.85, 0.55))
 	var m: Array = G.run.map
 	var reach := reachable()
 	for i in m.size():
