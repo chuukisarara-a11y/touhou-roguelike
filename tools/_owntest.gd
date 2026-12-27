@@ -199,3 +199,21 @@ func ui() -> void:
 	G.add_relic("q_lunch")
 	ok(G.run.max_hearts == mh + 1, "便当盒没加心")
 	ok(all.size() == 12, "秘符少了 %d" % all.size())
+	for x in [["weapon", "own_parry", "youmu"], ["weapon", "own_potion", "marisa"], ["skill", "h_note", "renko"], ["relic", "q_smoke", "mokou"]]:   # 详情页
+		G.new_run(x[2], 0, 0)
+		G.main.goto("rest")
+		await wait(0.6)
+		Bag.detail(G.main.screen, x[0], x[1])
+		await wait(0.6)
+		await snap("detail_" + x[1])
+	for ch in W:   # 奖励页：重抽到出现自己的攻符为止
+		G.new_run(ch, 0, 0)
+		G.run.pos = 0
+		var nm: String = Db.WEAPONS[W[ch]].name
+		for i in 60:
+			G.main.goto("reward", {"kind": "battle", "no_hit": false, "earned": 14, "shard": false, "loot": ""})
+			await wait(0.05)
+			if G.main.screen.find_children("*", "Label", true, false).any(func(l): return l.text.contains(nm)):
+				break
+		await wait(1.2)
+		await snap("reward_" + ch)

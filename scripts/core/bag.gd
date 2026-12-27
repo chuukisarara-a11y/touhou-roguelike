@@ -118,6 +118,8 @@ static func detail(parent: Node, kind: String, id: String) -> void:
 				lines.append("%s Lv3·%s　%s" % ["◆" if bsel == k else "◇", d.br[k][0], d.br[k][1]])
 		else:
 			lines.append("%s Lv3　%s" % ["◆" if lv >= 3 else "◇", d.desc[2]])
+		if d.has("chars"):
+			lines.append("（只有%s遇得到）" % Db.CHARS[d.chars[0]].short)
 		if w != null:
 			for m in w.get("mods", []):
 				lines.append("改造〔%s〕%s" % [Db.MODS[m].name, Db.MODS[m].desc])
