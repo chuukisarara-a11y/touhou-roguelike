@@ -27,6 +27,8 @@ func _ready() -> void:
 	if info.get("rush", false):   # 连战里多抽的几次
 		_show_cards(y)
 		return
+	var top := y
+	var first := get_child_count()
 	UI.label(self, "获得 %d 钱%s" % [info.earned, ("（无伤奖励 +%d）" % bonus) if bonus > 0 else ""], y, 12, Color(0.9, 0.9, 1.0))
 	y += 18
 	if info.has("unlock"):
@@ -80,6 +82,20 @@ func _ready() -> void:
 			G.run.hearts = G.run.max_hearts
 		UI.label(self, "击破 Boss！" + ("回复 2 心" if G.run.has("rush") else "心已回满"), y, 12, Color(1, 0.6, 0.7))
 		y += 20
+	if G.field_h() - y < 160.0:   # 上面的话太多，剩下的地方放不下几张牌：先看完这些，点「继续」再选
+		var head := get_children().slice(first)
+		var next := func():
+			for n in head:
+				n.queue_free()
+			_clear()
+			_pick(top)
+		_nodes.append(UI.button(self, "继续", minf(y + 6.0, G.field_h() - 34.0), next, 28.0))
+		_choices.append(next)
+		return
+	_pick(y)
+
+func _pick(y: float) -> void:
+	if info.kind == "boss":
 		_show_relics(y)
 	else:
 		_show_cards(y)

@@ -24,6 +24,20 @@ func _ready() -> void:
 			print("REWARDTEST 重抽 花 %d（标价 %d），下一次 %d" % [m - G.run.money, c, s.reroll_price()])
 		await get_tree().create_timer(1.0).timeout
 		get_viewport().get_texture().get_image().save_png("/tmp/rw_%d.png" % (i + 1))
+	G.new_run("reimu")   # 上面的话特别多：先看完，点「继续」再选
+	G.run.pos = 0
+	var long := "这一场打得很好，对手把压箱底的东西都拿出来给你了，还多说了两句话。"
+	G.main.goto("reward", {"kind": "elite", "no_hit": true, "earned": 14, "shard": true, "shard_say": long, "aura": long, "raid": long, "bet": long, "vamp": true})
+	await get_tree().create_timer(1.0).timeout
+	get_viewport().get_texture().get_image().save_png("/tmp/rw_9.png")
+	var rs = G.main.screen
+	if rs._choices.size() != 1:
+		print("REWARDTEST 失败：话多的时候没有「继续」")
+	rs._choices[0].call()
+	await get_tree().create_timer(0.5).timeout
+	if rs._choices.size() < 3:
+		print("REWARDTEST 失败：继续之后没有牌可选")
+	get_viewport().get_texture().get_image().save_png("/tmp/rw_10.png")
 	for n in 2:   # 系列共鸣：行囊里的说明、开战时的提示
 		G.new_run("reimu")
 		G.run.pos = 0

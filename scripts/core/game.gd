@@ -4,7 +4,7 @@ extends Node
 const FIELD_W := 200.0
 const MAX_WEAPONS := 4
 const TEX_SCALE := 2
-const VER := "v0.93"
+const VER := "v0.94"
 # 难度系数（v0.4：整体压力约 +50%）
 const DIFF_SPEED := 1.25    # 敌弹速度
 const DIFF_RATE := 1.3      # 敌人射击频率
@@ -339,7 +339,7 @@ func rush_pool(c: int, kind: String) -> Array:
 				continue
 			var d: Dictionary = r[1]
 			for id in (d.elites if kind == "elite" else ([d.boss, d.boss2] if d.has("boss2") else [d.boss])):
-				if id in ["okina", "okina_b"] and not meta.ach.has("true_end") and not bot:   # 和正常流程一样，先打赢过紫才会遇到
+				if id in ["okina", "okina_b", "shinmyo_b", "seija_b"] and not meta.ach.has("true_end") and not bot:   # 和正常流程一样，先打赢过紫才会遇到
 					continue
 				out[id] = {"id": id, "ch": c, "kind": kind, "bg": d.bg}
 	return out.values()
