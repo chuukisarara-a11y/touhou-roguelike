@@ -70,7 +70,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			return 0.34
 		"amulet_seal":
 			var d0 := 25.0 * m * (1.4 if lv >= 2 else 1.0)
-			s.spawn("amulet", pos + Vector2(0, -6), Vector2(0, -130.0), d0, {"rot": true, "big": true, "homing": 1.2, "radius": 7.0, "stun": 1.0 + (0.6 if lv >= 2 else 0.0), "seal": br == 0, "clear_r": 32.0 if br == 1 else 0.0})
+			s.spawn("amulet", pos + Vector2(0, -6), Vector2(0, -130.0), d0, {"rot": true, "big": true, "homing": 1.2, "radius": 7.0, "stun": 0.8 + (0.5 if lv >= 2 else 0.0), "seal": br == 0, "clear_r": 32.0 if br == 1 else 0.0})
 			return 0.9
 		"needle":
 			var n2 := 1 if lv < 2 else 2
@@ -97,7 +97,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			var spread3 := 0.5 if lv < 2 else 0.8
 			for i in n3:
 				var a3 := -PI / 2.0 - spread3 / 2.0 + spread3 * i / (n3 - 1)
-				s.spawn("star", pos + Vector2(0, -6), Vector2.from_angle(a3) * 230.0, (10.5 if lv < 2 else 13.0) * m * (1.4 if br == 1 else 1.0), {"big": br == 1})
+				s.spawn("star", pos + Vector2(0, -6), Vector2.from_angle(a3) * 230.0, (11.7 if lv < 2 else 14.5) * m * (1.4 if br == 1 else 1.0), {"big": br == 1})
 			return 0.21 if br == 0 else 0.3
 		"starmap", "star_tail", "yinyang", "yinyang_big", "yinyang_meteor", "pillar_side", "shimenawa":
 			return 0.5   # 由 FamSys 处理
@@ -114,7 +114,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 					b.fams.beam(pos + Vector2(o2, -6), -PI / 2.0, 3.0, d2, Color(1, 0.85, 1.0))
 			return 0.1
 		"laser_diag":
-			var dd := 2.75 * m * (1.4 if lv >= 2 else 1.0) * (1.5 if br == 1 else 1.0)
+			var dd := 3.2 * m * (1.4 if lv >= 2 else 1.0) * (1.5 if br == 1 else 1.0)
 			var wd := 5.0 if br == 1 else 3.0
 			for side2 in [-1.0, 1.0]:
 				b.fams.beam_bounce(pos + Vector2(side2 * 5, -8), -PI / 2.0 + side2 * deg_to_rad(38.0), wd, dd * 2.4)
@@ -215,9 +215,13 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 				s.spawn("fire", pos + Vector2(0, -6), Vector2.from_angle(a6) * 210.0, 9.0 * m, {"burn": (34.0 if br == 0 else 17.0) * m})
 			return 0.35
 		"fire_bird":
+			var tb = s.nearest(pos, b.enemies.list)   # 出手时朝最近的敌人偏一点（最多 20 度）
+			var ab := -PI / 2.0
+			if tb != null and tb.pos.y < pos.y - 20.0:
+				ab += clampf((tb.pos - pos).angle() + PI / 2.0, -0.35, 0.35)
 			for i in (2 if br == 1 else 1):
 				var off5 := 0.0 if br != 1 else (i * 2 - 1) * 14.0
-				s.spawn("fire", pos + Vector2(off5, -8), Vector2(0, -170.0), 20.0 * m * (1.5 if lv >= 2 else 1.0), {"burn": 18.0 * m, "pierce": 99, "big": true, "radius": 6.0, "trail": true, "life": 3.0})
+				s.spawn("fire", pos + Vector2(off5, -8), Vector2.from_angle(ab) * 170.0, 23.0 * m * (1.5 if lv >= 2 else 1.0), {"burn": 18.0 * m, "pierce": 99, "big": true, "radius": 6.0, "trail": true, "life": 3.0})
 			return 1.1
 		"ice":
 			var n7: int = [0, 1, 2, 2][lv] + (1 if br == 1 else 0)
@@ -315,7 +319,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			return 0.6
 		"slash":   # 楼观剑：身前一刀 + 飞出去的剑气
 			var r1 := 58.0 * (1.3 if br == 1 else 1.0)
-			b.fams.slash.swing(pos, -PI / 2.0, r1, 1.25, (24.0 if lv < 2 else 34.0) * m, (3 if lv < 2 else 5) * (2 if br == 1 else 1), "slash", true)
+			b.fams.slash.swing(pos, -PI / 2.0, r1, 1.25, (24.0 if lv < 2 else 34.0) * m, (2 if lv < 2 else 3) * (2 if br == 1 else 1), "slash", true)
 			s.spawn("swave", pos + Vector2(0, -14), Vector2(0, -250.0), (11.0 if lv < 2 else 17.0) * m * (1.7 if br == 0 else 1.0), {"pierce": 99, "rot": true, "radius": 15.0 if br == 0 else 9.0, "big": br == 0})
 			return 0.42
 		"kekka":   # 妖梦：十字形的斩击慢慢往前飞，一路切碎敌弹
