@@ -830,7 +830,7 @@ const BOSSES := {
 		{"name": "神枪「冈格尼尔之枪」", "hp": 1500.0, "pat": "rem4", "alt": 1},
 		{"name": "冥符「红色冥界」", "hp": 1600.0, "pat": "rem5", "alt": 2},
 		{"name": "红魔「绯红恶魔」", "hp": 1200.0, "pat": "lwrem", "lw": 6}]},
-	"flandre": {"name": "芙兰朵露", "tex": "c_flandre", "r": 9.0, "coins": 110, "ease": 0.90, "phases": [
+	"flandre": {"name": "芙兰朵露", "tex": "c_flandre", "r": 9.0, "coins": 110, "ease": 0.83, "phases": [
 		{"name": "禁忌「莱瓦汀」", "hp": 1400.0, "pat": "fla1"},
 		{"name": "禁忌「四重存在」", "hp": 1500.0, "pat": "fla2"},
 		{"name": "QED「495年的波纹」", "hp": 1600.0, "pat": "fla3"},
@@ -1013,7 +1013,7 @@ const BOSSES := {
 		{"name": "寒符「延长的冬日」", "hp": 800.0, "pat": "let1", "ease": 1.1},
 		{"name": "白符「波状光」", "hp": 800.0, "pat": "let2", "ease": 0.98, "alt": 1},
 		{"name": "冬符「花之凋零」", "hp": 800.0, "pat": "let3", "alt": 1}]},
-	"wriggle": {"name": "莉格露", "tex": "c_wriggle", "r": 9.0, "coins": 45, "phases": [
+	"wriggle": {"ease": 0.90, "name": "莉格露", "tex": "c_wriggle", "r": 9.0, "coins": 45, "phases": [
 		{"name": "", "hp": 480.0, "pat": "wri0"},
 		{"name": "灯符「萤火现象」", "hp": 800.0, "pat": "wri1", "ease": 1.2},
 		{"name": "蠢符「小虫风暴」", "hp": 800.0, "pat": "wri2", "ease": 0.72, "alt": 1},
@@ -1038,7 +1038,7 @@ const BOSSES := {
 		{"name": "平曲「祇园精舍的钟声」", "hp": 760.0, "pat": "ttk1"},
 		{"name": "琴符「诸行无常的琴声」", "hp": 760.0, "pat": "ttk2", "alt": 1},
 		{"name": "乐符「Double Score」", "hp": 760.0, "pat": "ttk3", "alt": 1}]},
-	"prismriver": {"name": "骚灵三姐妹", "tex": "c_prismriver", "r": 10.0, "coins": 70, "phases": [
+	"prismriver": {"ease": 1.12, "name": "骚灵三姐妹", "tex": "c_prismriver", "r": 10.0, "coins": 70, "phases": [
 		{"name": "", "hp": 440.0, "pat": "pri0"},
 		{"name": "骚符「Live Poltergeist」", "hp": 760.0, "pat": "pri1"},
 		{"name": "合葬「棱镜协奏曲」", "hp": 760.0, "pat": "pri2", "alt": 1},
@@ -1053,7 +1053,7 @@ const BOSSES := {
 		{"name": "弹符「鹰已击中」", "hp": 820.0, "pat": "sei1"},
 		{"name": "铳符「Lunatic Gun」", "hp": 820.0, "pat": "sei2", "ease": 1.12, "alt": 1},
 		{"name": "凶弹「高速撞击」", "hp": 820.0, "pat": "sei3", "alt": 1}]},
-	"iku": {"name": "永江衣玖", "tex": "c_iku", "r": 9.0, "coins": 60, "phases": [
+	"iku": {"ease": 1.12, "name": "永江衣玖", "tex": "c_iku", "r": 9.0, "coins": 60, "phases": [
 		{"name": "", "hp": 700.0, "pat": "iku0", "ease": 0.86},
 		{"name": "龙鱼「龙宫使者的游泳弹」", "hp": 1200.0, "pat": "iku1"},
 		{"name": "棘符「雷云棘鱼」", "hp": 1200.0, "pat": "iku2", "ease": 1.25, "alt": 1},
@@ -1228,7 +1228,7 @@ const BOSSES := {
 		{"name": "铁拳「问答无用妖怪拳」", "hp": 800.0, "pat": "ich1", "ease": 0.64},
 		{"name": "拳符「天网沙袋」", "hp": 800.0, "pat": "ich2", "ease": 0.8, "alt": 1},
 		{"name": "忿怒「天变巨眼焚身」", "hp": 800.0, "pat": "ich3", "ease": 1.35, "alt": 1}]},
-	"murasa": {"name": "村纱水蜜", "tex": "c_murasa", "r": 9.0, "coins": 45, "ease": 0.86, "phases": [
+	"murasa": {"name": "村纱水蜜", "tex": "c_murasa", "r": 9.0, "coins": 45, "ease": 0.95, "phases": [
 		{"name": "", "hp": 480.0, "pat": "mur0", "ease": 1.5},
 		{"name": "倾覆「击沉之锚」", "hp": 800.0, "pat": "mur1", "ease": 0.85},
 		{"name": "溺符「沉底漩涡」", "hp": 800.0, "pat": "mur2", "alt": 1},
