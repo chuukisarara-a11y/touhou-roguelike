@@ -53,6 +53,7 @@ var dev_god := false     # 开发者：无敌
 var combo := 0           # 当前擦弹连击（战斗里实时更新，供伤害计算用）
 var focus_on := false    # 专注状态（缓慢移动或静止）
 var nd_full := false     # 封魔针系：集中满 5 层
+var eng_haste := 0.0     # 刻印「余威」剩余秒数
 var after_t := 0.0       # 「残心」剩余秒数
 var battle_t := 0.0      # 本场战斗已进行的秒数
 var mush := -1           # 「魔法蘑菇」本场的增益：0 伤害 1 移速 2 符卡
@@ -1008,7 +1009,7 @@ var sutra := 0
 
 ## 制御棒：存着的整格符卡越多，攻符打得越快；后户的门把手：放完符卡一阵子更快
 func nuke_cd() -> float:
-	return (1.0 - 0.07 * minf(3.0, floorf(run.bomb)) if has("l_nuke") else 1.0) * (0.7 if knob_t > 0.0 else 1.0) * (0.82 if focus_on and has("q_disc") else 1.0) * (1.0 - 0.05 * clampi(run.max_hearts - run.hearts, 0, 6) if has("k_ash") else 1.0) * (1.0 - Twins.total("cd"))
+	return (1.0 - 0.07 * minf(3.0, floorf(run.bomb)) if has("l_nuke") else 1.0) * (0.7 if knob_t > 0.0 else 1.0) * (0.75 if eng_haste > 0.0 else 1.0) * (0.82 if focus_on and has("q_disc") else 1.0) * (1.0 - 0.05 * clampi(run.max_hearts - run.hearts, 0, 6) if has("k_ash") else 1.0) * (1.0 - Twins.total("cd"))
 
 ## 对某个敌人的伤害倍率（银制小刀、绯想之剑）
 func target_mult(e) -> float:

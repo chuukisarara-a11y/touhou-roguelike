@@ -113,7 +113,7 @@ func _show_relics(y: float) -> void:
 
 func _offer(y: float, opts: Array, left: int) -> void:
 	if opts.is_empty():
-		G.main.node_done()
+		_engrave(y)
 		return
 	var tail := "，或者借走她的符卡" if opts.any(func(o): return o[0] == "borrow") else ""
 	_nodes.append(UI.label(self, ("两样都归你，先选一样" if left == 2 else "选择一件宝具" + tail), y, 12, Color(0.85, 0.8, 1.0)))
@@ -128,7 +128,7 @@ func _offer(y: float, opts: Array, left: int) -> void:
 			else:
 				_borrow(opt[1])
 			if left <= 1:
-				G.main.node_done()
+				_engrave(y)
 				return
 			var rest := opts.filter(func(x): return x != opt)
 			_clear()
@@ -147,6 +147,33 @@ func _offer(y: float, opts: Array, left: int) -> void:
 	if again:
 		var by := minf(y + 18.0 + cy + 4.0, G.field_h() - 34.0)
 		_nodes.append(UI.button(self, "「再来一张！」", by, _ask_encore, 28.0))
+
+## 最后一步：她在你的符卡上添一笔（刻印，三选一）。连战和跳过的战斗没有
+func _engrave(y: float) -> void:
+	var opts := [] if info.kind != "boss" or G.run.has("rush") or info.get("skipped", false) else Engrave.roll()
+	if opts.is_empty():
+		G.main.node_done()
+		return
+	_clear()
+	Au.sfx("card")
+	var who: String = Db.BOSSES.get(info.get("boss_id", ""), {}).get("name", "对手")
+	var say := UI.label(self, "「%s」\n在你的符卡上添了一笔，选一种：" % who, y, 12, Color(0.85, 0.8, 1.0), 8)
+	_nodes.append(say)
+	var top := y + say.size.y + 6.0
+	var sc := _list(top, 6.0)
+	var cy := 0.0
+	for o in opts:
+		var id: String = o
+		var cb := func():
+			Engrave.add(id)
+			if G.run.engr.size() >= 3 and not G.bot:
+				G.ach("engr3")
+			G.main.node_done()
+		var rh := UI.card_row(sc.content, cy, ["util", Engrave.LIST[id][2]], Engrave.text(id))
+		sc.add_tap(Rect2(6, cy, G.FIELD_W - 12.0, rh), cb)
+		_choices.append(cb)
+		cy += rh + 4.0
+	sc.content_h = cy
 
 func _borrow(bk: String) -> void:
 	G.run["borrow"] = bk

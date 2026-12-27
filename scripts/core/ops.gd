@@ -95,6 +95,14 @@ static func apply(ops: Array) -> Array:
 				else:
 					G.run.money += 60
 					lines.append("秘符栏位已经最多，换成了 60 钱")
+			"engrave":   # 符卡刻印：随机一种
+				var er := Engrave.roll(1)
+				if er.is_empty():
+					G.run.money += 60
+					lines.append("符卡上已经刻满了，换成了 60 钱")
+				else:
+					Engrave.add(er[0])
+					lines.append("刻印「%s」：%s" % [Engrave.LIST[er[0]][0], Engrave.LIST[er[0]][1]])
 			"doll":
 				G.run.dolls += 1
 				lines.append("获得 1 个替身人偶")

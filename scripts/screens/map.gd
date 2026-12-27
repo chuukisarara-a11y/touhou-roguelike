@@ -292,7 +292,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 
 ## 谢礼画在同行的人左边；没有同行的人就画在她的位置上
 func gift_pos() -> Vector2:
-	return ALLY_POS + Vector2(-32.0 if not Allies.cur().is_empty() else 0.0, -2.0)
+	return ALLY_POS + Vector2(-32.0 if not Allies.cur().is_empty() else 0.0, -9.0)
 
 func _draw() -> void:
 	draw_rect(Rect2(G.FIELD_W - 19, 3, 16, 14), Color(0, 0, 0, 0.35))

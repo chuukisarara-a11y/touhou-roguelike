@@ -22,6 +22,13 @@ static func open(parent: Node) -> void:
 		var bl := UI.label(sc.content, bs, y + 16, 12, Color(0.8, 0.85, 1.0), 10)
 		bl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		y += 16.0 + UI.text_h(bs, G.FIELD_W - 20.0, 12) + 6.0
+	var en: Array = G.run.get("engr", []).map(func(k): return "「%s」%s" % [Engrave.LIST[k][0], Engrave.LIST[k][1]])
+	if not en.is_empty():
+		var e1 := UI.label(sc.content, "符卡上的刻印", y, 12, Color(1, 0.85, 0.55), 10)
+		e1.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var e2 := UI.label(sc.content, "\n".join(en), y + 16, 12, Color(0.8, 0.85, 1.0), 10)
+		e2.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		y += 16.0 + UI.text_h("\n".join(en), G.FIELD_W - 20.0, 12) + 6.0
 	var gt := Mids.gift_text()
 	if gt != "":
 		var g1 := UI.label(sc.content, "路人的谢礼", y, 12, Color(1, 0.85, 0.55), 10)

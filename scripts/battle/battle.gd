@@ -55,6 +55,7 @@ var phase_clean := true
 var defeat_line := ""
 var youmu: YoumuFx   # 妖梦的半灵、符卡、专属秘符（youmu_fx.gd）
 var own: OwnFx          # 各角色的第二张专属攻符
+var engr: Engrave   # 刻印：Boss 在你的符卡上添的一笔
 var wayfx: WayFx     # 岔路上学来的秘符（way_fx.gd）
 var raid_say := ""
 var raid: Raid         # 普通战斗的小插曲（raid.gd）
@@ -214,6 +215,7 @@ func _ready() -> void:
 	wayfx = WayFx.new(); add_child(wayfx); wayfx.setup(self)
 	youmu = YoumuFx.new(); add_child(youmu)
 	own = OwnFx.new(); add_child(own)
+	engr = Engrave.new(); add_child(engr); engr.setup(self)
 	player.position = Vector2(G.FIELD_W / 2, field_h - 70)
 	_ally_in()
 	merry = player.position + Vector2(18, 0)
@@ -395,6 +397,7 @@ func _process(real_dt: float) -> void:
 		wayfx.tick(dt)
 		youmu.tick(dt)
 		own.tick(dt)
+		engr.tick(dt)
 		if state == "play" and items.poc_on:
 			feat["high"] = feat.get("high", 0.0) + dt
 		aura.tick(dt)
@@ -1158,7 +1161,7 @@ func graze_radius() -> float:
 ## 一次擦弹的符卡充能（随连击倍率，最多 ×3；吃剃刀边缘、红茶、余韵等加成）
 func graze_charge() -> float:
 	var mult := 1.0 + 0.08 * mini(graze_combo, 25)
-	return 0.02 * mult * (2.0 if G.wx("tenkiame") else 1.0) * (1.15 if (G.run.char == "reimu" and G.has_fam("amulet")) else 1.0) * (2.0 if G.has("razor") else 1.0) * (1.4 if G.has("tea") else 1.0) * (1.3 if G.has("l_eye") else 1.0) * (1.0 + 0.2 * clampi(G.run.max_hearts - G.run.hearts, 0, 5) if G.has("q_smoke") else 1.0) * (2.0 if (G.has("l_fu") and G.run.hearts == 1) else 1.0) * (2.0 if afterglow_t > 0.0 else 1.0) * G.way_graze * (1.0 + Twins.total("charge"))
+	return 0.02 * mult * (2.0 if G.wx("tenkiame") else 1.0) * (1.15 if (G.run.char == "reimu" and G.has_fam("amulet")) else 1.0) * (2.0 if G.has("razor") else 1.0) * (1.4 if G.has("tea") else 1.0) * (1.3 if G.has("l_eye") else 1.0) * (1.0 + 0.2 * clampi(G.run.max_hearts - G.run.hearts, 0, 5) if G.has("q_smoke") else 1.0) * (2.0 if (G.has("l_fu") and G.run.hearts == 1) else 1.0) * (2.0 if afterglow_t > 0.0 else 1.0) * G.way_graze * engr.charge() * (1.0 + Twins.total("charge"))
 
 ## 敌人受到的伤害（星图按伤害计数）
 func on_dealt(d: float) -> void:
@@ -1601,7 +1604,7 @@ func use_bomb() -> void:
 		return
 	wayfx.on_bomb()
 	own.on_bomb()
-	k = mini(k, 3)
+	k = engr.cut_k(mini(k, 3))
 	if k >= 3:
 		G.ach("bomb3")
 	db_power = 1.0
@@ -1626,12 +1629,13 @@ func use_bomb() -> void:
 		feat["duel"] = 1
 		if int(G.run.duels) >= 5:
 			G.ach("duel5")
+	db_power *= engr.power(k)
 	G.run.bomb -= k
 	G.sutra += 1
 	phase_clean = false
 	Au.sfx("bomb")
 	player.invuln = maxf(player.invuln, 2.0 + 0.8 * k)
-	var spots := bullets.list.filter(func(x): return not x.dead).map(func(x): return x.pos) if G.borrowed() == "freeze" else []
+	var spots := bullets.list.filter(func(x): return not x.dead).map(func(x): return x.pos) if G.borrowed() == "freeze" or G.run.has("engr") else []
 	var n := _clear_to_points()
 	bombs += 1
 	top_sweep = maxi(top_sweep, n)
@@ -1675,6 +1679,8 @@ func use_bomb() -> void:
 			if not alive.is_empty() and i % 3 != 2:
 				tx = clampf(alive[randi() % alive.size()].pos.x + randf_range(-8, 8), 15.0, G.FIELD_W - 15.0)
 			trains.append([tx, field_h + 10.0 if up else -10.0, 0.05 + i * 0.35, 400.0 * G.dmg_mult() * G.bomb_dmg() * db_power, -430.0 if up else 430.0, {}])
+	if G.run.has("engr"):
+		engr.fire(k, G.dmg_mult() * G.bomb_dmg() * db_power, spots)
 	fams.on_bomb(k)
 	var orbs: int = [0, 8, 14, 22][k] if G.run.char == "reimu" and not kb and G.borrowed() == "" else 0
 	G.after_t = 5.0
