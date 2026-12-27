@@ -39,11 +39,32 @@ class Shot:
 	var life := 3.0
 	var back := false     # 神枪·必中：飞到尽头后折返一次
 	var aim = null        # 指定追踪的敌人
+	var look := ""        # 分支攻符自己的样子（LOOK 表），空的就画 kind 那张
+	var sc := 1.0
 	var twin := 0         # 秘封双星：1 = 莲子，2 = 梅莉
 	var cut := 0          # 破魔矢：还能击碎几发敌弹
 	var hit_ids := {}
 	var src := ""         # 来自哪张攻符（只用于自动测试统计伤害占比）
 
+## 分支攻符的弹换个样子，一眼认得出是哪张：t 图，sc 大小，rot 跟着方向转，spin 自转，tail 残影，big 只换大的（或只换小的）那种
+const LOOK := {
+	"ice_lance/ice": {"t": "s_lance", "rot": true, "tail": 2, "sc": 1.15},
+	"ice_mist/ice": {"t": "s_flake", "spin": 4.0},
+	"needle_wide/needle": {"t": "s_nail", "rot": true, "tail": 2, "sc": 1.1},
+	"amulet_seal/amulet": {"t": "s_seal", "rot": true, "tail": 1, "sc": 1.2},
+	"knife_phantom/knife": {"t": "s_pknife", "rot": true},
+	"bat_vamp/bat": {"t": "s_vbat", "tail": 1},
+	"moon_wave/moon": {"t": "s_wave", "rot": true, "tail": 1},
+	"twin_star/star": {"t": "s_star1", "t2": "s_star2", "tail": 1},
+	"star/star": {"t": "star", "tail": 2, "spin": 5.0},
+	"star_tail/star": {"t": "s_comet", "rot": true},
+	"fire_bird/fire": {"t": "phoenix", "rot": true, "tail": 1, "sc": 0.62, "big": true},
+	"flame_claw/fire": {"t": "phoenix", "rot": true, "tail": 1, "sc": 0.5, "big": true},
+	"k_volcano/fire": {"t": "phoenix", "rot": true, "sc": 0.45},
+	"k_feather/fire": {"t": "phoenix", "rot": true, "sc": 0.4}}
+const FLAP := {"bat": "bat2", "s_vbat": "s_vbat2"}
+
+var calm := 1.0
 var list := []
 var zones := []   # 御柱：[x, half_w, delay, dmg, show_t, 落点y（<0 表示不留墙）]
 var gaps := []    # 隙间：[pos, life]
@@ -60,6 +81,11 @@ func spawn(kind: String, pos: Vector2, vel: Vector2, dmg: float, opts := {}) -> 
 	s.src = src if src != "" else kind
 	for k in opts:
 		s.set(k, opts[k])
+	s.sc = 1.7 if s.big else 1.0
+	var lk = LOOK.get(s.src + "/" + kind)
+	if lk != null and (not lk.has("big") or s.big == lk.big):
+		s.look = lk.t2 if s.twin == 2 and lk.has("t2") else lk.t
+		s.sc = lk.get("sc", 1.7 if s.big and lk.t == kind else 1.0)
 	if G.nd_full and kind == "needle" and G.has("nd_epic"):
 		s.cut = 2
 	if kind == "knife" and G.has("kn_back"):
@@ -79,6 +105,7 @@ func spawn(kind: String, pos: Vector2, vel: Vector2, dmg: float, opts := {}) -> 
 			s.radius *= 1.8
 			s.vel *= 0.75
 			s.big = true
+			s.sc *= 1.5
 		if ctx.has("leech"):
 			s.charge += 0.003
 		if ctx.has("homing"):   # 本来只会微微转弯的也照样变成追踪
@@ -302,6 +329,9 @@ func _draw() -> void:
 	var battle = get_parent()
 	var p: Player = battle.player
 	var vis: float = G.meta.settings.get("shot", 7) / 10.0   # 设置里的「己方子弹」浓淡，免得跟敌弹混在一起
+	calm = lerpf(calm, clampf(1.0 - battle.bullets.list.size() / 110.0, 0.0, 1.0), 0.04)   # 敌弹少的时候自己的弹画得更实，弹幕一密再淡下去
+	vis = minf(1.0, vis * (1.0 + 0.4 * calm))
+	modulate.a = lerpf(0.82, 1.0, calm)
 	if battle.state != "lost":   # 镭射类射线
 		for bm in p.beams:
 			var o: Vector2 = (p.position + bm[0]) if bm.size() > 5 and bm[5] else bm[0]
@@ -387,8 +417,17 @@ func _draw() -> void:
 		draw_texture(gt, (g[0] - gt.get_size() / 2.0), Color(1, 1, 1, minf(1.0, g[1] * 4.0)))
 	var col := Color(1, 1, 1, vis)
 	for s in list:
-		var t: Texture2D = G.tex(s.kind)
+		var lk: Dictionary = LOOK[s.src + "/" + s.kind] if s.look != "" else {}
+		var id: String = s.look if s.look != "" else s.kind
+		if FLAP.has(id) and int(s.age * 9.0 + s.pos.x * 0.05) % 2:   # 蝙蝠扇翅膀
+			id = FLAP[id]
+		var t: Texture2D = G.tex(id)
 		var sz := t.get_size()
-		draw_set_transform(s.pos, (s.vel.angle() + PI / 2.0) if s.rot else 0.0, Vector2(1.7, 1.7) if s.big else Vector2.ONE)
+		var rot: float = s.vel.angle() + PI / 2.0 if s.rot or lk.get("rot", false) else s.age * lk.get("spin", 0.0)
+		if lk.get("tail", 0) > 0 and s.vel.length_squared() > 400.0:   # 拖两道残影
+			for k in lk.tail:
+				draw_set_transform(s.pos - s.vel.normalized() * (k + 1) * 5.0, rot, Vector2(s.sc, s.sc) * (0.9 - k * 0.15))
+				draw_texture(t, -sz / 2.0, Color(col, col.a * (0.36 - k * 0.14)))
+		draw_set_transform(s.pos, rot, Vector2(s.sc, s.sc))
 		draw_texture(t, -sz / 2.0, col)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

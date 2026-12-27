@@ -929,10 +929,13 @@ func _draw() -> void:
 		var sz2 := yt.get_size() * 3.0
 		draw_texture_rect(yt, Rect2(c - sz2 / 2.0, sz2), false, Color(1, 1, 1, 0.9))
 		draw_arc(b.player.position, 58.0, 0, TAU, 40, Color(1, 0.7, 0.7, 0.5), 2.0)
+	var vis: float = G.meta.settings.get("shot", 7) / 10.0
 	for pt in patches:   # 火鸟的燃烧路线
 		var a3: float = clampf(pt[1] / 0.5, 0.0, 1.0)
-		draw_circle(pt[0], 5.0 + sin(t * 20.0 + pt[0].x) * 1.2, Color(1, 0.45, 0.15, 0.45 * a3))
-		draw_circle(pt[0], 2.5, Color(1, 0.85, 0.4, 0.7 * a3))
+		# 画成一簇簇小火苗：以前是圆点，和敌弹、零钱混在一起分不清
+		var ft := G.tex("flame%d" % (int(t * 8.0 + pt[0].y * 0.13) % 2))
+		var fz := ft.get_size() * (0.7 + 0.3 * a3)
+		draw_texture_rect(ft, Rect2(pt[0] - Vector2(fz.x / 2.0, fz.y * 0.6), fz), false, Color(1, 1, 1, 0.75 * a3 * vis))
 	if am_ring > 0:   # 护身灵符
 		var at := G.tex("amulet")
 		for k in am_ring:

@@ -19,7 +19,27 @@ func burst(pos: Vector2, color := Color(0.6, 0.9, 1.0), n := 8, r := 18.0) -> vo
 		sparks.append([pos, Vector2.from_angle(randf() * TAU) * randf_range(30, 120), randf_range(0.2, 0.45), color])
 
 func text(pos: Vector2, s: String, color := Color.WHITE) -> void:
+	# 同时冒出来的字会叠在一起看不清：同类的（只差数字）换掉旧的，别的往上让一行
+	var key := _bare(s)
+	for x in texts:
+		if key != "" and x[2] > 0.35 and x[0].distance_squared_to(pos) < 900.0 and _bare(x[1]) == key:
+			x[1] = s
+			x[2] = 0.9
+			x[3] = color
+			return
+	for i in 4:
+		var hit := false
+		for x in texts:
+			if x[2] > 0.25 and absf(x[0].y - pos.y) < 11.0 and absf(x[0].x - pos.x) < 6.0 * (s.length() + x[1].length()):
+				hit = true
+				pos.y = x[0].y - 12.0
+				break
+		if not hit:
+			break
 	texts.append([pos, s, 0.9, color])
+
+static func _bare(s: String) -> String:
+	return s.rstrip("0123456789%×x+ .")
 
 func tick(dt: float) -> void:
 	for s in sparks:

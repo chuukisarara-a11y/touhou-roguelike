@@ -77,6 +77,7 @@ func _draw() -> void:
 	while x < G.FIELD_W:
 		draw_line(Vector2(x, poc_y), Vector2(x + 5.0, poc_y), Color(0.75, 0.9, 1.0, la), 1.0)
 		x += 10.0
+	var dim := Color(1, 1, 1, 0.6 + 0.4 * get_parent().shots.calm)   # 弹幕密的时候零钱和 P 点淡一点，别挡着看弹
 	for it in list:
 		var t: Texture2D = c if it[2] == "coin" else (hrt if it[2] == "heart" else (pw if it[2] == "power" else pt))
-		draw_texture(t, (it[0] - t.get_size() / 2.0))
+		draw_texture(t, (it[0] - t.get_size() / 2.0), dim if it[2] != "heart" else Color.WHITE)

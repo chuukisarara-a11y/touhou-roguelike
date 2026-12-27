@@ -1,5 +1,5 @@
 extends Node
-## 开发用：真人版机器人打一场，每隔一小段时间截一张，看画面和节奏（--film --char= --ch=章 --kind=battle/elite/boss --n=张数 --gap=秒 [--from=秒] [--seed=] [--way=moon] [--mid=lily] [--wav=录音秒数]）→ /tmp/film/NN.png
+## 开发用：真人版机器人打一场，每隔一小段时间截一张，看画面和节奏（--film --char= --ch=章 --kind=battle/elite/boss --n=张数 --gap=秒 [--from=秒] [--seed=] [--way=moon] [--mid=lily] [--w=攻符,攻符 --lv=3] [--wav=录音秒数]）→ /tmp/film/NN.png
 func _ready() -> void:
 	var o := {"char": "reimu", "ch": "1", "kind": "battle", "n": "24", "gap": "0.5", "from": "2", "seed": "5"}
 	for a in OS.get_cmdline_user_args():
@@ -16,6 +16,10 @@ func _ready() -> void:
 	while G.run.chapter < int(o.ch):
 		G.next_chapter()
 		G.run.weapons.append({"id": ["star", "needle", "yinyang"][G.run.chapter - 2], "lv": 2, "cd": 0.0})
+	if o.has("w"):   # --w=fire,bat_swarm：换成这几张攻符
+		G.run.weapons = []
+		for w in o.w.split(","):
+			G.run.weapons.append({"id": w, "lv": int(o.get("lv", "3")), "cd": 0.0})
 	if o.has("way"):   # --way=moon：第三章走月都
 		G.run["way"] = o.way
 	G.run.floor = 5
