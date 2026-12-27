@@ -18,7 +18,7 @@ static func open(ch: String, i: int) -> bool:
 		return G.cleared(ch)
 	if i == 2:
 		return int(G.meta.asc.get(ch, 0)) >= 3
-	for k in ["extra", "extra2", "extra3", "extra4"]:
+	for k in ["extra", "extra2", "extra3", "extra4", "extra5"]:
 		if int(G.meta.get(k, {}).get(ch, {}).get("i", 0)) >= 3:
 			return true
 	return int(G.meta.get("night", {}).get(ch, 0)) >= 20

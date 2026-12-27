@@ -601,6 +601,27 @@ static func enemy_attack(e, b) -> void:
 			for i in 16:
 				var sr = b.bullets.add(e.pos, Vector2.from_angle(TAU * i / 16.0 + e.t) * (46.0 if i % 2 else 56.0), 2 if i % 2 else 0, 2 if i % 2 else 5)
 				sr.w = 0.35 if i % 2 else -0.35
+		"clod":   # 跳舞的埴轮：往上抛一块泥，落下来的时候碎成三小块
+			for s in [-1.0, 1.0]:
+				var cl = b.bullets.add(e.pos, Vector2(s * 22.0, -26.0), 1, 7)
+				cl.acc = Vector2(0, 62.0)
+				cl.maxs = 76.0
+				cl.split = 1.25
+				cl.split_n = 3
+				cl.split_spread = 1.1
+		"gallop":   # 埴轮马：三列蹄印，一列比一列快
+			for i in 3:
+				for m in 3:
+					b.bullets.add(e.pos + Vector2(0, -m * 5.0), Vector2.from_angle(PI / 2.0 + (i - 1) * 0.36) * (58.0 + m * 9.0), 0, 7 if m == 2 else 0)
+		"roof":   # 埴轮屋：屋顶形状的一排，从中间往两边垂下来
+			for i in 9:
+				var d9 := absi(i - 4)
+				b.bullets.add(e.pos + Vector2((i - 4) * 4.0, d9 * 2.5 - 6.0), Vector2((i - 4) * 9.0, 62.0 - d9 * 6.0), 6, 7 if i % 2 else 0)
+		"dogueye":   # 遮光器土偶：两只眼睛轮流睁开，各放一圈
+			for s in [-1.0, 1.0]:
+				for i in 13:
+					var de = b.bullets.add(e.pos + Vector2(s * 9.0, -6.0), Vector2.from_angle(TAU * i / 13.0 + e.t) * (52.0 if s > 0.0 else 44.0), 2 if s > 0.0 else 0, 7 if s > 0.0 else 0)
+					de.w = s * 0.22
 		"scoop":   # 长勺：舀起一勺水往前一泼
 			for i in 5:
 				var sc = b.bullets.add(e.pos, Vector2((i - 2) * 15.0, -22.0 - absi(i - 2) * 5.0), 0, 5 if i % 2 else 1)

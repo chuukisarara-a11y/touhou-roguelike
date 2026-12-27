@@ -17,7 +17,7 @@ func _ready() -> void:
 func run() -> void:
 	DirAccess.make_dir_recursive_absolute("/tmp/outfit")
 	G.meta.dev = false
-	for k in ["extra", "extra2", "extra3", "extra4", "night", "outfit", "easy_win"]:
+	for k in ["extra", "extra2", "extra3", "extra4", "extra5", "night", "outfit", "easy_win"]:
 		G.meta.erase(k)
 	for ch in Db.CHARS:
 		ok(Outfit.LIST.has(ch) and Outfit.LIST[ch].size() == 4, ch + " 没有四套")

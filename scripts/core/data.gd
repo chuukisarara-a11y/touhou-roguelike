@@ -537,6 +537,10 @@ const ENEMIES := {
 	"lotuslamp": {"tex": "mob_lotuslamp", "hp": 54.0, "r": 7.0, "coins": 2, "atk": "lotus", "cd": 1.9},
 	"bigbell": {"tex": "mob_bigbell", "hp": 265.0, "r": 10.0, "coins": 5, "atk": "toll", "cd": 2.2},
 	"beads": {"tex": "mob_beads", "hp": 22.0, "r": 6.0, "coins": 1, "atk": "rosary", "cd": 1.8},
+	"hani": {"tex": "mob_hani", "hp": 24.0, "r": 6.0, "coins": 1, "atk": "clod", "cd": 2.0},
+	"hanihorse": {"tex": "mob_hanihorse", "hp": 46.0, "r": 7.0, "coins": 1, "atk": "gallop", "cd": 1.9},
+	"hanihouse": {"tex": "mob_hanihouse", "hp": 60.0, "r": 7.0, "coins": 2, "atk": "roof", "cd": 1.9},
+	"dogu": {"tex": "mob_dogu", "hp": 300.0, "r": 10.0, "coins": 5, "atk": "dogueye", "cd": 2.1},
 	"shinrei": {"tex": "mob_shinrei", "hp": 22.0, "r": 6.0, "coins": 1, "atk": "soul", "cd": 1.7},
 	"hiraka": {"tex": "mob_hiraka", "hp": 42.0, "r": 7.0, "coins": 1, "atk": "dish", "cd": 2.0},
 	"crownhat": {"tex": "mob_crownhat", "hp": 56.0, "r": 7.0, "coins": 2, "atk": "ranks", "cd": 1.9},
@@ -1179,6 +1183,22 @@ const BOSSES := {
 		{"name": "真相不明「恐怖的虹色UFO袭来」", "hp": 1300.0, "pat": "nue8"},
 		{"name": "「平安京的恶梦」", "hp": 1200.0, "pat": "nue9", "ease": 1.15},
 		{"name": "恨弓「源三位赖政之弓」", "hp": 1900.0, "pat": "nue10", "ease": 0.95, "time": 60.0}]},
+	"mayumi_ex": {"name": "杖刀偶磨弓", "tex": "c_mayumi", "r": 9.0, "coins": 60, "phases": [
+		{"name": "埴轮「弓兵埴轮」", "hp": 1050.0, "pat": "mym1"},
+		{"name": "埴轮「剑士埴轮」", "hp": 1050.0, "pat": "mym2", "ease": 0.72},
+		{"name": "埴轮「骑马兵埴轮」", "hp": 1100.0, "pat": "mym3", "ease": 0.9},
+		{"name": "埴轮「不败的无尽兵团」", "hp": 1200.0, "pat": "mym4"}]},
+	"keiki_ex": {"name": "埴安神袿姬", "tex": "c_keiki", "r": 9.0, "coins": 120, "phases": [
+		{"name": "方形「方形造形术」", "hp": 1100.0, "pat": "hny1", "ease": 1.35},
+		{"name": "圆形「正圆造形术」", "hp": 1100.0, "pat": "hny2", "ease": 0.7},
+		{"name": "线形「线形造形术」", "hp": 1100.0, "pat": "hny3"},
+		{"name": "方形「Square Creature」", "hp": 1150.0, "pat": "hny4", "ease": 1.35},
+		{"name": "圆形「Circle Creature」", "hp": 1150.0, "pat": "hny5"},
+		{"name": "线形「Linear Creature」", "hp": 1150.0, "pat": "hny6", "ease": 0.85},
+		{"name": "埴轮「偶像人马造形术」", "hp": 1150.0, "pat": "hny7", "ease": 1.35},
+		{"name": "「鬼形造形术」", "hp": 1200.0, "pat": "hny8", "ease": 1.15},
+		{"name": "「Geometric Creature」", "hp": 1250.0, "pat": "hny9"},
+		{"name": "「Idola Diabolus」", "hp": 1900.0, "pat": "hny10", "ease": 1.5, "time": 60.0}]},
 	"futo_ex": {"name": "布都＆屠自古", "tex": "c_futotoji", "r": 10.0, "coins": 60, "phases": [
 		{"name": "投皿「物部氏的八十平瓮」", "hp": 1050.0, "pat": "ftj1", "ease": 1.12},
 		{"name": "雷矢「Gagouji Cyclone」", "hp": 1050.0, "pat": "ftj2", "ease": 1.3},
@@ -1380,6 +1400,8 @@ const ACH := {
 	"extra2": ["欢迎来到地狱", "打通 Extra 关·地狱"],
 	"extra3": ["正体判明", "打通 Extra 关·夜空"],
 	"extra4": ["十人十愿", "打通 Extra 关·仙界"],
+	"extra5": ["泥土记得你的样子", "打通 Extra 关·灵长园"],
+	"extra50": ["一个手印都没留下", "打通 Extra 关·灵长园，全程被弹不超过 3 次"],
 	"extra40": ["一个字都没听漏", "打通 Extra 关·仙界，全程被弹不超过 3 次"],
 	"extra30": ["夜空里没有秘密", "打通 Extra 关·夜空，全程被弹不超过 3 次"],
 	"extra20": ["三个世界都认得你", "打通 Extra 关·地狱，全程被弹不超过 3 次"],
@@ -2743,6 +2765,8 @@ const DEFEAT := {
 	"mokou_ex": "哈……好久没有打得这么痛快了。放心，躺一会儿就好。反正也死不了。",
 	"clownpiece_ex": "主人——！这个人真的好亮！您快来看！",
 	"mamizou_ex": "哎哟哟，老身的腰……年轻人下手真重。行，这回算你赢，酒钱老身出。",
+	"mayumi_ex": "兵团……请求撤退……不，袿姬大人没有教过我「撤退」。那么，请过去吧。",
+	"keiki_ex": "碎了，也没关系。泥可以再和，火可以再生。你的样子，我已经记住了。",
 	"futo_ex": "布都：「盘子……我的盘子……」屠自古：「我早说了，别拿好的那套出来扔！」",
 	"miko_ex": "你的愿望，我从第一个字听到了最后一个字。没有杂音。——去吧，让早晨来。",
 	"nue_ex": "你看见了？……我的真面目。看见了就不可怕了啊，真没意思。……下次换个样子再来吓你。",
@@ -3137,6 +3161,69 @@ const EXTRA4_TALKS := {
 		{"text": "「请让我用弹幕做实证！」", "op": "bomb", "reply": "好学。那我就一条一条地讲给你听，一共十七条。"},
 		{"text": "「可以签在学生证上吗？」", "op": "heal", "reply": "当然。……你同伴的愿望，也是「想要一张」呢。"}]},
 	"youmu": YoumuTxt.EXTRA4.miko_ex,
+}
+## 第五个 Extra 关：在后户之国打赢过隐岐奈、达成过真结局之后开放
+const EXTRA5 := [
+	{"id": "", "ch": 2, "kind": "battle", "bg": "primate", "name": "站了一路的埴轮", "pic": "p_mayumi", "tex": "mob_hani", "mobs": ["hanihouse", "hanihorse", "dogu", "hani"], "mobs2": ["hanihorse", "hani", "dogu", "wisp"], "mobs3": ["hanihouse", "beads", "dogu", "hani"]},
+	{"id": "mayumi_ex", "ch": 2, "kind": "boss", "bg": "primate"},
+	{"id": "keiki_ex", "ch": 3, "kind": "boss", "bg": "primate", "talk": true},
+]
+const EXTRA5_END := {
+	"reimu": "「给你。」袿姬递过来一只小小的埴轮，头上扎着红色的蝴蝶结，手里举着御币。灵梦看了半天：「……它能替我扫地吗？」「能。只会扫，不会停。」",
+	"marisa": "魔理沙把埴轮马骑到了神社门口，才想起来它是陶的。「裂了。」「你骑着陶器从畜生界飞回来，只裂了一条缝，应该谢谢人家。」",
+	"remilia": "「再捏一尊。这次要高一点。」「多高？」「……比咲夜高一点。」袿姬没有笑，磨弓也没有笑。只有遮光器土偶，眯着的眼睛好像更眯了。",
+	"mokou": "古坟顶上，天亮得很慢。「人死了，捏一只土偶陪着他。」妹红坐在草地上，「那死不了的人呢？」袿姬把刚捏好的一只放到她旁边：「陪你坐着。」",
+	"renko": "「梅莉，博物馆里那只跳舞的埴轮，你还记得吗？」「记得，你说它没有在跳舞，是在牵马。」「我刚刚问过本人了。」「所以呢？」「它说，在招手。」",
+	"youmu": YoumuTxt.EXTRA5_END,
+}
+const EXTRA5_TALKS := {
+	"reimu": {"lines": [
+		["boss", "你就是巫女？比我想的……再圆一点。"],
+		["me", "什么再圆一点？"],
+		["boss", "脸。我在量尺寸。人类灵说，你会来救它们，所以我先捏了一个你。"],
+		["me", "那捏出来的那个，已经把活干完了吗？"],
+		["boss", "它坐下来喝茶了。捏得太像了。"]],
+	 "choices": [
+		{"text": "「本人来了，那个可以收起来了。」", "op": "bomb", "reply": "好。让我看看，真的和我捏的，差在哪里。"},
+		{"text": "「茶还有吗？」", "op": "heal", "reply": "……果然一模一样。磨弓，再拿一个杯子来。"}]},
+	"marisa": {"lines": [
+		["me", "一屋子的雕刻刀！这把不错，这把也不错。"],
+		["boss", "刀你拿走也没有用。做东西靠的是手，还有一整夜不睡觉。"],
+		["me", "巧了，这两样我都有！"],
+		["boss", "哦？那你做过什么？"],
+		["me", "蘑菇汤。炸过三次屋顶。"]],
+	 "choices": [
+		{"text": "「第四次就炸给你看！」", "op": "bomb", "reply": "很好，造形的第一步就是破坏。我来给你打分。"},
+		{"text": "「教我捏一个吧，拿蘑菇换。」", "op": "heal", "reply": "这种材料我没用过。……先吃饭，再开工。"}]},
+	"remilia": {"lines": [
+		["boss", "翅膀、尖牙、红眼睛。做成偶像，应该会有人拜。"],
+		["me", "那当然。要捏得威严，懂吗？"],
+		["boss", "真实比例，还是理想比例？"],
+		["me", "……什么意思？"],
+		["boss", "身高。"]],
+	 "choices": [
+		{"text": "「给本小姐按威严的比例捏！」", "op": "bomb", "reply": "威严没有办法用尺子量。你打给我看。"},
+		{"text": "「……理想的那种。」", "op": "heal", "reply": "明白了。来，站到这个箱子上。"}]},
+	"mokou": {"lines": [
+		["boss", "你身上有烧过很多次的痕迹。是好陶。"],
+		["me", "我是人。"],
+		["boss", "泥捏的东西，烧一次就不会再变了。你烧了这么多次，还在变。真不可思议。"],
+		["me", "变了吗？我自己倒没觉得。"],
+		["boss", "变了。你的手，最近常常牵着谁。"]],
+	 "choices": [
+		{"text": "「那就再烧一次给你看！」", "op": "bomb", "reply": "请。我的窑，很久没有这么旺的火了。"},
+		{"text": "「借你的窑，烤个红薯。」", "op": "heal", "reply": "……放进去吧。火候我来看，我很在行。"}]},
+	"renko": {"lines": [
+		["me", "梅莉，前方后圆坟！从里面看原来是这样的！"],
+		["boss", "你们的时代，还有人记得埴轮吗？"],
+		["me", "有！印在车票上，还有做成抱枕的，软的。"],
+		["boss", "软的……"],
+		["me", "不过捏它们的人叫什么，已经没人知道了。"],
+		["boss", "没关系。东西留下来就好。"]],
+	 "choices": [
+		{"text": "「那就请留下最难的一张符卡！」", "op": "bomb", "reply": "好。看清楚了，点、线、面，都是从这里开始的。"},
+		{"text": "「能在墙上写『宇佐见到此一游』吗？」", "op": "heal", "reply": "不行。……不过，可以按一个手印。来，手给我。"}]},
+	"youmu": YoumuTxt.EXTRA5.keiki_ex,
 }
 ## 第三个 Extra 关：走过命莲寺、又打败过终章的 Boss 之后开放
 const EXTRA3 := [
