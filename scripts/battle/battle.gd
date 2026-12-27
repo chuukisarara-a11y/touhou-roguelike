@@ -1269,7 +1269,7 @@ func on_graze(pos: Vector2, real := true) -> void:
 		var tg = shots.nearest(pos, enemies.list)
 		var dir: Vector2 = Vector2.UP if tg == null else (tg.pos - pos).normalized()
 		shots.spawn("amulet", pos, dir * 260.0, 16.0 * G.dmg_mult(), {"homing": 10.0, "rot": true})
-	add_bomb(graze_charge())
+	add_bomb(graze_charge() * (2.0 if G.card_t > 0.0 else 1.0))
 	Au.sfx("graze", -4.0, 0.0, 1.0 + 0.02 * mini(graze_combo, 30))
 	fx.spark(pos, Color(1, 1, 1))
 	if G.has("counter") and counter_cd <= 0.0:

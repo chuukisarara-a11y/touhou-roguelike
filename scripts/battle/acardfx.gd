@@ -10,6 +10,7 @@ var ghost := false
 var ghost_n := 0
 var psy_t := 0.0
 var hat_t := 0.0
+var back := {}       # 「再版印刷」：这一场已经回来过的卡
 var used := 0        # 这一场用了几张
 var _cd := 0.0
 var _t := 0.0
@@ -18,6 +19,7 @@ var _acc := 0.0
 func setup(battle) -> void:
 	b = battle
 	G.rice = false
+	G.card_t = 0.0
 
 ## 伤害跟着章节走：卡片不会升级，靠这个才不会越往后越没用
 func power() -> float:
@@ -60,6 +62,12 @@ func use(i: int) -> bool:
 	b.fx.burst(pp, Color(1, 0.9, 0.6), 14, 30.0)
 	Au.sfx("card", 2.0)
 	cast(id)
+	if G.has("c_combo"):
+		G.card_t = 8.0
+	if G.has("c_again") and not back.has(id) and randf() < 0.4:
+		back[id] = true
+		G.run.cards.insert(mini(i, G.run.cards.size()), id)
+		b.fx.text(pp + Vector2(0, -42), "再版！", Color(0.7, 1.0, 0.85))
 	return true
 
 func cast(id: String) -> void:
@@ -207,6 +215,7 @@ func wrap_x(p, want: float) -> void:
 func tick(dt: float) -> void:
 	_t += dt
 	_cd -= dt
+	G.card_t = maxf(0.0, G.card_t - dt)
 	if hat_t > 0.0:
 		hat_t -= dt
 	if not its.is_empty() or psy_t > 0.0:

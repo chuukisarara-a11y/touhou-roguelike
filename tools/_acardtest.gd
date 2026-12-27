@@ -126,6 +126,22 @@ func run() -> void:
 				ok(b.player.position.x > 150.0, "没有穿过去 %.0f" % b.player.position.x)
 				await snap("ac_gap_2")
 	print("ACARDTEST 伤害（第一章，敌人在正上方） ", dmg)
+	# 相关的秘符
+	var cb = await start(["ac_vial", "ac_drum"])
+	G.run.skills = ["c_combo", "c_again"]
+	G.run.bomb = 0.0
+	var d0 := G.dmg_mult()
+	cb.cards.use(0)
+	ok(absf(G.dmg_mult() - d0 - 0.35 * 1.15) < 0.01, "卡组连击 %.2f→%.2f" % [d0, G.dmg_mult()])
+	var again := 0
+	for i in 200:
+		G.run["cards"] = ["ac_drum"]
+		cb.cards.back.clear()
+		cb.cards._cd = 0.0
+		cb.cards.use(0)
+		again += ACard.held().size()
+	ok(again > 50 and again < 110, "再版 %d/200" % again)
+	ok(cb.cards.use(0) == false or ACard.held().size() <= 1, "再版只回来一次")
 	# 手势
 	var b = await start(["ac_vial", "ac_drum"])
 	G.run.bomb = 0.0
