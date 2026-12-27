@@ -28,7 +28,7 @@ func _ready() -> void:
 	_sc = sc
 	UI.button(self, "返回", h - 30, func(): G.main.goto("title"), 24.0)
 	if tab == 1:
-		sc.content_h = _inters(sc, _photos(sc, _forge(sc, _trials(sc, _extra(sc, _extra(sc, _extra(sc, _extra(sc, _extra(sc, _rush(sc, _night(sc, _custom(sc, _daily(sc)))), "extra"), "extra2"), "extra3"), "extra4"), "extra5")))))
+		sc.content_h = _ends(sc, _inters(sc, _photos(sc, _forge(sc, _trials(sc, _extra(sc, _extra(sc, _extra(sc, _extra(sc, _extra(sc, _rush(sc, _night(sc, _custom(sc, _daily(sc)))), "extra"), "extra2"), "extra3"), "extra4"), "extra5"))))))
 		if _back.has("inter"):
 			_pick_inter.call_deferred()
 		if _back.has("trial"):
@@ -317,6 +317,68 @@ func _photos(sc: UI.Scroll, y: float) -> float:
 	bg.size = Vector2(G.FIELD_W - 12, hh)
 	sc.add_tap(Rect2(6, y, G.FIELD_W - 12, hh), func(): G.main.goto("photos"))
 	return y + hh + 6.0
+
+## 结局收集：看过的结局可以再看，没看过的写着怎么走
+func _ends(sc: UI.Scroll, y: float) -> float:
+	var bg := ColorRect.new()
+	bg.color = Color(0.36, 0.24, 0.2, 0.95)
+	bg.position = Vector2(6, y)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sc.content.add_child(bg)
+	var a := UI.label(sc.content, "结局收集", y + 5, 12, Color(1.0, 0.86, 0.65), 12, G.FIELD_W - 24)
+	a.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var l := UI.label(sc.content, "每条路、每个人的结局都不一样，看过的可以在这里再看。\n看过 %d / %d" % [Endings.total(), Db.CHARS.size() * Endings.LIST.size()], y + 23, 10, Color(1, 0.94, 0.88), 12, G.FIELD_W - 24)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var hh := 23.0 + l.size.y + 6.0
+	bg.size = Vector2(G.FIELD_W - 12, hh)
+	sc.add_tap(Rect2(6, y, G.FIELD_W - 12, hh), _pick_end)
+	return y + hh + 6.0
+
+func _pick_end() -> void:
+	var ov := UI.Overlay.new("结局收集", G.field_h() - 40.0)
+	add_child(ov)
+	var sc := UI.Scroll.new(Vector2(0, ov.y), Vector2(G.FIELD_W, G.field_h() - 40.0 - ov.y - 36.0))
+	ov.panel.add_child(sc)
+	var y := 0.0
+	for c in Db.CHARS:
+		var cid: String = c
+		var open: bool = G.meta.chars.get(cid, false)
+		var t := UI.label(sc.content, "%s　%d / %d" % [Db.CHARS[cid].name, Endings.count(cid), Endings.LIST.size()] if open else "？？？", y, 12, Color(1, 0.85, 0.55), 12, G.FIELD_W - 24)
+		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		y += 18.0
+		for e in Endings.LIST if open else []:
+			var it: Array = e
+			var got := Endings.seen(cid, it[0])
+			var hh := 24.0 if got else 38.0
+			var bg := ColorRect.new()
+			bg.color = Color(0.34, 0.25, 0.3, 0.9) if got else Color(0.17, 0.15, 0.28, 0.9)
+			bg.position = Vector2(6, y)
+			bg.size = Vector2(G.FIELD_W - 12, hh)
+			bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			sc.content.add_child(bg)
+			var w := UI.label(sc.content, it[1] if got else "？？？", y + 5, 12, Color(1, 0.94, 0.86) if got else Color(0.6, 0.58, 0.75), 12, G.FIELD_W - 24)
+			w.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			if got:
+				sc.add_tap(Rect2(6, y, G.FIELD_W - 12, hh), _show_end.bind(cid, it))
+			else:
+				var hl := UI.label(sc.content, it[2], y + 22, 10, Color(0.62, 0.6, 0.78), 12, G.FIELD_W - 20)
+				hl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			y += hh + 3.0
+		y += 4.0
+	sc.content_h = y
+	ov.y += sc.size.y + 4.0
+	ov.add_button("返回", func(): ov.close(), 26.0)
+
+func _show_end(c: String, it: Array) -> void:
+	var msg := Endings.text(c, it[0])
+	var ov := UI.Overlay.new("", 70.0 + 62.0 + UI.text_h(msg, G.FIELD_W - 24.0))
+	add_child(ov)
+	UI.picture(ov.panel, Endings.pic(c, it[0]), ov.y)
+	ov.y += 70.0
+	UI.label(ov.panel, "%s · %s" % [Db.CHARS[c].short, it[1]], ov.y, 12, Color(1, 0.85, 0.55))
+	ov.y += 20.0
+	ov.add_label(msg)
+	ov.add_button("合上", func(): ov.close(), 26.0)
 
 ## 幕间回顾：看过的幕间对话可以再看
 func _inters(sc: UI.Scroll, y: float) -> float:

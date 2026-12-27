@@ -3,12 +3,15 @@ extends Node2D
 
 var win := false
 var true_end := false
+var new_end := false   # 第一次看到这个结局
 
 func setup(arg: Dictionary) -> void:
 	win = arg.get("win", false)
 	true_end = arg.get("true_end", false)
 	if not G.bot:
 		_history()
+		if win and G.run.get("night", 1) <= 1:
+			new_end = Endings.note(true_end)
 	if G.run.has("rush"):
 		if not G.bot:
 			G.rush_record(win)
@@ -108,17 +111,20 @@ func _ready() -> void:
 	var body: Label
 	var pic := "end_lose"
 	var rush: bool = run.has("rush")
+	var eid := Endings.of_run(true_end) if win else ""
 	if win:
-		pic = "end_primate" if G.is_extra() and G.rush_key() == "extra5" else "end_senkai" if G.is_extra() and G.rush_key() == "extra4" else "end_heian" if G.is_extra() and G.rush_key() == "extra3" else "end_hell" if G.is_extra() and G.rush_key() == "extra2" else "end_" + (run.char if true_end else run.way if run.get("way", "") in ["moon", "beast"] else "normal")
+		pic = "end_normal" if rush and not G.is_extra() else Endings.pic(run.char, eid)
 	UI.picture(sc.content, pic, 0)   # 结局插图
 	const PIC_H := 70.0
 	if win:
 		UI.label(self, "Extra 通关" if G.is_extra() else "连战全胜" if rush else "真·异变解决" if true_end else "异变解决", y, 24, Color(1, 0.9, 0.6))
-		var msg: String = Castle.END[run.char] if true_end and run.get("way", "") == "castle" else Db.END_OKINA[run.char] if true_end and (run.get("alt_boss", false) or run.get("way", "") == "back") else G.cdef().end
+		var msg: String = Endings.text(run.char, eid) if eid != "" else "七个对手全部认输了。"
 		if rush:
-			msg = "%s\n用时 %s，被弹 %d 次。" % [{"extra": Db.EXTRA_END, "extra2": Db.EXTRA2_END, "extra3": Db.EXTRA3_END, "extra4": Db.EXTRA4_END, "extra5": Db.EXTRA5_END}[G.rush_key()][run.char] if G.is_extra() else "七个对手全部认输了。", G.clock(run.stats.time), run.stats.hits]
+			msg = "%s\n用时 %s，被弹 %d 次。" % [msg, G.clock(run.stats.time), run.stats.hits]
 		elif not true_end:
-			msg = (Moon.END[run.char] if run.get("way", "") == "moon" else Beast.END[run.char] if run.get("way", "") == "beast" else Db.END_EIRIN[run.char] if run.get("alt_boss", false) else G.cdef().end_normal) + "\n（前三章各藏着一片境界碎片，获得方法都不一样。一局集齐 3 片，就能追到幕后的人。本局 %d/3）" % G.run.shards
+			msg += "\n（前三章各藏着一片境界碎片，获得方法都不一样。一局集齐 3 片，就能追到幕后的人。本局 %d/3）" % run.shards
+		if new_end:
+			msg += "\n★ 新结局「%s」，已收进「结局收集」" % Endings.LIST.filter(func(e): return e[0] == eid)[0][1]
 		body = UI.label(sc.content, msg, PIC_H, 12, Color(0.9, 0.9, 1.0), 10)
 	else:
 		UI.label(self, "天还没亮" if run.get("night", 1) > 1 else "满身疮痍", y, 24, Color(1, 0.45, 0.55))
