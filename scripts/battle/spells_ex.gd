@@ -101,8 +101,8 @@ static func run(e, id: String, dt: float, b) -> void:
 					Spells.shot(b, P, c2 + s * (0.17 + 0.05 * sin(t * 2.0)), 96.0, 2, 0)
 					if k % 2:
 						Spells.shot(b, P, c2 + s * 0.52, 84.0, 0, 3)
-					if k % 3 == 0:
-						Spells.shot(b, P, c2 + s * randf_range(0.75, 1.4), 60.0, 0, 6)
+					if k % 2 == 0:
+						Spells.shot(b, P, c2 + s * randf_range(0.75, 1.5), 60.0, 9, 6 if k % 4 else 0)
 			if Spells.every(e, "c", 1.5, dt):
 				Spells.shot(b, P, Spells.aim(b, P) + randf_range(-0.05, 0.05), 70.0, 1, 0)
 		"mok4":  # 虚人「无」：弹在外面围成一圈，朝里收拢，穿过中心之后又向外散开

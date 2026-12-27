@@ -80,7 +80,7 @@ static func run(e, id: String, dt: float, b) -> void:
 					for i in 9:
 						Spells.hold(b.bullets.add(Vector2(8.0 + i * 23.0 + r * 11.5, 26.0 + r * 12.0), Vector2(0.0, 58.0), 3, 5 if r else 6), 1.1 + r * 0.55)
 			if Spells.every(e, "b", 1.2, dt):
-				for bl in Spells.ring(b, P, 14, 52.0, randf() * TAU, 3, 4):
+				for bl in Spells.ring(b, P, 20, 52.0, randf() * TAU, 3, 4):
 					bl.w = 0.2
 			if Spells.every(e, "c", 2.2, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 3, 0.32, 84.0, 3, 1)

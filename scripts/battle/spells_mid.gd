@@ -176,7 +176,8 @@ static func run(e, id: String, dt: float, b) -> void:
 						var sm = b.bullets.add(h + dir.orthogonal() * (7.0 if k % 8 == 0 else -7.0), dir * 34.0, 0, 7)
 						Spells.hold(sm, 1.7)
 			if Spells.every(e, "b", 1.25, dt):
-				Spells.ring(b, P, 14, 46.0, t * 0.8, 0, 2)
+				Spells.ring(b, P, 18, 46.0, t * 0.8, 0, 2)
+				Spells.ring(b, P, 14, 36.0, -t * 0.5, 14, 4)
 		"par2":  # 开花爷爷「小白的灰烬」：把灰一把把撒上枯树，撒到哪里哪里开花，花瓣往下落
 			if Spells.every(e, "_a", 0.8, dt):
 				var k := _n(e, "k")
@@ -193,6 +194,7 @@ static func run(e, id: String, dt: float, b) -> void:
 						bl.maxs = 78.0)
 			if Spells.every(e, "c", 1.6, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 3, 0.5, 66.0, 0, 2)
+				Spells.ring(b, P, 18, 44.0, t * 0.7, 8, 6)
 		# ---------------------------------------------------------------- 秦心
 		"kok1":  # 忧面「杞人忧地」：总担心地面会塌——蓝色的光柱从脚下冲上来，正上方跟着下起雨
 			if Spells.every(e, "_a", 1.7, dt):

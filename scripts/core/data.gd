@@ -1290,7 +1290,7 @@ const BOSSES := {
 		{"name": "「阴阳窒息」", "hp": 820.0, "pat": "msm3", "ease": 1.7, "alt": 1}]},
 	"tsukasa": {"name": "菅牧典", "tex": "c_tsukasa", "r": 9.0, "coins": 50, "phases": [
 		{"name": "", "hp": 480.0, "pat": "tks0", "ease": 3},
-		{"name": "狐符「Fox Winder」", "hp": 820.0, "pat": "tks1", "ease": .7},
+		{"name": "狐符「Fox Winder」", "hp": 820.0, "pat": "tks1", "ease": 0.59},
 		{"name": "管狐「Cylinder Fox」", "hp": 820.0, "pat": "tks2", "ease": .85, "alt": 1},
 		{"name": "星狐「天狐龙星之舞」", "hp": 820.0, "pat": "tks3", "alt": 1}]},
 	"momoyo": {"name": "姬虫百百世", "tex": "c_momoyo", "r": 9.0, "coins": 110, "ach": "momoyo", "phases": [
@@ -1298,13 +1298,13 @@ const BOSSES := {
 		{"name": "采掘「Mine Blast」", "hp": 1500.0, "pat": "mmy2", "ease": .9},
 		{"name": "大蜈蚣「Dragon Eater」", "hp": 1600.0, "pat": "mmy3"},
 		{"name": "蛊毒「Sky Pendra」", "hp": 1400.0, "pat": "mmy4", "ease": .8, "alt": 0},
-		{"name": "采掘「不断累积的矿山废石」", "hp": 1500.0, "pat": "mmy5", "ease": .9, "alt": 1},
+		{"name": "采掘「不断累积的矿山废石」", "hp": 1500.0, "pat": "mmy5", "ease": 0.77, "alt": 1},
 		{"name": "「虫姬殿下的闪耀忙乱的日常」", "hp": 1250.0, "pat": "lwmmy", "ease": .76, "lw": 6}]},
 	"megumu_b": {"name": "饭纲丸龙", "tex": "c_megumu", "r": 9.0, "coins": 110, "ach": "megumu", "phases": [
 		{"name": "星风「虹彩陆离之舞」", "hp": 1400.0, "pat": "mgb1"},
 		{"name": "祸星「星火燎原乱舞」", "hp": 1500.0, "pat": "mgb2", "ease": 1.5},
 		{"name": "光马「天马行空乱舞」", "hp": 1600.0, "pat": "mgb3", "ease": .66},
-		{"name": "星符「天真烂漫之星」", "hp": 1400.0, "pat": "mgb4", "ease": .52, "alt": 0},
+		{"name": "星符「天真烂漫之星」", "hp": 1400.0, "pat": "mgb4", "ease": 0.49, "alt": 0},
 		{"name": "风符「空空寂寂之风」", "hp": 1500.0, "pat": "mgb5", "ease": 1.5, "alt": 1},
 		{"name": "虹光「光风霁月」", "hp": 1250.0, "pat": "lwmgb", "ease": .8, "lw": 6}]},
 	# 畜生界（第三章的第三条路）
@@ -1501,7 +1501,7 @@ const BOSSES := {
 		{"name": "招符「弹幕万来」", "hp": 620.0, "pat": "mke1", "ease": 0.85, "time": 30.0},
 		{"name": "金符「对三花猫谈小判」", "hp": 620.0, "pat": "mke2", "ease": 1.0, "time": 30.0, "alt": 0}]},
 	"saki": {"name": "骊驹早鬼", "tex": "c_saki", "r": 9.0, "coins": 20, "mid": true, "phases": [
-		{"name": "劲疾技「三角追击」", "hp": 620.0, "pat": "sky1", "ease": 1.0, "time": 30.0},
+		{"name": "劲疾技「三角追击」", "hp": 620.0, "pat": "sky1", "ease": 0.85, "time": 30.0},
 		{"name": "劲疾技「黑色天马流星弹」", "hp": 620.0, "pat": "sky2", "ease": 1.0, "time": 30.0, "alt": 0}]},
 	"megumu": {"name": "饭纲丸龙", "tex": "c_megumu", "r": 9.0, "coins": 20, "mid": true, "phases": [
 		{"name": "祸星「星火燎原之舞」", "hp": 620.0, "pat": "mgm1", "ease": 1.25, "time": 30.0},

@@ -251,8 +251,8 @@ static func run(e, id: String, dt: float, b) -> void:
 						b.bullets.add(P + u.orthogonal() * sin(k * 0.42) * 26.0 * s, u * 84.0, 0 if k % 5 else 1, 7 if s > 0.0 else 6)
 			if Spells.every(e, "b", 1.0, dt):
 				var k2 := _n(e, "k2")
-				for i in 12:
-					var bl = b.bullets.add(P, Vector2.from_angle(TAU * i / 12.0 + k2 * 0.2) * 48.0, 2, 2)
+				for i in 18:
+					var bl = b.bullets.add(P, Vector2.from_angle(TAU * i / 18.0 + k2 * 0.2) * (48.0 if i % 2 else 40.0), 2 if i % 2 else 12, 2 if i % 2 else 7)
 					if bl != null:
 						bl.w = 0.3 if k2 % 2 else -0.3
 		"tks2":  # 管狐「Cylinder Fox」：两道墙围成一根管子，管子慢慢地晃；狐狸从管子里一只一只钻出来
@@ -284,6 +284,8 @@ static func run(e, id: String, dt: float, b) -> void:
 							bl.w = s * (0.5 - m * 0.06)
 			if Spells.every(e, "b", 0.42, dt):
 				b.bullets.add(Vector2(W * fposmod(_n(e, "k2") * 0.618, 1.0), -4.0), Vector2(randf_range(-6.0, 6.0), 72.0), 4, [6, 7, 5][randi() % 3])
+			if Spells.every(e, "c", 1.5, dt):
+				Spells.ring(b, P, 18, 38.0, t * 0.8, 4, 5)
 		# ---------------------------------------------------------------- 姬虫百百世
 		"mmy1":  # 蛊毒「Cannibalistic Insect」：小虫子排着队爬出来，大虫子在后面追；大的走到哪里，就裂成一窝新的
 			if Spells.every(e, "a", 0.5, dt):
@@ -358,6 +360,7 @@ static func run(e, id: String, dt: float, b) -> void:
 								Spells.hold(st, 0.5 + (26 - i) * 0.035)))
 			if Spells.every(e, "b", 0.8, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 3, 0.5, 78.0, 2, 0)
+				Spells.ring(b, P, 16, 42.0, t * 0.6, 12, 4 if _n(e, "kd") % 2 else 6)
 			if Spells.every(e, "c", 0.16, dt):   # 镐头溅起的火星：贴着两边洒下来，中间留给人躲废石
 				var s := 1.0 if _n(e, "kc") % 2 else -1.0
 				var sp = b.bullets.add(P + Vector2(s * 10.0, 0), Vector2(s * randf_range(34.0, 62.0), randf_range(-30.0, 6.0)), 0, 7)
@@ -430,6 +433,8 @@ static func run(e, id: String, dt: float, b) -> void:
 						bl.bounce = 1
 			if Spells.every(e, "b", 1.3, dt):
 				SpellsKikei._form(b, P, 5, 4, 7.0, randf() * TAU, Vector2.from_angle(Spells.aim(b, P)) * 58.0, 15.0, 0, 7)
+			if Spells.every(e, "c", 0.95, dt):
+				Spells.ring(b, P, 20, 44.0, t * 0.5, 4, RAIN[_n(e, "k2") % 7])
 		"mgb5":  # 风符「空空寂寂之风」：静一会儿，忽然刮过一阵大风；风来之前，天上会先亮线
 			if Spells.every(e, "_a", 2.1, dt):
 				var k := _n(e, "k")

@@ -136,7 +136,7 @@ static func run(e, id: String, dt: float, b) -> void:
 						Spells.hold(bl, 0.8 + r * 0.16)
 			if Spells.every(e, "b", 0.62, dt):
 				var k := _n(e, "k")
-				Spells.ring(b, P, 10, 46.0, k * 0.31, 0, 2)
+				Spells.ring(b, P, 15, 46.0, k * 0.31, 8 if k % 2 else 0, 2 if k % 2 else 7)
 		"kut3":  # 鬼符「鬼渡的试练」：两岸各站一排鬼火，左边的往右渡，右边的往左渡，河中央错身而过
 			if Spells.every(e, "_a", 2.2, dt):
 				var k := _n(e, "k")
@@ -153,6 +153,10 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "b", 0.9, dt):
 				for bl in Spells.ring(b, P, 12, 54.0, t * 0.5, 2, 7):
 					bl.w = 0.3
+			if Spells.every(e, "c", 0.3, dt):   # 渡船的灯，从她手里一左一右转着放下来
+				var k2 := _n(e, "k2")
+				for s in [-1.0, 1.0]:
+					Spells.shot(b, P, PI / 2.0 + s * k2 * 0.26, 46.0, 9, 4 if s > 0.0 else 0)
 		# ---------------------------------------------------------------- 火焰猫燐
 		"ori0":  # 热身：左一爪右一爪
 			if Spells.every(e, "a", 0.8, dt):
@@ -201,7 +205,7 @@ static func run(e, id: String, dt: float, b) -> void:
 						for i in 3:
 							b.bullets.add(g.pos, (b.player.position - g.pos).normalized().rotated((i - 1) * 0.22) * 74.0, 2, 0)))
 			if Spells.every(e, "b", 0.85, dt):
-				Spells.ring(b, P, 12, 48.0, t * 0.6, 2, 0)
+				Spells.ring(b, P, 17, 48.0, t * 0.6, 13 if _n(e, "k3") % 2 else 2, 5 if int(e.tm.get("k3", 0)) % 2 else 0)
 		"ori3":  # 赎罪「旧地狱的针山」：细针从地里往上顶，先看见一点红光；针山每次留一条小路
 			if Spells.every(e, "_a", 2.4, dt):
 				var gap := clampf(pp.x + randf_range(-60.0, 60.0), 30.0, W - 30.0)
@@ -366,7 +370,7 @@ static func run(e, id: String, dt: float, b) -> void:
 							bl.maxs = 56.0)
 			if Spells.every(e, "b", 0.5, dt):
 				var k := _n(e, "k")
-				Spells.ring(b, P, 11, 50.0, k * 0.2, 0, 7 if k % 2 else 0)
+				Spells.ring(b, P, 15, 50.0, k * 0.2, 0, 7 if k % 2 else 0)
 			if Spells.every(e, "c", 1.6, dt):
 				Spells.fan(b, P, PI / 2.0, 11, 2.8, 60.0, 2, 2)
 		"uts3":  # 「地狱的人造太阳」：一颗大太阳挂在中间，不停地往外喷日珥，火舌一边转一边弯
@@ -417,6 +421,7 @@ static func run(e, id: String, dt: float, b) -> void:
 					b.bullets.laser(Vector2(W * x, 0), PI / 2.0, H, 12.0, 1.4, 2.4, 0)
 			if Spells.every(e, "c", 1.0, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 3, 0.5, 74.0, 2, 6)
+				Spells.ring(b, P, 18, 38.0, t, 9, 0)
 		"lwuts":  # 「地底太阳」：太阳在头顶越烧越大，把弹往回吸，吸够了再一口气喷出来
 			var c3 := Vector2(W / 2.0, H * 0.18)
 			var u2 := fmod(t, 5.6)

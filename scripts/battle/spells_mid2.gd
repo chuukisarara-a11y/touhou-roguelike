@@ -117,7 +117,8 @@ static func run(e, id: String, dt: float, b) -> void:
 					for i in 3:
 						b.bullets.add(o, Vector2.from_angle(PI / 2.0 + (i - 1) * 0.5) * 50.0, 0, 7)
 			if Spells.every(e, "b", 1.35, dt):
-				Spells.ring(b, P, 13, 46.0, t * 0.9, 2, 2)
+				Spells.ring(b, P, 18, 46.0, t * 0.9, 2, 2)
+				Spells.ring(b, P, 12, 36.0, -t * 0.7, 5, 7)
 		# ---------------------------------------------------------------- 秦心
 		"kok3":  # 喜符「昂扬的神乐狮子」：狮子头左右摇着喷火，每摇到头合一次嘴，咬出一圈
 			var sw := sin(t * 1.25)
@@ -309,7 +310,7 @@ static func run(e, id: String, dt: float, b) -> void:
 							for j in 4:
 								b.bullets.add(a, Vector2.from_angle((c - a).angle() + m * (0.2 + j * 0.15)) * (84.0 - j * 5.0), 3, [0, 4][k % 2]))
 			if Spells.every(e, "b", 0.75, dt):
-				Spells.ring(b, P, 17, 50.0, t * 0.6, 2, 5)
+				Spells.ring(b, P, 22, 50.0, t * 0.6, 2, 5)
 		"sky2":  # 劲疾技「黑色天马流星弹」：一口气打出一大串拳头，喘一口气，再来一串
 			if fmod(t, 2.3) < 1.25:
 				if Spells.every(e, "a", 0.055, dt):

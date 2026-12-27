@@ -1107,7 +1107,10 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "b", 1.5, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 5, 0.9, 64.0, 2, 5)
 			if Spells.every(e, "c", 2.4, dt):
-				Spells.ring(b, P, 14, 38.0, randf() * TAU, 0, 2)
+				Spells.ring(b, P, 18, 38.0, randf() * TAU, 0, 2)
+			if Spells.every(e, "d", 0.26, dt):   # 角笛吹出来的叶子
+				for m in 2:
+					Spells.shot(b, P, t * 1.4 + PI * m, 50.0, 8, 2 if m else 7)
 		"tewi2":  # 兔符「开运大纹」：两组弧线正反交错，在中间织出吉祥的花纹
 			if Spells.every(e, "a", 0.16, dt):
 				for s in [-1.0, 1.0]:
@@ -1148,8 +1151,12 @@ static func run(e, id: String, dt: float, b) -> void:
 					bl.split_spread = TAU * 7.0 / 8.0
 			if Spells.every(e, "b", 0.95, dt):
 				Spells.ring(b, P, 16, 46.0, t * 0.8, 2, 4)
+				Spells.ring(b, P, 16, 36.0, -t * 0.6, 14, 3)
 			if Spells.every(e, "c", 1.9, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 3, 0.4, 72.0, 6, 3)
+			if Spells.every(e, "d", 0.34, dt):
+				Spells.shot(b, P, t * 2.4, 52.0, 6, 0)
+				Spells.shot(b, P, t * 2.4 + PI, 52.0, 6, 6)
 		"mys2":  # 夜雀「午夜的合唱指挥」：左右两个声部轮流唱，音符排成波浪落下来
 			if Spells.every(e, "a", 0.55, dt):
 				var yk2: int = e.tm.get("k", 0)
