@@ -47,6 +47,11 @@ func setup(arg: Dictionary) -> void:
 		G.ach("first_win")
 		if G.run.get("kit", 0) == 1:
 			G.ach("kit_win")
+			if not G.kit3_open(ch):
+				G.main.toast("%s的第三套装备解锁了" % Db.CHARS[ch].short)
+			G.meta.get_or_add("kit2_win", {})[ch] = true
+		if G.run.get("kit", 0) == 2:
+			G.ach("kit3_win")
 		if true_end:
 			if not G.extra_open():
 				G.main.toast("Extra 关开放了，在「其他玩法」里")

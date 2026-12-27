@@ -12,7 +12,7 @@ func _ready() -> void:
 	for c in ([1, 2, 3, 4] if OS.get_cmdline_user_args().size() < 3 else [int(OS.get_cmdline_user_args()[2].trim_prefix("--ch="))]):
 		for kd in ["battle", "elite", "boss"]:
 			seed(c * 10 + 3)
-			G.new_run(ch, 0, 1 if OS.get_cmdline_user_args().has("--kit") else 0)
+			G.new_run(ch, 0, G.kit_arg())
 			while G.run.chapter < c:
 				G.next_chapter()
 			G.run.floor = 5

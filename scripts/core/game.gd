@@ -255,7 +255,7 @@ func tune(k: String) -> float:
 
 func new_run(ch := "reimu", asc_lv := 0, kit := 0) -> void:
 	var cd: Dictionary = Db.CHARS[ch]
-	var st: String = cd.kit.start if kit == 1 else cd.start
+	var st: String = (cd.kit3 if kit == 2 else cd.kit if kit == 1 else cd).start
 	var hp: int = cd.hearts - (1 if asc_lv >= 6 else 0) + (2 if asc_lv < 0 else 0)
 	run = {
 		"char": ch, "kit": kit, "asc": asc_lv, "hearts": hp, "max_hearts": hp, "money": 0, "bomb": 0.0 if asc_lv >= 10 else 1.0,
@@ -594,11 +594,33 @@ func borrowed() -> String:
 	return run.get("borrow", "")
 
 func kit_def() -> Dictionary:
-	return cdef().kit if run.get("kit", 0) == 1 else cdef()
+	return [cdef(), cdef().kit, cdef().kit3][run.get("kit", 0)]
 
 ## 第二套装备：用这个角色通关一次后解锁
 func kit_open(ch: String) -> bool:
 	return cleared(ch) or meta.dev
+
+## 第三套装备：用这个角色的第二套装备通关一次后解锁（以前的通关从战绩里找）
+func kit3_open(ch: String) -> bool:
+	if meta.dev or meta.get("kit2_win", {}).get(ch, false):
+		return true
+	return meta.get("hist", []).any(func(h): return h.char == ch and h.get("kit", 0) == 1 and h.get("rush", -1) < 0 and int(h.get("score", 0)) >= 1000)
+
+## 这个角色能用几套装备
+func kits(ch: String) -> int:
+	return 1 if not kit_open(ch) else 2 if not kit3_open(ch) else 3
+
+## 上次选的装备：0 甲 1 乙 2 丙
+func kit_pick(ch: String) -> int:
+	return clampi(int(meta.get("kit_pick", {}).get(ch, 0)), 0, kits(ch) - 1)
+
+## 装备的记号，接在角色名后面
+static func kit_mark(kit: int, dot := "·") -> String:
+	return "" if kit <= 0 else dot + ["", "乙", "丙"][kit]
+
+## 测试参数：--kit 第二套，--kit3 第三套
+static func kit_arg() -> int:
+	return 2 if OS.get_cmdline_user_args().has("--kit3") else 1 if OS.get_cmdline_user_args().has("--kit") else 0
 
 ## 用这个角色通关过（「轻松」难度也算）
 func cleared(ch: String) -> bool:

@@ -113,10 +113,10 @@ func bot_step() -> void:
 			ch = a.substr(7)
 	for key in ["extra", "extra2", "extra3"]:
 		if OS.get_cmdline_user_args().has("--" + key):
-			G.main.start_rush(ch, 1 if OS.get_cmdline_user_args().has("--kit") else 0, key)
+			G.main.start_rush(ch, G.kit_arg(), key)
 			return
 	if OS.get_cmdline_user_args().has("--rush"):
-		G.main.start_rush(ch, 1 if OS.get_cmdline_user_args().has("--kit") else 0)
+		G.main.start_rush(ch, G.kit_arg())
 		return
 	var asc_lv := 0
 	for a in OS.get_cmdline_user_args():
@@ -126,4 +126,4 @@ func bot_step() -> void:
 		if a.begins_with("--rules="):   # 测试每日异变的规则：--rules=d_money,d_fast
 			G.main.start_run(ch, asc_lv, {"custom": true, "date": "", "char": ch, "asc": asc_lv, "rules": Array(a.substr(8).split(","))})
 			return
-	G.main.start_run(ch, asc_lv, {}, 1 if OS.get_cmdline_user_args().has("--kit") else 0)   # --kit：第二套装备
+	G.main.start_run(ch, asc_lv, {}, G.kit_arg())   # --kit：第二套装备

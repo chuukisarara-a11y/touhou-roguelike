@@ -37,9 +37,9 @@ func fire(id: String, k: int, tag: String) -> float:
 	for i in 4:
 		await wait([0.35, 0.45, 0.6, 0.8][i])
 		if k == 2:
-			await snap("%s_%d" % [tag, i])
+			await snap("%s_%d" % [tag if tag != "own" else "%s%d" % [id, G.run.kit], i])
 	await wait(5.2)
-	ok(not b.borrow.active(), "%s %d 格 7 秒后还没结束" % [id, k])
+	ok(not b.borrow.active() and not b.bomb_c.active(), "%s %d 格 7 秒后还没结束" % [id, k])
 	var d: float = 90000.0 - e.hp
 	return d
 
@@ -48,16 +48,22 @@ func run() -> void:
 	G.dev_god = true
 	RenderingServer.render_loop_enabled = false
 	var only := ""
+	var who := ""
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--only="):
 			only = a.trim_prefix("--only=")
-	if only == "" and not OS.get_cmdline_user_args().has("--fast"):
+		if a.begins_with("--char="):
+			who = a.trim_prefix("--char=")
+	if only in ["", "own"] and not OS.get_cmdline_user_args().has("--fast"):
 		for ch in Db.CHARS:
-			for kit in 2:
+			if who != "" and who != ch:
+				continue
+			for kit in [2] if who != "" else [0, 1, 2]:
 				var r := []
 				for k in [1, 2, 3]:
 					G.new_run(ch, 0, kit)
 					r.append(int(await fire(ch, k, "own")))
+				ok(r[0] > 0 and r[2] > r[0], "%s/%d 伤害不对 %s" % [ch, kit, r])
 				print("BORROWTEST 自己的 %s/%d %s" % [ch, kit, r])
 	for id in Borrow.LIST:
 		if only != "" and not only.split(",").has(id):

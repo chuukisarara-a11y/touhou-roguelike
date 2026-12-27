@@ -75,9 +75,9 @@ func _run() -> void:
 			ok(got[0] != got[1] or G.chap(c).elites.size() < 2, "%s 第 %d 章精英重复 %s" % [ch, c, got])
 	# 第二套装备：初始攻符、秘符池互不串
 	for ch in Db.CHARS:
-		for k in 2:
+		for k in 3:
 			G.new_run(ch, 0, k)
-			ok(G.run.weapons[0].id == (Db.CHARS[ch].kit.start if k == 1 else Db.CHARS[ch].start), "%s 装备 %d 的初始攻符" % [ch, k])
+			ok(G.run.weapons[0].id == ([Db.CHARS[ch], Db.CHARS[ch].kit, Db.CHARS[ch].kit3][k].start), "%s 装备 %d 的初始攻符" % [ch, k])
 			ok(G.kit_def().bombs.size() == 4, "%s 装备 %d 的符卡名" % [ch, k])
 			for id in Db.SKILLS:
 				if Db.SKILLS[id].has("kit") and Db.SKILLS[id].chars.has(ch):

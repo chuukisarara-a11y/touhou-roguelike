@@ -62,6 +62,7 @@ var mid_say := 0.0   # 乱入时的台词还显示多久
 var weather: WeatherLayer
 var aurora := false     # 天气是极光（每 9 秒换一种）
 var bomb_b: BombB        # 第二套装备的符卡
+var bomb_c: BombC        # 第三套装备的符卡
 var encore := -1         # 「再来一张」：打赢章末 Boss 之后加演的是她的第几张符卡（-1 不是加演）
 var encore_ok := false
 var encore_back := {}    # 演完带着什么回到奖励画面
@@ -192,6 +193,7 @@ func _ready() -> void:
 	items = ItemLayer.new(); add_child(items)
 	shots = ShotLayer.new(); add_child(shots)
 	bomb_b = BombB.new(); add_child(bomb_b); bomb_b.setup(self)
+	bomb_c = BombC.new(); add_child(bomb_c); bomb_c.setup(self)
 	borrow = Borrow.new(); add_child(borrow); borrow.setup(self)
 	player = Player.new(); add_child(player)
 	fams = FamSys.new(); add_child(fams); fams.setup(self)
@@ -391,6 +393,7 @@ func _process(real_dt: float) -> void:
 	if spark_t > 0.0:
 		_tick_spark(dt)
 	bomb_b.tick(dt)
+	bomb_c.tick(dt)
 	borrow.tick(dt)
 	if cross_t > 0.0:
 		_tick_cross(dt)
@@ -489,7 +492,7 @@ func _play_log() -> void:
 	if boss != null and state == "lost":
 		_rec_phase("倒在 " + boss.phase_name())
 	var s := "%s %s%s%s %s 第%d层 %s %s %d秒 被弹%d 擦弹%d 符卡%d 剩%d心" % [
-		G.today().substr(5), G.cdef().short, "乙" if run.get("kit", 0) == 1 else "", (" " + G.asc_name(G.asc())) if G.asc() != 0 else "",
+		G.today().substr(5), G.cdef().short, G.kit_mark(run.get("kit", 0), ""), (" " + G.asc_name(G.asc())) if G.asc() != 0 else "",
 		"Extra" if G.is_extra() else "连战" if run.has("rush") else "第%d章" % run.chapter, run.floor, "战斗" if boss == null else boss.def.name,
 		"胜" if state == "won" else "败", int(G.battle_t), hits, grazes, bombs, maxi(0, run.hearts)]
 	if G.weather != "":
@@ -1600,12 +1603,12 @@ func use_bomb() -> void:
 		bullet_slow_t = 3.0
 	if G.has("afterglow"):
 		afterglow_t = 4.0
-	var kb: bool = G.run.get("kit", 0) == 1
+	var kb: bool = G.run.get("kit", 0) >= 1
 	if G.borrowed() != "":   # 借来的符卡
 		borrow.start(k, G.dmg_mult() * G.bomb_dmg() * db_power, spots)
 		G.ach("borrow1")
-	elif kb:   # 第二套装备的符卡
-		bomb_b.start(k, G.dmg_mult() * G.bomb_dmg() * db_power)
+	elif kb:   # 第二、三套装备的符卡
+		(bomb_b if G.run.kit == 1 else bomb_c).start(k, G.dmg_mult() * G.bomb_dmg() * db_power)
 	elif G.run.char == "marisa":
 		var fin := 1.5 if G.has("m_final") else 1.0
 		var plus := G.has("m_spark_plus")

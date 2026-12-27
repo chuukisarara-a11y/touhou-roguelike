@@ -16,7 +16,7 @@ func _ready() -> void:
 		if a.begins_with("--w="): ws = Array(a.trim_prefix("--w=").split(","))
 		if a.begins_with("--s="): ss = Array(a.trim_prefix("--s=").split(","))
 		if a.begins_with("--tag="): tag = a.trim_prefix("--tag=")
-	G.new_run(ch, 0, 1 if OS.get_cmdline_user_args().has("--kit") else 0)
+	G.new_run(ch, 0, G.kit_arg())
 	G.next_chapter()
 	G.run.weapons = []
 	for x in ws:

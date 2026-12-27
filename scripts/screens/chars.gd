@@ -64,7 +64,7 @@ func _ready() -> void:
 		if open:
 			var tl := UI.label(sc.content, d.title, y + 22, 10, Color(0.75, 0.72, 0.95), 72, 118)
 			tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-			var tx := UI.label(sc.content, (d.kit if _kit(cid) == 1 else d).traits, y + 36, 10, Color(0.9, 0.9, 1.0), 72, 118)
+			var tx := UI.label(sc.content, [d, d.kit, d.kit3][_kit(cid)].traits, y + 36, 10, Color(0.9, 0.9, 1.0), 72, 118)
 			tx.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 			yy = maxf(yy, y + 36 + tx.size.y + 4)
 			var il := UI.label(sc.content, d.intro, yy, 10, Color(0.7, 0.7, 0.85), 12, G.FIELD_W - 24)
@@ -72,7 +72,7 @@ func _ready() -> void:
 			yy += il.size.y + 4
 			var kr := Rect2(6, yy - 2, 124, 20)   # 第二套装备
 			var ko := G.kit_open(cid)
-			var kl := UI.label(sc.content, "装备%s ▶ 更换" % ["甲", "乙"][_kit(cid)] if ko else "通关一次解锁第二套装备", yy + 4, 10, Color(0.7, 0.95, 1.0) if ko else Color(0.55, 0.55, 0.7), 12, 124)
+			var kl := UI.label(sc.content, "装备%s ▶ 更换" % ["甲", "乙", "丙"][_kit(cid)] if ko else "通关一次解锁第二套装备", yy + 4, 10, Color(0.7, 0.95, 1.0) if ko else Color(0.55, 0.55, 0.7), 12, 124)
 			kl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 			if ko:
 				sc.add_tap(kr, func(): _swap_kit(cid))
@@ -417,7 +417,7 @@ func _ask_rush(extra := "") -> void:
 	ov.add_label("使用当前选择的装备。")
 	for id in ids:
 		var cid: String = id
-		ov.add_button("%s%s　%s" % [Db.CHARS[cid].short, "·乙" if _kit(cid) == 1 else "", G.rush_text(cid, extra if extra != "" else "rush")], func(): G.main.start_rush(cid, _kit(cid), extra), 26.0)
+		ov.add_button("%s%s　%s" % [Db.CHARS[cid].short, G.kit_mark(_kit(cid)), G.rush_text(cid, extra if extra != "" else "rush")], func(): G.main.start_rush(cid, _kit(cid), extra), 26.0)
 	ov.add_button("算了", func(): ov.close())
 
 func _ask_daily(info: Dictionary) -> void:
@@ -432,12 +432,15 @@ func _asc(cid: String) -> int:
 
 ## 选了哪套装备（0 甲 1 乙），记住上次的选择
 func _kit(cid: String) -> int:
-	return G.meta.get("kit_pick", {}).get(cid, 0) if G.kit_open(cid) else 0
+	return G.kit_pick(cid)
 
 func _swap_kit(cid: String) -> void:
 	if not G.meta.has("kit_pick"):
 		G.meta["kit_pick"] = {}
-	G.meta.kit_pick[cid] = 1 - _kit(cid)
+	var next := (_kit(cid) + 1) % G.kits(cid)
+	if next == 0 and G.kits(cid) == 2:
+		G.main.toast("用第二套装备通关，解锁第三套")
+	G.meta.kit_pick[cid] = next
 	G.save_meta()
 	var at := _sc.content.position.y
 	G.main.goto("chars")

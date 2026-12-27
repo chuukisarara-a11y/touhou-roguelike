@@ -292,6 +292,19 @@ const SKILLS := {
 	"kb_feather": {"kit": 1, "chars": ["mokou"], "g": "散", "name": "火羽纷飞", "rar": 1, "arch": "符卡", "desc": "火焰大旋风每吸进 6 发敌弹，就甩出一根追踪的火羽"},
 	"hb_more": {"kit": 1, "chars": ["renko"], "g": "线", "name": "境界的重叠", "rar": 1, "arch": "符卡", "desc": "使用符卡时，多出现 2 条境界线"},
 	"hb_back": {"kit": 1, "chars": ["renko"], "g": "归", "name": "星之归还", "rar": 1, "arch": "符卡", "desc": "境界线每抹掉 4 发敌弹，就有一颗星星飞向敌人"},
+	# —— 第三套装备专属（kit 2）：battle/bombs_c.gd
+	"cb_big": {"kit": 2, "chars": ["reimu"], "g": "重", "name": "鬼神玉·重", "rar": 1, "arch": "符卡", "desc": "阴阳鬼神玉更大，多滚 30% 的时间"},
+	"cb_kick": {"kit": 2, "chars": ["reimu"], "g": "蹴", "name": "蹴鞠的步法", "rar": 1, "arch": "符卡", "desc": "每把阴阳鬼神玉顶回去一次，就放出一圈 12 颗追踪的光球"},
+	"cm_more": {"kit": 2, "chars": ["marisa"], "g": "返", "name": "短周期彗星", "rar": 1, "arch": "符卡", "desc": "使用符卡时，彗星多飞 2 趟"},
+	"cm_tail": {"kit": 2, "chars": ["marisa"], "g": "尾", "name": "彗尾的碎屑", "rar": 1, "arch": "符卡", "desc": "彗星沿路撒下追踪的星星"},
+	"cr_bind": {"kit": 2, "chars": ["remilia"], "g": "缚", "name": "动弹不得", "rar": 1, "arch": "符卡", "desc": "被锁链缠住的敌人动作变慢，出弹也变慢"},
+	"cr_snap": {"kit": 2, "chars": ["remilia"], "g": "定", "name": "命运已定", "rar": 1, "arch": "符卡", "desc": "锁链松开的那一刻，每条再造成一次大伤害"},
+	"ck_more": {"kit": 2, "chars": ["mokou"], "g": "喷", "name": "活火山", "rar": 1, "arch": "符卡", "desc": "符卡喷出的熔岩弹数量 +40%"},
+	"ck_pool": {"kit": 2, "chars": ["mokou"], "g": "熔", "name": "熔岩池", "rar": 1, "arch": "符卡", "desc": "熔岩弹落下的地方留下 3 秒熔岩，烫伤敌人，也烧掉敌弹"},
+	"ch_wide": {"kit": 2, "chars": ["renko"], "g": "盘", "name": "星座早见盘", "rar": 1, "arch": "符卡", "desc": "星座围住的范围 +30%，里面的伤害 +25%"},
+	"ch_star": {"kit": 2, "chars": ["renko"], "g": "等", "name": "二等星", "rar": 1, "arch": "符卡", "desc": "星座里每消失 5 发敌弹，就有一颗星星飞向敌人"},
+	"cy_long": {"kit": 2, "chars": ["youmu"], "g": "航", "name": "慈航普渡", "rar": 1, "arch": "符卡", "desc": "使用符卡时，多横扫 1 次"},
+	"cy_wave": {"kit": 2, "chars": ["youmu"], "g": "返", "name": "反射下界斩", "rar": 1, "arch": "符卡", "desc": "迷津慈航斩每斩中一个敌人，就从那里飞出 4 片追踪的剑气"},
 	# —— 妖梦专属（v0.75）。手感在 battle/youmu_fx.gd
 	"y_soul": {"chars": ["youmu"], "g": "半", "name": "半灵的修行", "rar": 0, "arch": "斩", "desc": "半灵每次多放 1 发灵弹，灵弹伤害 +50%"},
 	"y_half": {"chars": ["youmu"], "g": "幽", "name": "半生半死", "rar": 1, "desc": "被弹时由半灵替你挨这一下（之后它要休息 30 秒）"},
@@ -1204,6 +1217,7 @@ static func rule_def(id: String) -> Array:
 ## 成就：只做记录，不给数值奖励
 const ACH := {
 	"kit_win": ["另一种解法", "用第二套装备通关"],
+	"kit3_win": ["第三种解法", "用第三套装备通关"],
 	"encore1": ["安可", "「再来一张」演到最后，两样都带走"],
 	"duel1": ["正面较量", "Boss 宣言符卡后立刻放出自己的符卡"],
 	"duel5": ["弹幕狂", "一局里对决 5 次"],
@@ -1419,6 +1433,8 @@ const CHARS := {
 		"traits": "5 心 · 判定小 · 追踪符札\n符卡：梦想封印（追踪光球）", "unlock": "",
 		"kit": {"start": "needle", "traits": "5 心 · 判定小 · 封魔针\n初始：封魔针（正前方高伤害）\n符卡：封魔阵（跟着自己的方阵和光柱）",
 			"bombs": ["", "梦符「封魔阵」", "神技「八方龙杀阵」", "大结界「博丽弹幕结界」"]},
+		"kit3": {"start": "yinyang", "traits": "5 心 · 判定小 · 阴阳玉\n初始：阴阳玉（绕身旋转，挡弹）\n符卡：阴阳鬼神玉（落下来时去碰它，能顶回去，越顶越疼）",
+			"bombs": ["", "宝具「阴阳宝玉」", "宝具「阴阳鬼神玉」", "神技「阴阳飞鸟井」"]},
 		"bombs": ["", "灵符「梦想封印」", "神灵「梦想封印·瞬」", "「梦想天生」"], "route": {1: {"boss2": "wakasagi"}, 2: {"boss2": "remilia"}},
 		"intro": "夜已经很深了，月亮却一动不动。妖精们吵得人睡不着——又是哪里的异变吧。",
 		"end": "境界被拨回了原位，漫长的夜晚终于结束。\n紫打着哈欠缩回了隙间里。",
@@ -1427,6 +1443,8 @@ const CHARS := {
 		"traits": "4 心 · 移动快 · 伤害 +30%\n八卦炉：每场战斗开始时符卡至少有 1 格\n初始：双道魔法镭射（贯穿直线）\n符卡：极限火花（持续的巨型光炮）", "unlock": "用任意角色击败第一章的 Boss",
 		"kit": {"start": "star", "traits": "4 心 · 移动快 · 伤害 +30%\n八卦炉：每场战斗开始时符卡至少有 1 格\n初始：星屑弹（散开、会反弹）\n符卡：星尘幻想（大星星旋转着飞散）",
 			"bombs": ["", "魔符「星尘幻想」", "魔符「银河」", "星符「龙陨流星」"]},
+		"kit3": {"start": "laser_sweep", "traits": "4 心 · 移动快 · 伤害 +30%\n八卦炉：每场战斗开始时符卡至少有 1 格\n初始：扫射镭射（来回扫动）\n符卡：Blazing Star（彗星一趟趟撞过去）",
+			"bombs": ["", "流星「Super Perseid」", "彗星「Blazing Star」", "「哈雷归来之夜」"]},
 		"bombs": ["", "恋符「极限火花」", "恋心「二重火花」", "魔炮「终极火花」"],
 		"route": {
 			1: {"name": "第一章 魔法森林", "bg": "forest", "elites": ["rumia", "daiyousei", "wriggle", "sange"], "boss": "alice", "boss2": "narumi", "mobs": ["fairy", "shroom", "bigshroom", "kedama"], "mobs2": ["potion", "beetle", "owl", "moth"], "mobs3": ["fallstar", "webber", "stump", "broom"]},
@@ -1438,6 +1456,8 @@ const CHARS := {
 		"traits": "4 心 · 移动较快 · 蝙蝠系更强\n吸血：每打赢一个精英回复 1 心\n初始：神枪（贯穿 + 小蝙蝠）\n符卡：不夜城红（十字光柱）", "unlock": "用任意角色击败第三章的 Boss",
 		"kit": {"start": "bat", "traits": "4 心 · 移动较快 · 蝙蝠系更强\n吸血：每打赢一个精英回复 1 心\n初始：绯红蝙蝠（自动追踪）\n符卡：吸血鬼之夜（敌弹变成蝙蝠）",
 			"bombs": ["", "红蝙蝠「吸血鬼之夜」", "蝙蝠「吸血鬼横扫」", "红魔符「血腥灾厄」"]},
+		"kit3": {"start": "knife", "traits": "4 心 · 移动较快 · 蝙蝠系更强\n吸血：每打赢一个精英回复 1 心\n初始：银制飞刀（从咲夜那里拿的）\n符卡：悲惨命运（锁链缠住敌人不放）",
+			"bombs": ["", "命运「悲惨命运」", "冥符「红色的冥界」", "神术「吸血鬼幻想」"]},
 		"bombs": ["", "红符「不夜城红」", "红魔「绯红恶魔」", "「红色的幻想乡」"],
 		"route": {
 			1: {"name": "第一章 蔷薇庭院", "bg": "garden", "elites": ["meiling", "rumia", "wriggle", "sange"], "boss": "sakuya_r", "boss2": "yuuka", "mobs": ["fairy", "rose", "bigfairy", "bat"], "mobs2": ["wcan", "tulip", "hedge", "bee"], "mobs3": ["snail", "ladybug", "gargoyle", "rosefly"]},
@@ -1449,6 +1469,8 @@ const CHARS := {
 		"traits": "3 心 · 浴火重生 2 次（心归零时回 2 心）\n初始：凤翼爪（近身火焰）\n符卡：凤翼天翔（火鸟群）\n火系亲和：燃烧爆炸范围 +25%", "unlock": "用两个不同的角色通关",
 		"kit": {"start": "fire", "traits": "3 心 · 浴火重生 2 次（心归零时回 2 心）\n初始：凤凰火羽（点燃敌人）\n符卡：火焰大旋风（吸走敌弹）",
 			"bombs": ["", "焰符「自灭火焰大旋风」", "不灭「不死鸟之尾」", "「凤凰附体」"]},
+		"kit3": {"start": "fire_bird", "traits": "3 心 · 浴火重生 2 次（心归零时回 2 心）\n初始：火鸟（追踪、点燃）\n符卡：富士火山（熔岩弹落在敌人头上）",
+			"bombs": ["", "炎符「木花咲耶的怒火」", "蓬莱「富士火山」", "「不尽之烟」"]},
 		"bombs": ["", "不死「凤翼天翔」", "蓬莱「凯风快晴」", "「不死鸟再诞」"],
 		"route": {
 			1: {"name": "第一章 人间之里", "bg": "village", "elites": ["mystia", "rumia", "kogasa", "sange"], "boss": "keine", "boss2": "sekibanki", "mobs": ["lantern", "fairy_red", "biglantern", "kedama"], "mobs2": ["daruma", "dango", "tanuki", "sparrow"], "mobs3": ["kite", "hanabi", "yatai", "geta"]},
@@ -1460,6 +1482,8 @@ const CHARS := {
 		"traits": "4 心 · 梅莉在镜像的位置同行，\n每章开始给你 1 层护身结界\n初始：秘封双星（两人一起射击）\n符卡：广重号（列车横穿战场）\n星屑系亲和：流星雨来得更快", "unlock": "击败终章的 Boss",
 		"kit": {"start": "rift", "traits": "4 心 · 梅莉在镜像的位置同行，\n每章开始给你 1 层护身结界\n初始：境界裂隙（从敌人身边射出）\n符卡：境界线（横穿战场的裂缝）",
 			"bombs": ["", "秘封「梦违科学世纪」", "秘封「鸟船遗迹」", "秘封「伊奘诺物质」"]},
+		"kit3": {"start": "moon", "traits": "4 心 · 梅莉在镜像的位置同行，\n每章开始给你 1 层护身结界\n初始：月之弹（伤害随机，会暴击）\n符卡：夏之大三角（星座围住最强的敌人）",
+			"bombs": ["", "秘封「夏之大三角」", "秘封「天空的格林尼治」", "秘封「卫星露天咖啡座」"]},
 		"bombs": ["", "秘封「广重36号」", "秘封「卯酉东海道」", "「科学世纪的少年少女」"],
 		"route": {
 			1: {"name": "第一章 莲台野", "bg": "rendaino", "elites": ["kogasa", "komachi", "mystia", "sange"], "boss": "sumireko", "boss2": "yoshika", "mobs": ["wisp", "skull", "jizo", "ghost"], "mobs2": ["sotoba", "higan", "tomb", "moth"], "mobs3": ["incense", "grabhand", "bigskull", "pinwheel"]},
@@ -1471,6 +1495,8 @@ const CHARS := {
 		"traits": "3 心 · 移动最快\n半灵跟在身后放灵弹\n斩系亲和：六根清净斩\n只要 32 剑意（原本 40）\n初始：结跏趺斩（十字）\n符卡：现世斩（连斩）", "unlock": "击败西行寺幽幽子，或者用三个不同的角色通关",
 		"kit": {"start": "slash_iai", "traits": "3 心 · 移动最快\n半灵跟在身后放灵弹\n斩系亲和：六根清净斩\n只要 32 剑意（原本 40）\n初始：白楼剑（直线）\n符卡：幽明的苦轮（分身）",
 			"bombs": ["", "魂符「幽明的苦轮」", "魂魄「幽明求闻持聪明之法」", "妄执剑「修罗之血」"]},
+		"kit3": {"start": "slash", "traits": "3 心 · 移动最快\n半灵跟在身后放灵弹\n斩系亲和：六根清净斩\n只要 32 剑意（原本 40）\n初始：楼观剑（横斩）\n符卡：迷津慈航斩（刀身伸长，横扫全场）",
+			"bombs": ["", "断迷剑「迷津慈航斩」", "畜趣剑「无为无策的冥罚」", "「待宵反射卫星斩」"]},
 		"bombs": ["", "人符「现世斩」", "断命剑「冥想斩」", "人鬼「未来永劫斩」"],
 		"route": {
 			1: {"name": "第一章 莲台野的夜路", "bg": "rendaino", "elites": ["kogasa", "mystia", "komachi", "sange"], "boss": "yoshika", "boss2": "sekibanki", "mobs": ["wisp", "skull", "jizo", "ghost"], "mobs2": ["sotoba", "higan", "tomb", "moth"], "mobs3": ["incense", "grabhand", "bigskull", "pinwheel"]},

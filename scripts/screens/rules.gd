@@ -17,14 +17,14 @@ func _fix_asc() -> void:
 	_pick.asc = clampi(_pick.asc, -1, G.meta.asc.get(_pick.char, 0))
 
 func _kit() -> int:
-	return G.meta.get("kit_pick", {}).get(_pick.char, 0) if G.kit_open(_pick.char) else 0
+	return G.kit_pick(_pick.char)
 
 func _ready() -> void:
 	var h := G.field_h()
 	UI.backdrop(self)
 	UI.label(self, "自选规则", 5, 12, Color(1, 0.85, 0.55))
 	_top = UI.label(self, "", 22, 10, Color(0.9, 0.9, 1.0))
-	UI.button(self, "%s%s ▶" % [Db.CHARS[_pick.char].short, "·乙" if _kit() == 1 else ""], 37, _next_char, 22.0, false, {}, 6, 93)
+	UI.button(self, "%s%s ▶" % [Db.CHARS[_pick.char].short, G.kit_mark(_kit())], 37, _next_char, 22.0, false, {}, 6, 93)
 	UI.button(self, "难度 %s ▶" % ("普通" if _pick.asc == 0 else G.asc_name(_pick.asc)), 37, _next_asc, 22.0, false, {}, 101, 93)
 	_sc = UI.Scroll.new(Vector2(0, 64), Vector2(G.FIELD_W, h - 64 - 34))
 	add_child(_sc)

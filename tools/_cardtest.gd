@@ -22,7 +22,7 @@ func _ready() -> void:
 		var d: Dictionary = Db.SKILLS.get(id, Db.RELICS.get(id, {}))
 		var ch: String = d.get("chars", ["reimu"])[0]
 		var kit: int = d.get("kit", 0)
-		var ws := [Db.CHARS[ch].kit.start if kit == 1 else Db.CHARS[ch].start]
+		var ws := [[Db.CHARS[ch], Db.CHARS[ch].kit, Db.CHARS[ch].kit3][kit].start]
 		for w in fams.get(d.get("fam", ""), []):
 			if not ws.has(w) and ws.size() < 4: ws.append(w)
 		jobs.append({"id": id, "ch": ch, "ws": ws, "kit": kit})
