@@ -138,8 +138,11 @@ func _ready() -> void:
 		var fx: String = Db.BOSSES[fw].tex
 		if not ResourceLoader.exists("res://assets/sprites/%s.png" % fx):   # 会动的那几位有两帧
 			fx += "_0"
-		var fs := G.tex(fx).get_size()
-		UI.picture(sc.content, fx, y + (qh - fs.y) / 2.0).position.x = 24.0 - fs.x / 2.0
+		var fk := minf(1.0, 34.0 / G.tex(fx).get_width())   # 三个人一起的那几张比较宽，缩一点免得压到字
+		var fs := G.tex(fx).get_size() * fk
+		var face := UI.picture(sc.content, fx, y + (qh - fs.y) / 2.0)
+		face.scale = Vector2(fk, fk)
+		face.position.x = 24.0 - fs.x / 2.0
 		y += qh + 10.0
 	var ws := []
 	for w in run.weapons:

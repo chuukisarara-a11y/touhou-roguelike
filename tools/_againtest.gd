@@ -33,6 +33,8 @@ func _ready() -> void:
 					Again.note(b, false)
 					ok(Again.mood(b) == 0, "赢过很多次、上次输了 " + b)
 					n += 1
+					for el in G.chap(c).elites:
+						ok(Again.LINES.has(el) and Again.WON.has(el), "%s 第%d章 %s 的精英没有台词：%s" % [ch, c, way, el])
 	for d in [Again.LINES, Again.ONLY]:
 		for k in d:
 			ok(d[k].size() == 3, "不是三句 " + k)
@@ -43,12 +45,12 @@ func _ready() -> void:
 			for l in m:
 				ok(UI.text_h(l, G.FIELD_W - 28.0) <= 62.0, "太长 " + l)
 	G.meta["again"] = {}
-	for it in [["marisa", "patchouli_b", 2, true, 1], ["youmu", "yuyuko", 2, false, 0], ["reimu", "yukari", 4, true, 5]]:
+	for it in [["marisa", "patchouli_b", 2, true, 1], ["youmu", "yuyuko", 2, false, 0], ["reimu", "yukari", 4, true, 5], ["renko", "prismriver", 2, false, 0], ["reimu", "kisume", 2, true, 1]]:
 		G.new_run(it[0])
 		G.run.chapter = it[2]
 		for i in maxi(1, it[4]):
 			Again.note(it[1], it[3])
-		G.main.goto("talk", {"boss": it[1], "kind": "boss"})
+		G.main.goto("talk", {"boss": it[1], "kind": "elite" if it[1] in ["prismriver", "kisume"] else "boss"})
 		G.main.screen.lines = Again.lines(it[1], true)   # 不碰运气，直接用这两句
 		G.main.screen.idx = -1
 		G.main.screen._advance()
@@ -62,8 +64,8 @@ func _ready() -> void:
 		G.new_run("reimu")
 		G.run["fell"] = {"boss": b, "name": Db.BOSSES[b].phases[0].name}
 		G.main.goto("result", {"win": false})
-		await get_tree().create_timer(0.5).timeout
-		if not b in ["cirno", "yukari", "flandre", "saki_b", "okina_b", "wakasagi"]:   # 其余的只看会不会报错
+		await get_tree().create_timer(0.35).timeout
+		if not b in ["cirno", "yukari", "flandre", "saki_b", "okina_b", "wakasagi", "sange", "aki", "daiyousei"]:   # 其余的只看会不会报错
 			continue
 		await get_tree().create_timer(1.0).timeout
 		get_viewport().get_texture().get_image().save_png("/tmp/again/z_%s.png" % b)

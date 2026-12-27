@@ -437,8 +437,8 @@ func battle_done(info: Dictionary) -> void:
 			run.rush.todo = ["reward", "reward", "shop", "rush"]
 			goto("reward", info)
 		return
-	if info.kind == "boss" and not G.bot:   # 「重逢」：记下这次是谁赢
-		Again.note(info.boss_id, true)
+	if info.kind in ["boss", "elite"] and not G.bot and not info.get("skipped", false):   # 「重逢」：记下这次是谁赢
+		Again.note(info.get("boss_id", info.get("foe", "")), true)
 	if info.kind == "boss" and run.chapter == 1 and G.unlock_char("marisa"):
 		info["unlock"] = "雾雨魔理沙"
 	if info.kind == "boss" and run.chapter == 3 and G.unlock_char("remilia"):

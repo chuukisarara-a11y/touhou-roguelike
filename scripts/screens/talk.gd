@@ -31,7 +31,7 @@ func setup(arg: Dictionary) -> void:
 	choices = d.choices
 	if G.is_extra():
 		return
-	if kind == "boss" and not G.run.has("rush"):   # 以前打过：换成记得上次结果的两句
+	if get_script().resource_path.ends_with("talk.gd") and not G.run.has("rush"):   # 以前打过：换成记得上次结果的两句
 		var ag := Again.lines(boss_id)
 		if not ag.is_empty():
 			lines = ag
