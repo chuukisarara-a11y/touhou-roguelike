@@ -1142,20 +1142,20 @@ const BOSSES := {
 		{"name": "纯符「纯粹的弹幕地狱」", "hp": 1600.0, "pat": "jun5", "alt": 2},
 		{"name": "「用于杀人的纯粹弹幕」", "hp": 1350.0, "pat": "lwjun", "lw": 3}]},
 	# 畜生界（第三章的第三条路）
-	"eika": {"name": "戎璎花", "tex": "c_eika", "r": 9.0, "coins": 55, "phases": [
+	"eika": {"name": "戎璎花", "tex": "c_eika", "r": 9.0, "coins": 55, "ease": 0.94, "phases": [
 		{"name": "", "hp": 480.0, "pat": "eik0"},
 		{"name": "石符「Stone Woods」", "hp": 820.0, "pat": "eik1", "ease": 0.95},
 		{"name": "石符「Stone Conifer」", "hp": 820.0, "pat": "eik2", "ease": 0.94, "alt": 1},
 		{"name": "石符「Children's Limbo」", "hp": 820.0, "pat": "eik3", "alt": 1}]},
-	"urumi": {"name": "牛崎润美", "tex": "c_urumi", "r": 9.0, "coins": 55, "phases": [
+	"urumi": {"name": "牛崎润美", "tex": "c_urumi", "r": 9.0, "coins": 55, "ease": 0.94, "phases": [
 		{"name": "", "hp": 480.0, "pat": "uru0"},
 		{"name": "石符「Heavy Stone Baby」", "hp": 820.0, "pat": "uru1"},
 		{"name": "溺符「三途的沦溺」", "hp": 820.0, "pat": "uru2", "ease": 0.94, "alt": 1},
 		{"name": "鬼符「Demon Siege」", "hp": 820.0, "pat": "uru3", "alt": 1}]},
-	"enoko": {"name": "三头慧之子", "tex": "c_enoko", "r": 9.0, "coins": 55, "phases": [
+	"enoko": {"name": "三头慧之子", "tex": "c_enoko", "r": 9.0, "coins": 55, "ease": 0.94, "phases": [
 		{"name": "", "hp": 560.0, "pat": "eno0"},
 		{"name": "三头「Cerberus Fire」", "hp": 1150.0, "pat": "eno1", "ease": 0.88}]},
-	"mayumi": {"name": "杖刀偶磨弓", "tex": "c_mayumi", "r": 9.0, "coins": 55, "phases": [
+	"mayumi": {"name": "杖刀偶磨弓", "tex": "c_mayumi", "r": 9.0, "coins": 55, "ease": 0.94, "phases": [
 		{"name": "", "hp": 480.0, "pat": "mym0"},
 		{"name": "埴轮「熟练弓兵埴轮」", "hp": 820.0, "pat": "mym1", "ease": 0.92},
 		{"name": "埴轮「熟练剑士埴轮」", "hp": 820.0, "pat": "mym2", "ease": 0.88, "alt": 1},
@@ -1166,7 +1166,7 @@ const BOSSES := {
 		{"name": "龙符「龙纹弹」", "hp": 1600.0, "pat": "yac3"},
 		{"name": "鬼符「邪道之鬼畜生」", "hp": 1500.0, "pat": "yac4", "ease": 0.93, "alt": 1},
 		{"name": "龟符「吉吊大结界」", "hp": 1350.0, "pat": "lwyac", "lw": 3}]},
-	"saki_b": {"name": "骊驹早鬼", "tex": "c_saki", "r": 9.0, "coins": 110, "phases": [
+	"saki_b": {"name": "骊驹早鬼", "ach": "saki", "tex": "c_saki", "r": 9.0, "coins": 110, "ease": 0.94, "phases": [
 		{"name": "劲疾技「Thrilling Shot」", "hp": 1400.0, "pat": "skb1"},
 		{"name": "劲疾技「Lightning Neigh」", "hp": 1500.0, "pat": "skb2", "ease": 1.2},
 		{"name": "劲疾技「Beast Epidemicity」", "hp": 1600.0, "pat": "skb3"},

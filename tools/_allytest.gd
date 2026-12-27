@@ -48,6 +48,12 @@ func run() -> void:
 			got = b.ally.pulse > 0.15 and t > 2.0
 		await wait(0.12 if id != "marisa" else 0.6); await snap(id + "_1")
 		ok(id in ["tewi", "sanae", "mokou"] or got, "%s 没有使出本事" % id)
+		var more := 0.0
+		while b._dmg.get("ally", 0.0) <= 0.0 and more < 5.0 and is_instance_valid(b):   # 敌人刚好都不在正上方：跟到敌人下面再等一会儿
+			await get_tree().process_frame
+			more += get_process_delta_time()
+			if not b.enemies.list.is_empty():
+				b.player.position.x = clampf(b.enemies.list[0].pos.x, 10.0, G.FIELD_W - 10.0)
 		ok(b._dmg.get("ally", 0.0) > 0.0, "%s 没有造成伤害" % id)
 		b.state = "play"
 		b.ally.say_t = 0.0

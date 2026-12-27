@@ -20,7 +20,7 @@ func _ready() -> void:
 		UI.label(self, "出发吧。先去哪边？" if _start else "月亮还是没有动。往哪边走？", 106, 12, Color(0.9, 0.9, 1.0), 10)
 	var y := 128.0
 	if rs.size() > 2:   # 三条路：少写一点，卡片才放得下
-		y = 104.0
+		y = 107.0
 	var hh := (G.field_h() - y - 6.0) / rs.size()
 	for r in rs:
 		_card(r[0], r[1], y, minf(hh - 4.0, 124.0))
