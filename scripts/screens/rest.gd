@@ -139,16 +139,10 @@ func _pick_upgrade() -> void:
 	ov.add_button("算了", func(): ov.close())
 
 func _pick_forget() -> void:
-	var ov := UI.Overlay.new("遗忘哪一张秘符？", 44.0 + G.run.skills.size() * 28.0 + 30.0)
-	add_child(ov)
-	for sid in G.run.skills:
-		var id: String = sid
-		ov.add_button("%s　%s" % [Db.SKILLS[id].name, Db.SKILLS[id].desc], func():
-			G.remove_skill(id)
-			G.ach("forget")
-			ov.close()
-			G.main.goto("rest"))
-	ov.add_button("算了", func(): ov.close())
+	UI.pick_old(self, false, "遗忘哪一张秘符？", func(id: String):
+		G.remove_skill(id)
+		G.ach("forget")
+		G.main.goto("rest"))
 
 func bot_step() -> void:
 	if not _used():

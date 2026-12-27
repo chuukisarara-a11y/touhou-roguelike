@@ -241,11 +241,14 @@ func _show_cards(y: float) -> void:
 	_nodes.append(UI.label(self, "选择一张符札", y, 12, Color(0.85, 0.8, 1.0)))
 	var sc := _list(y + 18.0, 34.0)
 	var cy := 0.0
-	for c in G.roll_cards((4 if G.has("lucky") else 3) - (1 if G.asc() >= 8 else 0)):
+	for c in G.roll_cards((4 if G.has("lucky") else 3) - (1 if G.asc() >= 8 else 0), true):
 		var cb := func():
+			if c.kind in ["trade", "arm"] and not G.bot:
+				_pick_old(c)
+				return
 			G.apply_card(c)
 			G.main.node_done()
-		var card: Array = ["skill" if c.kind == "skill" else "weapon", c.id] if c.kind != "money" else ["util", "钱"]
+		var card: Array = ["util", G.GIFTS[c.kind][2]] if G.GIFTS.has(c.kind) else ["skill" if c.kind in ["skill", "trade"] else "weapon", c.id]
 		var rh := UI.card_row(sc.content, cy, card, G.card_text(c), G.synergy(c))
 		sc.add_tap(Rect2(6, cy, G.FIELD_W - 12.0, rh), cb)
 		_choices.append(cb)
@@ -261,6 +264,14 @@ func _show_cards(y: float) -> void:
 	var rb := UI.button(self, "重抽（免费）" if cost == 0 else "重抽（%d 钱）" % cost, by, func(): _reroll(y), 24.0, false, {}, 12.0 + half, half)
 	UI.set_disabled(rb, G.run.money < cost)
 	_nodes.append(rb)
+
+## 「交换」「换攻符」：挑一张旧的换掉
+func _pick_old(c: Dictionary) -> void:
+	UI.pick_old(self, c.kind == "arm", "用「%s」换掉哪一张？" % (Db.WEAPONS if c.kind == "arm" else Db.SKILLS)[c.id].name, func(id: String):
+		c["old"] = id
+		G.apply_card(c)
+		Au.sfx("select")
+		G.main.node_done())
 
 func _reroll(y0: float) -> void:
 	var cost := reroll_price()

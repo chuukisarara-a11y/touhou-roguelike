@@ -14,7 +14,7 @@ func setup(arg: Dictionary) -> void:
 func _ready() -> void:
 	var h := G.field_h()
 	UI.backdrop(self)
-	UI.label(self, "图鉴 · 成就", 6, 12, Color(1, 0.85, 0.55))
+	UI.label(self, "图鉴", 6, 12, Color(1, 0.85, 0.55))
 	for i in TABS.size():
 		var ti := i
 		var b := UI.button(self, "", 24, func():

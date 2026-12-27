@@ -261,15 +261,9 @@ func _pay(it: Dictionary) -> void:
 	_show()
 
 func _pick_swap(it: Dictionary) -> void:
-	var ov := UI.Overlay.new("用它换掉哪一张？", 40.0 + G.run.skills.size() * 28.0 + 30.0)
-	add_child(ov)
-	for sid in G.run.skills:
-		var id: String = sid
-		ov.add_button(Db.SKILLS[id].name, func():
-			G.remove_skill(id)
-			ov.close()
-			_pay(it))
-	ov.add_button("算了", func(): ov.close())
+	UI.pick_old(self, false, "用「%s」换掉哪一张？" % Db.SKILLS[it.swap].name, func(id: String):
+		G.remove_skill(id)
+		_pay(it))
 
 func bot_step() -> void:
 	for it in items:

@@ -1311,13 +1311,21 @@ func card_pool() -> Array:
 	return cands
 
 ## 抽 n 张奖励卡：先按权重抽种类，再在种类里抽（秘符按稀有度加权）
-func roll_cards(n: int) -> Array:
+## prize：打赢以后的奖励（不是商店）。秘符栏满了会出现「交换」，实在没牌可抽时用各种小礼物补，不会端出两张一样的赛钱袋
+func roll_cards(n: int, prize := false) -> Array:
 	var by := {}
 	for c in card_pool():
 		if not by.has(c.kind):
 			by[c.kind] = []
 		by[c.kind].append(c)
-	var kw := {"new": 3.0, "up": 2.5, "mod": 2.0, "skill": 4.0}
+	if prize:
+		var tr := trades()
+		if not tr.is_empty():
+			by["trade"] = [tr[rng.randi_range(0, tr.size() - 1)]]
+		var tw := trade_arms()
+		if not tw.is_empty():
+			by["arm"] = [tw[rng.randi_range(0, tw.size() - 1)]]
+	var kw := {"new": 3.0, "up": 2.5, "mod": 2.0, "skill": 4.0, "trade": 2.5, "arm": 1.0}
 	var out := []
 	while out.size() < n and not by.is_empty():
 		var kinds := by.keys()
@@ -1335,9 +1343,55 @@ func roll_cards(n: int) -> Array:
 	# 攻符还不到两张时，至少给一张新攻符：不然开局几场只能靠一把武器硬撑
 	if run.weapons.size() < 2 and by.has("new") and not out.any(func(c): return c.kind == "new"):
 		out[-1] = by["new"][_weighted(by["new"].map(func(c): return 3.0 if has_fam(Db.WEAPONS[c.id].fam) else 1.0))]
+	var gifts := gift_pool() if prize else []
 	while out.size() < n:
-		out.append({"kind": "money", "id": ""})
+		out.append({"kind": "money", "id": ""} if gifts.is_empty() else gifts.pop_at(rng.randi_range(0, gifts.size() - 1)))
 	return out
+
+## 秘符栏满了以后，奖励里能拿来交换的：只出稀有和史诗，用不上的系列不出
+func trades() -> Array:
+	if run.skills.size() < run.max_skills or run.skills.is_empty():
+		return []
+	var out := []
+	for id in Db.SKILLS:
+		var d: Dictionary = Db.SKILLS[id]
+		if d.rar >= 1 and not has(id) and skill_ok(id) and (not d.has("fam") or has_fam(d.fam)):
+			out.append({"kind": "trade", "id": id})
+	return out
+
+## 攻符栏满了以后，拿来换的新攻符：只出和手上的牌同系列、有搭配的，不然换了也是白换
+func trade_arms() -> Array:
+	if run.weapons.size() < run.max_weapons:
+		return []
+	var out := []
+	for id in Db.WEAPONS:
+		if weapon(id) == null and Db.WEAPONS[id].get("chars", [run.char]).has(run.char) and synergy({"kind": "arm", "id": id}) != "":
+			out.append({"kind": "arm", "id": id})
+	return out
+
+## 换来的攻符从 Lv2 起步（旧的只有 Lv1 就还是 Lv1），旧攻符的改造和觉醒不留
+func trade_lv(old: Dictionary) -> int:
+	return mini(2, old.lv)
+
+## 没牌可抽时的小礼物：只放现在用得上的
+const GIFTS := {
+	"money": ["赛钱袋", "获得 25 钱", "钱"],
+	"tea": ["热茶", "回复 1 心", "心"],
+	"ward": ["护身符", "抵挡接下来 1 次被弹", "盾"],
+	"spell": ["灵符", "符卡充能 +1 格", "符"],
+	"acard": ["压在石头下的卡片", "随机得到 1 张能力卡", "卡"],
+}
+func gift_pool() -> Array:
+	var ks := ["money"]
+	if run.hearts < run.max_hearts and not rule("r_noheal"):
+		ks.append("tea")
+	if run.shield < 2:
+		ks.append("ward")
+	if run.bomb <= bomb_max() - 1.0 and not rule("r_nobomb"):
+		ks.append("spell")
+	if not off("acard") and ACard.held().size() < ACard.cap():
+		ks.append("acard")
+	return ks.map(func(k): return {"kind": k, "id": ""})
 
 func apply_card(c: Dictionary) -> void:
 	match c.kind:
@@ -1353,16 +1407,46 @@ func apply_card(c: Dictionary) -> void:
 			if not w.has("mods"):
 				w["mods"] = []
 			w.mods.append(c.mod)
+		"trade":   # 换掉哪一张由奖励界面问；机器人换掉最普通的
+			var old: String = c.get("old", "")
+			if old == "":
+				var l: Array = run.skills.duplicate()
+				l.sort_custom(func(a, b): return Db.SKILLS[a].rar < Db.SKILLS[b].rar)
+				old = l[0]
+			remove_skill(old)
+			add_skill(c.id)
+		"arm":
+			var i := -1
+			for k in run.weapons.size():
+				var w2: Dictionary = run.weapons[k]
+				if w2.id == c.get("old", "") or (not c.has("old") and w2.lv < 3 and i < 0):   # 机器人只换还没升满的
+					i = k
+			if i >= 0:
+				run.weapons[i] = {"id": c.id, "lv": trade_lv(run.weapons[i]), "cd": 0.0}
+				codex(c.id)
 		"money":
 			run.money += 25
+		"tea":
+			heal(1)
+		"ward":
+			run.shield += 1
+		"spell":
+			run.bomb = minf(bomb_max(), run.bomb + 1.0)
+		"acard":
+			ACard.gain(ACard.roll())
 
 func card_text(c: Dictionary) -> String:
-	if c.kind == "money":
-		return "赛钱袋\n获得 25 钱"
+	if GIFTS.has(c.kind):
+		return "%s\n%s" % [GIFTS[c.kind][0], GIFTS[c.kind][1]]
+	if c.kind == "trade":
+		var td: Dictionary = Db.SKILLS[c.id]
+		return "交换·%s〔%s·%s〕\n%s（秘符栏满了，挑一张旧的换掉）" % [td.name, td.get("arch", "通用"), Db.RAR[td.rar], td.desc]
 	if c.kind == "skill":
 		var sd: Dictionary = Db.SKILLS[c.id]
 		return "秘符·%s〔%s·%s〕\n%s" % [sd.name, sd.get("arch", "通用"), Db.RAR[sd.rar], sd.desc]
 	var d: Dictionary = Db.WEAPONS[c.id]
+	if c.kind == "arm":
+		return "换攻符·%s〔%s〕\n%s（攻符栏满了，挑一张旧的换掉）" % [d.name, d.tag, d.desc[0]]
 	if c.kind == "mod":
 		return "改造·%s〔%s〕\n%s" % [d.name, Db.MODS[c.mod].name, Db.MODS[c.mod].desc]
 	if c.kind == "new":
@@ -1374,7 +1458,7 @@ func card_text(c: Dictionary) -> String:
 
 ## 这张卡和现有构筑怎么配合（奖励界面的金色小字）；没有就返回 ""
 func synergy(c: Dictionary) -> String:
-	if c.kind == "skill":
+	if c.kind in ["skill", "trade"]:
 		var sd: Dictionary = Db.SKILLS[c.id]
 		if sd.has("fam"):
 			var ns: Array = run.weapons.filter(func(w): return Db.WEAPONS[w.id].get("fam", "") == sd.fam).map(func(w): return Db.WEAPONS[w.id].name)
@@ -1390,7 +1474,7 @@ func synergy(c: Dictionary) -> String:
 			if d.get("arch", "") == ar:
 				n += 1
 		return "" if n == 0 else "已有 %d 张%s牌" % [n, ar]
-	if c.kind == "new":
+	if c.kind in ["new", "arm"]:
 		var ph := pair_hint(c.id)
 		if ph != "":
 			return ph
@@ -1405,9 +1489,9 @@ func relic_text(id: String) -> String:
 	return "宝具·%s〔%s〕\n%s" % [d.name, Db.RAR[d.rar], d.desc]
 
 func card_icon(c: Dictionary) -> Dictionary:
-	if c.kind == "money":
+	if GIFTS.has(c.kind):
 		return {"tile": "tile_0", "tex": "coin"}
-	if c.kind == "skill":
+	if c.kind in ["skill", "trade"]:
 		return {"tile": "tile_%d" % Db.SKILLS[c.id].rar, "glyph": Db.SKILLS[c.id].g}
 	return {"tile": "tile_1" if c.kind == "mod" else "tile_w", "tex": Db.WEAPON_ICON.get(c.id, c.id)}
 

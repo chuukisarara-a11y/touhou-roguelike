@@ -54,5 +54,65 @@ func _ready() -> void:
 		await get_tree().create_timer(1.2).timeout
 		get_viewport().get_texture().get_image().save_png("/tmp/rw_%d.png" % (7 + n))
 		print("REWARDTEST 共鸣 ", G.reso_fams(), " 倍率 ", G.reso_mult("amulet"), " 提示 ", G.synergy({"kind": "new", "id": "needle_side"}))
+	await _full()
 	print("REWARDTEST 完成")
 	get_tree().quit()
+
+## 牌都满了：不能端出两张一样的；「交换」真的换掉挑中的那张
+func _full() -> void:
+	G.new_run("sakuya")
+	G.run.pos = 0
+	for id in ["misdir", "knife", "needle", "yinyang"]:
+		if G.weapon(id) == null:
+			G.run.weapons.append({"id": id, "lv": 3, "br": 0, "cd": 0.0})
+	for w in G.run.weapons:
+		w["lv"] = 3
+		w["br"] = 0
+		w["mods"] = ["heavy", "pierce"]
+	for k in Db.SKILLS:
+		if G.run.skills.size() < G.run.max_skills and G.skill_ok(k) and not Db.SKILLS[k].has("fam"):
+			G.add_skill(k)
+	var seen := {}
+	for i in 400:
+		G.run.hearts = 2 if i % 2 else G.run.max_hearts
+		var l: Array = G.roll_cards(3 + i % 2, true)
+		var ks := {}
+		for c in l:
+			ks[c.kind + c.id] = 1
+			seen[c.kind] = seen.get(c.kind, 0) + 1
+			if G.card_text(c) == "" or (c.kind == "tea" and i % 2 == 0):
+				print("REWARDTEST 失败 不该出现 %s" % c)
+		if ks.size() != l.size() and i % 2 == 1:
+			print("REWARDTEST 失败 有重复 %s" % [l])
+	print("REWARDTEST 满了以后 %s" % seen)
+	G.run.hearts = 2
+	G.main.goto("reward", {"kind": "battle", "no_hit": false, "earned": 9})
+	await get_tree().create_timer(1.0).timeout
+	get_viewport().get_texture().get_image().save_png("/tmp/rw_11.png")
+	var s = G.main.screen
+	var tr: Dictionary = G.trades()[0]
+	s._pick_old(tr)
+	await get_tree().create_timer(0.6).timeout
+	get_viewport().get_texture().get_image().save_png("/tmp/rw_12.png")
+	var n: int = G.run.skills.size()
+	var old: String = G.run.skills[2]
+	tr["old"] = old
+	G.apply_card(tr)
+	if G.run.skills.size() != n or G.has(old) or not G.has(tr.id):
+		print("REWARDTEST 失败 交换不对")
+	var ta := G.trade_arms()
+	print("REWARDTEST 可换的攻符 %d 张" % ta.size())
+	s._pick_old(ta[0])
+	await get_tree().create_timer(0.6).timeout
+	get_viewport().get_texture().get_image().save_png("/tmp/rw_13.png")
+	ta[0]["old"] = G.run.weapons[1].id
+	G.apply_card(ta[0])
+	if G.run.weapons[1].id != ta[0].id or G.run.weapons[1].lv != 2 or G.run.weapons.size() != 4 or G.run.weapons[1].has("mods"):
+		print("REWARDTEST 失败 换攻符不对 %s" % [G.run.weapons])
+	for k in ["tea", "ward", "spell", "acard"]:
+		if k == "spell":
+			G.run.bomb = 0.0
+		var b := [G.run.hearts, G.run.shield, G.run.bomb, ACard.held().size()]
+		G.apply_card({"kind": k, "id": ""})
+		if b == [G.run.hearts, G.run.shield, G.run.bomb, ACard.held().size()]:
+			print("REWARDTEST 失败 %s 没有效果" % k)

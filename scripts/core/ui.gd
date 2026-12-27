@@ -264,6 +264,32 @@ static func button(parent: Node, text: String, y: float, cb: Callable, h := 26.0
 		b.add_child(ic)
 	return b
 
+## 换攻符时，每张旧攻符下面写什么：换来的几级、会一起没掉的东西
+static func arm_note(w: Dictionary) -> String:
+	var gone: Array = w.get("mods", []).map(func(m): return Db.MODS[m].name)
+	return "换来的从 Lv%d 开始%s" % [G.trade_lv(w), "" if gone.is_empty() else "；改造「%s」不会留下" % "」「".join(gone)]
+
+## 从手上的秘符（arms：攻符）里挑一张（交换、遗忘用）：每张都写着效果，长了可以拖。选中后关掉弹层再回调
+static func pick_old(parent: Node, arms: bool, title: String, cb: Callable) -> Overlay:
+	var h: float = G.field_h() - 24.0
+	var ov := Overlay.new(title, h)
+	parent.add_child(ov)
+	var sc := Scroll.new(Vector2(0, 30), Vector2(G.FIELD_W, h - 30.0 - 34.0))
+	ov.panel.add_child(sc)
+	var cy := 0.0
+	for it in (G.run.weapons if arms else G.run.skills):
+		var id: String = it.id if arms else it
+		var txt: String = G.card_text({"kind": "skill", "id": id}).trim_prefix("秘符·") if not arms else "%s Lv%d%s\n%s" % [Db.WEAPONS[id].name, it.lv, "·觉醒" if it.get("awake", false) else "", arm_note(it)]
+		var rh := card_row(sc.content, cy, ["weapon" if arms else "skill", id], txt)
+		sc.add_tap(Rect2(6, cy, G.FIELD_W - 12.0, rh), func():
+			ov.close()
+			cb.call(id))
+		cy += rh + 4.0
+	sc.content_h = cy
+	ov.y = h - 29.0
+	ov.add_button("算了", func(): ov.close())
+	return ov
+
 ## 一行卡片：左边小卡面，右边名字、说明、配合提示。text 是「名字〔类型〕\n说明」。返回这一行的高度
 static func card_row(parent: Node, y: float, card: Array, text: String, hint := "") -> float:
 	if card[0] == "relic" and hint == "":
