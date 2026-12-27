@@ -136,6 +136,11 @@ func _draw() -> void:
 			draw_circle(q + Vector2(0, 1), 4.0, Color(0.35, 0.7, 1.0))
 			draw_colored_polygon(PackedVector2Array([q + Vector2(-3.6, 0), q + Vector2(fl, -8), q + Vector2(3.6, 0)]), Color(0.35, 0.7, 1.0))
 			draw_circle(q + Vector2(0, 1.5), 2.0, Color(0.9, 1.0, 1.0))
+		elif def.item == "盘子":
+			draw_set_transform(q, sin(_t * 4.0 + q.x) * 0.3, Vector2(1.0, 0.6))
+			draw_circle(Vector2.ZERO, 7.0, Color(0.95, 0.98, 1.0))
+			draw_arc(Vector2.ZERO, 4.6, 0, TAU, 16, Color(0.3, 0.5, 0.9), 1.4)
+			draw_set_transform(Vector2.ZERO)
 		else:   # 四叶草
 			for i in 4:
 				draw_circle(q + Vector2.from_angle(TAU * i / 4.0 + PI / 4.0) * 3.0, 2.6, Color(0.4, 0.95, 0.45))

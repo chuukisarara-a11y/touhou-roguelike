@@ -1,7 +1,7 @@
 class_name SpellsTrial
 ## 弹幕试炼的题目（v0.48，两个童子是 v0.51）。写法和 spells_ex.gd 一样。被弹不扣心，所以可以比同一章的精英再密一点。
 
-const IDS := ["tr_aya", "tr_seija", "tr_mystia", "tr_youmu", "tr_nitori", "tr_suika", "tr_nazrin", "tr_tewi", "tr_mai", "tr_satono", "tr_eternity", "tr_murasa", "tr_kyouko", "tr_aunn", "tr_kisume"]
+const IDS := ["tr_aya", "tr_seija", "tr_mystia", "tr_youmu", "tr_nitori", "tr_suika", "tr_nazrin", "tr_tewi", "tr_mai", "tr_satono", "tr_eternity", "tr_murasa", "tr_kyouko", "tr_aunn", "tr_kisume", "tr_yuuka", "tr_futo", "tr_miko", "tr_yuuma", "tr_chimata"]
 
 static func _n(e, key: String) -> int:
 	var v: int = e.tm.get(key, -1) + 1
@@ -244,3 +244,83 @@ static func run(e, id: String, dt: float, b) -> void:
 				Spells.ring(b, P, 15, 48.0, randf() * TAU, 0, 1)
 			if Spells.every(e, "c", 0.3, dt):
 				Spells.shot(b, P, PI / 2.0 + sin(t * 1.7) * 1.0, 62.0, 2, 5)
+		"tr_yuuka":  # 花开：场上先冒出花苞（不会伤人），一朵一朵开成三层花瓣，贴着花瓣的缝擦过去
+			for x in e.tm.get("bud", []):
+				x[1] -= dt
+				if x[1] <= 0.0:
+					var o: float = randf() * TAU
+					for j in 3:
+						Spells.ring(b, x[0], 9, 30.0 + j * 11.0, o + j * TAU / 18.0, 5 if j == 1 else 2, x[2])
+					Au.sfx("power", -14.0, 0.05, 0.8)
+			e.tm["bud"] = e.tm.get("bud", []).filter(func(x): return x[1] > 0.0)
+			if Spells.every(e, "a", 0.85, dt):
+				var k: int = _n(e, "k")
+				var q := Vector2(randf_range(24.0, W - 24.0), randf_range(H * 0.2, H * 0.52))
+				if q.distance_to(pp) < 64.0:
+					q.y = maxf(30.0, pp.y - 80.0)
+				e.tm.get_or_add("bud", []).append([q, 0.8, [4, 7, 0, 5][k % 4]])
+				for i in 6:   # 花苞：停在原地的一小圈，开花时一起消失
+					var bl = b.bullets.add(q + Vector2.from_angle(TAU * i / 6.0) * 5.0, Vector2.ZERO, 0, 3)
+					bl.life = 0.8
+			if Spells.every(e, "b", 2.2, dt):
+				Spells.fan(b, P, Spells.aim(b, P), 5, 0.9, 60.0, 1, 7)
+		"tr_futo":  # 抛盘子：大盘子斜着抛下来，半路碎成一圈瓷片；要接的那些夹在里面
+			if Spells.every(e, "a", 0.75, dt):
+				var k: int = _n(e, "k")
+				var fx := 10.0 if k % 2 == 0 else W - 10.0
+				var bl = b.bullets.add(Vector2(fx, 16.0), Vector2((1.0 if k % 2 == 0 else -1.0) * randf_range(24, 64), randf_range(30, 50)), 1, 6)
+				bl.acc = Vector2(0, 26.0)
+				bl.split = randf_range(1.3, 2.2)
+				bl.split_n = 9
+				bl.split_spread = TAU
+			if Spells.every(e, "b", 1.3, dt):
+				Spells.ring(b, P, 16, 52.0, randf() * TAU, 3, 1)
+			if Spells.every(e, "c", 0.28, dt):
+				Spells.shot(b, P, PI / 2.0 + sin(t * 1.3) * 1.1, 60.0, 2, 0)
+		"tr_miko":  # 十个人的话：战场分成十道，每一拍有几道先亮线再落光；空着的那几道就是没人说话的地方
+			if Spells.every(e, "a", 1.55, dt):
+				var lane := W / 10.0
+				var me := clampi(int(pp.x / lane), 0, 9)
+				var free := [me + (1 if randf() < 0.5 else -1) * (1 + randi() % 2)]   # 空的一定在附近，走一两步就到
+				if free[0] < 1 or free[0] > 8:
+					free[0] = 2 if me < 5 else 7
+				free.append(free[0] + (1 if randf() < 0.5 else -1))
+				free.append((free[0] + 4 + randi() % 3) % 10)
+				for i in 10:
+					if not free.has(i) and (i == me or randf() < 0.72):
+						b.bullets.laser(Vector2(lane * (i + 0.5), 0), PI / 2.0, 520.0, lane * 0.62, 1.05, 0.3, 7 if i % 2 else 5)
+				Au.sfx("bell", -16.0, 0.0, 1.7)
+			if Spells.every(e, "b", 1.55, dt):
+				Spells.ring(b, P, 14, 50.0, randf() * TAU, 6, 4)
+			if Spells.every(e, "c", 0.5, dt):
+				b.bullets.add(Vector2(randf_range(4, W - 4), -4.0), Vector2(0, randf_range(44, 56)), 0, 7)
+		"tr_yuuma":  # 开饭：场边的弹全被吸向她的勺子，从你身后往上流；她打嗝的时候又吐出来一圈
+			if Spells.every(e, "a", 0.13, dt):
+				var q := Vector2(randf_range(2, W - 2), H + 4.0)
+				var sd := randi() % 4
+				if sd == 0:
+					q = Vector2(-4.0, randf_range(H * 0.5, H - 20.0))
+				elif sd == 1:
+					q = Vector2(W + 4.0, randf_range(H * 0.5, H - 20.0))
+				if q.distance_to(pp) > 42.0:
+					var bl = b.bullets.add(q, (P - q).normalized() * randf_range(40, 54), [2, 0, 2][randi() % 3], [0, 4, 7][randi() % 3])
+					bl.life = maxf(0.5, (q.distance_to(P) - 14.0) / bl.vel.length())
+			if Spells.every(e, "b", 2.4, dt):
+				for j in 2:
+					Spells.ring(b, P, 16, 56.0 + j * 14.0, randf() * TAU, 1 if j else 0, 0)
+				Au.sfx("smoke", -12.0, 0.0, 0.6)
+			if Spells.every(e, "c", 1.7, dt):
+				Spells.fan(b, P, Spells.aim(b, P), 3, 0.5, 74.0, 3, 5)
+		"tr_chimata":  # 月虹的市场：七种颜色的牌，每种颜色一条弯弯的虹，虹和虹之间是走道
+			if Spells.every(e, "a", 0.2, dt):
+				var k: int = _n(e, "k")
+				for i in 7:
+					var a := PI / 2.0 + (i - 3) * 0.42 + sin(t * 0.8) * 0.5
+					if (k / 7 + i) % 3 != 0:   # 轮流收摊：总有两条虹断开
+						var bl = Spells.shot(b, P, a, 58.0, 6, [0, 7, 3, 6, 1, 5, 4][i])
+						if bl != null:
+							bl.w = 0.22 * cos(t * 0.5)
+			if Spells.every(e, "b", 2.0, dt):
+				Spells.ring(b, P, 18, 46.0, randf() * TAU, 0, 7)
+			if Spells.every(e, "c", 1.6, dt):
+				Spells.fan(b, P, Spells.aim(b, P), 2, 0.4, 76.0, 1, 5)
