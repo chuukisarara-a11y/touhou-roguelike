@@ -180,6 +180,29 @@ func _draw() -> void:
 			draw_rect(Rect2(4, sy + 3, 40.0 * (battle.spirit % 40) / 40.0, 2), Color(0.6, 0.95, 1.0))
 	_late(f)
 
+## 说话的人站在台词框上面：打赢以后，或者乱入的人登场时
+var _sp_line := ""
+var _sp_tex: Texture2D
+var _sp_t := 0.0
+func _speaker(y: float) -> void:
+	if _sp_line != battle.defeat_line:
+		_sp_line = battle.defeat_line
+		_sp_t = 0.0
+		_sp_tex = null
+		var id: String = "" if battle.boss == null else battle.boss.def.tex.trim_prefix("c_")
+		if ResourceLoader.exists("res://assets/sprites/p_%s.png" % id):
+			var said: String = _sp_line.get_slice("：「", 1).trim_suffix("」")
+			var m := Mood.of(said, "" if battle.state == "won" else id)   # 输了的人不会因为喊得大声就笑
+			_sp_tex = Mood.whole("p_" + id, "trouble" if m == "" and battle.state == "won" and not id.get_slice("_", 0) in Mood.STILL else m)
+	if _sp_tex == null:
+		return
+	cutin_t = 0.0
+	_sp_t += get_process_delta_time()
+	var k := clampf(_sp_t / 0.18, 0.0, 1.0)
+	var a := k if battle.state == "won" else k * clampf(battle.mid_say / 0.5, 0.0, 1.0)
+	var sz := _sp_tex.get_size() * 0.8
+	draw_texture_rect(_sp_tex, Rect2(G.FIELD_W - sz.x - 4.0 + 20.0 * (1.0 - k), y - sz.y, sz.x, sz.y), false, Color(1, 1, 1, a))
+
 ## 慢动作条、击破台词、横幅
 func _late(f: Font) -> void:
 	if battle.slowmo_active:
@@ -188,6 +211,7 @@ func _late(f: Font) -> void:
 		draw_rect(Rect2(G.FIELD_W / 2 - 30, battle.field_h - 10, sw, 2), Color(0.6, 0.9, 1.0))
 	if battle.defeat_line != "" and (battle.state == "won" or battle.mid_say > 0.0):
 		var by2: float = battle.field_h - 96.0
+		_speaker(by2)
 		draw_rect(Rect2(4, by2, G.FIELD_W - 8, 44), Color(0.07, 0.05, 0.16, 0.9))
 		draw_rect(Rect2(4, by2, G.FIELD_W - 8, 1), Color(0.62, 0.55, 0.85))
 		draw_multiline_string(f, Vector2(10, by2 + 14), battle.defeat_line, HORIZONTAL_ALIGNMENT_LEFT, G.FIELD_W - 20, 12, 3, Color(0.95, 0.95, 1.0), TextServer.BREAK_GRAPHEME_BOUND)

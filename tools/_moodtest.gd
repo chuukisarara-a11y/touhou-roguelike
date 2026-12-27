@@ -8,6 +8,13 @@ func _ready() -> void:
 		if a.begins_with("--show="): show = a.trim_prefix("--show=")
 		if a.begins_with("--n="): n = int(a.trim_prefix("--n="))
 	if "--dump" in OS.get_cmdline_user_args():   # 章末 Boss 和幕间的台词：谁|表情|句子
+		for src in [Db.DEFEAT, Db.DEFEAT_ANY] + Db.DEFEAT_BY.values():
+			for b in src:
+				print("输|%s|%s" % [Mood.of(src[b]), src[b]])
+		for id in Mids.LINES:
+			for k in Mids.LINES[id]:
+				if k != "gift":
+					print("乱|%s|%s" % [Mood.of(str(Mids.LINES[id][k]), id if not k in ["win", "bye"] else ""), Mids.LINES[id][k]])
 		for c in Db.CHARS:
 			for b in Db.BOSSES:
 				var t: Dictionary = {}
@@ -32,6 +39,12 @@ func _ready() -> void:
 		return
 	var re := RegEx.create_from_string("\\[\"(me|boss|it|ally|reimu)\", \"([^\"]+)\"")
 	var by := {}
+	for src in [Db.DEFEAT, Db.DEFEAT_ANY] + Db.DEFEAT_BY.values():
+		for b in src:
+			by.get_or_add(Mood.of(src[b]), []).append(src[b])
+	for id in Mids.LINES:
+		for k in Mids.LINES[id]:
+			by.get_or_add("mid", []).append(str(Mids.LINES[id][k]))
 	for dir in ["res://scripts/core/", "res://scripts/battle/"]:
 		for f in DirAccess.get_files_at(dir):
 			if f.ends_with(".gd"):
@@ -99,6 +112,17 @@ func _ready() -> void:
 		G.main.screen.hud.cutin(["p_keine", "p_remilia", "p_aya"][k])
 		await get_tree().create_timer(0.5).timeout
 		get_viewport().get_texture().get_image().save_png("/tmp/mood_%d.png" % (7 + k))
+	for x in [["sakuya", "sanae"], ["reimu", "cirno"], ["youmu", "yuyuko"]]:   # 打赢以后的那句话
+		G.new_run(x[0])
+		G.main.goto("battle", {"kind": "boss", "boss": x[1]})
+		await get_tree().create_timer(0.5).timeout
+		var b = G.main.screen
+		b.boss.phase_i = b.boss.phases.size() - 1
+		b.boss.hp = 1.0
+		b.boss.pause = 0.0
+		b.boss.hurt(99999.0, b)
+		await get_tree().create_timer(0.9).timeout
+		get_viewport().get_texture().get_image().save_png("/tmp/mood_win_%s.png" % x[1])
 	G.main.goto("title")
 	await get_tree().create_timer(0.8).timeout
 	get_viewport().get_texture().get_image().save_png("/tmp/mood_10.png")
