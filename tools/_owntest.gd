@@ -1,6 +1,6 @@
 extends Node
 ## 开发用：各角色第二张专属攻符和 12 张专属秘符（--owntest [--part=weapon/skill/ui]）→ /tmp/own/*.png
-const W := {"reimu": "own_ward", "marisa": "own_potion", "remilia": "own_scarlet", "mokou": "own_ring", "renko": "own_scope", "youmu": "own_parry"}
+const W := {"reimu": "own_ward", "marisa": "own_potion", "remilia": "own_scarlet", "mokou": "own_ring", "renko": "own_scope", "youmu": "own_parry", "sakuya": "own_square"}
 var bad := 0
 var shots_on := DisplayServer.get_name() != "headless"
 func ok(c: bool, s: String) -> void:

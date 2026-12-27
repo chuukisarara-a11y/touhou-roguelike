@@ -1681,6 +1681,9 @@ OUTFITS = {
     "youmu_1": dict(SPECS["youmu"], sleeve=(70, 116, 96), mid=[f_coat((70, 116, 96), WHITE, WHITE), f_scarf((250, 206, 216))]),
     "youmu_2": dict(SPECS["youmu"], robe=True, dress=(226, 240, 232), top=(226, 240, 232), sleeve=(226, 240, 232), mid=[f_yukata((226, 240, 232), "flower", (244, 150, 180), (84, 140, 110))], front=[f_headband((46, 44, 58)), f_pin((250, 176, 200))]),
     "youmu_3": dict(SPECS["youmu"], robe=True, top=WHITE, sleeve=WHITE, dress=(50, 60, 92), mid=[f_kimonotop((190, 200, 220)), f_hakama((50, 60, 92), (30, 36, 60))], front=[f_headband((206, 56, 66))]),
+    "sakuya_1": dict(SPECS["sakuya"], sleeve=(60, 72, 132), mid=[f_coat((60, 72, 132), (220, 226, 240), WHITE), f_scarf((206, 56, 70))]),
+    "sakuya_2": dict(SPECS["sakuya"], robe=True, dress=(70, 84, 150), top=(70, 84, 150), sleeve=(70, 84, 150), mid=[f_yukata((70, 84, 150), "star", (236, 240, 255), (232, 236, 246))], front=[f_braids((218, 224, 238), (206, 56, 70)), f_pin((236, 240, 255))]),
+    "sakuya_3": dict(SPECS["sakuya"], dress=(126, 74, 96), top=(248, 244, 238), sleeve=(248, 244, 238), mid=[f_collar((126, 74, 96)), f_tie((126, 74, 96))], front=[f_braids((218, 224, 238), (126, 74, 96)), f_pin((250, 214, 120))], shoe=(96, 60, 56)),
 }
 for name, sp in OUTFITS.items():
     draw_char(sp, S).save(os.path.join(OUT, "c_" + name + ".png")); draw_char(sp, 4).crop((0, 0, 192, 240)).save(os.path.join(OUT, "p_" + name + ".png"))
@@ -1846,6 +1849,8 @@ spr("ic_pillar", ["OOOOOOOO", ".oYYYYo.", ".oYYYYo.", ".oYYYYo.", ".oYYYYo.", ".
 spr("ic_katana", [".......WW", "......WWc", ".....WWc.", "....WWc..", "...WWc...", ".Y.Wc....", "..YY.....", ".BbY.....", "Bb......."], True)
 spr("swave", [".....cWWWWWc.....", "...cWWWWWWWWWc...", "..cWWWWWWWWWWWc..", ".cWWWcc...ccWWWc.", ".WWc.........cWW.", "cWc...........cWc", "c...............c"])
 spr("ic_kekka", ["c.......c", "cW.....Wc", ".cW...Wc.", "..cW.Wc..", "...WWW...", "..cW.Wc..", ".cW...Wc.", "YW.....WY", ".Y.....Y."], True)
+spr("ic_misdir", ["W.......W", "cW.....Wc", ".cW...Wc.", "..b...b..", "....Y....", "..b...b..", ".cW...Wc.", "cW.....Wc", "W.......W"], True)
+spr("ic_square", ["bbbbbbbbb", "b...W...b", "b.W...W.b", "b...Y...b", "bW..YY.Wb", "b.......b", "b.W...W.b", "b...W...b", "bbbbbbbbb"], True)
 spr("soulshot", [".ww..", "wWWw.", "wWWWw", ".wWWw", "...ww"])
 spr("petalshot", [".PP..", "PWPP.", "PPPPP", ".PPP.", "..P.."])
 # 机制小怪头上的标记
@@ -3572,6 +3577,17 @@ def end_youmu(d):
     d.ell(88, 40, 5, 3, (90, 60, 80)); d.ell(88, 37.6, 4.4, 3.4, WHITE); d.ell(100, 40.4, 4, 2.4, (190, 70, 70)); d.ell(100, 39.6, 3, 1.4, (222, 170, 110))
     for x in (86, 90, 100): d.line([(x, 33), (x + 1.4, 30), (x, 27)], (255, 255, 255), 0.7)
     for i in range(16): x = r.uniform(30, 160); y = r.uniform(6, 58); d.ell(x, y, 1.2, 0.8, (250, 200, 218))
+def end_sakuya(d):
+    grad(d, (70, 34, 50), (112, 52, 60)); d.rect(0, 50, SW, SH, (92, 34, 44)); d.rect(0, 50, SW, 51.4, (150, 96, 70))   # 红魔馆的早晨：窗帘拉到只剩一条缝
+    for i in range(9): d.line([(i * 22, 0), (i * 22, 50)], (96, 44, 56), 0.8)
+    d.rect(66, 2, 118, 42, (240, 226, 200)); d.rect(69, 5, 115, 39, (250, 206, 150)); d.ell(92, 34, 9, 9, (255, 240, 200)); d.rect(91.2, 5, 92.8, 39, (240, 226, 200)); d.rect(69, 21, 115, 22.4, (240, 226, 200))
+    d.poly([(62, 0), (90, 0), (86, 20), (89, 46), (60, 46)], (164, 34, 52)); d.poly([(122, 0), (95, 0), (99, 20), (96, 46), (124, 46)], (164, 34, 52)); d.rect(58, -1, 126, 3, (200, 160, 80))
+    for x in (66, 73, 80, 104, 111, 118): d.line([(x, 3), (x + 0.6, 45)], (128, 22, 40), 1.2)
+    d.poly([(90, 46), (95, 46), (112, SH), (82, SH)], (232, 170, 120))
+    put_char(d, "sakuya", 24, -6, 1.7); put_char(d, "remilia", 122, 0, 1.5)
+    d.rect(74, 47, 112, 50, (128, 84, 66)); d.rect(77, 50, 80, 58, (104, 66, 54)); d.rect(106, 50, 109, 58, (104, 66, 54))
+    d.ell(88, 45.6, 5.6, 1.6, WHITE); d.poly([(84, 40), (92, 40), (91, 45), (85, 45)], WHITE); d.ell(88, 40, 4, 1.2, (170, 60, 40)); d.ell(93, 42, 1.6, 1.6, WHITE); d.ell(103, 42, 4.6, 4, (238, 240, 246)); d.line([(98.4, 41), (95.6, 39)], (238, 240, 246), 1.4); d.ell(103, 37.8, 1, 1, YEL)
+    for x in (87, 90): d.line([(x, 38), (x + 1.4, 35), (x, 32)], (255, 255, 255), 0.7)
 def end_normal(d):
     grad(d, (10, 10, 34), (56, 44, 96)); stars(d, 70, 44, 351); moon(d, 92, 30, 24); hills(d, 56, 3, (26, 30, 54), 352)
     for i in range(12):
@@ -3590,7 +3606,7 @@ def end_lose(d):
         d.poly(pts, (226, 214, 206)); d.line([(x - 4 * ca, y - 4 * sa * 0.6), (x + 4 * ca, y + 4 * sa * 0.6)], (190, 50, 60), 1.4)
     moon(d, 150, 14, 7)
     for i in range(10): x = r.uniform(10, 174); y = r.uniform(8, 44); d.rect(x, y, x + 2.4, y + 1.4, (200, 70, 80))
-for n, f in (("reimu", end_reimu), ("marisa", end_marisa), ("remilia", end_remilia), ("mokou", end_mokou), ("renko", end_renko), ("youmu", end_youmu), ("normal", end_normal), ("lose", end_lose)):
+for n, f in (("reimu", end_reimu), ("marisa", end_marisa), ("remilia", end_remilia), ("mokou", end_mokou), ("renko", end_renko), ("youmu", end_youmu), ("sakuya", end_sakuya), ("normal", end_normal), ("lose", end_lose)):
     scene("end_" + n, f)
 
 # 标题画面背景（立绘由游戏叠加）
@@ -4457,6 +4473,14 @@ def _sky(d, seed): grad(d, (62, 36, 96), (18, 16, 48)); stars(d, 60, SH, seed)
 def _hall(d, a=(74, 56, 88), b=(110, 80, 100), fl=(150, 112, 84)):   # 倒着的走廊：榻榻米在头顶
     grad(d, a, b); d.rect(0, 0, SW, 14, fl); [d.line([(i * 24 + 6, 0), (i * 24, 14)], dark(fl, 0.75), 1) for i in range(9)]; d.rect(0, 14, SW, 16, dark(fl, 0.6)); [d.rect(i * 46 + 4, 16, i * 46 + 8, SH, (92, 60, 62)) for i in range(4)]
 def _lamp(d, x, y, f=-1): d.ell(x, y, 6, 7, (222, 84, 66)); d.ell(x, y, 3.6, 5.4, (255, 190, 110)); d.rect(x - 3, y - 8, x + 3, y - 6.4, K); d.rect(x - 3, y + 6.4, x + 3, y + 8, K); d.line([(x, y - 8 * f * -1), (x, y - 14 * f * -1)], (60, 40, 50), 0.8)
+def sc_stoproom(d):   # 时间停住的小房间：倒在空中的茶、亮着的灰尘
+    grad(d, (40, 44, 84), (74, 80, 128)); d.rect(0, 52, SW, SH, (58, 60, 100)); d.ell(92, 24, 23, 23, (90, 100, 156)); d.ell(92, 24, 21, 21, (216, 224, 244)); d.ell(92, 24, 1.4, 1.4, K)
+    for i in range(12): a = i * math.tau / 12; d.line([(92 + math.cos(a) * 17, 24 + math.sin(a) * 17), (92 + math.cos(a) * 20, 24 + math.sin(a) * 20)], (70, 76, 120), 1.4 if i % 3 == 0 else 0.8)
+    d.line([(92, 24), (92, 38)], (70, 76, 120), 1.2); d.line([(92, 24), (102, 21.4)], (70, 76, 120), 1.8)   # 两点半
+    d.poly([(18, 44), (60, 44), (58, 47), (20, 47)], (150, 156, 206)); d.rect(23, 47, 26, 58, (120, 126, 176)); d.rect(52, 47, 55, 58, (120, 126, 176))
+    d.poly([(46, 24), (54, 28), (50, 34), (42, 31)], WHITE); d.ell(50, 26, 4, 2, (236, 240, 252)); d.line([(43, 31), (36, 32), (30, 37), (28, 41)], (206, 130, 110), 2.4); d.ell(27, 43, 1.6, 1.4, (206, 130, 110)); d.ell(33, 40, 1.1, 1.1, (206, 130, 110))
+    _sprite(d, "knife", 132, 20, 1.6); _sprite(d, "knife", 146, 32, 1.6); put_char(d, "sakuya", 140, 2, 1.5)
+    r = random.Random(2107); [d.ell(r.uniform(2, 182), r.uniform(2, 56), 0.7, 0.7, r.choice([(230, 236, 255), (255, 244, 200)])) for _ in range(46)]
 def sc_flipstairs(d):   # 天花板上的台阶
     _hall(d); [d.rect(112 + i * 9, 16, 121 + i * 9, 20 + i * 5, (176 - i * 8, 132 - i * 7, 98 - i * 5)) for i in range(7)]; [d.line([(112 + i * 9, 20 + i * 5), (121 + i * 9, 20 + i * 5)], (90, 62, 60), 1) for i in range(7)]
     for x in (30, 76): _lamp(d, x, 34); d.poly([(x - 1.6, 48), (x, 54), (x + 1.6, 48)], (255, 214, 120))
@@ -4498,8 +4522,8 @@ def _end_castle(c):
         dawn(d, 991, 60, 42); hills(d, 46, 4, (110, 100, 146), 992); _keep(d, 146, 52, 1.12, 1, 3, (150, 140, 170)); d.rect(0, 52, SW, SH, (120, 134, 104)); r = random.Random(993); [d.line([(x, y), (x + 1, y - 3)], (146, 162, 120), 0.8) for x, y in ((r.uniform(0, SW), r.uniform(55, SH)) for _ in range(40))]
         put_char(d, c, 24, -6, 1.7); d.poly([(76, 48), (100, 48), (96, 58), (80, 58)], (178, 52, 56)); d.ell(88, 48, 12, 3, (232, 190, 110)); d.ell(88, 48.4, 10.4, 2.2, (110, 60, 60)); d.ell(88, 45.4, 4.6, 4.2, SKIN); d.poly([(83, 46), (83.4, 41), (88, 39.6), (92.6, 41), (93, 46), (90, 43.4), (86, 43.4)], (170, 140, 210)); d.line([(85.4, 46), (87, 46.4)], K, 0.7); d.line([(89.4, 46.4), (91, 46)], K, 0.7); d.poly([(79, 48), (97, 48), (98, 51), (78, 51)], (130, 160, 220)); [d.line([(98 + i * 5, 40 - i * 6), (102 + i * 5, 40 - i * 6), (98 + i * 5, 44 - i * 6), (102 + i * 5, 44 - i * 6)], (250, 246, 236), 0.9) for i in range(2)]
     return f
-for _c8 in ("reimu", "marisa", "remilia", "mokou", "renko", "youmu"): scene("end_back_" + _c8, _end_back(_c8)); scene("end_castle_" + _c8, _end_castle(_c8))
-for _n8 in ("flipstairs", "bowlroom", "rehearsal", "wanted", "malletroom", "upfall", "flipshop"): scene("ev_" + _n8, globals()["sc_" + _n8])
+for _c8 in ("reimu", "marisa", "remilia", "mokou", "renko", "youmu", "sakuya"): scene("end_back_" + _c8, _end_back(_c8)); scene("end_castle_" + _c8, _end_castle(_c8))
+for _n8 in ("stoproom", "flipstairs", "bowlroom", "rehearsal", "wanted", "malletroom", "upfall", "flipshop"): scene("ev_" + _n8, globals()["sc_" + _n8])
 
 
 # 宝具图标（字符像素画，单独放在 gen_relics.py）

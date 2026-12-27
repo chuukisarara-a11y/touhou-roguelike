@@ -28,6 +28,8 @@ static func fire_at(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> flo
 		cd *= 1.12
 	if b.own.swift_t > 0.0 and Db.WEAPONS[w.id].get("fam", "") == "slash":   # 余势
 		cd *= 0.6
+	if Db.WEAPONS[w.id].get("fam", "") == "knife":   # 假想时轴
+		cd /= b.saku.rate()
 	if G.beat_on:
 		cd *= 0.5
 	return cd
@@ -40,6 +42,8 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 	var br: int = w.get("br", -1) if lv >= 3 else -1
 	var fam: String = Db.WEAPONS[w.id].get("fam", "")
 	m *= G.reso_mult(fam)
+	if b.saku.by_bomb and G.has("sa_hold"):   # 停住的世界
+		m *= 1.6
 	if fam == "needle":   # 集中：每层 +12%
 		m *= 1.0 + 0.12 * b.fams.nd_stack
 	elif fam == "laser":   # 过热
@@ -330,6 +334,9 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			b.youmu.echo(kd * 3.0)
 			Au.sfx("eknife", -8.0, 0.1, 1.2)
 			return 0.95
+		"misdir":   # 咲夜：刀先往两边飞，消失，再从敌人四周扎过来
+			b.saku.feint(pos, 6.7 * m, (4 if lv < 2 else 6) + (1 if br == 1 else 0), br)
+			return 0.62
 		"slash_iai":   # 白楼剑：斩过最近敌人的一条直线
 			var t1 = s.nearest(pos, b.enemies.list)
 			if t1 == null or t1.pos.y < 0.0:
@@ -398,6 +405,12 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			return 1.35
 		"own_scope":   # 莲子：天体望远镜，由 own.gd 每帧处理
 			return 1.0
+		"own_square":   # 咲夜：个人空间
+			var tq = s.nearest(pos, b.enemies.list)
+			if tq == null or tq.pos.y < 0.0:
+				return 0.2
+			b.saku.square(tq, 62.0 * m * (1.4 if lv >= 2 else 1.0), lv, br)
+			return 2.6
 		"own_parry":   # 妖梦：炯眼剑
 			return b.own.parry(w, pos, 60.0 * m * (1.4 if lv >= 2 else 1.0), lv, br)
 		"clay", "clay_bow":   # 剑士、弓兵埴轮，由 clay.gd 每帧处理

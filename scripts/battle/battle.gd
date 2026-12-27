@@ -53,6 +53,7 @@ var afterglow_t := 0.0
 var counter_cd := 0.0
 var phase_clean := true
 var defeat_line := ""
+var saku: SakuyaFx     # 咲夜的怀表与时停、符卡、专属秘符（sakuya_fx.gd）
 var youmu: YoumuFx   # 妖梦的半灵、符卡、专属秘符（youmu_fx.gd）
 var own: OwnFx          # 各角色的第二张专属攻符
 var cards: ACardFx    # 能力卡（acardfx.gd）
@@ -231,6 +232,7 @@ func _ready() -> void:
 			aura.id = ar.trim_prefix("--aura=")
 	wayfx = WayFx.new(); add_child(wayfx); wayfx.setup(self)
 	youmu = YoumuFx.new(); add_child(youmu)
+	saku = SakuyaFx.new(); add_child(saku)
 	own = OwnFx.new(); add_child(own)
 	engr = Engrave.new(); add_child(engr); engr.setup(self)
 	cards = ACardFx.new(); add_child(cards); cards.setup(self)
@@ -238,6 +240,7 @@ func _ready() -> void:
 	_ally_in()
 	merry = player.position + Vector2(18, 0)
 	youmu.setup(self)
+	saku.setup(self)
 	own.setup(self)
 	bullets = BulletLayer.new(); add_child(bullets)
 	if G.rule("c_dark") and trial == null:
@@ -318,6 +321,7 @@ func _next_wave() -> void:
 	pending = waves[wave_i].duplicate()
 	wayfx.on_wave()
 	youmu.on_wave()
+	saku.on_wave()
 	own.on_wave()
 
 func _input(ev: InputEvent) -> void:
@@ -384,7 +388,7 @@ func _process(real_dt: float) -> void:
 	real_dt = minf(real_dt, 0.05)
 	slowmo_active = false
 	ts_real = real_dt
-	_ts.color.a = move_toward(_ts.color.a, 0.32 if timestop > 0.0 else 0.0, real_dt * 2.5)
+	_ts.color.a = move_toward(_ts.color.a, 0.32 if timestop > 0.0 else (0.2 if saku.stopped() else 0.0), real_dt * 2.5)
 	if timestop > 0.0:
 		_tick_timestop(real_dt)
 		return
@@ -430,15 +434,16 @@ func _process(real_dt: float) -> void:
 		sealfx.tick(dt)
 		wayfx.tick(dt)
 		youmu.tick(dt)
+		saku.tick(dt)
 		own.tick(dt)
 		engr.tick(dt)
 		cards.tick(dt)
 		if state == "play" and items.poc_on:
 			feat["high"] = feat.get("high", 0.0) + dt
 		aura.tick(dt)
-		raid.tick(dt)
-		ground.tick(dt)
-		duo.tick(dt)
+		raid.tick(dt * saku.world())
+		ground.tick(dt * saku.world())
+		duo.tick(dt * saku.world())
 	if ally != null:
 		ally.tick(dt)
 	if spark_t > 0.0:
@@ -465,9 +470,10 @@ func _process(real_dt: float) -> void:
 			missile_cd = 3.0
 			shots.spawn("orb", player.position, Vector2(0, -320.0), 39.0 * G.dmg_mult(), {"homing": 16.0, "radius": 6.0, "life": 3.0})
 	if state == "play":
-		_tick_waves(dt)
+		_tick_waves(dt * saku.world())
 		_tick_tips()
 	var pace: float = trial.pace if trial is PhotoShoot else 1.0
+	pace *= saku.world()   # 咲夜停住时间
 	enemies.tick(dt * pace, self)
 	shots.tick(dt, self)
 	bullet_slow_t -= dt
@@ -1245,6 +1251,7 @@ func on_graze(pos: Vector2, real := true) -> void:
 	wayfx.on_combo(graze_combo)
 	fams.slash.on_graze()
 	youmu.on_graze()
+	saku.on_graze()
 	cards.on_graze()
 	fams.bolt.on_graze()
 	fams.flower.on_graze()
@@ -1406,6 +1413,7 @@ func on_boss_phase(e) -> void:
 	_rec_phase(e.phases[e.phase_i - 1].name)
 	wayfx.on_wave()
 	youmu.on_wave()
+	saku.on_wave()
 	own.on_wave()
 	_spell_result(e.phases[e.phase_i - 1])
 	hud.cutin("p_" + e.phases[e.phase_i].get("tex", e.def.tex).trim_prefix("c_"))
@@ -1525,6 +1533,8 @@ func player_hit(by := "") -> void:
 	if G.run.char == "remilia" and _remilia_dodge():
 		return
 	if G.run.char == "renko" and _renko_dodge():
+		return
+	if saku.guard():
 		return
 	if youmu.guard():
 		return
@@ -1719,6 +1729,8 @@ func use_bomb() -> void:
 		var nb: int = int([0, 4, 8, 13][k] * (1.5 if G.has("k_flock") else 1.0))
 		for i in nb:
 			birds.append([player.position, Vector2.from_angle(-PI / 2.0 + randf_range(-0.9, 0.9)) * randf_range(230.0, 290.0), 0.02 + i * 0.16, 85.0 * G.dmg_mult() * G.bomb_dmg() * db_power, {}, 0.0])
+	elif G.run.char == "sakuya":
+		saku.bomb_world(k, G.dmg_mult() * G.bomb_dmg() * db_power)
 	elif G.run.char == "youmu":
 		youmu.bomb_cuts(k, G.dmg_mult() * G.bomb_dmg() * db_power)
 	elif G.run.char == "renko":

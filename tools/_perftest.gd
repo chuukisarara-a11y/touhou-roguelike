@@ -8,6 +8,7 @@ const BUILDS := {
 	"mokou": ["flame_claw:3", "fire_bird:3", "fire:3", "needle:3", "pillar:3"],
 	"renko": ["twin_star:3", "star:3", "moon_wave:3", "rift:3", "amulet:3"],
 	"youmu": ["kekka:3", "slash:3", "slash_iai:3", "slash_ghost:3", "knife:3"],
+	"sakuya": ["misdir:3", "knife:3", "knife_phantom:3", "own_square:3", "star:3"],
 }
 const OWN := {
 	"reimu": ["own_ward:3", "flower:3", "flower_petal:3", "bolt:3", "amulet_fan:3"],
@@ -16,6 +17,7 @@ const OWN := {
 	"mokou": ["own_ring:3", "flame_claw:3", "fire_bird:3", "fire:3", "flower:3"],
 	"renko": ["own_scope:3", "twin_star:3", "star:3", "moon_wave:3", "rift:3"],
 	"youmu": ["own_parry:3", "kekka:3", "slash_ghost:3", "slash:3", "flower_petal:3"],
+	"sakuya": ["own_square:3", "misdir:3", "knife_phantom:3", "knife:3", "bolt_arrow:3"],
 }
 const DUR := 14.0
 var jobs := []

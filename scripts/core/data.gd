@@ -55,6 +55,7 @@ const WEAPONS := {
 	"moon_wave": {"name": "波长弹", "fam": "moon", "tag": "随机", "desc": ["左右摇摆前进的波长弹，覆盖面大；有概率暴击（3倍）", "伤害+40%"], "br": [["大波", "摆动幅度更大、伤害再+70%"], ["共振", "暴击时分裂出2颗，伤害+25%"]]},
 	# —— 斩系（近身流）：砍掉敌弹、砍中敌人都攒「剑意」，满了自动放出六根清净斩
 	"kekka": {"chars": ["youmu"], "name": "结跏趺斩", "fam": "slash", "tag": "斩击", "desc": ["放出一道十字形的斩击，慢慢往前飞：碰到的敌人连续挨刀，沿途最多切碎2发敌弹", "十字变大，伤害+30%，最多切碎3发"], "br": [["业风", "碰到敌人后停在那里转1.3秒，每一下伤害-38%"], ["双十字", "一次放出左右两道，每一下伤害-38%"]]},
+	"misdir": {"chars": ["sakuya"], "name": "误导", "fam": "knife", "tag": "时停", "desc": ["飞刀先朝两边飞出去，消失，再从最近的敌人四周一起扎过来", "飞刀从4把增加到6把"], "br": [["幻惑误导", "扎完以后再消失一次，从另一边扎第二遍（50%伤害）"], ["背后的刀", "多1把，全部从敌人背后扎过来"]]},
 	"slash": {"name": "楼观剑", "fam": "slash", "tag": "斩击", "desc": ["向身前挥刀，砍掉刀下的敌弹（一刀最多2发），并飞出一道贯穿的剑气；贴近敌人时刀和剑气一起命中", "伤害+40%，一刀最多砍掉3发"], "br": [["大剑气", "剑气变大，伤害+70%"], ["长刀", "刀的范围+30%，砍掉的敌弹数量×2"]]},
 	"slash_iai": {"name": "白楼剑", "fam": "slash", "tag": "斩击", "desc": ["每2秒拔刀一次：斩过最近敌人所在的整条直线，线上的敌人和敌弹一起斩断", "间隔缩短到1.35秒"], "br": [["十字", "再以那个敌人为中心横斩一刀（60%伤害）"], ["断念", "目标体力低于35%时，伤害×2"]]},
 	"slash_ghost": {"name": "半灵", "fam": "slash", "tag": "斩击", "desc": ["半灵飞到最近的敌人身边转圈挥刀，每刀最多砍掉2发敌弹", "伤害+50%，每刀最多砍掉3发"], "br": [["双灵", "变成2个半灵，各找一个敌人（每个75%伤害）"], ["幽明", "刀的范围+60%，每刀多砍掉2发敌弹"]]},
@@ -69,6 +70,7 @@ const WEAPONS := {
 	"own_ring": {"chars": ["mokou"], "name": "焰环", "fam": "fire", "tag": "火", "desc": ["以自己为中心放出一圈火，烧过敌人和最多3发敌弹；每缺1颗心，伤害+12%（最多+60%）", "伤害+40%，最多烧掉5发敌弹"], "br": [["二重焰", "一圈后面紧跟着第二圈"], ["焚尽", "每圈多烧掉5发敌弹"]]},
 	"own_scope": {"chars": ["renko"], "name": "天体望远镜", "fam": "star", "tag": "特殊", "desc": ["镜头追着体力最高的敌人，对准1.25秒就引下一颗星，砸伤那里的敌人", "对准只要1.05秒，伤害+45%"], "br": [["两台望远镜", "梅莉也拿一台（每台65%伤害）"], ["广角镜", "伤害+10%；镜头里的敌弹会一颗颗消失"]]},
 	"own_parry": {"chars": ["youmu"], "name": "炯眼剑", "fam": "slash", "tag": "斩击", "desc": ["敌弹贴到身边时自动格挡：斩掉身边最多7发敌弹，再朝最近的敌人反击一刀；没有弹时照常出刀", "伤害+40%，最多斩掉10发"], "br": [["后发先至", "反击的那一刀伤害+60%"], ["残心", "格挡的范围+35%，更快就能再挡一次"]]},
+	"own_square": {"chars": ["sakuya"], "name": "个人空间", "fam": "knife", "tag": "时停", "desc": ["在最近的敌人脚下划出一个方格：里面的敌弹停住，敌人不断挨刀；1.7秒后所有的刀一起落下", "方格变大，伤害+40%"], "br": [["膨胀空间", "方格再大40%，飞进来的敌弹直接消失"], ["完美空间", "方格里的敌人变慢，最后一下伤害+40%"]]},
 	# —— 花系（养花流）：场上种着花，擦弹给所有花添养分，养满就盛开：撒出追踪花瓣、清掉旁边的敌弹
 	"flower": {"name": "向日葵", "fam": "flower", "tag": "花", "desc": ["每3秒在脚下种一朵向日葵，它会朝敌人吐瓜子。擦弹能养花，养满就盛开：撒出追踪的花瓣，清掉花旁边的敌弹", "伤害+45%"], "br": [["花之火花", "向日葵盛开时，朝正上方射出一道光，重创整列敌人"], ["太阳花田", "一次种2朵（每朵65%伤害），场上能多留2朵花"]]},
 	"flower_bell": {"name": "铃兰", "fam": "flower", "tag": "花", "desc": ["把种子扔到最近的敌人脚下，长出铃兰，毒雾持续伤害周围的敌人。擦弹能养花，养满就盛开", "伤害+45%"], "br": [["剧毒", "敌人在毒雾里待得越久越疼，最多伤害×2"], ["无名之丘", "毒雾范围+45%，并慢慢化掉里面的敌弹"]]},
@@ -82,7 +84,7 @@ const WEAPONS := {
 ## 系列的显示名
 const FAMS := {"amulet": "符札", "yinyang": "阴阳玉", "needle": "封魔针", "laser": "镭射", "star": "星屑", "familiar": "使魔", "pillar": "御柱", "rift": "境界裂隙", "knife": "飞刀", "bat": "蝙蝠", "fire": "火", "ice": "冰", "moon": "月", "slash": "斩", "bolt": "雷", "flower": "花", "clay": "埴轮"}
 
-const WEAPON_ICON := {"kekka": "ic_kekka", "twin_star": "wi_twin_star", "flame_claw": "wi_flame_claw", "laser": "wi_laser", "pillar": "wi_pillar", "starmap": "wi_starmap", "rift": "wi_rift", "amulet_fan": "wi_amulet_fan", "amulet_seal": "wi_amulet_seal", "yinyang_big": "wi_yy_big", "yinyang_meteor": "wi_yy_meteor", "needle_wide": "wi_needle_wide", "needle_side": "wi_needle_side", "laser_diag": "wi_laser_diag", "laser_sweep": "wi_laser_sweep", "star_tail": "wi_star_tail", "familiar": "wi_familiar", "pillar_side": "wi_pillar_side", "shimenawa": "wi_shimenawa", "rift_gate": "wi_rift_gate", "knife_phantom": "wi_knife_phantom", "bat_vamp": "wi_bat_vamp", "bat_swarm": "wi_bat_swarm", "ice_lance": "wi_ice_lance", "ice_mist": "wi_ice_mist", "fire_bird": "wi_fire_bird", "moon_wave": "wi_moon_wave", "slash": "ic_katana", "slash_iai": "wi_slash_iai", "slash_ghost": "wi_ghost", "bolt": "ic_bolt", "bolt_drum": "ic_drum", "bolt_arrow": "wi_arrow", "clay": "cl_sword", "clay_bow": "cl_bow", "clay_horse": "cl_horse", "flower": "ic_sunfl", "flower_bell": "ic_bellfl", "flower_petal": "ic_petal", "own_ward": "ic_ward", "own_potion": "ic_potion", "own_scarlet": "wi_scarlet", "own_ring": "ic_fring", "own_scope": "ic_scope", "own_parry": "ic_parry", "amulet": "wi_amulet", "gungnir": "wi_gungnir", "yinyang": "wi_yinyang", "needle": "wi_needle", "star": "wi_star", "knife": "wi_knife", "bat": "wi_bat", "ice": "wi_ice", "fire": "wi_fire", "moon": "wi_moon"}
+const WEAPON_ICON := {"kekka": "ic_kekka", "misdir": "ic_misdir", "twin_star": "wi_twin_star", "flame_claw": "wi_flame_claw", "laser": "wi_laser", "pillar": "wi_pillar", "starmap": "wi_starmap", "rift": "wi_rift", "amulet_fan": "wi_amulet_fan", "amulet_seal": "wi_amulet_seal", "yinyang_big": "wi_yy_big", "yinyang_meteor": "wi_yy_meteor", "needle_wide": "wi_needle_wide", "needle_side": "wi_needle_side", "laser_diag": "wi_laser_diag", "laser_sweep": "wi_laser_sweep", "star_tail": "wi_star_tail", "familiar": "wi_familiar", "pillar_side": "wi_pillar_side", "shimenawa": "wi_shimenawa", "rift_gate": "wi_rift_gate", "knife_phantom": "wi_knife_phantom", "bat_vamp": "wi_bat_vamp", "bat_swarm": "wi_bat_swarm", "ice_lance": "wi_ice_lance", "ice_mist": "wi_ice_mist", "fire_bird": "wi_fire_bird", "moon_wave": "wi_moon_wave", "slash": "ic_katana", "slash_iai": "wi_slash_iai", "slash_ghost": "wi_ghost", "bolt": "ic_bolt", "bolt_drum": "ic_drum", "bolt_arrow": "wi_arrow", "clay": "cl_sword", "clay_bow": "cl_bow", "clay_horse": "cl_horse", "flower": "ic_sunfl", "flower_bell": "ic_bellfl", "flower_petal": "ic_petal", "own_ward": "ic_ward", "own_potion": "ic_potion", "own_scarlet": "wi_scarlet", "own_ring": "ic_fring", "own_scope": "ic_scope", "own_parry": "ic_parry", "own_square": "ic_square", "amulet": "wi_amulet", "gungnir": "wi_gungnir", "yinyang": "wi_yinyang", "needle": "wi_needle", "star": "wi_star", "knife": "wi_knife", "bat": "wi_bat", "ice": "wi_ice", "fire": "wi_fire", "moon": "wi_moon"}
 
 ## 符札改造：装在某一张符札上，每张最多 2 个。shot=true 表示只能装在发射子弹的符札上
 const MODS := {
@@ -218,6 +220,8 @@ const RELICS := {
 	"q_disc": {"chars": ["renko"], "g": "碟", "name": "秘封的唱片", "rar": 1, "desc": "专注状态下，攻符的发射间隔 -18%"},
 	"q_lunch": {"chars": ["youmu"], "g": "餐", "name": "幽幽子的便当盒", "rar": 0, "desc": "心的上限 +1；每进入新的一章，回 1 心"},
 	"q_saya": {"chars": ["youmu"], "g": "鞘", "name": "白楼剑的剑鞘", "rar": 1, "desc": "斩系攻符的伤害 +25%"},
+	"q_spring": {"chars": ["sakuya"], "g": "簧", "name": "备用的发条", "rar": 0, "desc": "怀表走满所需的格数 -20%"},
+	"q_silver": {"chars": ["sakuya"], "g": "银", "name": "擦银器的布", "rar": 1, "desc": "飞刀系攻符的伤害 +25%"},
 	# ---- 战利品：章末 Boss 自己的东西，只从 Boss 那里拿得到（rar 3）
 	"l_ice": {"g": "冰", "name": "冰之翼", "rar": 3, "desc": "敌弹速度 -8%"},
 	"l_scale": {"g": "珠", "name": "湖底的宝珠", "rar": 3, "desc": "心的上限 +2"},
@@ -369,6 +373,26 @@ const SKILLS := {
 	"ya_wind": {"kit": 0, "chars": ["youmu"], "g": "风", "name": "西行春风斩", "rar": 1, "arch": "符卡", "desc": "符卡的每一刀都在场上留下 2 秒刀痕，持续伤害敌人，并斩断碰到的敌弹"},
 	"yb_long": {"kit": 1, "chars": ["youmu"], "g": "契", "name": "幽明的契约", "rar": 1, "arch": "符卡", "desc": "半灵化成人形的时间 +50%"},
 	"yb_soul": {"kit": 1, "chars": ["youmu"], "g": "聪", "name": "求闻持", "rar": 1, "arch": "符卡", "desc": "半灵化成人形时，攒到的剑意翻倍"},
+	# —— 咲夜专属（v0.109）。手感在 battle/sakuya_fx.gd
+	"s_tick": {"chars": ["sakuya"], "g": "对", "name": "对表", "rar": 0, "arch": "擦弹", "desc": "每次擦弹，怀表多走 1 格"},
+	"s_wait": {"chars": ["sakuya"], "g": "泡", "name": "泡茶的三分钟", "rar": 0, "arch": "专注", "desc": "停留或慢速移动时，怀表每秒多走 3 格"},
+	"s_first": {"chars": ["sakuya"], "g": "早", "name": "提前到岗", "rar": 0, "arch": "时停", "desc": "每来一波敌人、Boss 每换一张符卡，怀表走半圈"},
+	"s_pick": {"chars": ["sakuya"], "g": "拾", "name": "顺手收拾", "rar": 0, "arch": "时停", "desc": "一次时停里收走 8 发以上的敌弹，掉 1 个 P 和几枚钱（收得越多越多）"},
+	"s_long": {"chars": ["sakuya"], "g": "偷", "name": "偷来的时间", "rar": 1, "arch": "时停", "desc": "怀表停住时间的长度 +0.8 秒"},
+	"s_dust": {"chars": ["sakuya"], "g": "扫", "name": "扫除", "rar": 1, "arch": "时停", "desc": "怀表停住时间的那一刻，直接收走身边一大圈敌弹"},
+	"s_guard": {"chars": ["sakuya"], "g": "秒", "name": "差一秒", "rar": 1, "desc": "怀表走过一半时，被弹会用掉它来挡住：时间停 1 秒，不扣心"},
+	"s_fast": {"chars": ["sakuya"], "g": "轴", "name": "假想时轴", "rar": 1, "arch": "时停", "desc": "怀表停过时间后的 5 秒里，飞刀系攻符的间隔 -35%"},
+	"s_perfect": {"chars": ["sakuya"], "g": "洒", "name": "完美潇洒", "rar": 1, "desc": "怀表走得越满，伤害越高，最多 +30%"},
+	"s_tea": {"chars": ["sakuya"], "g": "歇", "name": "茶歇", "rar": 1, "arch": "符卡", "desc": "怀表每停住一次时间，符卡充能 +15%"},
+	"s_two": {"chars": ["sakuya"], "g": "双", "name": "双重消失", "rar": 2, "arch": "时停", "desc": "时停里收走的每发敌弹，变成 2 把飞刀还回去"},
+	"s_dolls": {"chars": ["sakuya"], "g": "偶", "name": "提线玩偶", "rar": 2, "arch": "时停", "desc": "时间恢复的那一刻，再向四周放出 20 把追踪飞刀"},
+	"s_slow": {"chars": ["sakuya"], "g": "缩", "name": "收缩的世界", "rar": 2, "arch": "时停", "desc": "时间恢复后，敌弹还会慢 2.5 秒"},
+	"sa_more": {"kit": 0, "chars": ["sakuya"], "g": "连", "name": "连续杀人玩偶", "rar": 1, "arch": "符卡", "desc": "使用符卡时，摆好的飞刀 +40%"},
+	"sa_hold": {"kit": 0, "chars": ["sakuya"], "g": "界", "name": "停住的世界", "rar": 1, "arch": "符卡", "desc": "符卡停住时间的时候，攻符的伤害 +60%"},
+	"sb_far": {"kit": 1, "chars": ["sakuya"], "g": "雾", "name": "夜雾幻影杀人鬼", "rar": 1, "arch": "符卡", "desc": "符卡的刀风打到远处，伤害也不减少"},
+	"sb_tick": {"kit": 1, "chars": ["sakuya"], "g": "红", "name": "铭刻于红魂", "rar": 1, "arch": "符卡", "desc": "符卡每斩碎 4 发敌弹，怀表走 3 格"},
+	"sc_split": {"kit": 2, "chars": ["sakuya"], "g": "杰", "name": "神秘的杰克", "rar": 1, "arch": "符卡", "desc": "跳弹的刀每弹开一次，就分出 3 把追踪飞刀"},
+	"sc_more": {"kit": 2, "chars": ["sakuya"], "g": "穿", "name": "穿隧效应", "rar": 1, "arch": "符卡", "desc": "使用符卡时，多 1 把跳弹的刀"},
 	# —— 灵梦专属（v0.26 补到 12 张）
 	"b_hunt": {"chars": ["reimu"], "g": "治", "name": "退治的心得", "rar": 0, "desc": "每打倒一位精英或 Boss，这一局的伤害 +4%（最多 +48%）"},
 	"b_rise": {"chars": ["reimu"], "g": "蹴", "name": "天霸风神脚", "rar": 1, "arch": "高速", "desc": "猛地往上冲一段时，把前面的敌弹踢散，并踢伤前面的敌人（3 秒冷却）"},
@@ -1657,6 +1681,8 @@ const ACH := {
 	"forge1": ["符卡工匠", "在符卡工房存下第一张自己的符卡"],
 	"forge0": ["自己的弹幕自己躲", "在符卡工房无伤躲过一张符卡"],
 	"youmu_win": ["斩了就明白了", "用妖梦通关"],
+	"sakuya_win": ["茶还没有凉", "用咲夜通关"],
+	"sakuya25": ["一发都没有浪费", "咲夜停住时间的时候，一次收走 25 发敌弹"],
 	"boss_sumireko": ["初代会长", "击败宇佐见堇子"],
 	"boss_sanae": ["现代的现人神", "击败东风谷早苗"],
 	"boss_cirno": ["最强？", "击败琪露诺"],
@@ -1951,10 +1977,23 @@ const CHARS := {
 		"intro": "「妖梦，肚子饿了～」可是店都关着，早市也一直不开——月亮停住了。半人半灵的庭师提着灯笼出门买宵夜，走的是她最不敢走的夜路。",
 		"end": YoumuTxt.END,
 		"end_normal": YoumuTxt.END_NORMAL},
+	"sakuya": {"short": "咲夜", "name": "十六夜咲夜", "title": "完美潇洒的从者", "hearts": 4, "speed": 1.12, "dmg": 1.0, "start": "misdir",
+		"traits": "4 心 · 移动较快\n怀表：擦弹、飞刀命中就走\n走满后自动停住时间，\n去碰停住的敌弹，能还回去\n初始：误导（从四周扎）\n符卡：The World（时停齐射）", "unlock": "打赢咲夜 3 次（哪条路上的都算），或者用四个不同的角色通关",
+		"kit": {"start": "knife_phantom", "traits": "4 心 · 移动较快\n怀表：擦弹、飞刀命中就走\n走满后自动停住时间，\n去碰停住的敌弹，能还回去\n初始：幻象飞刀 Lv2（攒满齐射）\n符卡：灵魂雕塑（身前乱斩）",
+			"bombs": ["", "伤符「铭刻于红魂」", "伤魂「灵魂雕塑」", "「咲夜的世界」"]},
+		"kit3": {"start": "knife", "traits": "4 心 · 移动较快\n怀表：擦弹、飞刀命中就走\n走满后自动停住时间，\n去碰停住的敌弹，能还回去\n初始：银制飞刀 Lv2（反弹）\n符卡：闪光跳弹（满屏弹跳的刀）",
+			"bombs": ["", "银符「银之跳跃」", "速符「闪光跳弹」", "光速「光速跳弹」"]},
+		"bombs": ["", "幻符「杀人玩偶」", "幻幽「迷幻的杰克」", "幻世「The World」"],
+		"route": {
+			1: {"name": "第一章 天亮前的人间之里", "bg": "village", "elites": ["mystia", "rumia", "kogasa", "sange"], "boss": "keine", "boss2": "sekibanki", "mobs": ["lantern", "fairy_red", "biglantern", "kedama"], "mobs2": ["daruma", "dango", "tanuki", "sparrow"], "mobs3": ["kite", "hanabi", "yatai", "geta"]},
+			2: {"name": "第二章 守矢神社", "bg": "moriya", "elites": ["aya", "nitori", "hina", "tsukumo"], "boss": "sanae", "boss2": "suwako", "mobs": ["frog", "fairy_red", "bigfrog", "crow"], "mobs2": ["wsnake", "gohei", "cog", "momiji"], "mobs3": ["suzu", "ema", "torii", "uchiwa"]}},
+		"intro": SakuyaTxt.INTRO,
+		"end": SakuyaTxt.END,
+		"end_normal": SakuyaTxt.END_NORMAL},
 }
 
 ## 其他角色的 Boss 战前对话（没写的沿用灵梦的）。说话人 "me" = 自机
-const TALKS_BY := {"youmu": YoumuTxt.TALKS, "marisa": {
+const TALKS_BY := {"sakuya": SakuyaTxt.TALKS, "youmu": YoumuTxt.TALKS, "marisa": {
 	"wriggle": {"lines": [
 		["boss", "又是你！上次用扫帚把我的萤火虫吹散了一地！"],
 		["me", "那是起飞，不是打扫。"],
@@ -2751,6 +2790,13 @@ const TALK_FAM := {
 }
 
 const TALK_EXTRA := [
+	{"char": "sakuya", "boss": "sanae", "need": "s_dust", "lines": [["boss", "那张符，是「扫除」吗？我们家的神社也想借用一下！"], ["me", "可以。不过，灰尘和奇迹会一起扫掉。"]]},
+	{"char": "sakuya", "boss": "keine", "need": "s_perfect", "lines": [["boss", "走路没有声音，说话没有破绽。你平时都不会累吗？"], ["me", "会的。只是没有人看见的时候才累。"]]},
+	{"char": "sakuya", "boss": "yukari", "need": "s_slow", "lines": [["boss", "你也学会让今晚变慢了呀。"], ["me", "只有两秒半。您停了一整夜。"]]},
+	{"char": "sakuya", "boss": "kaguya", "need": "s_long", "lines": [["boss", "那一点点多出来的时间，是从哪里偷来的？"], ["me", "是从睡觉的时间里省下来的。"]]},
+	{"char": "sakuya", "boss": "koishi", "need": "misdir", "lines": [["boss", "你的刀不见了！啊，又出来了！它们和我一样！"], ["me", "是的。所以我才看得见您。"]]},
+	{"char": "sakuya", "boss": "reisen", "need": "s_guard", "lines": [["boss", "您刚才……明明被打中了吧？"], ["me", "差一秒。"]]},
+	{"char": "sakuya", "boss": "eirin", "need": "s_tea", "lines": [["boss", "你的怀表里，有红茶的味道。"], ["me", "滴答声比较香。"]]},
 	{"char": "youmu", "boss": "yuyuko", "need": "y_petal", "lines": [["boss", "哎呀，樱花。是你切出来的？"], ["me", "是。……我会自己扫干净的。"]]},
 	{"char": "youmu", "boss": "yuyuko", "need": "y_fear", "lines": [["boss", "妖梦，后面～"], ["me", "呀啊！……幽幽子大人！"]]},
 	{"char": "youmu", "boss": "komachi", "need": "y_half", "lines": [["boss", "让半灵替你挡，算不算减了半条命？"], ["me", "它说不算。"], ["boss", "它说了不算。"]]},
@@ -2813,7 +2859,7 @@ const TALK_EXTRA := [
 ]
 
 ## 其他角色在事件里替换灵梦的台词（按出现顺序）；没列的事件会略过灵梦的那几句
-const EVENT_LINES := {"youmu": YoumuTxt.EVENT_LINES, "marisa": {
+const EVENT_LINES := {"sakuya": SakuyaTxt.EVENT_LINES, "youmu": YoumuTxt.EVENT_LINES, "marisa": {
 	"铃兰小径": ["毒草啊，正好。这种蘑菇旁边最容易长……咳，咳咳。"],
 	"花田的稻草人": ["向日葵看我干嘛。因为我最亮？眼光不错嘛。"],
 	"挂满短册的竹子": ["「想要魔导书」……这张不会是我以前写的吧？"],
@@ -2962,7 +3008,7 @@ const EVENT_LINES := {"youmu": YoumuTxt.EVENT_LINES, "marisa": {
 	"忘在缝隙里的东西": ["这个吊环是卯酉东海道的。梅莉，我们来过这里？"],
 	"打瞌睡的式神的式神": ["式神还能装式神……是递归呢。"],
 }}
-const EVENT_SKIP := {"youmu": ["女仆的茶歇", "红魔馆的酒窖", "图书馆的禁书"], "marisa": ["魔法使的箩筐"], "remilia": ["红魔馆的酒窖"], "mokou": ["女仆的茶歇", "红魔馆的酒窖", "图书馆的禁书"], "renko": ["女仆的茶歇", "红魔馆的酒窖", "图书馆的禁书"]}
+const EVENT_SKIP := {"sakuya": ["女仆的茶歇", "红魔馆的酒窖", "图书馆的禁书"], "youmu": ["女仆的茶歇", "红魔馆的酒窖", "图书馆的禁书"], "marisa": ["魔法使的箩筐"], "remilia": ["红魔馆的酒窖"], "mokou": ["女仆的茶歇", "红魔馆的酒窖", "图书馆的禁书"], "renko": ["女仆的茶歇", "红魔馆的酒窖", "图书馆的禁书"]}
 
 ## Boss 战前对话。choices 的 op: bomb 符卡槽充满 / heal 回1心 / money 得 n 钱
 ## 精英 / Boss 被击破时说的一句话
@@ -2972,6 +3018,7 @@ const DEFEAT_BY := {   # 某个角色专用的台词，没写的用 DEFEAT
 	"mokou": {"yukari": "好啦好啦，境界拨回去就是了。对你来说，也不过是一千年里的一个晚上吧。", "okina": "好火！境界我来拨回去。去吧，别让等你的人等太久。"},
 	"renko": {"yukari": "好啦好啦，境界拨回去就是了。……梅莉就拜托你了。路上小心。", "okina": "门票我收到了。从这扇门出去，就是你们的早晨。别回头看哦。"},
 	"youmu": YoumuTxt.DEFEAT,
+	"sakuya": SakuyaTxt.DEFEAT,
 }
 ## 幕间：打完一章、进入下一章之前的一小段对话。每个角色每章只放一次，之后在「幕间回顾」里看
 const INTER := {
@@ -3041,6 +3088,7 @@ const INTER := {
 		17: {"who": "merry", "name": "梅莉", "lines": [["it", "莲子，那座山，在我们那边叫什么？"], ["me", "八岳。传说以前比富士山还高，被踢倒了，才变成现在这样。"], ["it", "这一座没有被踢倒。你看，好高。"], ["me", "……也就是说，这是还没有输掉的那座山。梅莉，我们去爬！"], ["it", "现在？两点三十分哦？"], ["me", "看日出的人，本来就是这个时间出发的！"]]},
 	},
 	"youmu": YoumuTxt.INTER,
+	"sakuya": SakuyaTxt.INTER,
 }
 
 ## 符卡连战里谁都可能遇到谁：原来的台词是说给某个角色听的，就换成这几句
@@ -3383,6 +3431,7 @@ const EXTRA_END := {
 	"mokou": "两个人并排躺在烧秃了一片的竹林里。「今晚算我赢。」「嗯，今晚算你赢。明天再来吧。」",
 	"renko": "「梅莉，你看，她真的又站起来了！」「莲子，这时候应该先道歉吧……」妹红笑了一声，送她们走出了竹林。",
 	"youmu": YoumuTxt.EXTRA_END,
+	"sakuya": SakuyaTxt.EXTRA_END,
 }
 ## 第二个 Extra 关：走过月都、又打败过终章的 Boss 之后开放
 const EXTRA2 := [
@@ -3397,6 +3446,7 @@ const EXTRA2_END := {
 	"mokou": "「地狱欢迎你，随时。」「我去不了，你知道的。」「所以才欢迎呀。」妹红愣了一下，笑出了声。",
 	"renko": "「梅莉，我买到纪念品了！」「莲子，那件衣服你打算在哪里穿？」「……社团活动的时候？」",
 	"youmu": YoumuTxt.EXTRA2_END,
+	"sakuya": SakuyaTxt.EXTRA2_END,
 }
 const EXTRA2_TALKS := {
 	"reimu": {"lines": [
@@ -3442,6 +3492,7 @@ const EXTRA2_TALKS := {
 		{"text": "「那就让我们亲眼见识一下！」", "op": "bomb", "reply": "好！回去记得告诉大家，要写得可怕一点！"},
 		{"text": "「我们信。衣服上写着呢。」", "op": "heal", "reply": "……我决定了，这两个孩子我要好好招待。"}]},
 	"youmu": YoumuTxt.EXTRA2.hecatia_ex,
+	"sakuya": SakuyaTxt.EXTRA2.hecatia_ex,
 }
 ## 第四个 Extra 关：走过旧地狱、又打败过终章的 Boss 之后开放
 const EXTRA4 := [
@@ -3456,6 +3507,7 @@ const EXTRA4_END := {
 	"mokou": "「死不了的人和不想死的人，坐在一起等天亮。」布都端来的盘子缺了一个角。妹红把它转了个方向，喝了一口：「挺好，热的。」",
 	"renko": "「梅莉，我们的论文题目有了：《论圣德太子没有胡子》。」「参考文献写什么？」「写『本人』。」神子在旁边认真地点了点头。",
 	"youmu": YoumuTxt.EXTRA4_END,
+	"sakuya": SakuyaTxt.EXTRA4_END,
 }
 const EXTRA4_TALKS := {
 	"reimu": {"lines": [
@@ -3505,6 +3557,7 @@ const EXTRA4_TALKS := {
 		{"text": "「请让我用弹幕做实证！」", "op": "bomb", "reply": "好学。那我就一条一条地讲给你听，一共十七条。"},
 		{"text": "「可以签在学生证上吗？」", "op": "heal", "reply": "当然。……你同伴的愿望，也是「想要一张」呢。"}]},
 	"youmu": YoumuTxt.EXTRA4.miko_ex,
+	"sakuya": SakuyaTxt.EXTRA4.miko_ex,
 }
 ## 第五个 Extra 关：在后户之国打赢过隐岐奈、达成过真结局之后开放
 const EXTRA5 := [
@@ -3519,6 +3572,7 @@ const EXTRA5_END := {
 	"mokou": "古坟顶上，天亮得很慢。「人死了，捏一只土偶陪着他。」妹红坐在草地上，「那死不了的人呢？」袿姬把刚捏好的一只放到她旁边：「陪你坐着。」",
 	"renko": "「梅莉，博物馆里那只跳舞的埴轮，你还记得吗？」「记得，你说它没有在跳舞，是在牵马。」「我刚刚问过本人了。」「所以呢？」「它说，在招手。」",
 	"youmu": YoumuTxt.EXTRA5_END,
+	"sakuya": SakuyaTxt.EXTRA5_END,
 }
 const EXTRA5_TALKS := {
 	"reimu": {"lines": [
@@ -3568,6 +3622,7 @@ const EXTRA5_TALKS := {
 		{"text": "「那就请留下最难的一张符卡！」", "op": "bomb", "reply": "好。看清楚了，点、线、面，都是从这里开始的。"},
 		{"text": "「能在墙上写『宇佐见到此一游』吗？」", "op": "heal", "reply": "不行。……不过，可以按一个手印。来，手给我。"}]},
 	"youmu": YoumuTxt.EXTRA5.keiki_ex,
+	"sakuya": SakuyaTxt.EXTRA5.keiki_ex,
 }
 ## 第三个 Extra 关：走过命莲寺、又打败过终章的 Boss 之后开放
 const EXTRA3 := [
@@ -3582,6 +3637,7 @@ const EXTRA3_END := {
 	"mokou": "「平安京的晚上，我记得。那时候天皇睡不着，全城都在找你。」「……你该不会见过我吧？」「没看清。大家都没看清。」鵺满意地笑了。",
 	"renko": "「梅莉，我拍到了！清清楚楚！」「莲子，照片里什么都没有。」「所以才是不明飞行物啊！」天上传来一阵得意的笑声。",
 	"youmu": YoumuTxt.EXTRA3_END,
+	"sakuya": SakuyaTxt.EXTRA3_END,
 }
 const EXTRA3_TALKS := {
 	"reimu": {"lines": [
@@ -3625,6 +3681,7 @@ const EXTRA3_TALKS := {
 		{"text": "「秘封俱乐部，今晚揭开真相！」", "op": "bomb", "reply": "揭得开就试试！真相可是有刺的！"},
 		{"text": "「能合影吗？不会洗出来的。」", "op": "money", "n": 60, "reply": "不会洗出来那还照什么！……给你钱，去买卷好点的胶卷。"}]},
 	"youmu": YoumuTxt.EXTRA3.nue_ex,
+	"sakuya": SakuyaTxt.EXTRA3.nue_ex,
 }
 ## Extra 关开打前的对话
 const EXTRA_TALKS := {
@@ -3670,6 +3727,7 @@ const EXTRA_TALKS := {
 		{"text": "「秘封俱乐部，开始活动！」", "op": "bomb", "reply": "名字倒是挺响亮。接好了！"},
 		{"text": "「请问可以采访一下吗？」", "op": "heal", "reply": "……你们胆子真大。先坐下歇口气吧。"}]},
 	"youmu": YoumuTxt.EXTRA.mokou_ex,
+	"sakuya": SakuyaTxt.EXTRA.mokou_ex,
 }
 
 ## 终章对上隐岐奈时的结局
@@ -3680,6 +3738,7 @@ const END_OKINA := {
 	"mokou": "月亮落下去了。慧音趴在桌上打瞌睡，头上的角不见了。妹红添了一把火，觉得后背比平时暖和一点。",
 	"renko": "推开那扇门，外面是京都的早晨，表针又开始走了。两人回头去看，身后只有一面普通的墙。「呐，梅莉，今晚再来一次？」",
 	"youmu": YoumuTxt.END_OKINA,
+	"sakuya": SakuyaTxt.END_OKINA,
 }
 
 const END_EIRIN := {
@@ -3689,6 +3748,7 @@ const END_EIRIN := {
 	"mokou": "和永琳打完一场，心情没有变好，月亮也没有动。看来这次真不是永远亭干的。",
 	"renko": "那位医生替两人量了体温，说「梦还没到醒的时候」。抬头看星星，还是两点三十分。",
 	"youmu": YoumuTxt.END_EIRIN,
+	"sakuya": SakuyaTxt.END_EIRIN,
 }
 
 ## 事件。ops: ["money",n] ["heal",n] ["hurt",n] ["bomb"] ["relic",最低稀有度] ["upgrade"] ["maxhp",n]
@@ -4050,6 +4110,79 @@ const EVENTS := [
 		{"text": "捡起座位上的行李（失去 1 心，获得稀有宝具）", "say": "梅莉：「莲子，行李牌上写的是你的名字。」", "ops": [["hurt", 1], ["relic", 1]]},
 		{"text": "把车次记下来（花 60 钱，秘符栏位 +1）", "cost": 60, "say": "（笔记本多了一页。那一页摸起来是温的。）", "ops": [["slot"]]}]},
 	# 妖梦的专属事件（v0.75）
+	# 咲夜（v0.109）的专属事件：每条路一个
+	{"title": "买不到的茶叶", "art": "ev_village", "who": "sakuya", "ch": [1],
+	 "talk": [["旁白", "茶叶铺关着门。门板上贴着一张纸：天亮后开始营业。"], ["咲夜", "……架子上的那一罐，正好是大小姐喜欢的。"]],
+	 "choices": [
+		{"text": "停住时间，把钱放在柜台上（花 30 钱，心的上限 +1）", "cost": 30, "say": "（门没有开过，茶叶少了一罐，柜台上多了三十枚钱。）", "ops": [["maxhp", 1]]},
+		{"text": "坐在门口等一会儿（回 2 心）", "say": "（等了三秒。或者三个小时。脚不酸了。）", "ops": [["heal", 2]]},
+		{"text": "替店家把门前扫了（获得一张专属秘符）", "say": "（扫帚停在半空时，忽然想通了一件事。）", "ops": [["skill"]]}]},
+	{"title": "晾不干的床单", "art": "ev_moriya", "who": "sakuya", "ch": [2],
+	 "talk": [["早苗", "啊，咲夜小姐！这些床单……是被我的雨淋湿的吧？"], ["咲夜", "二十三条。请不要难过，只是还要再洗一次。"]],
+	 "choices": [
+		{"text": "请她吹一阵神风（回 1 心，符卡槽充满）", "say": "早苗：「看我的！」（床单干了。有一条挂到了鸟居上。）", "ops": [["heal", 1], ["bomb"]]},
+		{"text": "停住时间自己熨（强化一张符札）", "say": "（二十三条，叠成一摞。用时：零秒。）", "ops": [["upgrade"]]},
+		{"text": "请她赔一点洗衣费（获得 55 钱）", "say": "早苗：「香火钱里先借一点……请不要告诉神奈子大人！」", "ops": [["money", 55]]}]},
+	{"title": "永远亭的厨房", "art": "ev_bambootea", "who": "sakuya", "ch": [3],
+	 "talk": [["旁白", "灶上的锅咕嘟咕嘟地响，却没有人看着。汤快要溢出来了。"], ["咲夜", "失礼了。……盐放少了。"]],
+	 "choices": [
+		{"text": "把汤调好再走（回 3 心）", "say": "（有人在走廊那头喊：「铃仙，今天的汤怎么这么好喝！」）", "ops": [["heal", 3]]},
+		{"text": "顺手磨一下菜刀（伤害永久 +10%，失去 1 心）", "say": "（永琳的菜刀，比手术刀还快。手指上多了一道口子。）", "ops": [["power"], ["hurt", 1]]},
+		{"text": "抄下墙上的药膳方子（获得一张专属秘符）", "say": "（最后一行写着：时间，适量。）", "ops": [["skill"]]}]},
+	{"title": "停住的房间", "art": "ev_stoproom", "who": "sakuya", "ch": [4],
+	 "talk": [["旁白", "缝隙里有一个小房间。茶杯倒在空中，茶水停成一条弧线，灰尘像星星一样亮着。"], ["咲夜", "……这不是我停的。可是，和我停住时看到的，一模一样。"]],
+	 "choices": [
+		{"text": "把杯子扶正，茶水接回去（秘符栏位 +1，花 60 钱）", "cost": 60, "say": "（一滴也没有洒。这样的事，以前只有自己一个人看见。）", "ops": [["slot"]]},
+		{"text": "在椅子上坐一会儿（回 3 心）", "say": "（没有人催，没有铃声。……有一点太安静了。）", "ops": [["heal", 3]]},
+		{"text": "把停在空中的刀取下来（获得稀有宝具，失去 1 心）", "say": "（刀柄上刻着两个字母，是自己的。什么时候丢在这里的？）", "ops": [["relic", 1], ["hurt", 1]]}]},
+	{"title": "敲钟的人", "art": "ev_templebell", "who": "sakuya", "ch": [1], "way": "temple",
+	 "talk": [["响子", "三百零一！……啊，女仆小姐，我没有数错吧？"], ["咲夜", "没有。您敲得很准，每一下都是同一个间隔。"]],
+	 "choices": [
+		{"text": "替她敲一会儿（心的上限 +1，失去 1 心）", "say": "（二十下以后，手臂麻了。她睡得很香。）", "ops": [["maxhp", 1], ["hurt", 1]]},
+		{"text": "用钟声对一对怀表（获得一张专属秘符）", "say": "（表针轻轻颤了一下，像是听见了。）", "ops": [["skill"]]},
+		{"text": "送她一块润喉糖（获得 40 钱）", "say": "响子：「谢——谢——！」（香客们纷纷往这边丢零钱。）", "ops": [["money", 40]]}]},
+	{"title": "温泉蛋的火候", "art": "ev_onsen", "who": "sakuya", "ch": [2], "way": "under",
+	 "talk": [["旁白", "池边挂着一块牌子：蛋放进去，数到一千再拿出来。"], ["咲夜", "一千……要用谁的一千呢。"]],
+	 "choices": [
+		{"text": "用自己的一千（回 2 心，强化一张符札）", "say": "（剥开一看，蛋黄像刚升起来的太阳。失去的只是一点耐心。）", "ops": [["heal", 1], ["upgrade"]]},
+		{"text": "做一百个，分给鬼们（获得宝具）", "say": "鬼：「这个火候……神了！这个拿去！」", "ops": [["relic", 0]]},
+		{"text": "自己也泡一泡（心的上限 +1）", "say": "（难得没有停住时间，慢慢地泡了一刻钟。）", "ops": [["maxhp", 1]]}]},
+	{"title": "海边的沙堡", "art": "ev_moonbeach", "who": "sakuya", "ch": [3], "way": "moon",
+	 "talk": [["旁白", "没有浪的海边，有一座歪歪扭扭的沙堡，插着一面红色的小旗。"], ["咲夜", "……还在呢。大小姐堆的。"]],
+	 "choices": [
+		{"text": "把塌掉的塔修好（心的上限 +1）", "say": "（修得和原来一样歪。太整齐的话，她会看出来的。）", "ops": [["maxhp", 1]]},
+		{"text": "装一小瓶沙子带回去（获得稀有宝具，失去 1 心）", "say": "（蹲得太久，站起来的时候眼前黑了一下。）", "ops": [["relic", 1], ["hurt", 1]]},
+		{"text": "在旁边坐下（回 3 心）", "say": "（这里很安静。不是停住的那一种安静。）", "ops": [["heal", 3]]}]},
+	{"title": "没有餐具的餐厅", "art": "ev_ranch", "who": "sakuya", "ch": [3], "way": "beast",
+	 "talk": [["狼灵", "客人！点菜！今天有肉、肉，还有肉！"], ["咲夜", "请问，刀叉在哪里？……没有，是吗。"]],
+	 "choices": [
+		{"text": "教它们用刀叉（获得 70 钱）", "say": "（三十只狼灵系着餐巾，坐得笔直。店长哭了，硬塞过来一袋钱。）", "ops": [["money", 70]]},
+		{"text": "用自己的刀切（伤害永久 +10%，失去 1 心）", "say": "（切得太薄了，灯光都透了过去。鼓掌声很吵。）", "ops": [["power"], ["hurt", 1]]},
+		{"text": "进厨房露一手（回 3 心）", "say": "（最后一份留给自己。……好像很久没坐着吃饭了。）", "ops": [["heal", 3]]}]},
+	{"title": "后台的道具间", "art": "ev_doors", "who": "sakuya", "ch": [4], "way": "back",
+	 "talk": [["舞", "这里堆了三百年的道具！谁都不想收拾！"], ["里乃", "女仆小姐的眼睛，亮了耶。"]],
+	 "choices": [
+		{"text": "从最里面的一格开始收拾（获得稀有宝具，失去 1 心）", "say": "（收拾到最后，露出了一扇谁也没见过的小门。）", "ops": [["relic", 1], ["hurt", 1]]},
+		{"text": "只擦亮一面镜子（获得一张专属秘符）", "say": "（镜子里的自己，比自己先眨了一下眼睛。）", "ops": [["skill"]]},
+		{"text": "让两位童子也动手（回 2 心，符卡槽充满）", "say": "舞：「跳着扫就不累！」（真的不累。）", "ops": [["heal", 2], ["bomb"]]}]},
+	{"title": "倒着的厨房", "art": "ev_bowlroom", "who": "sakuya", "ch": [4], "way": "castle",
+	 "talk": [["旁白", "锅贴在天花板上，汤却没有洒下来。小人族的厨师正踮着脚，够一只勺子。"], ["针妙丸", "啊，个子高的人！帮我拿一下那个！"]],
+	 "choices": [
+		{"text": "把勺子递给她（回 2 心）", "say": "针妙丸：「谢谢！来，尝一口！」（一口，就是一整碗。）", "ops": [["heal", 2]]},
+		{"text": "把整个厨房翻正（强化一张符札，失去 1 心）", "say": "（锅碗瓢盆一声都没有响。腰倒是响了一声。）", "ops": [["upgrade"], ["hurt", 1]]},
+		{"text": "给她做一把小号的围裙（秘符栏位 +1，花 50 钱）", "cost": 50, "say": "针妙丸：「刚刚好！连口袋都有！」", "ops": [["slot"]]}]},
+	{"title": "天狗的相册", "art": "ev_tenguroom", "who": "sakuya", "ch": [1], "way": "yama",
+	 "talk": [["极", "这一本全是你！同一秒里，厨房三张，走廊两张，屋顶一张！"], ["咲夜", "屋顶的那张，是在晾被子。"]],
+	 "choices": [
+		{"text": "请她删掉（花 30 钱，获得宝具）", "cost": 30, "say": "极：「那这个给你，算封口费……咦，怎么是你付钱我还送东西？」", "ops": [["relic", 0]]},
+		{"text": "挑一张带回去（回 2 心）", "say": "（挑了一张大小姐在笑的。她自己只露出半只手。）", "ops": [["heal", 2]]},
+		{"text": "指出哪里拍糊了（获得 45 钱）", "say": "极：「你、你比编辑还严格！稿费分你一半！」", "ops": [["money", 45]]}]},
+	{"title": "记得时间的石头", "art": "ev_magashop", "who": "sakuya", "ch": [2], "way": "cave",
+	 "talk": [["魅须丸", "这块石头，记得它见过的每一天哦。要不要听听？"], ["咲夜", "……它记得的，比我多吗？"]],
+	 "choices": [
+		{"text": "听一听（获得一张专属秘符）", "say": "（很久以前，有人在黑暗里数着数。那个声音，好像是自己。）", "ops": [["skill"]]},
+		{"text": "请她磨成一颗扣子（心的上限 +1，花 40 钱）", "cost": 40, "say": "（缝在里襟，谁也看不见的地方。）", "ops": [["maxhp", 1]]},
+		{"text": "替她把店擦干净（获得 60 钱）", "say": "魅须丸：「石头们都说很舒服！这是它们凑的！」", "ops": [["money", 60]]}]},
 	{"title": "会走路的灯笼", "art": "ev_grave", "who": "youmu", "ch": [1],
 	 "talk": [["旁白", "前面的墓碑中间，有一点绿光，一晃一晃地朝你飘过来。"], ["妖梦", "呀啊啊——！……咦，这是我自己的灯笼照在碑上？"]],
 	 "choices": [

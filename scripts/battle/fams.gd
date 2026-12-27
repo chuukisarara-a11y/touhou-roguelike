@@ -975,6 +975,8 @@ func _draw() -> void:
 		lines.append(["流星 %d%%" % int(st_dist / st_need() * 100.0), Color(1, 1, 0.6)])
 	if G.has_fam("rift"):
 		lines.append(["隙间 %d/%d" % [rf_hits, rf_need()], Color(0.85, 0.6, 1.0)])
+	if b.saku.on:
+		lines.append(b.saku.hud_line())
 	if G.weapon("knife_phantom") != null:
 		lines.append(["幻刀 %d/%d" % [phantom.size(), knife_volley()], Color(0.85, 0.9, 1.0)])
 	if G.has_fam("bat"):

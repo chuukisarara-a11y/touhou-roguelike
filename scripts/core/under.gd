@@ -8,7 +8,7 @@ const FORK := {
 }
 
 ## 每个角色对每个对手的战前对话
-const TALKS := {"youmu": YoumuTxt.UNDER, 
+const TALKS := {"sakuya": SakuyaTxt.UNDER, "youmu": YoumuTxt.UNDER, 
 "reimu": {
 	"yuuma": {"lines": [["boss", "上面的人掉下来了。看着没什么肉。"], ["me", "我是走下来的。你又在血池边上偷喝什么？"], ["boss", "石油、怨灵、别人的欲望。今晚这么长，怨气攒得特别肥。"], ["me", "吃坏了肚子，别来神社求签。"]],
 	 "choices": [{"text": "「把吞下去的吐出来。」", "op": "bomb", "reply": "进了我肚子的东西，可没有退货的规矩！"}, {"text": "「我这里有个饭团。」", "op": "heal", "reply": "……你早说嘛。来，这个给你，不太脏。"}]},

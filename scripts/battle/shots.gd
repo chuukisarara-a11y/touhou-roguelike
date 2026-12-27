@@ -303,6 +303,8 @@ func _on_hit(s: Shot, e, battle) -> void:
 		battle.sealfx.on_star(e.pos)
 	if s.rift:
 		battle.fams.on_rift_hit()
+	if s.kind == "knife":
+		battle.saku.on_knife()
 	if s.pen and (e.armor or (e.mech == "shield" and e.shield_n > 0)):
 		var sn: int = e.shield_n
 		e.shield_n = 0

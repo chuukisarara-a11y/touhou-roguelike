@@ -2017,6 +2017,36 @@ pwkkwp
 pwkkwp
 pp..pp""")
 
+P["q_spring"] = ({"s": (196, 206, 228), "S": (240, 246, 255), "k": (96, 104, 140), "y": (250, 214, 110), "o": (206, 150, 60)}, """
+....SSSSSS....
+..SSsssssskk..
+.Ss.......sk..
+.Ss.SSSS...sk.
+Ss.Ss..sk..sk.
+Ss.S.yy.sk.sk.
+Ss.S.yo.sk.sk.
+Ss.Ss..sk..sk.
+.Ss.SSSk..sk..
+.Ssk......sk..
+..kssssssskk..
+....kkkkkk.yy.
+...........yoo
+............oo""")
+P["q_silver"] = ({"r": (226, 96, 110), "w": (252, 246, 240), "p": (250, 190, 196), "s": (196, 206, 228), "S": (244, 248, 255), "k": (96, 104, 140), "y": (255, 240, 150)}, """
+..........SS.y
+.........SSk..
+........SSk..y
+.......SSk....
+.rwrw.SSk.....
+rwpwrwSk......
+wprprwpwr.....
+rwpwpwrwpw....
+wrwrprwpwrw...
+.wpwpwrwpwrw..
+..rwrwpwrwpw..
+.kk.wrwrwrw...
+kk....rwrw....""")
+
 def icon(k):
     pal, s = P[k] if k in P else C[k]
     rows = s.strip("\n").split("\n")

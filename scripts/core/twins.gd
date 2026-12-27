@@ -43,6 +43,7 @@ const LIST := {
 	"q_mokou": ["竹林的烧炭人", "q_coal", "q_smoke", "dmg", 0.12],
 	"q_renko": ["深夜的秘封活动", "q_late", "q_disc", "graze", 0.25],
 	"q_youmu": ["跑腿的庭师", "q_lunch", "q_saya", "cd", 0.08],
+	"q_sakuya": ["分秒不差的女仆长", "q_spring", "q_silver", "charge", 0.25],
 }
 const KEYS := {
 	"dmg": "伤害 +%d%%", "cd": "所有攻符的发射间隔 -%d%%", "charge": "擦弹充能 +%d%%", "graze": "擦弹范围 +%d%%",

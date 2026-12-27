@@ -79,6 +79,8 @@ func start(k: int, m: float) -> void:
 			sky_r = [0.0, 62.0, 74.0, 88.0][k] * (1.3 if G.has("ch_wide") else 1.0)
 			var tg = _top()
 			sky = tg.pos if tg != null else Vector2(G.FIELD_W / 2.0, 100.0)
+		"sakuya":
+			b.saku.bomb_bounce(k, m)
 		"youmu":
 			for i in [0, 2, 3, 5][k] + (1 if G.has("cy_long") else 0):
 				sweeps.append([0.05 + i * 0.5, 0.0, 1.0 if i % 2 == 0 else -1.0, {}])
