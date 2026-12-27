@@ -39,10 +39,10 @@ func run() -> void:
 	ok(Feats.of(e).is_empty(), "什么都没做也有称号 %s" % [Feats.of(e)])
 	var named: int = e.boss.phases.filter(func(p): return p.name != "").size()
 	var set1 := {
-		"allcap": func(b): b.caps = maxi(2, named), "butterfly": func(b): b.hits = 0; b.grazes = 120, "bare": func(b): b.hits = 0; b.bombs = 0,
-		"thread": func(b): G.run.hearts = 1; G.run.shield = 0, "combo": func(b): b.top_combo = 100, "bell": func(b): b.feat["bell"] = 80,
+		"allcap": func(b): b.caps = maxi(2, named), "butterfly": func(b): b.hits = 0; b.grazes = 60, "bare": func(b): b.hits = 0; b.bombs = 0,
+		"thread": func(b): G.run.hearts = 1; G.run.shield = 0, "combo": func(b): b.top_combo = 50, "bell": func(b): b.feat["bell"] = 80,
 		"duel": func(b): b.feat["duel"] = 1, "quick": func(_b): G.battle_t = 24.0, "sweep": func(b): b.top_sweep = 200, "daring": func(b): b.feat["high"] = 8.0,
-		"tamer": func(b): b.feat["mech"] = 5, "fireworks": func(b): b.bombs = 3, "long": func(b): G.battle_t = 100.0; b.hits = 0, "graze": func(b): b.grazes = 250,
+		"tamer": func(b): b.feat["mech"] = 5, "fireworks": func(b): b.bombs = 3, "long": func(b): G.battle_t = 80.0; b.hits = 0, "graze": func(b): b.grazes = 120,
 	}
 	for k in set1:
 		var b = await base("elite")
