@@ -917,6 +917,23 @@ func draw_walls(ci: Node2D) -> void:
 					var x: float = r.position.x + r.size.x * (k + 1) / 5.0
 					ci.draw_rect(Rect2(x - 1, r.position.y + 3, 3, 6), Color(1, 1, 1, 0.9 * a2))
 
+## 左下角的一条计量：两个字加一段条，满了条会亮
+func _gauge(f: Font, y: float, ln: Array) -> void:
+	var fr: float = clampf(ln[1], 0.0, 1.0)
+	var c: Color = ln[2]
+	draw_rect(Rect2(2, y - 9.0, 50.0, 10.5), Color(0.04, 0.02, 0.1, 0.42 * _gauge_a))
+	draw_string(f, Vector2(4, y), ln[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(c, _gauge_a))
+	if ln[1] < 0.0:
+		return
+	var r := Rect2(26, y - 6.0, 24.0, 4.0)
+	draw_rect(r, Color(c.darkened(0.7), 0.8 * _gauge_a))
+	if fr >= 1.0:
+		var g := 0.75 + 0.25 * sin(t * 8.0)
+		draw_rect(r.grow(1.0), Color(c.lightened(0.5), 0.5 * g * _gauge_a))
+	draw_rect(Rect2(r.position, Vector2(r.size.x * fr, r.size.y)), Color(c.lightened(0.35) if fr >= 1.0 else c, _gauge_a))
+	for i in range(1, int(ln[3])):
+		draw_rect(Rect2(r.position.x + r.size.x * i / float(ln[3]) - 0.5, r.position.y, 1.0, r.size.y), Color(0.04, 0.02, 0.1, _gauge_a))
+
 func _draw() -> void:
 	var yt := G.tex("yinyang")
 	for o in orbs:
@@ -964,33 +981,34 @@ func _draw() -> void:
 	# 系列计量（左下角）
 	var f := G.font
 	var y: float = b.field_h - (76.0 if G.meta.settings.get("left", false) else 50.0)
-	var lines := []
+	var lines := []   # [两个字, 走了几成（-1 = 只写字）, 颜色, 分几格（0 = 不分）]
 	if not _orb_specs().is_empty():
-		lines.append(["阴阳 %d/%d" % [yy_cnt, yy_need()], Color(1, 0.7, 0.7)])
+		lines.append(["阴阳", yy_cnt / float(yy_need()), Color(1, 0.7, 0.7), 0])
 	if G.has_fam("needle"):
-		lines.append(["集中 " + "●".repeat(nd_stack) + "○".repeat(5 - nd_stack), Color(0.8, 0.9, 1.0)])
+		lines.append(["集中", nd_stack / 5.0, Color(0.8, 0.9, 1.0), 5])
 	if G.has_fam("laser") and heat > 0.05:
-		lines.append(["过热 %d%%" % int(heat / 3.0 * 100.0), Color(1, 0.75, 0.5)])
+		lines.append(["过热", heat / 3.0, Color(1, 0.75, 0.5), 0])
 	if G.has_fam("star"):
-		lines.append(["流星 %d%%" % int(st_dist / st_need() * 100.0), Color(1, 1, 0.6)])
+		lines.append(["流星", st_dist / st_need(), Color(1, 1, 0.6), 0])
 	if G.has_fam("rift"):
-		lines.append(["隙间 %d/%d" % [rf_hits, rf_need()], Color(0.85, 0.6, 1.0)])
+		lines.append(["隙间", rf_hits / float(rf_need()), Color(0.85, 0.6, 1.0), 0])
 	if b.saku.on:
 		lines.append(b.saku.hud_line())
 	if G.weapon("knife_phantom") != null:
-		lines.append(["幻刀 %d/%d" % [phantom.size(), knife_volley()], Color(0.85, 0.9, 1.0)])
+		lines.append(["幻刀", phantom.size() / float(knife_volley()), Color(0.85, 0.9, 1.0), 0])
 	if G.has_fam("bat"):
-		lines.append(["增殖 %ds" % ceili(bat_frenzy) if bat_frenzy > 0.0 else "增殖 %d%%" % int(bat_acc / bat_need() * 100.0), Color(1, 0.5, 0.6)])
+		lines.append(["增殖 %ds" % ceili(bat_frenzy), -1.0, Color(1, 0.5, 0.6), 0] if bat_frenzy > 0.0 else ["增殖", bat_acc / bat_need(), Color(1, 0.5, 0.6), 0])
 	if G.has_fam("moon") and luck > 0:
-		lines.append(["月运 %d" % luck, Color(1, 0.6, 0.65)])
+		lines.append(["月运 %d" % luck, -1.0, Color(1, 0.6, 0.65), 0])
 	if G.weapon("clay") != null or G.weapon("clay_bow") != null:
-		lines.append(["埴轮 %d/%d" % [clay.alive().size(), clay.count("clay") + clay.count("clay_bow")], Color(1, 0.8, 0.6)])
+		var cn: int = clay.count("clay") + clay.count("clay_bow")
+		lines.append(["埴轮", clay.alive().size() / maxf(1.0, cn), Color(1, 0.8, 0.6), cn])
 	if G.has_fam("flower"):
-		lines.append(["花 %d/%d" % [flower.plants.size(), flower.cap()], Color(1, 0.8, 0.88)])
+		lines.append(["种花", flower.plants.size() / maxf(1.0, flower.cap()), Color(1, 0.8, 0.88), flower.cap()])
 	if G.has_fam("slash"):
-		lines.append(["剑意 %d/%d" % [slash.intent, slash.need()], Color(0.75, 1.0, 0.9)])
-	var box := Rect2(0, y - 11.0 * lines.size(), 78.0, 11.0 * lines.size() + 6.0).grow(14.0)   # 人物走进来时变淡，免得和身边的子弹混在一起
-	_gauge_a = move_toward(_gauge_a, 0.25 if box.has_point(b.player.position) else 0.85, get_process_delta_time() * 3.0)
+		lines.append(["剑意", slash.intent / float(slash.need()), Color(0.75, 1.0, 0.9), 0])
+	var box := Rect2(0, y - 11.0 * lines.size(), 54.0, 11.0 * lines.size() + 6.0).grow(14.0)   # 人物走进来时变淡，免得和身边的子弹混在一起
+	_gauge_a = move_toward(_gauge_a, 0.25 if box.has_point(b.player.position) else 0.9, get_process_delta_time() * 3.0)
 	for ln in lines:
-		draw_string(f, Vector2(4, y), ln[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(ln[1], _gauge_a))
+		_gauge(f, y, ln)
 		y -= 11.0

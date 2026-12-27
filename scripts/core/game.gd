@@ -14,7 +14,8 @@ const BOSS_HP_CH := [1.45, 1.95, 2.35, 2.4]   # 章末 Boss 血量再乘（第 1
 const HP_FIX := {"yoshika": 1.15, "sumireko": 1.12, "patchouli_b": 1.1, "sanae": 1.18, "satori": 1.12, "suwako": 1.18,
 	"hina": 1.2, "nitori": 1.25, "medicine": 1.2, "ringo": 1.25, "yorihime": 1.22, "sakuya_e": 1.12, "orin": 1.25, "kisume": 1.1, "kutaka": 1.1, "yuugi": 1.1}   # 比同章的人明显短的，再乘
 const ELITE_HP := [1.65, 1.95, 2.4, 2.3]   # 精英血量再乘（第 1～4 章）
-const EASE_CH := {"elite": [0.83, 0.9, 1.56, 1.84], "boss": [0.82, 0.93, 1.5, 1.82], "mob": [0.92, 0.89, 1.38, 1.62]}   # 出弹快慢按章再乘，让难度一章一章往上走
+const EASE_CH := {"elite": [0.79, 0.9, 1.56, 2.15], "boss": [0.78, 0.93, 1.5, 2.15], "mob": [0.87, 0.89, 1.38, 1.9]}   # 出弹快慢按章再乘，让难度一章一章往上走
+const EASE_NIGHT := {"elite": 1.84, "boss": 1.82, "mob": 1.62}   # 「长夜」的起点（v0.110 终章加密以后，长夜不跟着变）
 
 var touch_mode := false  # 手机/平板为 true（决定是否启用松手慢动作）
 var place_on := false     # 「看月知位」生效中
@@ -644,8 +645,8 @@ func routes(n: int, who: String) -> Array:
 func ease_ch(kind: String) -> float:
 	if run.has("rush") or not practice.is_empty():
 		return 1.0
-	if run.get("night", 1) > 1:   # 长夜：哪一章都按终章的密度，每章再密一点点
-		return EASE_CH[kind][3] * minf(2.4, 1.0 + 0.12 * night_step())
+	if run.get("night", 1) > 1:   # 长夜：哪一章都按同一个密度，每章再密一点点
+		return EASE_NIGHT[kind] * minf(2.4, 1.0 + 0.12 * night_step())
 	var k: float = EASE_CH[kind][clampi(run.get("chapter", 1) - 1, 0, 3)]
 	if kind == "mob" and run.get("chapter", 1) == 2 and run.get("way", "") == "under":   # 旧地狱的小怪比原路凶一倍，出弹放慢
 		k *= 0.74

@@ -395,7 +395,7 @@ func _bounce_step(q: Dictionary, dt: float) -> void:
 # ---------------------------------------------------------------- 绘制
 func hud_line() -> Array:
 	var full := clock >= need()
-	return ["怀表 停" if stop_t > 0.0 else ("怀表 满" if full else "怀表 %d/%d" % [int(clock), int(need())]), COL if not full else Color(1, 0.95, 0.6)]
+	return ["怀表 停", -1.0, COL, 0] if stop_t > 0.0 else ["怀表", clock / need(), COL if not full else Color(1, 0.95, 0.6), 0]
 
 func _blade(p: Vector2, a: float, col := Color.WHITE, k := 1.0) -> void:
 	draw_set_transform(p, a + PI / 2.0, Vector2(k, k))

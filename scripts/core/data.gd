@@ -799,7 +799,7 @@ const BOSSES := {
 		{"name": "苍符「博爱的法兰西人偶」", "hp": 1800.0, "pat": "alice4", "ease": 0.75, "alt": 1},
 		{"name": "回符「轮回的西藏人偶」", "hp": 1900.0, "pat": "alice5", "ease": 0.9, "alt": 2},
 		{"name": "「猎奇剧团里的怪人」", "hp": 750.0, "pat": "lwali", "ease": 1.3, "lw": 9}]},
-	"patchouli_b": {"name": "帕秋莉", "tex": "c_patchouli", "r": 9.0, "coins": 100, "phases": [
+	"patchouli_b": {"name": "帕秋莉", "tex": "c_patchouli", "r": 9.0, "coins": 100, "ease": 0.9, "phases": [
 		{"name": "火符「火神之光」", "hp": 1850.0, "pat": "patb1", "ease": 0.85},
 		{"name": "火水符「燃素之雨」", "hp": 1750.0, "pat": "pat1", "ease": 0.76},
 		{"name": "日符「皇家烈焰」", "hp": 1600.0, "pat": "patb3", "ease": 1.2},
@@ -935,14 +935,14 @@ const BOSSES := {
 		{"name": "审判「净颇梨审判」", "hp": 1500.0, "pat": "eik4", "alt": 1},
 		{"name": "谎言「狼之舌」", "hp": 1600.0, "pat": "eik5", "alt": 2},
 		{"name": "审判「有罪或无罪」", "hp": 1200.0, "pat": "lweik", "lw": 6}]},
-	"satori": {"name": "古明地觉", "tex": "c_satori", "r": 9.0, "coins": 110, "phases": [
+	"satori": {"name": "古明地觉", "tex": "c_satori", "r": 9.0, "coins": 110, "ease": 0.9, "phases": [
 		{"name": "想起「恐怖的回忆」", "hp": 1400.0, "pat": "sat1"},
 		{"name": "想起「夜雾的幻影杀人鬼」", "hp": 1500.0, "pat": "sat2", "ease": 0.8},
 		{"name": "想起「二重黑死蝶」", "hp": 1600.0, "pat": "sat3"},
 		{"name": "心花「害怕相机的蔷薇」", "hp": 1500.0, "pat": "sat4", "ease": 0.85, "alt": 1},
 		{"name": "想起「波与粒的界线」", "hp": 1600.0, "pat": "sat5", "alt": 2},
 		{"name": "脑符「脑指纹」", "hp": 1200.0, "pat": "lwsat", "lw": 6}]},
-	"suwako": {"name": "洩矢诹访子", "tex": "c_suwako", "r": 9.0, "coins": 110, "ease": 0.90, "phases": [
+	"suwako": {"name": "洩矢诹访子", "tex": "c_suwako", "r": 9.0, "coins": 110, "ease": 0.8, "phases": [
 		{"name": "开宴「二拜二拍一拜」", "hp": 1400.0, "pat": "suw1", "ease": 0.82},
 		{"name": "神具「洩矢的铁轮」", "hp": 1500.0, "pat": "suw2", "ease": 0.93},
 		{"name": "土著神「小小青蛙不输风雨」", "hp": 1600.0, "pat": "suw3", "ease": 0.56},
@@ -1172,7 +1172,7 @@ const BOSSES := {
 		{"name": "贽符「御射山御狩神事」", "hp": 1400.0, "pat": "kan4", "ease": .92, "alt": 0},
 		{"name": "神符「如水眼之美丽源泉」", "hp": 1500.0, "pat": "kan5", "alt": 1},
 		{"name": "「Mountain of Faith」", "hp": 750.0, "pat": "lwkan", "ease": 1.2, "lw": 9}]},
-	"kasen": {"ease": 0.82, "name": "茨木华扇", "tex": "c_kasen", "r": 9.0, "coins": 90, "phases": [
+	"kasen": {"ease": 0.72, "name": "茨木华扇", "tex": "c_kasen", "r": 9.0, "coins": 90, "phases": [
 		{"name": "龙符「Dragon's Growl」", "hp": 1400.0, "pat": "kas1", "ease": 0.88},
 		{"name": "鹰符「Hawk Beacon」", "hp": 1500.0, "pat": "kas2", "ease": 1.7},
 		{"name": "雷符「低速的务光」", "hp": 1600.0, "pat": "kas3", "ease": 1.7},
@@ -1228,7 +1228,7 @@ const BOSSES := {
 		{"name": "铁拳「问答无用妖怪拳」", "hp": 800.0, "pat": "ich1", "ease": 0.64},
 		{"name": "拳符「天网沙袋」", "hp": 800.0, "pat": "ich2", "ease": 0.8, "alt": 1},
 		{"name": "忿怒「天变巨眼焚身」", "hp": 800.0, "pat": "ich3", "ease": 1.35, "alt": 1}]},
-	"murasa": {"name": "村纱水蜜", "tex": "c_murasa", "r": 9.0, "coins": 45, "phases": [
+	"murasa": {"name": "村纱水蜜", "tex": "c_murasa", "r": 9.0, "coins": 45, "ease": 0.86, "phases": [
 		{"name": "", "hp": 480.0, "pat": "mur0", "ease": 1.5},
 		{"name": "倾覆「击沉之锚」", "hp": 800.0, "pat": "mur1", "ease": 0.85},
 		{"name": "溺符「沉底漩涡」", "hp": 800.0, "pat": "mur2", "alt": 1},
