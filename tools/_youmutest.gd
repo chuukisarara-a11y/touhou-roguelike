@@ -92,8 +92,8 @@ func skills() -> void:
 	b = await start(0, [], ["y_eter", "y_wind"]); await wait(1.0)
 	b.enemies.list[0].pause = 0.0
 	for i in 30: b.bullets.add(Vector2(20 + i * 5, 120), Vector2(0, 5), 2, 0)
-	G.run.bomb = 0.0; b.fams.slash.intent = 31; b.fams.slash._gain(1)
-	ok(b.fams.slash.six > 0, "妖梦的剑意 32 没有触发"); ok(G.run.bomb > 0.1, "业风没有充能")
+	G.run.bomb = 0.0; b.fams.slash.intent = b.fams.slash.need() - 1; b.fams.slash._gain(1)
+	ok(b.fams.slash.six > 0, "攒满剑意没有触发"); ok(G.run.bomb > 0.1, "业风没有充能")
 	ok(b.bullets.list.filter(func(q): return not q.dead).is_empty(), "成佛得脱没有清弹")
 	await wait(0.4); await snap("six")
 	b = await start(0, ["kekka"], ["y_two", "y_petal"]); await wait(6.0); await snap("two")
