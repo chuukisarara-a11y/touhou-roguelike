@@ -1,7 +1,7 @@
 class_name Dev
 ## 开发者菜单：跳章、直接打 Boss、无敌、素材一览、局内作弊。
 
-const SHORT := {"eika": "璎花", "urumi": "润美", "enoko": "慧之子", "mayumi": "磨弓", "yachie": "八千慧", "saki_b": "早鬼", "mayumi_ex": "磨弓", "keiki_ex": "袿姬", "shinmyo": "针妙丸", "saki": "早鬼", "futo_ex": "布都屠自古", "miko_ex": "神子", "yuuma": "尤魔", "chimata": "千亦", "sange": "三妖精", "tsukumo": "九十九", "prismriver": "骚灵", "yorigami": "依神", "reisen": "铃仙", "seiran": "清兰", "tewi": "帝", "kagerou": "影狼", "doremy": "哆来", "yorihime": "依姬", "clownpiece": "皮丝", "ran": "蓝", "suika": "萃香", "koishi": "恋", "iku": "衣玖"}   # 一排四个人时的短名
+const SHORT := {"takane": "高岭", "sannyo": "山如", "misumaru": "魅须丸", "tsukasa": "典", "momoyo": "百百世", "megumu_b": "龙", "eika": "璎花", "urumi": "润美", "enoko": "慧之子", "mayumi": "磨弓", "yachie": "八千慧", "saki_b": "早鬼", "mayumi_ex": "磨弓", "keiki_ex": "袿姬", "shinmyo": "针妙丸", "saki": "早鬼", "futo_ex": "布都屠自古", "miko_ex": "神子", "yuuma": "尤魔", "chimata": "千亦", "sange": "三妖精", "tsukumo": "九十九", "prismriver": "骚灵", "yorigami": "依神", "reisen": "铃仙", "seiran": "清兰", "tewi": "帝", "kagerou": "影狼", "doremy": "哆来", "yorihime": "依姬", "clownpiece": "皮丝", "ran": "蓝", "suika": "萃香", "koishi": "恋", "iku": "衣玖"}   # 一排四个人时的短名
 
 static func open(parent: Node) -> void:
 	var ov := UI.Overlay.new("开发者菜单", 350.0)

@@ -169,7 +169,7 @@ func temple() -> void:
 ## 第二章：原来的路和旧地狱
 func under() -> void:
 	for c in Db.CHARS:
-		for way in ["", "under"]:
+		for way in ["", "under", "cave"]:
 			G.new_run(c)
 			G.run.pos = G.run.map.size() - 1
 			G.main.node_done()
@@ -178,12 +178,13 @@ func under() -> void:
 				await snap("fork_u", 4.0)
 			G.main.screen._go(way)
 			ok(G.run.chapter == 2 and G.run.way == way, "%s 第二章走上「%s」" % [c, way])
-			ok((G.chap(2).bg == "under") == (way == "under"), "第二章背景 " + G.chap(2).bg)
+			ok((G.chap(2).bg == "under") == (way == "under") and (G.chap(2).bg == "cave") == (way == "cave"), "第二章背景 " + G.chap(2).bg)
 			var met := {}
 			for i in 40:
 				G.roll_alt()
 				met[G.chap(2).boss] = true
 			ok(met.has("yuugi") == (way == "under") and met.has("utsuho") == (way == "under"), "%s 的 Boss %s" % [way, met])
+			ok(met.has("momoyo") == (way == "cave") and met.has("megumu_b") == (way == "cave"), "%s 的 Boss %s" % [way, met])
 			var evs := {}
 			for i in 80:
 				G.run.seen_ev = []
@@ -192,6 +193,8 @@ func under() -> void:
 			for e in Db.EVENTS:
 				if e.has("way") and e.way != way:
 					ok(not evs.has(e.title), "%s 不该有 %s" % [way, e.title])
+			if way == "cave":
+				ok(Db.EVENTS.filter(func(e): return e.get("way", "") == "cave" and evs.has(e.title)).size() >= 3, "虹龙洞的事件 %s" % c)
 			if way == "under":
 				ok(Db.EVENTS.any(func(e): return e.get("way", "") == "under" and evs.has(e.title)), "旧地狱有自己的事件")
 			G.run.pos = G.run.map.size() - 1   # 接着打完第二章，第三章仍有两条路
@@ -203,6 +206,33 @@ func under() -> void:
 		for b in Under.TALKS[c]:
 			for l in Under.TALKS[c][b].lines:
 				ok(UI.text_h(l[1], G.FIELD_W - 20.0) <= 62.0, "太长 " + l[1])
+	for c in Db.CHARS:
+		for b in Cave.TALKS[c]:
+			for l in Cave.TALKS[c][b].lines:
+				ok(UI.text_h(l[1], G.FIELD_W - 20.0) <= 62.0, "太长 " + l[1])
+			for ch in Cave.TALKS[c][b].choices:
+				ok(UI.text_h(ch.reply, G.FIELD_W - 20.0) <= 62.0, "太长 " + ch.reply)
+		ok(Cave.TALKS[c].size() == 6, c + " 虹龙洞的对话齐全")
+		for n in Db.INTER[c]:   # 每段幕间：背景对得上，看完能报出章节名
+			G.new_run(c)
+			var to: int = load("res://scripts/screens/inter.gd").chapter(n)
+			ok(to in [1, 2, 3, 4], "幕间 %d 对应第几章" % n)
+			G.main.goto("inter", {"ch": n, "char": c})
+			ok(G.main.screen._bg() != "", "幕间 %d 的背景" % n)
+			for l in Db.INTER[c][n].lines:
+				ok(UI.text_h(l[1], G.FIELD_W - 20.0) <= 62.0, "太长 " + l[1])
+	G.new_run("reimu")
+	G.next_chapter()
+	G.run["way"] = "cave"
+	G.main.goto("map")
+	await snap("c_map", 4.5)
+	for e in Db.EVENTS:
+		if e.get("way", "") == "cave" and not e.has("who"):
+			G.main.goto("event", {"id": e.title})
+			await snap("c_ev%d" % Db.EVENTS.find(e))
+	for b in Cave.TALKS.reimu:
+		G.main.goto("talk", {"boss": b, "kind": "boss" if b in ["momoyo", "megumu_b"] else "elite"})
+		await snap("c_" + b, 1.0)
 	G.meta.ach.erase("twoways")   # 一局里两条岔路都走过：成就
 	G.new_run("reimu")
 	for w in ["under", "moon"]:

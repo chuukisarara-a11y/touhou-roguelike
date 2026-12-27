@@ -508,6 +508,8 @@ func node_done() -> void:
 				G.ach("twoways")
 				if G.run.get("way1", "") == "temple":
 					G.ach("threeways")
+		if ch == 2 and ["2", "2under", "2cave"].all(func(k): return int(G.meta.get("ways", {}).get(k, 0)) > 0):
+			G.ach("ch2all")
 		if ch == 3 and ["3", "3moon", "3beast"].all(func(k): return int(G.meta.get("ways", {}).get(k, 0)) > 0):
 			G.ach("ch3all")
 		if G.run.get("way", "") == "back" and ch == 4:
@@ -539,8 +541,8 @@ func go_next() -> void:
 	if G.run.get("night", 1) > 1:
 		G.night_note()
 	var key: int = {"moon": 13, "beast": 15}.get(G.run.get("way", ""), 3) if G.run.chapter == 3 else G.run.chapter
-	if G.run.chapter == 2 and G.run.get("way", "") == "under":
-		key = 12
+	if G.run.chapter == 2:
+		key = {"under": 12, "cave": 16}.get(G.run.get("way", ""), 2)
 	if G.run.chapter == 4 and G.run.get("way", "") == "back":
 		key = 14
 	if load(SCREENS.inter).fresh(key):

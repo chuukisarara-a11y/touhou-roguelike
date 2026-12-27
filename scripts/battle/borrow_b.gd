@@ -1,5 +1,5 @@
 class_name BorrowB
-## 借符的后十六种（前十二种在 borrow.gd）。h 是 Borrow 节点：h.its 放自己画的东西，h.t / h.dur 是剩余和总时间，h.lv 是格数，h.mul 是伤害加成。
+## 借符的后十八种（前十二种在 borrow.gd）。h 是 Borrow 节点：h.its 放自己画的东西，h.t / h.dur 是剩余和总时间，h.lv 是格数，h.mul 是伤害加成。
 
 static func _tg(h, p: Vector2):
 	return h.b.shots.nearest(p, h.b.enemies.list)
@@ -60,6 +60,16 @@ static func start(h) -> void:
 		"shell":
 			h._go([0.0, 3.0, 4.0, 5.2][k])
 			Au.sfx("shield_break", 0.0, 0.0, 0.7)
+		"centipede":
+			for i in k:
+				h.its.append({"p": pp, "a": -PI / 2.0 + (i - (k - 1) / 2.0) * 0.9, "tr": [], "n": 9, "hit": {}, "s": i * 2.1})
+			h._go([0.0, 3.4, 4.4, 5.4][k])
+			Au.sfx("drum", 2.0, 0.0, 1.3)
+		"rainbow":
+			for i in 7:
+				h.its.append({"r": -i * 26.0, "c": pp, "n": 0})
+			h._go([0.0, 2.6, 3.4, 4.2][k])
+			Au.sfx("bell", 2.0, 0.0, 1.4)
 		"horde":
 			for i in 6 + 6 * k:
 				var kd: int = [0, 1, 0, 2, 1, 0][i % 6]
@@ -244,6 +254,56 @@ static func tick(h, dt: float) -> void:
 				for q in [0, 2, 4]:
 					var sp := pp + Vector2.from_angle(b.t_now * 0.9 + TAU * (q + h.step % 2) / 6.0) * 52.0
 					b.shots.spawn("moon", sp, (sp - pp).normalized() * 210.0, [0.0, 13.0, 16.0, 19.0][k] * m, {"homing": 6.0, "life": 2.5, "src": "bomb"})
+		"centipede":
+			for x in h.its:
+				var e = _tg(h, x.p)
+				var goal: float = ((e.pos if e != null else pp + Vector2(0, -80)) - x.p).angle()
+				x.a = rotate_toward(x.a, goal, dt * 4.6)
+				var head: float = x.a + sin(b.t_now * 7.0 + x.s) * 0.75
+				x.p += Vector2.from_angle(head) * 175.0 * dt
+				x.p = Vector2(clampf(x.p.x, 4.0, G.FIELD_W - 4.0), clampf(x.p.y, 10.0, b.field_h - 4.0))
+				x.tr.push_front(x.p)
+				if x.tr.size() > 90:
+					x.tr.resize(90)
+				for bl in b.bullets.list:   # 头和身子碰到的弹都吃掉
+					if bl.dead:
+						continue
+					if bl.pos.distance_squared_to(x.p) < 22.0 * 22.0:
+						h._eat(bl)
+						x.n = mini(24, x.n + 1)
+						continue
+					for q in range(3, mini(x.n * 3, x.tr.size()), 6):
+						if bl.pos.distance_squared_to(x.tr[q]) < 90.0:
+							h._eat(bl)
+							x.n = mini(24, x.n + 1)
+							break
+				for en in h._alive():
+					if en.pos.distance_to(x.p) < 14.0 + en.radius and b.t_now >= x.hit.get(en.id, 0.0):
+						x.hit[en.id] = b.t_now + 0.2
+						en.hurt([0.0, 42.0, 34.0, 37.0][k] * (0.6 + x.n * 0.07) * m, b)
+						b.fx.spark(x.p, Color(1, 0.7, 0.3))
+		"rainbow":
+			for i in h.its.size():
+				var x: Dictionary = h.its[i]
+				x.r += 105.0 * dt
+				if x.r <= 4.0:
+					x.c = pp
+					continue
+				for bl in b.bullets.list:
+					if not bl.dead and absf(bl.pos.distance_to(x.c) - x.r) < 5.0:
+						h._eat(bl)
+						if h.eaten % 3 == 0 and b.shots.list.size() < 170:
+							b.shots.spawn("star", bl.pos, (bl.pos - x.c).normalized() * 190.0, 15.0 * m, {"homing": 5.0, "life": 2.6, "src": "bomb"})
+				for e in h._alive():
+					if absf(e.pos.distance_to(x.c) - x.r) < 5.0 + e.radius and x.n < 60 and b.t_now >= x.get("z%d" % e.id, 0.0):
+						x["z%d" % e.id] = b.t_now + 1.0
+						e.hurt([0.0, 48.0, 58.0, 68.0][k] * m, b)
+				if x.r > 330.0 and h.t > 1.0:   # 荡出去了，从身边再起一道
+					x.r = 0.0
+			h.acc += dt
+			if h.acc >= 0.16 and h.t > 0.4:
+				h.acc = 0.0
+				b.shots.spawn("star", Vector2(randf_range(6.0, G.FIELD_W - 6.0), pp.y - 20.0), Vector2(0, -230), [0.0, 13.0, 16.0, 19.0][k] * m, {"homing": 5.0, "life": 2.6, "src": "bomb"})
 		"horde":
 			for x in h.its:
 				x.p.y -= [250.0, 215.0, 190.0][x.k] * dt
@@ -464,6 +524,35 @@ static func draw(h) -> void:
 				h.draw_line(pp + (ps[i] - pp) * 0.5, ps[i], Color(0.95, 0.85, 0.5, 0.7 * a), 1.5)
 				h.draw_line(pp + (ps[i] - pp) * 0.5, pp + (ps[i + 1] - pp) * 0.5, Color(0.6, 1.0, 0.7, 0.6 * a), 1.5)
 				h.draw_circle(ps[i], 3.0, Color(1, 0.95, 0.7, a))
+		"centipede":
+			for x in h.its:
+				var a := minf(1.0, h.t * 3.0)
+				for q in range(mini(x.n * 3, x.tr.size()) - 1, 2, -3):
+					var p: Vector2 = x.tr[q]
+					var u: Vector2 = (x.tr[q - 3] - p).normalized() if q >= 3 else Vector2.UP
+					var sw := sin(b.t_now * 16.0 + q) * 0.4
+					for s in [-1.0, 1.0]:
+						h.draw_line(p, p + u.rotated(s * (1.5 + sw)) * 9.0, Color(1.0, 0.7, 0.3, a), 1.5)
+					h.draw_circle(p, 5.4, Color(0.2, 0.16, 0.26, a))
+					h.draw_circle(p, 4.2, Color(0.42, 0.34, 0.56, a))
+					h.draw_circle(p - Vector2(1.2, 1.2), 1.4, Color(0.75, 0.68, 0.9, a))
+				var u2: Vector2 = (x.p - x.tr[mini(3, x.tr.size() - 1)]).normalized() if x.tr.size() > 1 else Vector2.UP
+				for s in [-1.0, 1.0]:
+					h.draw_line(x.p, x.p + u2.rotated(s * 0.6) * 13.0, Color(1.0, 0.7, 0.3, a), 1.5)
+				h.draw_circle(x.p, 7.4, Color(0.35, 0.1, 0.14, a))
+				h.draw_circle(x.p, 6.2, Color(0.86, 0.3, 0.3, a))
+				for s in [-1.0, 1.0]:
+					h.draw_circle(x.p + u2 * 2.0 + u2.orthogonal() * s * 2.6, 1.5, Color(1, 1, 0.9, a))
+		"rainbow":
+			for i in h.its.size():
+				var x: Dictionary = h.its[i]
+				if x.r <= 4.0:
+					continue
+				var a := minf(1.0, h.t * 2.0)
+				var c: Color = h.RAINBOW[i]
+				h.draw_arc(x.c, x.r, 0, TAU, 64, Color(c, 0.3 * a), 9.0)
+				h.draw_arc(x.c, x.r, 0, TAU, 64, Color(c, 0.95 * a), 3.0)
+				h.draw_arc(x.c, x.r + 1.5, 0, TAU, 64, Color(1, 1, 1, 0.6 * a), 0.8)
 		"horde":
 			for x in h.its:
 				var tx := G.tex(["mob_wolfling", "mob_otterling", "mob_bigeagle"][x.k])

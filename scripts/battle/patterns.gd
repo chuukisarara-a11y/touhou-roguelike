@@ -601,6 +601,64 @@ static func enemy_attack(e, b) -> void:
 			for i in 16:
 				var sr = b.bullets.add(e.pos, Vector2.from_angle(TAU * i / 16.0 + e.t) * (46.0 if i % 2 else 56.0), 2 if i % 2 else 0, 2 if i % 2 else 5)
 				sr.w = 0.35 if i % 2 else -0.35
+		"curl":   # 勾玉：甩着尾巴转一圈，弹从尾巴尖上一颗一颗飞出来
+			for i in 9:
+				var cu = b.bullets.add(e.pos + Vector2.from_angle(i * 0.7) * 6.0, Vector2.from_angle(i * 0.7) * (40.0 + i * 2.5), 0 if i % 3 else 1, [2, 5, 7][i % 3])
+				cu.w = 0.5
+		"flicker":   # 矿灯：亮一下，长短两圈光
+			var fo := randf() * TAU
+			for i in 12:
+				b.bullets.add(e.pos, Vector2.from_angle(fo + TAU * i / 12.0) * (62.0 if i % 2 else 44.0), 2 if i % 2 else 0, 7 if i % 2 else 0)
+		"spill":   # 矿车：两边往外洒七色的石头，再朝前面倒一车
+			for s in [-1.0, 1.0]:
+				for i in 7:
+					var sp = b.bullets.add(e.pos + Vector2(s * 9.0, -6.0), Vector2(s * (14.0 + i * 9.0), -34.0 + i * 3.0), 1 if i % 3 == 0 else 0, [0, 7, 2, 5, 1, 4, 3][i])
+					sp.acc = Vector2(0, 58.0)
+					sp.maxs = 78.0
+			aimed(b, e.pos, 5, 50, 62.0, 1, 6)
+		"legs":   # 小蜈蚣：左右两排脚
+			for s in [-1.0, 1.0]:
+				for i in 3:
+					b.bullets.add(e.pos + Vector2(s * 5.0, (i - 1) * 6.0), Vector2(s * (30.0 - i * 5.0), 30.0 + i * 12.0), 2, 7)
+		"pick":   # 山童：锄头抡下来，一道弧，再溅起三颗碎石
+			var pk := Spells.aim(b, e.pos)
+			for i in 7:
+				b.bullets.add(e.pos + Vector2.from_angle(pk + (i - 3) * 0.2) * 12.0, Vector2.from_angle(pk + (i - 3) * 0.12) * (56.0 + i * 3.0), 3 if i % 2 else 2, 6)
+			for i in 3:
+				var pr = b.bullets.add(e.pos, Vector2((i - 1) * 26.0, -30.0), 0, 2)
+				pr.acc = Vector2(0, 56.0)
+				pr.maxs = 74.0
+		"puff":   # 烟管：两个烟圈，一边飘一边变大
+			for s in [-1.0, 1.0]:
+				for i in 9:
+					var pu := Vector2.from_angle(TAU * i / 9.0)
+					b.bullets.add(e.pos + Vector2(s * 8.0, 0) + pu * 4.0, Vector2(s * 16.0, 42.0) + pu * 9.0, 0, 4 if s > 0.0 else 6)
+		"drill":   # 盾构机：钻头卷出两股螺旋，往前顶出一串
+			for i in 18:
+				var dr = b.bullets.add(e.pos + Vector2(0, 8.0), Vector2.from_angle(i * 0.42 * (1.0 if i % 2 else -1.0) + PI / 2.0) * (42.0 + i * 2.0), 2, 7 if i % 2 else 6)
+				dr.w = 0.3 if i % 2 else -0.3
+			var da := Spells.aim(b, e.pos)
+			for i in 5:
+				b.bullets.add(e.pos - Vector2.from_angle(da) * i * 7.0, Vector2.from_angle(da) * 84.0, 1 if i == 0 else 3, 6)
+		"wriggle":   # 管狐：扭着身子过来的一串
+			var wa := Spells.aim(b, e.pos)
+			for i in 6:
+				var wr = b.bullets.add(e.pos + Vector2.from_angle(wa + PI / 2.0) * sin(i * 1.1) * 7.0 - Vector2.from_angle(wa) * i * 5.0, Vector2.from_angle(wa) * 68.0, 0, 7 if i % 2 else 6)
+				wr.w = 0.16 * sin(i * 1.1)
+		"deal":   # 能力卡：发牌，五张摊成一把扇子
+			for i in 5:
+				b.bullets.add(e.pos + Vector2((i - 2) * 6.0, absf(i - 2.0) * -2.0), Vector2((i - 2) * 16.0, 62.0 - absf(i - 2.0) * 7.0), 6, [0, 7, 2, 5, 4][i])
+		"facet":   # 龙珠矿石：七种颜色轮流往外冒，每种颜色两颗，一快一慢
+			var fa := randf() * TAU
+			for i in 7:
+				for m in 2:
+					b.bullets.add(e.pos, Vector2.from_angle(fa + TAU * i / 7.0 + m * 0.22) * (38.0 + m * 20.0), 2 if m else 0, [0, 7, 2, 5, 1, 4, 3][i])
+		"shuffle":   # 卡牌箱：两摞牌交叉着洗开
+			for s in [-1.0, 1.0]:
+				for i in 9:
+					var sh = b.bullets.add(e.pos + Vector2(s * 10.0, -4.0), Vector2(s * (62.0 - i * 13.0), 34.0 + i * 5.0), 6, [0, 7, 2, 5, 1, 4, 3][i % 7])
+					sh.acc = Vector2(0, 8.0)
+			aimed(b, e.pos, 3, 24, 70.0, 1, 7)
 		"bite":   # 狼灵：上下两排牙，合到一起
 			var ba := Spells.aim(b, e.pos)
 			for s in [-1.0, 1.0]:

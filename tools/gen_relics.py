@@ -1150,6 +1150,37 @@ SSsd......Sssd
 ....dddddd....
 ..............""")
 
+P["l_gem"] = ({"r": (236, 84, 90), "o": (246, 160, 80), "y": (250, 226, 110), "g": (120, 206, 130), "b": (110, 190, 240), "v": (180, 120, 230), "w": (255, 252, 240), "k": (70, 62, 90)}, """
+....kkkk......
+..kkrroookk...
+.krrwroooyyk..
+.krwwrooyyyyk.
+kvrrrrooyyykk.
+kvvvrroyygk...
+kvvvvvwgggk...
+kvvbbbbgggk...
+kbbbbbbgggkk..
+.kbbbbbbggggk.
+.kbbbbbbgggk..
+..kkbbbbggk...
+....kkkkkk....
+..............""")
+P["l_lens"] = ({"k": (46, 44, 62), "K": (84, 82, 108), "b": (70, 120, 206), "B": (130, 196, 246), "w": (250, 252, 255), "y": (246, 206, 110), "v": (150, 110, 220)}, """
+....kkkkkk....
+..kkKKKKKKkk..
+.kKKyyyyyyKKk.
+.kKybbbbbbyKk.
+kKybbBBBbbbyKk
+kKybBwwBbbbyKk
+kKybBwBBbvbyKk
+kKybBBBbbvbyKk
+kKybbbbbvvbyKk
+kKybbbbvvbbyKk
+.kKybbvvbbyKk.
+.kKKyyyyyyKKk.
+..kkKKKKKKkk..
+....kkkkkk....""")
+
 P["dango"] = ({"w": (250, 248, 240), "W": (255, 255, 255), "s": (214, 206, 214), "p": (244, 170, 190), "q": (216, 130, 156), "g": (150, 200, 110), "G": (110, 164, 84), "b": (190, 140, 84)}, """
 ...........bb.
 ..........bb..

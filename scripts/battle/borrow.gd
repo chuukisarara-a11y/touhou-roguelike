@@ -2,7 +2,7 @@ class_name Borrow
 extends Node2D
 ## 借符：打赢章末 Boss 之后，可以不拿宝具，改成借走她的一张符卡，换掉自己原来的那张（run.borrow = 种类，这一局有效）。
 ## battle.use_bomb() 调 start()，battle 每帧调 tick()。威力和各角色自己的符卡差不多，打法不同。
-## 前十二种写在这里，后十四种在 borrow_b.gd。
+## 前十二种写在这里，后十八种在 borrow_b.gd。
 
 ## 种类 → [符卡名, 说明]
 const LIST := {
@@ -33,12 +33,14 @@ const LIST := {
 	"lily": ["「杀意的百合」", "敌人身上开出大朵的百合，花开着的时候，那一带的弹都消失"],
 	"shell": ["龟符「吉吊大结界」", "六片龟甲绕着你转，弹碰到就碎，碎了的弹变成獭灵扑过去"],
 	"horde": ["「鬼形的乌合之众」", "狼、獭、鹰从下往上冲过全场，撞碎敌弹，踩过敌人"],
+	"centipede": ["大蜈蚣「Dragon Eater」", "大蜈蚣从身边窜出去，一路吃敌弹，越吃越长，缠住敌人就咬"],
+	"rainbow": ["虹光「光风霁月」", "七道虹一层一层往外荡开，抹掉敌弹，落下来的星星追着敌人走"],
 	"scroll": ["「圣尼公之大空卷轴」", "经卷在你头顶展开，弹过不来，光从卷上升起，追着敌人走"],
 }
 const OF := {"cirno": "freeze", "sakuya": "knives", "sakuya_r": "knives", "yuuka": "spark", "yuyuko": "butterfly", "remilia": "gungnir", "flandre": "laevatein",
 	"patchouli_b": "stones", "kaguya": "jewel", "utsuho": "sun", "yuugi": "fist", "shou": "light", "sanae": "star",
 	"wakasagi": "tide", "alice": "dolls", "narumi": "jizo", "keine": "regalia", "sekibanki": "heads", "sumireko": "tower", "yoshika": "desire", "satori": "recall", "eiki": "judge",
-	"suwako": "rings", "eirin": "pot", "sagume": "reverse", "junko": "lily", "byakuren": "scroll", "yachie": "shell", "saki_b": "horde"}
+	"suwako": "rings", "eirin": "pot", "sagume": "reverse", "junko": "lily", "byakuren": "scroll", "yachie": "shell", "saki_b": "horde", "momoyo": "centipede", "megumu_b": "rainbow"}
 const KEEP := ["horde", "butterfly", "star", "dolls", "jizo", "tower", "rings", "lily"]   # 时间到了也等自己的东西走完
 const RAINBOW := [Color(1, 0.4, 0.4), Color(1, 0.7, 0.35), Color(1, 0.95, 0.45), Color(0.5, 1, 0.55), Color(0.45, 0.9, 1), Color(0.55, 0.6, 1), Color(0.9, 0.55, 1)]
 

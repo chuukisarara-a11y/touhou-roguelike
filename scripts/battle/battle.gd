@@ -155,6 +155,7 @@ func _ready() -> void:
 	G.after_t = 0.0
 	G.battle_t = 0.0
 	G.sutra = 0
+	G.lens_n = 0
 	G.moon_on = false
 	G.torch_on = false
 	G.turf_on = false
@@ -1214,10 +1215,12 @@ func on_graze(pos: Vector2, real := true) -> void:
 	if trial != null:
 		if real:
 			grazes += 1
+			G.lens_n = grazes
 		Au.sfx("graze", -8.0)
 		return
 	if real:
 		grazes += 1
+		G.lens_n = grazes
 		G.run.grazes_ch += 1
 	if G.has("r_lance") and graze_combo % 20 == 0:
 		shots.spawn("gungnir", player.position, Vector2(0, -300.0), 40.0 * G.dmg_mult(), {"homing": 6.0, "pierce": 99, "rot": true, "radius": 6.0, "src": "r_lance"})

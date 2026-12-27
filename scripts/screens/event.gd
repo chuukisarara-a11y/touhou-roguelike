@@ -38,7 +38,7 @@ func _pick() -> Dictionary:
 		return fo
 	var skip: Array = Db.EVENT_SKIP.get(run.char, []) + (Moon.BAMBOO if way3 in ["moon", "beast"] else [])
 	var way: String = run.get("way", "") if Db.WAYS.get(int(run.chapter), {}).has(run.get("way", "")) else ""
-	if way == "under":   # 只在第二章出现的，说的都是原来那条路上的事
+	if way in ["under", "cave"]:   # 只在第二章出现的，说的都是原来那条路上的事
 		skip = skip + Db.EVENTS.filter(func(e): return e.get("ch", []) == [2] and not e.has("way")).map(func(e): return e.title)
 	elif way == "temple":   # 同上；娜兹玲在这条路上是对手，不来摆摊
 		skip = skip + ["寻宝的小老鼠"] + Db.EVENTS.filter(func(e): return e.get("ch", []) == [1] and not e.has("way")).map(func(e): return e.title)
