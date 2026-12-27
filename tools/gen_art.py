@@ -1600,6 +1600,13 @@ spr("ic_fring", ["...OYO...", ".OYY.YYO.", "OY.....YO", "OY..R..YO", "Y..RYR..Y"
 spr("ic_scope", ["......BB.", ".....BccB", "....BBccB", "...YBBBB.", "..YYYB...", "..YYY....", "..w.w....", ".w...w...", "w.....w.."], True)
 spr("ic_parry", ["W.......W", ".Wc...cW.", "..Wc.cW..", "...WWW...", "...WWW...", "..cW.Wc..", ".Yc...cY.", "b.Y...Y.b", "........."], True)
 spr("scarlet", ["..RRR..", ".RPPPR.", "RPWWWPR", "RPWWWPR", "RPWWWPR", ".RPPPR.", "..RRR.."])
+# 埴轮系
+P["q"] = (232, 164, 116); P["Q"] = (186, 116, 80)
+spr("cl_sword", ["....q....", "...qqq..W", "..qqqqq.W", "..qDqDq.W", "..qqqqq.W", "..qqDqq.W", "...qqq..W", ".qqqqqqYY", "qq.qqq.q.", "q..RRR...", "...qqq...", "..qqqqq..", "..qqqqq..", "..qqqqq.."], True)
+spr("cl_bow", ["....q....", "...qqq...", "..qqqqq..", "..qDqDq..", "B.qqqqq.B", "BBqqDqqBB", ".BBqqqBB.", "wwwwWwwww", ".qqqWqqq.", "...qWq...", "...RRR...", "..qqqqq..", "..qqqqq..", "..qqqqq.."], True)
+spr("cl_horse", ["...D.D...", "..DqqqD..", "...RYR...", "..RYYYR..", "..RRYRR..", ".qqqqqqqq", ".qqqDqqqq", "qqqDDDqqq", "qqqDDDqqq", "qqqqDqqqq", ".qqqqqqq.", ".qq.D.qq.", ".qq.D.qq.", ".DD...DD."], True)
+spr("clayshot", ["..q..", ".qWq.", ".qWqq", "qqqq.", ".qq.."])
+spr("clayarrow", ["..W..", ".WWW.", "..q..", "..q..", "..q..", "..q..", ".Y.Y."])
 # 花系
 spr("fl_sun", ["...YYY...", "..YOYOY..", ".YoDDDoY.", ".YDoDoDY.", ".YoDDDoY.", "..YOYOY..", "...YYY...", "....G....", ".G..G..G.", "..G.G.G..", "...GGG...", "....G...."], True)
 spr("fl_bell", ["...GGG...", "..G...G..", ".WWW...G.", ".WwW..WWW", "W...W.WwW", "..WWW.G..", "..WwW.G..", ".W...WG..", "..G...G.G", "...GG.GG.", ".....GG..", ".....G..."], True)
@@ -3092,6 +3099,17 @@ def sc_clay(d):   # 捏土的神明：棚子底下排着一溜土偶，桌上堆
         d.ell(x, y - 7.6, 0.9, 1, (60, 34, 34)); d.line([(x - 5, y - 2), (x - 9, y - 9 if i % 2 else y + 3)], c, 2.2); d.line([(x + 5, y - 2), (x + 9, y + 3 if i % 2 else y - 9)], dark(c, 0.84), 2.2)
     d.rect(100, 48, 142, 51, (150, 106, 76)); d.rect(104, 51, 107, 60, (110, 76, 58)); d.rect(136, 51, 139, 60, (110, 76, 58)); d.poly([(106, 48), (109, 41), (116, 39), (122, 42), (125, 48)], (186, 128, 92)); d.poly([(128, 47.6), (138, 47.6), (137, 44), (129, 44)], (240, 232, 206)); d.line([(131, 46), (135, 46)], RED, 0.7)
     put_char(d, "keiki", 138, -4, 1.55)
+def sc_kiln(d):   # 半夜的窑：山坡上的窑口冒着火光，磨弓站在旁边，地上排着刚出窑的埴轮
+    grad(d, (22, 22, 56), (80, 58, 84)); stars(d, 40, 26, 880); moon(d, 26, 13, 6); hills(d, 38, 6, (40, 40, 66), 881); d.rect(0, 50, SW, SH, (92, 66, 58))
+    d.ell(92, 52, 42, 30, (128, 92, 76)); d.ell(92, 50, 38, 25, (150, 108, 88)); d.rect(50, 52, 136, SH, (92, 66, 58)); d.rect(118, 8, 128, 32, (120, 86, 72)); d.rect(116, 7, 130, 11, (150, 108, 88))
+    for i, (x, y) in enumerate(((123, 5), (128, 1), (134, -2))): d.ell(x, y, 4 + i * 1.5, 3 + i, (110 + i * 10, 104 + i * 10, 130 + i * 8))
+    d.ell(88, 52, 17, 17, (70, 40, 40)); d.rect(70, 52, 106, 56, (92, 66, 58)); d.ell(88, 52, 14, 14, (240, 110, 50)); d.ell(88, 52, 10, 10, (255, 190, 80)); d.ell(88, 52, 5.6, 6, (255, 244, 180)); d.rect(72, 52, 104, 56, (92, 66, 58)); d.poly([(76, 52), (100, 52), (108, 60), (68, 60)], (170, 100, 66))
+    for i, x in enumerate((18, 34, 50)):
+        c = (212, 148, 102) if i % 2 else (196, 130, 90); y = 53
+        d.poly([(x - 5, y + 8), (x + 5, y + 8), (x + 4, y - 8), (x - 4, y - 8)], c); d.poly([(x + 1.4, y + 8), (x + 5, y + 8), (x + 4, y - 8), (x + 1.4, y - 8)], dark(c, 0.84)); d.ell(x, y - 9, 4.6, 4.8, c)
+        for m in (-2, 2): d.ell(x + m, y - 9.6, 0.9, 1.2, (60, 34, 34))
+        d.ell(x, y - 6.8, 0.9, 1, (60, 34, 34)); d.line([(x - 4, y - 2), (x - 8, y - 8 if i % 2 else y + 3)], c, 2); d.line([(x + 4, y - 2), (x + 8, y + 3 if i % 2 else y - 8)], dark(c, 0.84), 2)
+    put_char(d, "mayumi", 134, -3, 1.5)
 def sc_jizo(d):   # 路边的地藏
     grad(d, (30, 40, 74), (110, 120, 150)); hills(d, 44, 5, (70, 84, 110), 201); trees(d, 52, 16, (70, 96, 104), 202); d.rect(0, 54, SW, SH, (226, 234, 246))
     for i, x in enumerate((46, 78, 110, 142)):
@@ -3100,7 +3118,7 @@ def sc_jizo(d):   # 路边的地藏
         else: d.ell(x, 25.4, 5.6, 1.8, WHITE)
     r = random.Random(203)
     for i in range(70): d.ell(r.uniform(0, SW), r.uniform(0, SH), 0.8, 0.8, WHITE)
-for n, f in (("smith", sc_smith), ("dowser", sc_dowser), ("seija", sc_seija), ("jizo", sc_jizo), ("clay", sc_clay)): scene("ev_" + n, f)
+for n, f in (("smith", sc_smith), ("dowser", sc_dowser), ("seija", sc_seija), ("jizo", sc_jizo), ("kiln", sc_kiln), ("clay", sc_clay)): scene("ev_" + n, f)
 for n, f in (("tengu", sc_tengu), ("prism", sc_prism), ("umbrella", sc_umbrella), ("script", sc_script), ("clinic", sc_clinic), ("moonrabbit", sc_moonrabbit), ("lost", sc_lost), ("nap", sc_nap)):
     scene("ev_" + n, f)
 for n, f in (("village", sc_village), ("moriya", sc_moriya), ("haku", sc_haku), ("grave", sc_grave), ("cellar", sc_cellar), ("garden", sc_garden)):

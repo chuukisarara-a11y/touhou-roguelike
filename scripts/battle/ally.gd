@@ -187,6 +187,12 @@ func tick(dt: float) -> void:
 		"futo":
 			cd = 0.6
 			shot("fire", up * 0.85, 4.8, {"rot": true})
+		"keiki":
+			cd = 0.7
+			shot("clayshot", up * 0.85, 5.6, {"rot": true, "homing": 2.0})
+		"mayumi":
+			cd = 0.7
+			shot("clayarrow", up * 1.1, 5.4, {"rot": true, "pierce": 1})
 		"miko":
 			cd = 0.8
 			shot("star", up, 6.4, {"pierce": 1})
@@ -213,7 +219,7 @@ func assist(n: int) -> void:
 	if team != "":
 		G.ach("team1")
 
-const ASSIST := {"cirno": "ice", "reisen": "needle", "youmu": "needle", "suika": "rock", "meiling": "star", "mokou": "fire", "clownpiece": "fire", "orin": "fire", "yuugi": "rock", "doremy": "moon", "mamizou": "tanuki", "nue": "needle", "nemuno": "needle", "tewi": "star", "yuuka": "petalshot", "futo": "fire"}
+const ASSIST := {"cirno": "ice", "reisen": "needle", "youmu": "needle", "suika": "rock", "meiling": "star", "mokou": "fire", "clownpiece": "fire", "orin": "fire", "yuugi": "rock", "doremy": "moon", "mamizou": "tanuki", "nue": "needle", "nemuno": "needle", "tewi": "star", "yuuka": "petalshot", "futo": "fire", "keiki": "clayshot", "mayumi": "clayarrow"}
 
 func _skill(e) -> void:
 	pulse = 0.35
@@ -365,6 +371,30 @@ func _skill(e) -> void:
 			for i in 3:
 				plates.append([battle.player.position + Vector2((i - 1) * 22.0, -40.0 - (6.0 if i == 1 else 0.0)), 2, 7.0])
 			Au.sfx("select", -8.0, 0.0, 1.5)
+		"keiki":
+			sk = 9.0
+			var q: Vector2 = battle.player.position
+			var cn := 0
+			for bl in battle.bullets.list:
+				if bl.dead or bl.delay > 0.0 or bl.pos.distance_squared_to(q) > 12100.0:
+					continue
+				if bl.shape in [1, 4, 5]:   # 大弹、星弹、蝴蝶捏成小圆弹
+					bl.shape = 0
+					bl.r = battle.bullets.RADII[0]
+				bl.vel *= 0.7
+				battle.fx.spark(bl.pos, d.col)
+				cn += 1
+			if cn < 4:   # 身边没几颗弹：过一会儿再看
+				sk = 0.5
+				pulse = 0.0
+				return
+			Au.sfx("select", -8.0, 0.0, 0.8)
+		"mayumi":
+			sk = 5.0
+			var heavy := 1.0 + minf(1.0, battle.fams.clay.safe / 20.0)
+			for i in 5:
+				shot("clayarrow", (e.pos - pos).normalized().rotated((i - 2) * 0.11) * 300.0, 9.0 * heavy, {"rot": true, "pierce": 3})
+			Au.sfx("eknife", -8.0, 0.0, 0.8)
 		"miko":
 			sk = 9.0
 			path_x = battle.player.position.x

@@ -73,12 +73,16 @@ const WEAPONS := {
 	"flower": {"name": "向日葵", "fam": "flower", "tag": "花", "desc": ["每3秒在脚下种一朵向日葵，它会朝敌人吐瓜子。擦弹能养花，养满就盛开：撒出追踪的花瓣，清掉花旁边的敌弹", "伤害+45%"], "br": [["花之火花", "向日葵盛开时，朝正上方射出一道光，重创整列敌人"], ["太阳花田", "一次种2朵（每朵65%伤害），场上能多留2朵花"]]},
 	"flower_bell": {"name": "铃兰", "fam": "flower", "tag": "花", "desc": ["把种子扔到最近的敌人脚下，长出铃兰，毒雾持续伤害周围的敌人。擦弹能养花，养满就盛开", "伤害+45%"], "br": [["剧毒", "敌人在毒雾里待得越久越疼，最多伤害×2"], ["无名之丘", "毒雾范围+45%，并慢慢化掉里面的敌弹"]]},
 	"flower_petal": {"name": "樱吹雪", "fam": "flower", "tag": "花", "desc": ["撒出3片飘摇的花瓣；每命中16次，脚边长出一朵野花。擦弹能养花，养满就盛开", "花瓣增加到4片"], "br": [["花岚", "花瓣可穿透1个敌人，撒得更快"], ["散华", "每片花瓣能打掉1发敌弹"]]},
+	# —— 埴轮系（前仆后继流）：陶做的小兵替你挡弹，挡够了就碎，碎片飞出去伤敌人，过一会儿重新捏好
+	"clay": {"name": "剑士埴轮", "fam": "clay", "tag": "埴轮", "desc": ["2尊埴轮站在你前面，朝前挥剑，各能挡2发敌弹。挡够了就碎，碎片飞向敌人，5秒后重新捏好", "埴轮+1，伤害+12%"], "br": [["锋利的陶片", "碎片伤害+50%，还能穿透1个敌人"], ["圆筒埴轮", "每尊能挡4发敌弹，重新捏好快25%"]]},
+	"clay_bow": {"name": "弓兵埴轮", "fam": "clay", "tag": "埴轮", "desc": ["2尊埴轮站在你两边，瞄准最近的敌人放箭，箭能穿透1个敌人。各能挡1发敌弹，碎了会炸出碎片，5秒后重新捏好", "伤害+40%"], "br": [["同仇敌忾", "每碎一尊埴轮，弓兵立刻一起放3支箭"], ["火矢", "箭会点燃敌人"]]},
+	"clay_horse": {"name": "骑马埴轮", "fam": "clay", "tag": "埴轮", "desc": ["一名骑兵从你脚下往前冲，撞伤沿途的敌人，撞掉最多5发敌弹；冲到顶上就碎开", "伤害+45%"], "br": [["并辔", "三骑一起冲（每骑60%伤害）"], ["回马", "冲到顶上后掉头，再冲一次"]]},
 }
 
 ## 系列的显示名
-const FAMS := {"amulet": "符札", "yinyang": "阴阳玉", "needle": "封魔针", "laser": "镭射", "star": "星屑", "familiar": "使魔", "pillar": "御柱", "rift": "境界裂隙", "knife": "飞刀", "bat": "蝙蝠", "fire": "火", "ice": "冰", "moon": "月", "slash": "斩", "bolt": "雷", "flower": "花"}
+const FAMS := {"amulet": "符札", "yinyang": "阴阳玉", "needle": "封魔针", "laser": "镭射", "star": "星屑", "familiar": "使魔", "pillar": "御柱", "rift": "境界裂隙", "knife": "飞刀", "bat": "蝙蝠", "fire": "火", "ice": "冰", "moon": "月", "slash": "斩", "bolt": "雷", "flower": "花", "clay": "埴轮"}
 
-const WEAPON_ICON := {"kekka": "ic_kekka", "twin_star": "star", "flame_claw": "fire", "laser": "ic_laser", "pillar": "ic_pillar", "starmap": "ic_starmap", "rift": "gap", "amulet_fan": "amulet", "amulet_seal": "amulet", "yinyang_big": "yinyang", "yinyang_meteor": "yinyang", "needle_wide": "needle", "needle_side": "needle", "laser_diag": "ic_laser", "laser_sweep": "ic_laser", "star_tail": "star", "familiar": "doll", "pillar_side": "ic_pillar", "shimenawa": "ic_pillar", "rift_gate": "gap", "knife_phantom": "knife", "bat_vamp": "bat", "bat_swarm": "bat", "ice_lance": "ice", "ice_mist": "ice", "fire_bird": "fire", "moon_wave": "moon", "slash": "ic_katana", "slash_iai": "ic_katana", "slash_ghost": "halfghost", "bolt": "ic_bolt", "bolt_drum": "ic_drum", "bolt_arrow": "ic_arrow", "flower": "ic_sunfl", "flower_bell": "ic_bellfl", "flower_petal": "ic_petal", "own_ward": "ic_ward", "own_potion": "ic_potion", "own_scarlet": "scarlet", "own_ring": "ic_fring", "own_scope": "ic_scope", "own_parry": "ic_parry"}
+const WEAPON_ICON := {"kekka": "ic_kekka", "twin_star": "star", "flame_claw": "fire", "laser": "ic_laser", "pillar": "ic_pillar", "starmap": "ic_starmap", "rift": "gap", "amulet_fan": "amulet", "amulet_seal": "amulet", "yinyang_big": "yinyang", "yinyang_meteor": "yinyang", "needle_wide": "needle", "needle_side": "needle", "laser_diag": "ic_laser", "laser_sweep": "ic_laser", "star_tail": "star", "familiar": "doll", "pillar_side": "ic_pillar", "shimenawa": "ic_pillar", "rift_gate": "gap", "knife_phantom": "knife", "bat_vamp": "bat", "bat_swarm": "bat", "ice_lance": "ice", "ice_mist": "ice", "fire_bird": "fire", "moon_wave": "moon", "slash": "ic_katana", "slash_iai": "ic_katana", "slash_ghost": "halfghost", "bolt": "ic_bolt", "bolt_drum": "ic_drum", "bolt_arrow": "ic_arrow", "clay": "cl_sword", "clay_bow": "cl_bow", "clay_horse": "cl_horse", "flower": "ic_sunfl", "flower_bell": "ic_bellfl", "flower_petal": "ic_petal", "own_ward": "ic_ward", "own_potion": "ic_potion", "own_scarlet": "scarlet", "own_ring": "ic_fring", "own_scope": "ic_scope", "own_parry": "ic_parry"}
 
 ## 符札改造：装在某一张符札上，每张最多 2 个。shot=true 表示只能装在发射子弹的符札上
 const MODS := {
@@ -115,6 +119,9 @@ const PAIRS := {
 	"firework": {"fam": ["fire", "flower"], "name": "花火", "need": "火 + 花", "desc": "花盛开时撒出的花瓣会点燃敌人"},
 	"frostflower": {"fam": ["ice", "flower"], "name": "霜花", "need": "冰 + 花", "desc": "花盛开时撒出的花瓣让敌人减速"},
 	"nightsakura": {"fam": ["moon", "flower"], "name": "夜樱", "need": "月 + 花", "desc": "月系攻符打出暴击时，所有花的养分 +1"},
+	"kilnfire": {"fam": ["fire", "clay"], "name": "窑火", "need": "火 + 埴轮", "desc": "埴轮的碎片会点燃敌人"},
+	"dollclay": {"fam": ["familiar", "clay"], "name": "人形与土偶", "need": "使魔 + 埴轮", "desc": "埴轮的碎片会追踪敌人"},
+	"magatama": {"fam": ["yinyang", "clay"], "name": "勾玉", "need": "阴阳玉 + 埴轮", "desc": "每碎一尊埴轮，阴阳玉的计数 +2"},
 	"starlight": {"fam": ["star", "laser"], "name": "星光聚焦", "need": "星屑 + 镭射", "desc": "每次降下流星雨，镭射立刻过热到满"},
 	"bloodmoon": {"fam": ["moon", "bat"], "name": "血月", "need": "月 + 蝙蝠", "desc": "月系攻符打出暴击时，「增殖」前进 4%"},
 	"gapjade": {"fam": ["rift", "yinyang"], "name": "双玉出隙", "need": "境界裂隙 + 阴阳玉", "desc": "黑洞每吸进 3 发敌弹，阴阳玉的计数 +1"},
@@ -437,6 +444,11 @@ const SKILLS := {
 	"bo_cloud": {"fam": "bolt", "arch": "雷", "g": "衣", "name": "羽衣摩擦", "rar": 0, "desc": "擦弹时放出一道电光，打中最近的敌人并留下 1 层静电"},
 	"bo_spread": {"fam": "bolt", "arch": "雷", "g": "感", "name": "静电感应", "rar": 1, "desc": "放电时，被波及的敌人身上也各多 2 层静电"},
 	"bo_epic": {"fam": "bolt", "arch": "雷", "g": "鸣", "name": "神鸣", "rar": 2, "desc": "静电只要 4 层就放电；放电时天雷打穿整列敌人，本体受到的伤害 +60%"},
+	"cl_fast": {"fam": "clay", "arch": "埴轮", "g": "泥", "name": "和泥", "rar": 0, "desc": "碎掉的埴轮重新捏好的时间 -40%"},
+	"cl_bury": {"fam": "clay", "arch": "埴轮", "g": "殉", "name": "陪葬品", "rar": 0, "desc": "每碎一尊埴轮，符卡槽 +2.5%"},
+	"cl_loyal": {"fam": "clay", "arch": "埴轮", "g": "忠", "name": "忠心", "rar": 1, "desc": "每 8 秒没被打中，埴轮系的伤害 +10%（最多 +50%）；被打中就从头算"},
+	"cl_kiln": {"fam": "clay", "arch": "埴轮", "g": "窑", "name": "窑变", "rar": 1, "desc": "放符卡时，站着的埴轮全部碎开一次，然后所有的立刻重新捏好"},
+	"cl_epic": {"fam": "clay", "arch": "埴轮", "g": "兵", "name": "无尽兵团", "rar": 2, "desc": "剑士和弓兵各多 1 尊；埴轮碎开时的碎片 +60%"},
 	"fl_walk": {"fam": "flower", "arch": "花", "g": "露", "name": "浇水", "rar": 0, "desc": "待在花旁边时，那朵花的养分涨得飞快（每秒 7 点）"},
 	"fl_honey": {"fam": "flower", "arch": "花", "g": "蜜", "name": "花蜜", "rar": 0, "desc": "每盛开一次，符卡槽 +3%"},
 	"fl_root": {"fam": "flower", "arch": "花", "g": "根", "name": "宿根", "rar": 1, "desc": "场上能多留 2 朵花，花停留的时间 +50%"},
@@ -1462,6 +1474,7 @@ const ACH := {
 	"mid1": ["不速之客", "赶走一位道中乱入的人"],
 	"midall": ["来者皆是客", "赶走过全部十五位道中乱入的人"],
 	"engr3": ["签名簿", "一局里在符卡上收集 3 种刻印"],
+	"clay60": ["前仆后继", "一局内让埴轮碎 60 次"],
 	"hanami": ["满开", "一局内让花盛开 40 次"],
 	"reso2": ["一门心思", "同一个系列凑齐 5 张符札，达成强共鸣"],
 	"allmax": ["炉火纯青", "同时拥有 4 张 Lv3 的攻符"],
@@ -2440,6 +2453,7 @@ const TALKS_BY := {"youmu": YoumuTxt.TALKS, "marisa": {
 const TALK_FAM := {
 	"slash": {"nemuno": [["boss", "好刀。平时磨吗？"], ["me", "偶尔。"], ["boss", "偶尔？拿来，我给你磨。"]], "byakuren": [["boss", "刀法很快。不过，拳头更近。"], ["me", "你真的是尼姑吗？"]], "yuugi": [["boss", "有刀不用，光靠拳头也行吧？来！"], ["me", "刀就是我的拳头。"]], "youmu": [["boss", "那、那是我家的剑路！你从哪里学来的？！"], ["me", "看你练剑，看会的。"]], "yuyuko": [["boss", "哎呀，妖梦也没有你这么会切呢。要不要来帮厨？"], ["me", "……包饭吗？"]], "sakuya": [["boss", "近身挥刀？女仆的飞刀可不会等你走过来。"], ["me", "那就连飞刀一起斩。"]], "suika": [["boss", "哦哦，剑客！鬼最喜欢正面对决了！"], ["me", "那就别变成雾躲。"]], "keine": [["boss", "你什么时候学的剑？历史书上可没有这一段。"], ["me", "今天开始补上。"]]},
 	"bolt": {"maisatono": [["boss", "打雷了！鼓点有了！里乃，数拍子！"], ["me", "……别踩着雷跳舞啊。"]], "murasa": [["boss", "打雷了！海上打雷最危险了！"], ["me", "都说了这里没有海。"]], "utsuho": [["boss", "电！可以发电吗？"], ["me", "反了。电是我的，你是发电的那个。"]], "kisume": [["boss", "……！（桶上的铁箍噼啪响了一声。）"], ["me", "抱歉，忘了井里是湿的。"]], "tenshi": [["boss", "身上噼里啪啦的……你把衣玖的羽衣偷来了？"], ["me", "天气干燥而已。"]], "raiko": [["boss", "好鼓点！要不要来我们乐队？"], ["me", "等打完这一场再说。"]], "nitori": [["boss", "等等，别对着我的机器放电！会短路的！"], ["me", "那就快点关机。"]], "cirno": [["boss", "头、头发竖起来了！"], ["me", "挺精神的。"]], "suika": [["boss", "哈哈，打雷啦！把肚脐藏好哦。"], ["me", "那是你们鬼的说法吧。"]]},
+	"clay": {"alice": [["boss", "土做的人偶？关节不会动，表情也没有。"], ["me", "它会自己站到前面去。"], ["boss", "……这一点，倒是比我的强。"]], "narumi": [["boss", "啊，是陶做的亲戚！你们好，我是石头做的！"], ["me", "它们不会说话。"], ["boss", "没关系，石头也不爱说话。"]], "kutaka": [["boss", "这些是……畜生界的兵？有通行证吗？"], ["me", "碎了还算人数吗？"], ["boss", "那就按堆算。"]], "utsuho": [["boss", "陶器！我的火可以烧陶器！"], ["me", "它们烧过一次了，不用再烧。"]], "byakuren": [["boss", "一尊接一尊地倒在你前面……它们不疼吗？"], ["me", "过一会儿就又站起来了。"]], "yuyuko": [["boss", "陪葬的小人偶呢。看着好亲切。"], ["me", "别认亲戚。"]], "suika": [["boss", "哟，这么多陶罐子！能装酒吗？"], ["me", "它们有名字的。"]]},
 	"flower": {"yuuka": [["boss", "这些花，是你种的？"], ["me", "打完就谢了。"], ["boss", "……那就在谢之前，好好看着它们。"]], "medicine": [["boss", "铃兰！是铃兰的同伴吗？"], ["me", "别靠太近。"], ["boss", "我不怕毒哦，我就是毒！"]], "eternity": [["boss", "有花！可以停一下吗？"], ["me", "停在别人的花上，要收钱的。"]], "lily": [["boss", "花开了！春天来了哦——！"], ["me", "是擦弹擦出来的春天。"]], "yuyuko": [["boss", "好多花瓣。西行妖见了，会不会也想开？"], ["me", "千万别。"]], "aunn": [["boss", "神社的院子里也种一点嘛！"], ["me", "种了又要有人扫。"]], "cirno": [["boss", "本大爷要把花全冻起来！"], ["me", "冻过的花也挺好看的。"]]},
 	"amulet": {"aunn": [["boss", "这张符！和神社柱子上贴的是同一种！"], ["me", "别去撕，那张是真的在镇东西。"]], "ichirin": [["boss", "云山说，纸贴在身上很痒。"], ["me", "云也会痒？"]], "rumia": [["boss", "那些纸片……一直追着人家跑，好烦哦——"], ["me", "符札就是干这个的。"]], "keine": [["boss", "你从前最讨厌的，不就是符札吗。"], ["me", "……用着用着，就习惯了。"]], "mystia": [["boss", "别往我的摊子上贴符！客人会跑光的！"], ["me", "那就把路让开。"]]},
 	"yinyang": {"okina_b": [["boss", "阴与阳，正面与背面。这颗球，你拿对了。"], ["me", "它一直往门那边滚，拦都拦不住。"]], "nazrin": [["boss", "探宝棒对着你的球一直在抖。那个值多少？"], ["me", "非卖品。"]], "yuugi": [["boss", "圆滚滚的，能当球拍吗？"], ["me", "你一拍就碎了。"]], "okina": [["boss", "背后也绕着阴阳玉？想得周到。你知道门会开在哪里。"], ["me", "你这种人最喜欢从背后来。"]], "yukari": [["boss", "满身都是阴阳玉呢。博丽的秘宝，可不是拿来当护盾转圈圈的哦。"], ["me", "好用就行。"]], "suika": [["boss", "呜……那颗珠子，以前砸得我好疼。"], ["me", "这次有好几颗。"]]},
@@ -2531,6 +2545,7 @@ const EVENT_LINES := {"youmu": YoumuTxt.EVENT_LINES, "marisa": {
 	"眼睛们的目光": ["看就看，收你们参观费。"],
 	"付丧神的打铁铺": ["这把八卦炉可不许碰。"],
 	"寻宝的小老鼠": ["寻宝？算我一份！"],
+	"半夜的窑": ["这火候……借我烤两串蘑菇行不行？"],
 	"捏土的神明": ["土偶和人偶，哪个更能打？……别告诉爱丽丝我问过。"],
 	"天邪鬼的买卖": ["你说反话，那我反着听就行了吧。"],
 	"稗田家的书房": ["我的那一页，能不能改好看点？"],
@@ -2566,6 +2581,7 @@ const EVENT_LINES := {"youmu": YoumuTxt.EVENT_LINES, "marisa": {
 	"眼睛们的目光": ["跪下的话，就准你们继续看。"],
 	"付丧神的打铁铺": ["连雨伞都有副业，时代变了。"],
 	"寻宝的小老鼠": ["红魔馆的地底下可没有你要的东西。"],
+	"半夜的窑": ["站姿不错。来给我看大门吗？"],
 	"捏土的神明": ["把我也做成土偶。要做得比本人还威风。"],
 	"天邪鬼的买卖": ["在我面前说谎，胆子不小。"],
 	"稗田家的书房": ["威严那一栏，记得写满。"],
@@ -2603,6 +2619,7 @@ const EVENT_LINES := {"youmu": YoumuTxt.EVENT_LINES, "marisa": {
 	"眼睛们的目光": ["被火光晃到了可别怪我。"],
 	"付丧神的打铁铺": ["火候不错。要我帮忙加点火吗？"],
 	"寻宝的小老鼠": ["竹林里挖出来的，多半是陷阱。"],
+	"半夜的窑": ["让一让，火小了。……好了，这样正好。"],
 	"捏土的神明": ["火候差一点，土就会裂。这个我懂。"],
 	"天邪鬼的买卖": ["活久了，这种买卖见多了。"],
 	"稗田家的书房": ["……别把我写成妖怪。"],
@@ -2639,6 +2656,7 @@ const EVENT_LINES := {"youmu": YoumuTxt.EVENT_LINES, "marisa": {
 	"眼睛们的目光": ["梅莉在看它们，它们在看我。真不公平。"],
 	"付丧神的打铁铺": ["付丧神的副业是锻造……记下来。"],
 	"寻宝的小老鼠": ["原理是磁场，还是……她说是直觉。"],
+	"半夜的窑": ["一千两百度！梅莉别靠太近，眼镜会……你没戴眼镜。"],
 	"捏土的神明": ["梅莉你看，三千年前的埴轮，刚刚跟我点头了。"],
 	"天邪鬼的买卖": ["全部取反就是真值。……大概。"],
 	"稗田家的书房": ["没有数字化的一手史料！梅莉，快看！"],
@@ -3766,6 +3784,12 @@ const EVENTS := [
 		{"text": "请她在符卡上刻一笔（失去 1 心，获得一种刻印）", "say": "（刻刀走了三下。符卡轻轻地热了一下，像活过来了一样。）", "ops": [["hurt", 1], ["engrave"]]},
 		{"text": "买一个土偶（花 60 钱，获得 1 个替身人偶）", "cost": 60, "say": "袿姬：「它会替你站在前面。请记得给它起名字。」", "ops": [["doll"]]},
 		{"text": "帮她和泥（回 1 心，获得 20 钱）", "say": "（手上全是泥，心里却很安静。）", "ops": [["heal", 1], ["money", 20]]}]},
+	{"title": "半夜的窑", "art": "ev_kiln",
+	 "talk": [["旁白", "山坡上有一座窑，火还没熄。一位穿金甲的兵长站在窑口，一动也不动。"], ["磨弓", "站住。里面是我的部下，还有三刻钟出窑。"], ["灵梦", "你就这么一直站着？"], ["磨弓", "上一窑，我也是这么站着的。"]],
+	 "choices": [
+		{"text": "领走一队刚出窑的（失去 1 心，获得攻符「剑士埴轮」）", "say": "（还烫手。磨弓教了你三遍口令，它们一遍就记住了。）", "ops": [["hurt", 1], ["weapon", "clay"]]},
+		{"text": "替她守一会儿火（回 1 心）", "say": "（磨弓第一次坐了下来。她坐得和站着一样直。）", "ops": [["heal", 1]]},
+		{"text": "买下烧裂的那一只（花 30 钱，获得一张新秘符）", "cost": 30, "say": "磨弓：「裂了的，也愿意要吗。……它会记住你的。」", "ops": [["skill"]]}]},
 	{"title": "天邪鬼的买卖", "art": "ev_seija", "ch": [2, 3, 4],
 	 "talk": [["正邪", "放心，我从来不骗人！这绝对是亏本买卖，千万别买！"], ["灵梦", "听着就不对劲。"]],
 	 "choices": [

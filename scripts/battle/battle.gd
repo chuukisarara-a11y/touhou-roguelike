@@ -1604,6 +1604,7 @@ func use_bomb() -> void:
 		return
 	wayfx.on_bomb()
 	own.on_bomb()
+	fams.clay.on_bomb()
 	k = engr.cut_k(mini(k, 3))
 	if k >= 3:
 		G.ach("bomb3")

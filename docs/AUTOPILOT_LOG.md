@@ -164,3 +164,4 @@
 - v0.87 最终版换一组种子（87000 起）72 局：过 55（76%），四章倒下 5、6、3、3 局，终章 Boss 每场被弹从 1.0 升到 1.8。基础难度比 v0.86（60%）松，下一版先看异变等级 5 的曲线，再决定要不要收。
 - 第五个 Extra 关「灵长园」（详见 DECISIONS.md 的 v0.88 一节）。机器人打这一关：`--autotest --fast --runs=1 --char=reimu --extra5 --human`；看新符卡：`--spelltest --only=mayumi_ex,keiki_ex --at=8`；量难度：`python3 tools/spellbench.py --only=mayumi_ex,keiki_ex`。弹幕 id 用 `mym`、`hny`（`kei` 已经被慧音用了）。
 - 验证：14 项回归没有失败；乱配 6 场没有脚本错误；同样 12 个种子，灵长园和仙界都能打通（机器人不会死，只数被弹）。打包 v0.88。看 Extra 关第一场的小怪：`--mobtest --ex=extra5`（截图 `/tmp/mob_extra51.png`）。
+- 埴轮系、同行者袿姬和磨弓、事件「半夜的窑」（详见 DECISIONS.md 的 v0.89 一节）。新测试：`--claytest`（规则加截图 `/tmp/clay/`）。

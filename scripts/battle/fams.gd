@@ -72,6 +72,7 @@ var guard_cds := []   # 使魔挡弹冷却
 var slash: SlashSys   # 斩系
 var bolt: BoltSys     # 雷系
 var flower: FlowerSys # 花系
+var clay: ClaySys   # 埴轮系
 var _gauge_a := 0.85  # 左下角计量文字的浓淡
 
 ## 持续输出的攻符没有「射速」可以减半，一击必杀改为伤害减半（和其他攻符一样净 +20%）
@@ -109,6 +110,9 @@ func setup(battle) -> void:
 	flower = FlowerSys.new()
 	add_child(flower)
 	flower.setup(b)
+	clay = ClaySys.new()
+	add_child(clay)
+	clay.setup(b)
 
 func yy_need() -> int:
 	var n := 28 if G.has("yy_gate") else 40
@@ -196,6 +200,7 @@ func tick(dt: float) -> void:
 	slash.tick(dt, play)
 	bolt.tick(dt, play)
 	flower.tick(dt, play)
+	clay.tick(dt, play)
 	queue_redraw()
 	b.wall_layer.queue_redraw()
 
@@ -973,6 +978,8 @@ func _draw() -> void:
 		lines.append(["增殖 %ds" % ceili(bat_frenzy) if bat_frenzy > 0.0 else "增殖 %d%%" % int(bat_acc / bat_need() * 100.0), Color(1, 0.5, 0.6)])
 	if G.has_fam("moon") and luck > 0:
 		lines.append(["月运 %d" % luck, Color(1, 0.6, 0.65)])
+	if G.weapon("clay") != null or G.weapon("clay_bow") != null:
+		lines.append(["埴轮 %d/%d" % [clay.alive().size(), clay.count("clay") + clay.count("clay_bow")], Color(1, 0.8, 0.6)])
 	if G.has_fam("flower"):
 		lines.append(["花 %d/%d" % [flower.plants.size(), flower.cap()], Color(1, 0.8, 0.88)])
 	if G.has_fam("slash"):

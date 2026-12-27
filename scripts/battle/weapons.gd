@@ -396,6 +396,11 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			return 1.0
 		"own_parry":   # 妖梦：炯眼剑
 			return b.own.parry(w, pos, 60.0 * m * (1.4 if lv >= 2 else 1.0), lv, br)
+		"clay", "clay_bow":   # 剑士、弓兵埴轮，由 clay.gd 每帧处理
+			return 1.0
+		"clay_horse":   # 骑马埴轮：从自己脚下往前冲
+			b.fams.clay.charge(m * (1.45 if lv >= 2 else 1.0), br)
+			return 3.4
 		"flower":   # 向日葵：种在自己脚下
 			var two := br == 1
 			var d14 := m * (1.45 if lv >= 2 else 1.0) * (0.65 if two else 1.0)
