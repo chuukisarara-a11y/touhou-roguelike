@@ -666,6 +666,15 @@ const ENEMIES := {
 	"m_runner": {"tex": "@0", "hp": 70.0, "r": 7.0, "coins": 10, "atk": "", "cd": 9.0, "mech": "runner", "tint": Color(1.0, 0.95, 0.5)},
 	"m_gap": {"tex": "@0", "hp": 80.0, "r": 7.0, "coins": 3, "atk": "fan3", "cd": 1.3, "mech": "gap", "tint": Color(0.85, 0.6, 1.0)},   # 终章：钻进隙间，从屏幕下方冲出来
 	"m_mirror": {"tex": "@0", "hp": 60.0, "r": 7.0, "coins": 2, "atk": "fan3", "cd": 1.3, "mech": "mirror", "tint": Color(0.6, 0.95, 1.0)},
+	# 第二批机制小怪（v0.85，battle/mobmech.gd）
+	"m_heal": {"tex": "@1", "hp": 90.0, "r": 7.0, "coins": 4, "atk": "", "cd": 9.0, "mech": "heal", "tint": Color(0.7, 1.0, 0.75)},
+	"m_bell": {"tex": "@0", "hp": 110.0, "r": 7.0, "coins": 3, "atk": "", "cd": 9.0, "mech": "bell", "tint": Color(1.0, 0.95, 0.7)},
+	"m_twin": {"tex": "@0", "hp": 80.0, "r": 7.0, "coins": 3, "atk": "aim1", "cd": 1.7, "mech": "twin", "tint": Color(1.0, 0.75, 0.88)},
+	"m_curtain": {"tex": "@1", "hp": 100.0, "r": 7.0, "coins": 4, "atk": "", "cd": 9.0, "mech": "curtain", "tint": Color(0.88, 0.7, 1.0)},
+	"m_magnet": {"tex": "@2", "hp": 240.0, "r": 9.0, "coins": 5, "atk": "", "cd": 9.0, "mech": "magnet", "tint": Color(0.75, 0.78, 1.0)},
+	"m_drum": {"tex": "@1", "hp": 90.0, "r": 7.0, "coins": 4, "atk": "", "cd": 9.0, "mech": "drum", "tint": Color(1.0, 0.8, 0.6)},
+	"m_fade": {"tex": "@0", "hp": 70.0, "r": 7.0, "coins": 3, "atk": "fan3", "cd": 1.1, "mech": "fade", "tint": Color(0.8, 0.9, 1.0)},
+	"m_shell": {"tex": "@1", "hp": 100.0, "r": 7.0, "coins": 4, "atk": "", "cd": 9.0, "mech": "shell", "tint": Color(1.0, 0.9, 0.5)},
 	# 第四章
 	"eye": {"tex": "eye", "hp": 44.0, "r": 7.0, "coins": 1, "atk": "burst3", "cd": 1.6},
 	"shiki": {"tex": "shiki", "hp": 60.0, "r": 6.0, "coins": 2, "atk": "cross", "cd": 1.2},
@@ -1226,10 +1235,10 @@ const WAYS := {1: {"temple": {"name": "第一章 命莲寺", "bg": "temple", "el
 	"mobs": ["mrabbit", "lunapeach", "rover", "moonstone"], "mobs2": ["dsheep", "pillow", "baku", "alarm"], "mobs3": ["moonflag", "probe", "mooncannon", "robe"]}}, 4: {"back": {"name": "终章 后户之国", "bg": "backdoor", "elites": ["eternity", "nemuno", "aunn", "maisatono"], "boss": "okina", "boss2": "okina_b",
 	"mobs": ["foldfan", "dancer", "nohmask", "bambooshoot"], "mobs2": ["caterpillar", "acorn", "chrysalis", "scarecrow"], "mobs3": ["cleaver", "crystal", "komainu", "starlamp"]}}}
 const CHAPTERS := {
-	1: {"name": "第一章 雾之湖", "bg": "lake", "elites": ["rumia", "daiyousei", "letty", "sange"], "boss": "cirno", "mobs": ["fairy", "fairy_red", "bigfairy", "kedama"], "mobs2": ["drop", "icicle", "snowman", "dragonfly"], "mobs3": ["foam", "carp", "turtle", "skater"], "specials": ["m_split", "m_bomber", "m_runner", "m_shield"]},
-	2: {"name": "第二章 红魔馆", "bg": "mansion", "elites": ["meiling", "patchouli", "koakuma", "prismriver"], "boss": "sakuya", "mobs": ["maid", "book", "bigbook", "bat"], "mobs2": ["teacup", "candle", "armor", "tcard"], "mobs3": ["fork", "vase", "chandelier", "quill"], "specials": ["m_shield", "m_mine", "m_sniper", "m_runner", "m_bomber"]},
-	3: {"name": "第三章 迷途竹林", "bg": "bamboo", "elites": ["tewi", "reisen", "kagerou", "seiran", "yorigami"], "boss": "kaguya", "boss2": "eirin", "mobs": ["rabbit", "bamboo", "bigghost", "ghost"], "mobs2": ["mochi", "shoot", "bigmochi", "firefly"], "mobs3": ["pill", "syringe", "mortar", "moonfly"], "specials": ["m_mirror", "m_sniper", "m_guard", "m_split", "m_mine"]},
-	4: {"name": "终章 境界的缝隙", "bg": "gap", "elites": ["ran", "suika", "koishi", "iku"], "boss": "yukari", "boss2": "okina", "mobs": ["eye", "shiki", "bigeye", "ghost"], "mobs2": ["sign", "lamp", "bigclock", "gapfly"], "mobs3": ["door", "tsuzumi", "bigdoor", "myoga"], "specials": ["m_gap", "m_gap", "m_shield", "m_mirror", "m_mine", "m_bomber", "m_guard", "m_sniper"]},
+	1: {"name": "第一章 雾之湖", "bg": "lake", "elites": ["rumia", "daiyousei", "letty", "sange"], "boss": "cirno", "mobs": ["fairy", "fairy_red", "bigfairy", "kedama"], "mobs2": ["drop", "icicle", "snowman", "dragonfly"], "mobs3": ["foam", "carp", "turtle", "skater"], "specials": ["m_split", "m_bomber", "m_runner", "m_shield", "m_bell", "m_heal"]},
+	2: {"name": "第二章 红魔馆", "bg": "mansion", "elites": ["meiling", "patchouli", "koakuma", "prismriver"], "boss": "sakuya", "mobs": ["maid", "book", "bigbook", "bat"], "mobs2": ["teacup", "candle", "armor", "tcard"], "mobs3": ["fork", "vase", "chandelier", "quill"], "specials": ["m_shield", "m_mine", "m_sniper", "m_runner", "m_bomber", "m_bell", "m_drum", "m_shell"]},
+	3: {"name": "第三章 迷途竹林", "bg": "bamboo", "elites": ["tewi", "reisen", "kagerou", "seiran", "yorigami"], "boss": "kaguya", "boss2": "eirin", "mobs": ["rabbit", "bamboo", "bigghost", "ghost"], "mobs2": ["mochi", "shoot", "bigmochi", "firefly"], "mobs3": ["pill", "syringe", "mortar", "moonfly"], "specials": ["m_mirror", "m_sniper", "m_guard", "m_split", "m_mine", "m_twin", "m_fade", "m_heal", "m_magnet"]},
+	4: {"name": "终章 境界的缝隙", "bg": "gap", "elites": ["ran", "suika", "koishi", "iku"], "boss": "yukari", "boss2": "okina", "mobs": ["eye", "shiki", "bigeye", "ghost"], "mobs2": ["sign", "lamp", "bigclock", "gapfly"], "mobs3": ["door", "tsuzumi", "bigdoor", "myoga"], "specials": ["m_gap", "m_gap", "m_shield", "m_mirror", "m_mine", "m_bomber", "m_guard", "m_sniper", "m_curtain", "m_twin", "m_drum", "m_fade", "m_shell", "m_bell"]},
 }
 
 ## 异变等级：通关后解锁下一级，每级在之前的基础上再加一条（按角色分别记录）

@@ -61,6 +61,8 @@ class Enemy:
 	func hurt(d: float, battle) -> void:
 		if dead or pause > 0.0 or battle.trial != null:
 			return
+		if MobMech.faded(self):   # 若隐若现的：看不清的时候打不到
+			return
 		if mech == "shield" and shield_n > 0:
 			flash = 0.03
 			return
@@ -244,6 +246,7 @@ func tick(dt: float, battle) -> void:
 			_tick_boss(e, battle.ts_real if battle.timestop > 0.0 else edt, battle)
 		else:
 			_tick_mob(e, edt, h, battle)
+			MobMech.tick(e, edt, battle)
 		if battle.state == "play" and e.pos.distance_squared_to(pp) < (e.radius + 2.0) * (e.radius + 2.0):
 			if not battle.ram(e):
 				battle.player_hit(e.kind)
@@ -409,7 +412,7 @@ func _tick_mob(e: Enemy, dt: float, h: float, battle) -> void:
 		can_shoot = e.pos.y > 10 and e.pos.y < h * 0.5
 		if e.pos.y > h + 14:
 			e.gone = true
-	if can_shoot and e.def.atk != "":
+	if can_shoot and e.def.atk != "" and not MobMech.faded(e):
 		e.atk_t -= dt * _crowd
 		if e.atk_t <= 0.0:
 			e.atk_t = e.def.cd / (G.DIFF_RATE * G.asc_rate() * G.ease_ch("mob")) * randf_range(0.85, 1.15)
@@ -463,6 +466,7 @@ func _draw() -> void:
 			draw_arc(e.pos, 56.0, 0, TAU, 40, Color(1.0, 0.85, 0.4, 0.25), 1.0)
 		if e.armor:
 			draw_arc(e.pos, e.radius + 3.0, 0, TAU, 20, Color(1.0, 0.85, 0.4, 0.8), 1.0)
+		MobMech.draw_under(self, e)
 		if e.mech == "bomber":
 			draw_circle(e.pos, e.radius + 2.0 + sin(e.t * 12.0) * 1.5, Color(1, 0.3, 0.3, 0.25))
 		if e.mech == "gap" and e.mphase == 2:   # 正在沉进隙间
@@ -473,7 +477,9 @@ func _draw() -> void:
 		var c: Color = e.tint
 		if e.mech == "gap" and e.mphase == 2:
 			c.a = clampf(e.tm.sink / 0.5, 0.0, 1.0)
-		if e.flash > 0.0:
+		if MobMech.faded(e):
+			c.a = 0.22
+		elif e.flash > 0.0:
 			c = Color(1.5, 1.45, 1.45) if e.is_boss else Color(2.4, 2.4, 2.4)   # 一直被打的时候也要看得清是谁
 		elif e.burn_t > 0.0:
 			c = Color(1.6, 1.0, 0.7)
@@ -484,6 +490,7 @@ func _draw() -> void:
 		if e.is_boss and e.pause > 0.0 and int(e.pause * 12.0) % 2 == 0:
 			c.a = 0.5
 		draw_texture_rect(t, Rect2(p, sz), false, c)
+		MobMech.draw_mark(self, e, c.a)
 		if e.stun_t > 0.0:   # 被封印札定住：头上一张符
 			draw_rect(Rect2(e.pos.x - 3, p.y - 6, 6, 8), Color(1, 0.95, 0.85))
 			draw_rect(Rect2(e.pos.x - 2, p.y - 4, 4, 1), Color(0.9, 0.2, 0.25))

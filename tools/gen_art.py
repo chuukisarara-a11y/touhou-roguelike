@@ -1501,6 +1501,15 @@ spr("swave", [".....cWWWWWc.....", "...cWWWWWWWWWc...", "..cWWWWWWWWWWWc..", ".c
 spr("ic_kekka", ["c.......c", "cW.....Wc", ".cW...Wc.", "..cW.Wc..", "...WWW...", "..cW.Wc..", ".cW...Wc.", "YW.....WY", ".Y.....Y."], True)
 spr("soulshot", [".ww..", "wWWw.", "wWWWw", ".wWWw", "...ww"])
 spr("petalshot", [".PP..", "PWPP.", "PPPPP", ".PPP.", "..P.."])
+# 机制小怪头上的标记
+spr("mk_heal", ["..GGG..", "..GWG..", "GGGWGGG", "GWWWWWG", "GGGWGGG", "..GWG..", "..GGG.."], True)
+spr("mk_bell", ["...Y...", "..YYY..", ".YWYYY.", ".YWYYY.", ".YYYYO.", "OOOOOOO", "...r..."], True)
+spr("mk_twin", [".PP.PP.", "PWPPPPP", "PPPPPPP", ".PPPPP.", "..PPP..", "...P..."], True)
+spr("mk_curtain", ["VVVVVVV", ".P.P.P.", ".P.P.P.", ".P.P.P.", ".P.P.P.", ".P.P.P."], True)
+spr("mk_magnet", ["RR...BB", "RR...BB", "RR...BB", "RR...BB", "RRr.bBB", ".RRBBB.", "..RBB.."], True)
+spr("mk_drum", [".wwwww.", "wWWWWWw", "RwwwwwR", "RYRYRYR", "RRRRRRR", ".wwwww."], True)
+spr("mk_fade", ["..www..", ".wWWWw.", "wWDWDWw", "wWWWWWw", "wWWWWWw", "wWwWwWw", "w.w.w.w"], True)
+spr("mk_shell", ["Y..Y..Y", ".Y.Y.Y.", "..OYO..", "YYYWYYY", "..OYO..", ".Y.Y.Y.", "Y..Y..Y"], True)
 # 各角色的第二张专属攻符
 spr("ic_ward", ["RRRRRRRRR", "R.WWWWW.R", "R.WRRRW.R", "R.WWRWW.R", "R.WRRRW.R", "R.WWRWW.R", "R.WWWWW.R", "RRRRRRRRR"], True)
 spr("ic_potion", ["...DD...", "...ww...", "...ww...", "..wWWw..", ".wWWWWw.", "wVVVVVPw", "wVVPVVVw", ".wVVVVw.", "..wwww.."], True)

@@ -40,6 +40,14 @@ func _ready() -> void:
 					b.pending.append(Waves._hover(m, 0.1 * i, 35.0 + (i % 4) * 43.0, 60.0 + (i / 4) * 40.0, 20.0))
 					i += 1
 			b.bg.mode = rt.bg
+		if a.begins_with("--sp="):   # --sp=m_heal,m_twin：只放这几种机制小怪
+			tag = a.trim_prefix("--sp=").replace(",", "_") + "_"
+			b.pending = Waves._line(4, 0.0)
+			for id in a.trim_prefix("--sp=").split(","):
+				b.pending += Waves._special(id, 0.2)
+				G.meta.tips.erase("all")
+				G.meta.tips.erase(id)
+				G.meta.get_or_add("mobs", {}).erase(id)
 		if a.begins_with("--tpl="):   # --tpl=7：只放某一种编队
 			tag = "t" + a.trim_prefix("--tpl=") + "_"
 			b.pending = Waves._template(int(a.trim_prefix("--tpl=")), 4)

@@ -25,6 +25,7 @@ var waves := []
 var wave_i := -1
 var wave_t := 0.0
 var pending := []
+var met := false        # 这一场已经介绍过一种没见过的机制小怪
 var boss = null
 var end_t := 0.0
 var earned := 0
@@ -667,6 +668,8 @@ func _tick_waves(dt: float) -> void:
 			Au.sfx("warn")
 		else:
 			var en = enemies.spawn(s.kind, s.move, hp_mult, s.get("opts", {}))
+			if not met and s.kind.begins_with("m_"):   # 一场最多提示一种
+				met = MobDex.meet(s.kind)
 			if en.mech == "shield":
 				for i in 3:
 					enemies.spawn("familiar", {"type": "orbit", "owner": en, "ang": TAU * i / 3.0, "r": 20.0}, hp_mult)
@@ -1276,6 +1279,8 @@ func on_enemy_killed(e) -> void:
 	if e.mech == "split" and e.split_lv > 0:
 		for sg in [-1.0, 1.0]:
 			enemies.spawn("m_split", {"type": "drift", "pos": e.pos + Vector2(sg * 6.0, 0), "vel": Vector2(sg * 45.0, -30.0)}, get_meta("hp_mult"), {"split_lv": e.split_lv - 1, "scale": e.scale * 0.68, "hp_k": 0.45 if e.split_lv == 2 else 0.2})
+	elif MobMech.MARK.has(e.mech):
+		MobMech.on_kill(e, self)
 	elif e.mech == "bomber":
 		Pat.ring(self, e.pos, 12, 62.0, randf() * TAU, 0, 0)
 		fx.burst(e.pos, Color(1, 0.5, 0.4), 16, 34.0)

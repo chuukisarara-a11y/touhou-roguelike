@@ -228,6 +228,14 @@ const GROUPS := [
 		["m_guard", "护着同伴的", "金圈里的同伴都会变硬。先打它。"],
 		["m_runner", "抱着钱跑的", "不还手，只想跑。钱很多。"],
 		["m_mirror", "镜子里的", "你往左它就往右，总在另一边对着你。"],
+		["m_heal", "背着药箱的", "绿圈里的同伴，伤口会好。药是真的管用。"],
+		["m_bell", "提着铃的", "自己不动手。打掉它，铃一响，满屏的弹都散了。"],
+		["m_twin", "手拉手的", "倒下一个，另一个会把她叫回来。两个要一起打。"],
+		["m_curtain", "拉帘子的", "先看见细线，再看见帘子。站在线和线中间。"],
+		["m_magnet", "揣着磁石的", "你的弹都会往它那边拐。先打掉它，不然谁也打不着。"],
+		["m_drum", "打鼓的", "鼓一响，大家一起出手。听见鼓声就准备躲。"],
+		["m_fade", "若隐若现的", "看不清的时候打不到它，它也不出手。"],
+		["m_shell", "扛着烟花筒的", "飞过来的那一大颗会在半路炸开。别等它到跟前。"],
 		["m_gap", "钻缝隙的", "掉进缝隙，再从屏幕下面冲出来。"],
 	]],
 ]
@@ -408,3 +416,18 @@ static func note(kind: String) -> void:
 			G.ach("mob30")
 		if n >= total():
 			G.ach("moball")
+
+## 第一次遇到有机制的小怪：用提示条说一句怎么对付（只占一行，不挡敌人）。打倒过、说过的不再说
+const MEET := {
+	"m_shield": "先打转着圈的使魔", "m_split": "毛玉打碎会变两个", "m_bomber": "红毛玉会炸，别贴近", "m_mine": "它停下的弹别碰",
+	"m_sniper": "被细线指着就躲开", "m_guard": "先打画着金圈的", "m_runner": "抱着钱的要跑了！", "m_mirror": "它总在你对面",
+	"m_heal": "绿圈里的会被治好", "m_bell": "打掉提铃的能清弹", "m_twin": "牵着手的要一起打", "m_curtain": "站到细线中间去",
+	"m_magnet": "你的弹会被它吸走", "m_drum": "鼓一响就准备躲", "m_fade": "看得见才打得到", "m_shell": "大颗的会在半路炸开",
+	"m_gap": "小心它从下面冲出来",
+}
+static func meet(kind: String) -> bool:
+	if G.bot or not G.practice.is_empty() or G.meta.tips.has("all") or G.meta.tips.has(kind) or G.meta.get("mobs", {}).has(kind) or not MEET.has(kind):
+		return false
+	G.meta.tips[kind] = true
+	G.main.hint(MEET[kind])
+	return true

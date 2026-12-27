@@ -1,10 +1,10 @@
 class_name Waves
 ## 生成一场战斗的波次。每波是 [{t, kind, move}...]；精英/Boss 战是 [{t, boss}]。
-## 每场从 TPL_N（18）种编队模板里随机抽 3 种，再混入本章的机制小怪，保证每场都不一样。
+## 每场从 TPL_N（26）种编队模板里随机抽 3 种，再混入本章的机制小怪，保证每场都不一样。
 
 static var _mobs := ["fairy", "fairy_red", "bigfairy", "kedama"]
 
-const TPL_N := 18
+const TPL_N := 26
 
 static func build(chapter: int, floor_i: int, kind: String) -> Array:
 	var ch: Dictionary = G.chap(chapter)
@@ -81,7 +81,79 @@ static func _template(id: int, f: int) -> Array:
 		15: return _fountain(4, 0.0) + _reds(3, 2.0) + _loop(6, 5.5)
 		16: return _columns(4, 0.0) + _big(2.5) + _columns(3, 7.0)
 		17: return _stairs(4, 0.0, 1) + _stairs(4, 3.5, -1) + _stream(4, 6.5)
+		18: return _shape(HEART, 0.0) + _stream(4, 4.5) + _reds(2, 7.0)
+		19: return _carousel(0.0) + _arcs(4, 6.0)
+		20: return _braid(7, 0.0) + _reds(3, 3.5) + _line(3, 7.0)
+		21: return _burst_out(6, 0.0) + _reds(2, 2.5) + _burst_out(6, 5.0)
+		22: return _rising(4, 0.0) + _line(4, 2.0) + _rising(3, 6.5)
+		23: return _shape(STAR, 0.0) + _cross(4, 5.0)
+		24: return _sweep(6, 0.0) + _reds(2, 3.0) + _sweep(6, 5.0)
+		25: return _escort(0.0) + _fountain(3, 5.0) + _line(3, 7.5)
 	return _wheel(4, 0.0, 52.0, 24.0, 8.0, false) + _wheel(4, 0.5, G.FIELD_W - 52.0, 24.0, 8.0, false) + _cross(4, 4.0) + _reds(2, 6.5)
+
+const HEART := [[0, 40], [-26, 14], [26, 14], [-48, 0], [48, 0], [-62, 24], [62, 24], [-40, 50], [40, 50], [-20, 70], [20, 70], [0, 88]]
+const STAR := [[0, -4], [-14, 26], [14, 26], [-52, 28], [52, 28], [-24, 48], [24, 48], [-34, 80], [34, 80], [0, 62]]
+
+## 摆图案：按 [横, 纵] 一个个飞到位，排成心形、星形
+static func _shape(pts: Array, t0: float) -> Array:
+	var out := []
+	for i in pts.size():
+		out.append(_hover(_mobs[3], t0 + i * 0.16, G.FIELD_W / 2.0 + pts[i][0], 40.0 + pts[i][1], 7.0))
+	return out
+
+## 走马灯：里外两圈，反着转
+static func _carousel(t0: float) -> Array:
+	var c := G.FIELD_W / 2.0
+	var sp := 1.0 if G.rng.randf() < 0.5 else -1.0
+	var out := []
+	for i in 7:
+		out.append({"t": t0, "kind": _mobs[3], "move": {"type": "wheel", "cx": c, "cy": 84.0, "r": 54.0, "ang": i * TAU / 7.0, "spin": sp * 0.8, "stay": 9.0}})
+	for i in 3:
+		out.append({"t": t0, "kind": _mobs[0], "move": {"type": "wheel", "cx": c, "cy": 84.0, "r": 22.0, "ang": i * TAU / 3.0, "spin": -sp * 1.4, "stay": 9.0}})
+	return out
+
+## 麻花：两股绞在一起落下来
+static func _braid(n: int, t0: float) -> Array:
+	var out := []
+	var c := G.FIELD_W / 2.0 + G.rng.randf_range(-24, 24)
+	for i in n:
+		for s in [1.0, -1.0]:
+			out.append({"t": t0 + i * 0.4, "kind": _mobs[3], "move": {"type": "swoop", "x0": c, "dir": s * 1.25, "speed": 54.0}})
+	return out
+
+## 散开：聚在正中间，一起往四面飞走
+static func _burst_out(n: int, t0: float) -> Array:
+	var out := []
+	var c := Vector2(G.FIELD_W / 2.0, 74.0)
+	var a0 := G.rng.randf() * TAU
+	for i in n:
+		var v := Vector2.from_angle(a0 + i * TAU / n)
+		out.append(_curve(_mobs[3], t0, [Vector2(c.x + (i - (n - 1) / 2.0) * 12.0, -12), c + v * 10.0, c - v * 34.0, c + v * 150.0], 5.0))
+	return out
+
+## 从两边中段升上来，绕到上方再出手
+static func _rising(n: int, t0: float) -> Array:
+	var out := []
+	var W := G.FIELD_W
+	for i in n:
+		for s in [1.0, -1.0]:
+			var x: float = -12.0 if s > 0 else W + 12.0
+			out.append(_curve(_mobs[3], t0 + i * 0.5, [Vector2(x, 170), Vector2(x + s * 60.0, 150), Vector2(W / 2.0 - s * 20.0, 90), Vector2(W / 2.0 + s * 30.0, -14)], 4.6))
+	return out
+
+## 扫帚：一排斜着从左到右（或反过来）刷过去
+static func _sweep(n: int, t0: float) -> Array:
+	var out := []
+	var W := G.FIELD_W
+	var s := 1.0 if G.rng.randf() < 0.5 else -1.0
+	for i in n:
+		var y := 34.0 + i * 15.0
+		out.append(_curve(_mobs[3], t0 + i * 0.12, [Vector2(W / 2.0 - s * (W / 2.0 + 12.0), y), Vector2(W / 2.0 - s * 40.0, y), Vector2(W / 2.0 + s * 40.0, y + 10.0), Vector2(W / 2.0 + s * (W / 2.0 + 14.0), y + 10.0)], 5.5))
+	return out
+
+## 护送：大的走中间，小的在四周转
+static func _escort(t0: float) -> Array:
+	return [_hover(_mobs[2], t0 + 0.6, G.FIELD_W / 2.0, 78.0, 9.5)] + _wheel(6, t0, G.FIELD_W / 2.0, 44.0, 9.0, false)
 
 static func _curve(kind: String, t: float, p: Array, dur: float) -> Dictionary:
 	return {"t": t, "kind": kind, "move": {"type": "curve", "p": p, "dur": dur}}
@@ -207,6 +279,21 @@ static func _special(id: String, t0: float) -> Array:
 	var r: RandomNumberGenerator = G.rng
 	var W := G.FIELD_W
 	match id:
+		"m_heal", "m_drum":
+			return [_hover(id, t0, r.randf_range(56, W - 56), r.randf_range(44, 60), 12.0)]
+		"m_bell":
+			return [_hover(id, t0, r.randf_range(40, W - 40), r.randf_range(60, 90), 9.0)]
+		"m_twin":
+			var y := r.randf_range(56, 84)
+			return [_hover(id, t0, r.randf_range(34, 66), y, 14.0), _hover(id, t0 + 0.2, W - r.randf_range(34, 66), y + r.randf_range(-12, 12), 14.0)]
+		"m_curtain":
+			return [_hover(id, t0, r.randf_range(60, W - 60), 44.0, 10.0)]
+		"m_magnet":
+			return [_hover(id, t0, r.randf_range(50, W - 50), 88.0, 12.0)]
+		"m_fade":
+			return [_hover(id, t0, r.randf_range(36, 80), 58.0, 10.0), _hover(id, t0 + 1.7, W - r.randf_range(36, 80), 72.0, 10.0)]
+		"m_shell":
+			return [_hover(id, t0, r.randf_range(40, W - 40), r.randf_range(46, 64), 10.0)]
 		"m_shield":
 			return [_hover(id, t0, r.randf_range(60, W - 60), 66.0, 13.0)]
 		"m_split":
