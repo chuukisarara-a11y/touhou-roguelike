@@ -202,3 +202,5 @@
 - 验证：logictest（10867 条）firsttest uitest rushtest talktest phototest practest reachtest forgetest savetest 没有失败；乱配 2 场没有脚本错误；叠字检查走了一局。60 局普通难度赢 45 局（四章各倒下 5/5/4/1），上一版同样条件赢 44 局。
 - 自机弹换样子、避开刘海、符卡加密（详见 DECISIONS.md 的 v0.105 一节）。新工具：`--shotlook [--w=攻符,…] [--part=0/3]`（每张攻符单独打几秒，敌弹关掉，截图 `/tmp/look/`）；`--notchtest --notch=24`（配 `--resolution 500x1100`，用真的点击和拖动检查画面和手指有没有一起挪，截图 `/tmp/notch/`）；任何测试都可以加 `--notch=24` 假装有刘海；`--film` 多了 `--w=攻符,攻符 --lv=3`。
 - 验证：logictest（10811 条）uitest phototest reachtest practest youmutest（改了剑意数字后重跑）rushtest savetest forgetest owntest claytest flowertest trialtest metatest notchtest 没有失败；乱配 2 场没有脚本错误；叠字检查带刘海和菜单走了一局（202 个画面）；每帧脚本 1.7～2.7 毫秒。六个角色 × 三套装备各 12 局，216 局赢 147 局（68%），三套各 50、49、48。
+- 难题、「其他玩法」分组、高异变按章分配（详见 DECISIONS.md 的 v0.106 一节）。新测试：`--riddletest`（十三道题的开放、规则、记录，截图 `/tmp/riddle/`）。用某几条规则跑一局：`--autotest … --rules=r_solo,r_nobomb`。量异变等级：`python3 tools/curve.py 8 310000 --asc=10`。
+- 验证：riddletest logictest（10769 条）uitest metatest rushtest savetest dailytest ruletest devtest 没有失败；乱配 2 场没有脚本错误；叠字检查带菜单走了一局（198 个画面）没有发现。难题机器人 156 局没有脚本错误。异变 5：48 局赢 20（改前 24）；异变 10：48 局赢 13（改前 10），倒在第一章 33 → 20 局。打包 v0.106。
