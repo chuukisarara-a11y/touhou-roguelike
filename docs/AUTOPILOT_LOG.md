@@ -162,3 +162,4 @@
 - 符卡刻印、事件「捏土的神明」、卡牌强弱调整（详见 DECISIONS.md 的 v0.87 一节）。新测试 `--engrtest`（十二种刻印逐种检查，截图 `/tmp/engr/`）；机器人日志的 BUILD 行多了 `eg_` 开头的刻印；`tools/curve.py` 每局的完整日志在 `/tmp/runs/`。
 - 验证：14 项回归没有失败（`--encoretest` 因为多了刻印这一步改了测试）；乱配 12 场没有脚本错误；叠字检查走了一整局没有发现；72 局过 52（之后章末 Boss 体力又加了一点，加完没有再量）。打包 v0.87。
 - v0.87 最终版换一组种子（87000 起）72 局：过 55（76%），四章倒下 5、6、3、3 局，终章 Boss 每场被弹从 1.0 升到 1.8。基础难度比 v0.86（60%）松，下一版先看异变等级 5 的曲线，再决定要不要收。
+- 第五个 Extra 关「灵长园」（详见 DECISIONS.md 的 v0.88 一节）。机器人打这一关：`--autotest --fast --runs=1 --char=reimu --extra5 --human`；看新符卡：`--spelltest --only=mayumi_ex,keiki_ex --at=8`；量难度：`python3 tools/spellbench.py --only=mayumi_ex,keiki_ex`。弹幕 id 用 `mym`、`hny`（`kei` 已经被慧音用了）。
