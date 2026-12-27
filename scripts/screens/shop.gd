@@ -1,14 +1,15 @@
 extends Node2D
-## 香霖堂：四个分页（符札 / 宝具 / 道具 / 强化）。点商品看大图和说明，在详情里购买。
+## 商店：看店的多半是霖之助，也可能是别人（core/keeper.gd），各有各的规矩。四个分页（符札 / 宝具 / 道具 / 强化）。点商品看大图和说明，在详情里购买。
 ## 每批货有一次「秘符交换」：买一张新秘符，栏位满了就挑一张旧的换掉。右下角可以花钱换一批货。
 
 const TABS := ["符札", "宝具", "道具", "强化"]
-const GREET := ["欢迎。今天进了些怪东西。", "又是你。别光看不买。", "这些可都是无缘冢的珍品。", "要赊账的话，门在那边。"]
+const SALE := 0.6      # 每批货有一件特价
 var items := []   # {tab, card:[kind,id], name, desc, price, buy:Callable, repeat, sold, swap}
 var tab := 0
 var sc: UI.Scroll
 var _tabs := []
 var h := 356.0
+var who := "rinnosuke" # 今晚谁看店
 var restock := 0    # 这次进店已经换过几批货
 var _rb: Button
 
@@ -17,19 +18,26 @@ func _ready() -> void:
 	h = G.field_h()
 	UI.backdrop(self)
 	UI.status(self)
-	G.see("rinnosuke")
-	UI.label(self, "香霖堂", 17, 12, Color(1, 0.85, 0.5))
+	who = Keeper.pick()
+	var kd: Dictionary = Keeper.LIST[who]
+	if who == "rinnosuke":
+		G.see("rinnosuke")
+	UI.label(self, kd.name, 17, 12, Color(1, 0.85, 0.5))
 	var rs := Sprite2D.new()
-	rs.texture = G.tex("c_rinnosuke")
+	rs.texture = G.tex(kd.tex)
 	rs.position = Vector2(18, 44)
 	add_child(rs)
-	var g := UI.label(self, "「%s」" % GREET[G.rng.randi_range(0, GREET.size() - 1)], 32, 10, Color(0.85, 0.85, 0.98), 36, G.FIELD_W - 42)
+	var g := UI.label(self, "「%s」" % Keeper.greet(who), 32, 10, Color(0.85, 0.85, 0.98), 36, G.FIELD_W - 42)
 	g.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var dy := 0.0
+	if kd.rule != "":   # 今晚的规矩：单独一行
+		dy = 13.0
+		UI.label(self, kd.rule, 62, 10, Color(1, 0.88, 0.5))
 	_stock()
 	for i in TABS.size():
 		var ti := i
-		_tabs.append(UI.button(self, TABS[i], 65, func(): tab = ti; _show(), 22.0, false, {}, 6 + i * 47.5, 45))
-	sc = UI.Scroll.new(Vector2(0, 91), Vector2(G.FIELD_W, h - 91 - 34))
+		_tabs.append(UI.button(self, TABS[i], 65 + dy, func(): tab = ti; _show(), 22.0, false, {}, 6 + i * 47.5, 45))
+	sc = UI.Scroll.new(Vector2(0, 91 + dy), Vector2(G.FIELD_W, h - 91 - dy - 34))
 	add_child(sc)
 	UI.button(self, "离开", h - 30, func(): G.main.node_done(), 24.0, false, {}, 6, 90)
 	_rb = UI.button(self, "", h - 30, _restock, 24.0, false, {}, 104, 90)
@@ -71,7 +79,7 @@ func _stock() -> void:
 func _stock_goods() -> void:
 	var disc := _disc()
 	# 符札
-	for c in G.roll_cards(5 if G.has("rod") else 3):
+	for c in G.roll_cards((5 if G.has("rod") else 3) - (1 if who == "nazrin" else 0)):
 		if c.kind == "money":
 			continue
 		var txt: PackedStringArray = G.card_text(c).split("\n")
@@ -89,13 +97,19 @@ func _stock_goods() -> void:
 		it.swap = sid
 	# 宝具
 	var picked := []
-	for i in (4 if G.has("rod") else 3):
+	for i in (4 if G.has("rod") else 3) + (2 if who == "nazrin" else -2 if who == "kosuzu" else 0):
 		var rid := G.roll_relic(0, 2, picked)
 		if rid == "":
 			continue
 		picked.append(rid)
 		var rd: Dictionary = Db.RELICS[rid]
 		_add(1, ["relic", rid], "%s〔%s〕" % [rd.name, Db.RAR[rd.rar]], rd.desc + ("" if Twins.hint(rid) == "" else "\n★ " + Twins.hint(rid)), int([80, 130, 180][rd.rar] * disc), func(): G.add_relic(rid))
+	_reprice(0, 1)
+	var cand := items.filter(func(it): return it.tab < 2)
+	if not cand.is_empty():
+		var sale: Dictionary = cand[G.rng.randi_range(0, cand.size() - 1)]
+		sale.price = int(sale.price * SALE)
+		sale["sale"] = true
 
 func _stock_util() -> void:
 	var disc := _disc()
@@ -105,10 +119,10 @@ func _stock_util() -> void:
 	_add(2, ["util", "偶"], "替身人偶", "心归零时复活一次并回 2 心（可叠加）", int(120 * disc), func(): run.dolls += 1, true)
 	_add(2, ["util", "盾"], "护身结界", "抵挡接下来 2 次被弹", int(100 * disc), func(): run.shield += 2, true)
 	_add(2, ["util", "符"], "灵符补充", "符卡槽充满", int(60 * disc), func(): G.fill_bomb(), true)
-	for i in 2:   # 能力卡：一次进两张
+	for i in (4 if who == "chimata" else 2):   # 能力卡：一次进两张
 		var ac := ACard.roll(items.map(func(it): return it.card[1]))
 		var ad: Dictionary = ACard.LIST[ac]
-		_add(2, ["acard", ac], "%s〔能力卡〕" % ad.name, ad.desc + "（用一次就没）", int(ACard.PRICE[ad.rar] * disc), func(): ACard.gain(ac))
+		_add(2, ["acard", ac], "%s〔能力卡〕" % ad.name, ad.desc + "（用一次就没）", int(ACard.PRICE[ad.rar] * disc * (0.5 if who == "chimata" else 1.0)), func(): ACard.gain(ac))
 	# 强化
 	for w in run.weapons:
 		if w.lv >= 3 and not w.get("awake", false):
@@ -118,6 +132,23 @@ func _stock_util() -> void:
 		_add(3, ["util", "秘"], "秘符栏位 +1", "可以多带一张秘符（最多 8 张）", int(160 * disc), func(): run.max_skills += 1)
 	if run.max_weapons + (1 if G.has("m_power") else 0) < 5:
 		_add(3, ["util", "攻"], "第五个攻符栏位", "可以多带一张攻符", int(300 * disc), func(): run.max_weapons += 1)
+	_reprice(2, 3)
+	if who == "mamizou":   # 当铺：价钱写成负的，买下来就是拿到钱
+		for id in Keeper.pawnable():
+			var rid: String = id
+			_add(2, ["relic", rid], "当掉·" + Db.RELICS[rid].name, Db.RELICS[rid].desc, -Keeper.PAWN[Db.RELICS[rid].rar], func(): run.relics.erase(rid))
+
+## 按看店的人改价钱
+func _reprice(lo: int, hi: int) -> void:
+	for it in items:
+		if it.tab < lo or it.tab > hi:
+			continue
+		var k: float = Keeper.LIST[who].mul[it.tab]
+		if who == "tewi":
+			k = G.rng.randf_range(0.55, 1.35)
+		elif who == "kosuzu" and it.card[0] == "skill":
+			k = 0.7
+		it.price = int(it.price * k)
 
 func _why_not(it: Dictionary) -> String:
 	if it.sold:
@@ -170,10 +201,14 @@ func _show() -> void:
 			nl.add_theme_font_override("font", G.font10)
 			nl.add_theme_font_size_override("font_size", 10)
 		var why := _why_not(it)
-		var pl := UI.label(sc.content, "已售出" if it.sold else "%d钱" % it.price, y + 3, 12, Color(1, 0.88, 0.45) if why == "" else Color(0.6, 0.55, 0.6), G.FIELD_W - 50, 42)
+		var pl := UI.label(sc.content, "已售出" if it.sold else "+%d钱" % -it.price if it.price < 0 else "%d钱" % it.price, y + 3, 12, Color(1, 0.88, 0.45) if why == "" else Color(0.6, 0.55, 0.6), G.FIELD_W - 50, 42)
 		pl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		var dl := UI.label(sc.content, it.desc, y + 19, 10, Color(0.78, 0.78, 0.92), 40, G.FIELD_W - 52)
 		dl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		if it.get("sale", false) and not it.sold:
+			pl.modulate = Color(1.0, 0.75, 0.75)
+			var tag := UI.label(sc.content, "特价", y + rh - 14.0, 10, Color(1.0, 0.55, 0.5), 8, 30)
+			tag.z_index = 1
 		if it.sold:
 			for n in [card, nl, dl]:
 				n.modulate.a = 0.4
@@ -198,7 +233,7 @@ func _detail(it: Dictionary) -> void:
 	var l := ov.add_label(it.desc)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	var why := _why_not(it)
-	var b := ov.add_button("购买（%d 钱，持有 %d）" % [it.price, G.run.money] if why == "" else why, func():
+	var b := ov.add_button(("当掉（得 %d 钱）" % -it.price if it.price < 0 else "购买（%d 钱，持有 %d）" % [it.price, G.run.money]) if why == "" else why, func():
 		ov.close()
 		_buy(it), 26.0)
 	UI.set_disabled(b, why != "")
@@ -214,6 +249,7 @@ func _buy(it: Dictionary) -> void:
 
 func _pay(it: Dictionary) -> void:
 	G.run.money -= it.price
+	Keeper.bought(who)
 	if G.has("rainbow_band"):   # 彩虹发箍
 		G.run["band_n"] = G.run.get("band_n", 0) + 1
 	it.buy.call()
@@ -237,7 +273,7 @@ func _pick_swap(it: Dictionary) -> void:
 
 func bot_step() -> void:
 	for it in items:
-		if _why_not(it) == "":
+		if _why_not(it) == "" and it.price >= 0:
 			if it.swap != "" and G.run.skills.size() >= G.run.max_skills:
 				G.remove_skill(G.run.skills[0])
 			_pay(it)

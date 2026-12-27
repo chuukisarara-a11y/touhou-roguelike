@@ -12,7 +12,6 @@ const BOXES := {
 	"swap": ["写着「以旧换新」的箱子", "放进一件宝具，换一件更稀有的"],
 	"dark": ["看不见底的箱子", "六成是稀有以上的宝具，四成是毛玉"],
 }
-const STUCK := ["charm", "q_lunch", "cardbook", "cardtag", "peach", "greed"]
 var boxes := []
 var _choices := []
 var _nodes := []
@@ -52,7 +51,7 @@ func can(id: String) -> bool:
 
 ## 能拿去换的宝具：还有更高一级的可以换才算；拿到手就生效的不能换，不然等于白拿
 func _old() -> Array:
-	return G.run.relics.filter(func(r): return Db.RELICS[r].rar < 2 and not Db.RELICS[r].has("chars") and not STUCK.has(r) and G.roll_relic(Db.RELICS[r].rar + 1, Db.RELICS[r].rar + 1) != "")
+	return G.run.relics.filter(func(r): return Db.RELICS[r].rar < 2 and not Db.RELICS[r].has("chars") and not Keeper.STUCK.has(r) and G.roll_relic(Db.RELICS[r].rar + 1, Db.RELICS[r].rar + 1) != "")
 
 func take(id: String) -> void:
 	_mark(id)
