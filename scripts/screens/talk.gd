@@ -21,7 +21,7 @@ func setup(arg: Dictionary) -> void:
 	boss_id = arg.boss
 	kind = arg.get("kind", "boss")
 	var by: Dictionary = Db.TALKS_BY.get(G.run.char, {})
-	var d: Dictionary = Back.TALKS.get(G.run.char, {}).get(boss_id, {}) if Back.TALKS.reimu.has(boss_id) else Temple.TALKS.get(G.run.char, {}).get(boss_id, {}) if Temple.TALKS.reimu.has(boss_id) else Under.TALKS.get(G.run.char, {}).get(boss_id, {}) if Under.TALKS.reimu.has(boss_id) else Moon.TALKS.get(G.run.char, {}).get(boss_id, {}) if Moon.TALKS.reimu.has(boss_id) else by.get(boss_id, Db.TALKS.get(boss_id, {"lines": [], "choices": []}))
+	var d: Dictionary = Beast.TALKS.get(G.run.char, {}).get(boss_id, {}) if Beast.TALKS.reimu.has(boss_id) else Back.TALKS.get(G.run.char, {}).get(boss_id, {}) if Back.TALKS.reimu.has(boss_id) else Temple.TALKS.get(G.run.char, {}).get(boss_id, {}) if Temple.TALKS.reimu.has(boss_id) else Under.TALKS.get(G.run.char, {}).get(boss_id, {}) if Under.TALKS.reimu.has(boss_id) else Moon.TALKS.get(G.run.char, {}).get(boss_id, {}) if Moon.TALKS.reimu.has(boss_id) else by.get(boss_id, Db.TALKS.get(boss_id, {"lines": [], "choices": []}))
 	if G.is_extra():
 		d = {"extra": Db.EXTRA_TALKS, "extra2": Db.EXTRA2_TALKS, "extra3": Db.EXTRA3_TALKS, "extra4": Db.EXTRA4_TALKS, "extra5": Db.EXTRA5_TALKS}[G.rush_key()][G.run.char]
 	lines = d.lines.duplicate()

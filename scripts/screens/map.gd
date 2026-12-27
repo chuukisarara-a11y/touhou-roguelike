@@ -91,7 +91,7 @@ static func shard_hint(ch: int) -> String:
 	match ch:
 		1: return "无伤打赢一场精英"
 		2: return "打赢两场精英（%d/2）" % mini(G.run.get("elites_ch", 0), 2)
-		3: return "月海边的纸人在出题" if G.run.get("way", "") == "moon" else "竹林里的纸人在出题"
+		3: return {"moon": "月海边的纸人在出题", "beast": "电线杆上的纸人在出题"}.get(G.run.get("way", ""), "竹林里的纸人在出题")
 	return ""
 
 func _shard_info() -> void:

@@ -1,5 +1,5 @@
 class_name BorrowB
-## 借符的后十四种（前十二种在 borrow.gd）。h 是 Borrow 节点：h.its 放自己画的东西，h.t / h.dur 是剩余和总时间，h.lv 是格数，h.mul 是伤害加成。
+## 借符的后十六种（前十二种在 borrow.gd）。h 是 Borrow 节点：h.its 放自己画的东西，h.t / h.dur 是剩余和总时间，h.lv 是格数，h.mul 是伤害加成。
 
 static func _tg(h, p: Vector2):
 	return h.b.shots.nearest(p, h.b.enemies.list)
@@ -57,6 +57,15 @@ static func start(h) -> void:
 			for i in 3 + 3 * k:
 				h.its.append({"p": pp + Vector2.from_angle(TAU * i / (3 + 3 * k)) * 14.0, "v": Vector2.from_angle(TAU * i / (3 + 3 * k)) * 90.0, "hit": {}, "r": 8.0})
 			h._go([0.0, 3.2, 4.2, 5.4][k])
+		"shell":
+			h._go([0.0, 3.0, 4.0, 5.2][k])
+			Au.sfx("shield_break", 0.0, 0.0, 0.7)
+		"horde":
+			for i in 6 + 6 * k:
+				var kd: int = [0, 1, 0, 2, 1, 0][i % 6]
+				h.its.append({"p": Vector2(12.0 + fposmod(i * 73.0, G.FIELD_W - 24.0), b.field_h + 14.0 + i * 13.0), "k": kd, "s": randf() * TAU, "hit": {}})
+			h._go(1.8 + 0.3 * k)
+			Au.sfx("drum", 3.0)
 		"judge":
 			for e in es:
 				h.its.append({"e": e, "p": e.pos})
@@ -222,6 +231,31 @@ static func tick(h, dt: float) -> void:
 			for bl in b.bullets.list:
 				if not bl.dead:
 					bl.pos -= bl.vel * dt * 0.6   # 开庭的时候，敌弹也不敢动
+		"shell":
+			for bl in b.bullets.list:   # 碎在龟甲上的弹，变成獭灵
+				if not bl.dead and bl.pos.distance_squared_to(pp) < 56.0 * 56.0:
+					h._eat(bl)
+					if h.eaten % 2 == 0 and b.shots.list.size() < 170:
+						b.shots.spawn("moon", bl.pos, (bl.pos - pp).normalized() * 200.0, 20.0 * m, {"homing": 6.0, "life": 2.5, "src": "bomb"})
+			h.acc += dt
+			if h.acc >= 0.22:   # 龟甲的六个角轮流开火
+				h.acc = 0.0
+				h.step += 1
+				for q in [0, 2, 4]:
+					var sp := pp + Vector2.from_angle(b.t_now * 0.9 + TAU * (q + h.step % 2) / 6.0) * 52.0
+					b.shots.spawn("moon", sp, (sp - pp).normalized() * 210.0, [0.0, 13.0, 16.0, 19.0][k] * m, {"homing": 6.0, "life": 2.5, "src": "bomb"})
+		"horde":
+			for x in h.its:
+				x.p.y -= [250.0, 215.0, 190.0][x.k] * dt
+				x.p.x = clampf(x.p.x + sin(x.p.y * 0.05 + x.s) * 40.0 * dt, 6.0, G.FIELD_W - 6.0)
+				var rr: float = [12.0, 11.0, 20.0][x.k]
+				_sweep(h, x.p, rr)
+				for e in h._alive():
+					if e.pos.distance_to(x.p) < rr + e.radius and not x.hit.has(e.id):
+						x.hit[e.id] = true
+						e.hurt([0.0, 128.0, 142.0, 160.0][k] * (1.7 if x.k == 2 else 1.0) * m, b)
+						b.fx.burst(x.p, Color(1, 0.7, 0.6), 6, 22.0)
+			h.its = h.its.filter(func(x): return x.p.y > -24.0)
 		"rings":
 			for x in h.its:
 				x.p += x.v * dt
@@ -419,6 +453,24 @@ static func draw(h) -> void:
 					h.draw_colored_polygon(PackedVector2Array([x.p, x.p + u * r * 0.5 + v * r * 0.2, x.p + u * r, x.p + u * r * 0.5 - v * r * 0.2]), Color(1.0, 0.75, 0.9, 0.42 * a))
 					h.draw_line(x.p, x.p + u * r * 0.92, Color(1, 0.97, 1, 0.75 * a), 1.5)
 				h.draw_circle(x.p, 5.0, Color(1, 0.9, 0.5, 0.8 * a))
+		"shell":
+			var a := minf(1.0, minf((h.dur - h.t) * 4.0, h.t * 3.0))
+			var ps := PackedVector2Array()
+			for i in 7:
+				ps.append(pp + Vector2.from_angle(b.t_now * 0.9 + TAU * i / 6.0) * 54.0)
+			h.draw_colored_polygon(ps.slice(0, 6), Color(0.4, 0.9, 0.55, 0.1 * a))
+			h.draw_polyline(ps, Color(0.6, 1.0, 0.7, 0.9 * a), 2.5)
+			for i in 6:
+				h.draw_line(pp + (ps[i] - pp) * 0.5, ps[i], Color(0.95, 0.85, 0.5, 0.7 * a), 1.5)
+				h.draw_line(pp + (ps[i] - pp) * 0.5, pp + (ps[i + 1] - pp) * 0.5, Color(0.6, 1.0, 0.7, 0.6 * a), 1.5)
+				h.draw_circle(ps[i], 3.0, Color(1, 0.95, 0.7, a))
+		"horde":
+			for x in h.its:
+				var tx := G.tex(["mob_wolfling", "mob_otterling", "mob_bigeagle"][x.k])
+				var sz := tx.get_size() / G.TEX_SCALE
+				h.draw_texture_rect(tx, Rect2(x.p - sz / 2.0, sz), false, Color(1, 1, 1, 0.9))
+				for q in 2:
+					h.draw_circle(x.p + Vector2((q * 2 - 1) * 4.0, sz.y / 2.0 + 4.0 + q * 3.0), 2.0, Color(1, 0.85, 0.75, 0.5))
 		"scroll":
 			var w := _scroll_w(h)
 			var y := pp.y - 34.0

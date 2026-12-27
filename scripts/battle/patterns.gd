@@ -601,6 +601,59 @@ static func enemy_attack(e, b) -> void:
 			for i in 16:
 				var sr = b.bullets.add(e.pos, Vector2.from_angle(TAU * i / 16.0 + e.t) * (46.0 if i % 2 else 56.0), 2 if i % 2 else 0, 2 if i % 2 else 5)
 				sr.w = 0.35 if i % 2 else -0.35
+		"bite":   # 狼灵：上下两排牙，合到一起
+			var ba := Spells.aim(b, e.pos)
+			for s in [-1.0, 1.0]:
+				for i in 5:
+					var bi = b.bullets.add(e.pos + Vector2.from_angle(ba + PI / 2.0 * s) * (16.0 - i * 1.5) + Vector2.from_angle(ba) * i * 6.0, Vector2.from_angle(ba) * 66.0 + Vector2.from_angle(ba - PI / 2.0 * s) * 7.0, 2, 0 if s > 0.0 else 7)
+		"slide":   # 獭灵：贴着地滑一个大弯过来
+			for s in [-1.0, 1.0]:
+				for i in 4:
+					var sl = b.bullets.add(e.pos + Vector2(s * i * 4.0, 0), Vector2(s * (50.0 - i * 5.0), 26.0 + i * 5.0), 0 if i else 1, 2)
+					sl.acc = Vector2(-s * 26.0, 14.0)
+					sl.maxs = 74.0
+		"talon":   # 大鹰灵：两只翅膀各甩一把羽毛，中间三道爪痕
+			for s in [-1.0, 1.0]:
+				for i in 7:
+					var ta = b.bullets.add(e.pos + Vector2(s * (8.0 + i * 3.0), -4.0), Vector2.from_angle(PI / 2.0 - s * (0.25 + i * 0.17)) * (46.0 + i * 3.0), 2, 4 if i % 2 else 6)
+					ta.w = s * 0.18
+			var tb := Spells.aim(b, e.pos)
+			for i in 3:
+				for m in 3:
+					b.bullets.add(e.pos + Vector2((i - 1) * 7.0, 6.0) - Vector2.from_angle(tb) * m * 6.0, Vector2.from_angle(tb) * 84.0, 2, 7)
+		"pebble":   # 石头婴灵：滚下来两颗，越滚越快
+			for s in [-1.0, 1.0]:
+				var pb = b.bullets.add(e.pos, Vector2(s * 12.0, 16.0), 1 if s > 0.0 else 0, 6 if s > 0.0 else 3)
+				pb.acc = Vector2(0, 34.0)
+				pb.maxs = 78.0
+		"neonbox":   # 霓虹招牌：一个方框落下来，边框一段一段地换颜色
+			for i in 16:
+				var nq := i % 4 / 4.0 * 24.0 - 12.0
+				b.bullets.add(e.pos + [Vector2(nq, -12), Vector2(12, nq), Vector2(-nq, 12), Vector2(-12, -nq)][i / 4], Vector2(0, 52.0) + [Vector2(nq, -12), Vector2(12, nq), Vector2(-nq, 12), Vector2(-12, -nq)][i / 4] * 0.9, 0, [3, 5, 7, 4][i / 4])
+		"bars":   # 铁笼：五根竖着的铁条，隔着空当落下来
+			for i in 5:
+				for m in 4:
+					b.bullets.add(e.pos + Vector2((i - 2) * 5.0, -m * 5.0), Vector2((i - 2) * 13.0, 58.0), 2, 6 if m % 2 else 1)
+		"windows":   # 高楼：一层一层往下亮灯，每层空着两扇窗
+			var wg := randi() % 6
+			for r in 3:
+				for i in 8:
+					if i == (wg + r * 2) % 8 or i == (wg + r * 2 + 1) % 8:
+						continue
+					b.bullets.add(e.pos + Vector2((i - 3.5) * 5.0, -r * 8.0), Vector2((i - 3.5) * 11.0, 54.0 - r * 7.0), 6, [7, 3, 5][(i + r) % 3])
+			aimed(b, e.pos, 2, 30, 62.0, 1, 7)
+		"sob":   # 人灵：左右甩眼泪
+			for s in [-1.0, 1.0]:
+				for i in 2:
+					var so = b.bullets.add(e.pos, Vector2(s * (18.0 + i * 14.0), -14.0), 0, 5)
+					so.acc = Vector2(0, 52.0)
+					so.maxs = 72.0
+		"topple":   # 石堆：朝着你倒下来，上面的石头飞得更远
+			var td: float = signf(b.player.position.x - e.pos.x)
+			for i in 5:
+				var tp = b.bullets.add(e.pos + Vector2(td * i * 2.0, 6.0 - i * 5.0), Vector2(td * (6.0 + i * 11.0), 34.0 + i * 5.0), 1 if i < 2 else 0, 6 if i < 4 else 3)
+				tp.acc = Vector2(0, 16.0)
+				tp.maxs = 74.0
 		"clod":   # 跳舞的埴轮：往上抛一块泥，落下来的时候碎成三小块
 			for s in [-1.0, 1.0]:
 				var cl = b.bullets.add(e.pos, Vector2(s * 22.0, -26.0), 1, 7)

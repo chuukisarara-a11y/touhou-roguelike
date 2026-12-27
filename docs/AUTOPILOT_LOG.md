@@ -166,3 +166,4 @@
 - 验证：14 项回归没有失败；乱配 6 场没有脚本错误；同样 12 个种子，灵长园和仙界都能打通（机器人不会死，只数被弹）。打包 v0.88。看 Extra 关第一场的小怪：`--mobtest --ex=extra5`（截图 `/tmp/mob_extra51.png`）。
 - 埴轮系、同行者袿姬和磨弓、事件「半夜的窑」（详见 DECISIONS.md 的 v0.89 一节）。新测试：`--claytest`（规则加截图 `/tmp/clay/`）。
 - 验证：claytest flowertest famtest bagtest dbtest logictest evtest talktest rewardtest uitest tiptest savetest encoretest 全部 0 失败；allytest 第一次有 1 处（合欢 11 秒内没打中人，和随机出怪有关），再跑一次 0 失败；cardtest 没在限时内跑完，跑到的部分没有报错；fuzztest 8 局 0 报错；叠字检查 1 局 96 个画面没有重叠。带一张起手打 18 局：封魔针赢 16、埴轮弓兵 14、埴轮马 18（之后马的伤害从 68 降到 60，没有再量）。
+- 第三章第三条路「畜生界」（详见 DECISIONS.md 的 v0.90 一节）。走这条路：`--way=beast`；检查三条路：`--waytest --only=moon`；看弹幕：`--spelltest --only=yachie,saki_b,eika,urumi,enoko --at=8`；看小怪：`--mobtest --set=reimu:3:beast1:2`（beast1～3 是三组）。

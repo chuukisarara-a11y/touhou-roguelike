@@ -186,6 +186,8 @@ func _ready() -> void:
 			add_bomb(1.0)
 		banner = ["蘑菇：伤害提升", "蘑菇：速度提升", "蘑菇：符卡 +1"][G.mush]
 		banner_t = 1.6
+	if kind in ["elite", "boss"] and G.has("l_shell"):
+		G.run.shield += 1
 	if kind in ["elite", "boss"] and G.has("keystone") and G.run.shield <= 0:
 		G.run.shield = 1
 	if kind == "boss" and G.has("phoenix"):

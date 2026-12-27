@@ -33,7 +33,7 @@ func _ready() -> void:
 ## 第三章：竹林和月都
 func moon() -> void:
 	for c in Db.CHARS:
-		for way in ["", "moon"]:
+		for way in ["", "moon", "beast"]:
 			G.new_run(c)
 			G.next_chapter()
 			G.run.pos = G.run.map.size() - 1
@@ -44,24 +44,27 @@ func moon() -> void:
 			G.main.screen._go(way)
 			ok(G.run.chapter == 3 and G.run.way == way, "%s 走上「%s」" % [c, way])
 			var d := G.chap(3)
-			ok(d.bg == ("moon" if way == "moon" else "bamboo"), "背景 " + d.bg)
+			ok(d.bg == {"": "bamboo", "moon": "moon", "beast": "beast"}[way], "背景 " + d.bg)
 			var met := {}
 			for i in 40:
 				G.roll_alt()
 				met[G.chap(3).boss] = true
 			ok(met.has("sagume") == (way == "moon") and met.has("junko") == (way == "moon"), "%s 的 Boss %s" % [way, met])
+			ok(met.has("yachie") == (way == "beast") and met.has("saki_b") == (way == "beast"), "%s 的 Boss %s" % [way, met])
 			var evs := {}
 			G.run.sh[2] = false
 			for i in 60:
-				G.run.seen_ev = G.run.seen_ev if i < 3 else [Moon.CLUE.title, Db.CLUE_EVENT.title]
+				G.run.seen_ev = G.run.seen_ev if i < 3 else [Moon.CLUE.title, Beast.CLUE.title, Db.CLUE_EVENT.title]
 				G.main.goto("event")
 				evs[G.main.screen.ev.title] = true
 			for e in Db.EVENTS:
 				if e.get("way", "") != "":
-					ok(way == "moon" or not evs.has(e.title), "竹林里不会有 " + e.title)
+					ok(way == e.way or not evs.has(e.title), "「%s」里不会有 %s" % [way, e.title])
 			for t in Moon.BAMBOO:
 				ok(way == "" or not evs.has(t), "月都里不会有 " + t)
-			ok(evs.has(Moon.CLUE.title) == (way == "moon"), "纸人的题 " + way)
+			ok(evs.has(Moon.CLUE.title) == (way == "moon") and evs.has(Beast.CLUE.title) == (way == "beast"), "纸人的题 " + way)
+			if way == "beast":
+				ok(Db.EVENTS.filter(func(e): return e.get("way", "") == "beast" and evs.has(e.title)).size() >= 3, "畜生界的事件 %s" % c)
 	for t in Moon.BAMBOO:
 		ok(Db.EVENTS.any(func(e): return e.title == t), "事件存在 " + t)
 	for c in Db.CHARS:   # 对话放得下
@@ -69,6 +72,10 @@ func moon() -> void:
 			for l in Moon.TALKS[c][b].lines:
 				ok(UI.text_h(l[1], G.FIELD_W - 20.0) <= 62.0, "太长 " + l[1])
 		ok(Moon.TALKS[c].size() == 6, c + " 的对话齐全")
+		for b in Beast.TALKS[c]:
+			for l in Beast.TALKS[c][b].lines:
+				ok(UI.text_h(l[1], G.FIELD_W - 20.0) <= 62.0, "太长 " + l[1])
+		ok(Beast.TALKS[c].size() == 6 and Beast.END.has(c), c + " 畜生界的对话齐全")
 	G.new_run("remilia")
 	G.next_chapter()
 	G.main.go_next.call_deferred()
@@ -83,6 +90,17 @@ func moon() -> void:
 		await snap("talk_" + b)
 	G.main.goto("result", {"win": true})
 	await snap("end", 1.8)
+	G.run["way"] = "beast"   # 畜生界
+	G.main.goto("map")
+	await snap("b_map")
+	for e in ["地下的赌桌", "笼子里的人灵", Beast.CLUE.title]:
+		G.main.goto("event", {"id": e if e != Beast.CLUE.title else "clue"})
+		await snap("b_ev%d" % e.length())
+	for b in Beast.TALKS.reimu:
+		G.main.goto("talk", {"boss": b, "kind": "boss" if b in ["yachie", "saki_b"] else "elite"})
+		await snap("b_" + b, 1.0)
+	G.main.goto("result", {"win": true})
+	await snap("b_end", 1.8)
 
 ## 第一章：出发时的岔路口，原来的路和命莲寺
 func temple() -> void:

@@ -968,6 +968,8 @@ func dmg_mult() -> float:
 		m += 0.2
 	if has("q_box") and run.money < 80:
 		m += 0.25
+	if has("l_spur") and battle_t < 15.0:
+		m *= 1.45
 	if has("q_late") and battle_t > 10.0:
 		m += 0.2
 	if has("leaf_mark"):
@@ -1043,6 +1045,8 @@ func speed_mult() -> float:
 	var m: float = cdef().speed
 	if has("fan"):
 		m *= 1.15
+	if has("l_spur"):
+		m *= 1.08
 	if has("l_cape"):
 		m *= 1.1
 	if has("l_egret"):

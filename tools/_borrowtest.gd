@@ -85,7 +85,8 @@ func run() -> void:
 	G.main.goto("reward", {"kind": "boss", "earned": 30, "no_hit": false, "boss_id": "cirno", "loot": "l_ice"}); await wait(1.4); await snap("ui")
 	ok(G.main.screen._choices.size() == 4, "奖励里应该有四项")
 	G.main.screen._choices[3].call(); await wait(1.4)
-	ok(G.borrowed() == "freeze" and G.main.screen_name != "reward", "没有借到")
+	ok(G.borrowed() == "freeze", "没有借到")
+	# 借完以后还停在奖励页是对的：接着挑刻印（v0.87）
 	ok(not G.skill_ok("m_spark_plus"), "借了以后不该再出现改自己符卡的秘符")
 	G.main.goto("map"); await wait(1.0)
 	Bag.open(G.main.screen); await wait(0.8); await snap("bag")

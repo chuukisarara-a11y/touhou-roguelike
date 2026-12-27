@@ -27,8 +27,8 @@ func _pick() -> Dictionary:
 	if _id != "" and not Follow.by_title(_id).is_empty():
 		return Follow.by_title(_id)
 	# 第三章：还没拿到碎片时，第一个事件必定是纸人的出题
-	var moon: bool = run.chapter == 3 and run.get("way", "") == "moon"
-	var clue: Dictionary = Moon.CLUE if moon else Db.CLUE_EVENT
+	var way3: String = run.get("way", "") if run.chapter == 3 else ""
+	var clue: Dictionary = Moon.CLUE if way3 == "moon" else Beast.CLUE if way3 == "beast" else Db.CLUE_EVENT
 	if _id == "clue" or (run.chapter == 3 and not run.sh[2] and not run.seen_ev.has(clue.title)):
 		run.seen_ev.append(clue.title)
 		return clue
@@ -36,7 +36,7 @@ func _pick() -> Dictionary:
 	if not fo.is_empty():
 		run.seen_ev.append(fo.title)
 		return fo
-	var skip: Array = Db.EVENT_SKIP.get(run.char, []) + (Moon.BAMBOO if moon else [])
+	var skip: Array = Db.EVENT_SKIP.get(run.char, []) + (Moon.BAMBOO if way3 in ["moon", "beast"] else [])
 	var way: String = run.get("way", "") if Db.WAYS.get(int(run.chapter), {}).has(run.get("way", "")) else ""
 	if way == "under":   # 只在第二章出现的，说的都是原来那条路上的事
 		skip = skip + Db.EVENTS.filter(func(e): return e.get("ch", []) == [2] and not e.has("way")).map(func(e): return e.title)

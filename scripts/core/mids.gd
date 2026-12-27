@@ -8,7 +8,7 @@ const HP := 1.25           # 体力倍率（和精英用同一套基数）
 const COINS := 15          # 打倒时额外的钱，乘章数
 
 ## 每一章会来的人；第三章的月都另有一份
-const POOL := {1: ["lily", "shizuha", "minoriko", "mike", "shinmyo"], 2: ["kyouko", "yamame", "parsee", "seija", "shinmyo"], 3: ["kokoro", "seiga", "seija", "megumu"], 4: ["raiko", "tenshi", "kokoro"], "moon": ["seiga", "tenshi", "megumu"], "under": ["yamame", "parsee", "saki"], "temple": ["kyouko", "lily", "mike"], "back": ["kokoro", "raiko", "lily", "saki"]}   # 数字是章，名字是另一条路
+const POOL := {1: ["lily", "shizuha", "minoriko", "mike", "shinmyo"], 2: ["kyouko", "yamame", "parsee", "seija", "shinmyo"], 3: ["kokoro", "seiga", "seija", "megumu"], 4: ["raiko", "tenshi", "kokoro"], "beast": ["seiga", "seija", "raiko"], "moon": ["seiga", "tenshi", "megumu"], "under": ["yamame", "parsee", "saki"], "temple": ["kyouko", "lily", "mike"], "back": ["kokoro", "raiko", "lily", "saki"]}   # 数字是章，名字是另一条路
 
 ## in：冲出来时说的（对某个角色有专门的一句）；win：被打倒时；bye：时间到了自己走
 const LINES := {
@@ -100,9 +100,9 @@ static func gift_text() -> String:
 
 ## 她最早在哪一章出现：[章, 路]
 static func chapter(id: String) -> Array:
-	for k in [1, 2, "under", 3, "moon", 4]:
+	for k in [1, 2, "under", 3, "moon", "beast", 4]:
 		if POOL[k].has(id):
-			return [{"under": 2, "moon": 3}[k], k] if k is String else [k, ""]
+			return [{"under": 2, "moon": 3, "beast": 3}[k], k] if k is String else [k, ""]
 	return [3, ""]
 
 static func say(id: String, key: String) -> String:

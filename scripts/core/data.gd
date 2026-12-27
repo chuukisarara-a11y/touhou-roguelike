@@ -242,10 +242,12 @@ const RELICS := {
 	"l_sutra": {"g": "经", "name": "魔人经卷", "rar": 3, "desc": "一场战斗里每放过一次符卡，伤害 +15%（最多 +45%）"},
 	"l_sake": {"g": "盃", "name": "星熊盃", "rar": 3, "desc": "敌人体力高于一半时，对它的伤害 +30%"},
 	"l_nuke": {"g": "核", "name": "制御棒", "rar": 3, "desc": "每存着一格满的符卡，攻符的发射间隔 -7%（最多 -21%）"},
+	"l_shell": {"g": "甲", "name": "吉吊的龟甲", "rar": 3, "desc": "精英和 Boss 战开始时，护身结界 +1"},
+	"l_spur": {"g": "蹄", "name": "天马的蹄铁", "rar": 3, "desc": "移动速度 +8%；每场战斗的前 15 秒，伤害 +45%"},
 }
 
 ## 哪位 Boss 给哪件战利品
-const LOOT := {"cirno": "l_ice", "wakasagi": "l_scale", "alice": "l_ribbon", "narumi": "l_hat", "sakuya": "l_watch", "yuuka": "l_flower", "keine": "l_book", "sekibanki": "l_cape", "sumireko": "l_esp", "yoshika": "l_fu", "remilia": "l_cup", "patchouli_b": "l_seven", "flandre": "l_wing", "satori": "l_eye", "yuyuko": "l_fan", "eiki": "l_rod", "sanae": "l_moriya", "suwako": "l_ring", "kaguya": "l_scroll", "eirin": "l_box", "sagume": "l_egret", "junko": "l_lily", "sakuya_r": "l_watch", "shou": "l_lotus", "byakuren": "l_sutra", "yuugi": "l_sake", "utsuho": "l_nuke"}
+const LOOT := {"cirno": "l_ice", "wakasagi": "l_scale", "alice": "l_ribbon", "narumi": "l_hat", "sakuya": "l_watch", "yuuka": "l_flower", "keine": "l_book", "sekibanki": "l_cape", "sumireko": "l_esp", "yoshika": "l_fu", "remilia": "l_cup", "patchouli_b": "l_seven", "flandre": "l_wing", "satori": "l_eye", "yuyuko": "l_fan", "eiki": "l_rod", "sanae": "l_moriya", "suwako": "l_ring", "kaguya": "l_scroll", "eirin": "l_box", "sagume": "l_egret", "junko": "l_lily", "sakuya_r": "l_watch", "shou": "l_lotus", "byakuren": "l_sutra", "yuugi": "l_sake", "utsuho": "l_nuke", "yachie": "l_shell", "saki_b": "l_spur"}
 const RAR := ["普通", "稀有", "史诗", "战利品"]
 
 ## 秘符：不攻击、但会改变打法的符札。和攻符一样从战斗奖励里抓取，最多带 6 张（可在商店扩充）
@@ -531,6 +533,16 @@ const ENEMIES := {
 	"probe": {"tex": "mob_probe", "hp": 54.0, "r": 7.0, "coins": 2, "atk": "scan", "cd": 2.1},
 	"mooncannon": {"tex": "mob_mooncannon", "hp": 310.0, "r": 10.0, "coins": 5, "atk": "cannon", "cd": 2.3},
 	"robe": {"tex": "mob_robe", "hp": 24.0, "r": 6.0, "coins": 1, "atk": "drape", "cd": 2.1},
+	# 畜生界
+	"wolfling": {"tex": "mob_wolfling", "hp": 46.0, "r": 7.0, "coins": 1, "atk": "bite", "cd": 2.0},
+	"otterling": {"tex": "mob_otterling", "hp": 54.0, "r": 7.0, "coins": 2, "atk": "slide", "cd": 2.1},
+	"bigeagle": {"tex": "mob_bigeagle", "hp": 300.0, "r": 11.0, "coins": 5, "atk": "talon", "cd": 2.1},
+	"limbo": {"tex": "mob_limbo", "hp": 24.0, "r": 6.0, "coins": 1, "atk": "pebble", "cd": 2.1},
+	"neon": {"tex": "mob_neon", "hp": 48.0, "r": 7.0, "coins": 1, "atk": "neonbox", "cd": 2.2},
+	"cage": {"tex": "mob_cage", "hp": 58.0, "r": 7.0, "coins": 2, "atk": "bars", "cd": 2.1},
+	"tower": {"tex": "mob_tower", "hp": 310.0, "r": 11.0, "coins": 5, "atk": "windows", "cd": 2.2},
+	"humanling": {"tex": "mob_humanling", "hp": 24.0, "r": 6.0, "coins": 1, "atk": "sob", "cd": 1.9},
+	"cairn": {"tex": "mob_cairn", "hp": 46.0, "r": 7.0, "coins": 1, "atk": "topple", "cd": 2.1},
 	# 命莲寺的三组小怪
 	# 后户之国（终章的另一条路）
 	"foldfan": {"tex": "mob_foldfan", "hp": 46.0, "r": 7.0, "coins": 1, "atk": "fanwave", "cd": 2.1},
@@ -1129,6 +1141,38 @@ const BOSSES := {
 		{"name": "「地上秽的纯化」", "hp": 1500.0, "pat": "jun4", "alt": 1},
 		{"name": "纯符「纯粹的弹幕地狱」", "hp": 1600.0, "pat": "jun5", "alt": 2},
 		{"name": "「用于杀人的纯粹弹幕」", "hp": 1350.0, "pat": "lwjun", "lw": 3}]},
+	# 畜生界（第三章的第三条路）
+	"eika": {"name": "戎璎花", "tex": "c_eika", "r": 9.0, "coins": 55, "phases": [
+		{"name": "", "hp": 480.0, "pat": "eik0"},
+		{"name": "石符「Stone Woods」", "hp": 820.0, "pat": "eik1", "ease": 0.95},
+		{"name": "石符「Stone Conifer」", "hp": 820.0, "pat": "eik2", "ease": 0.94, "alt": 1},
+		{"name": "石符「Children's Limbo」", "hp": 820.0, "pat": "eik3", "alt": 1}]},
+	"urumi": {"name": "牛崎润美", "tex": "c_urumi", "r": 9.0, "coins": 55, "phases": [
+		{"name": "", "hp": 480.0, "pat": "uru0"},
+		{"name": "石符「Heavy Stone Baby」", "hp": 820.0, "pat": "uru1"},
+		{"name": "溺符「三途的沦溺」", "hp": 820.0, "pat": "uru2", "ease": 0.94, "alt": 1},
+		{"name": "鬼符「Demon Siege」", "hp": 820.0, "pat": "uru3", "alt": 1}]},
+	"enoko": {"name": "三头慧之子", "tex": "c_enoko", "r": 9.0, "coins": 55, "phases": [
+		{"name": "", "hp": 560.0, "pat": "eno0"},
+		{"name": "三头「Cerberus Fire」", "hp": 1150.0, "pat": "eno1", "ease": 0.88}]},
+	"mayumi": {"name": "杖刀偶磨弓", "tex": "c_mayumi", "r": 9.0, "coins": 55, "phases": [
+		{"name": "", "hp": 480.0, "pat": "mym0"},
+		{"name": "埴轮「熟练弓兵埴轮」", "hp": 820.0, "pat": "mym1", "ease": 0.92},
+		{"name": "埴轮「熟练剑士埴轮」", "hp": 820.0, "pat": "mym2", "ease": 0.88, "alt": 1},
+		{"name": "埴轮「熟练骑马兵埴轮」", "hp": 820.0, "pat": "mym3", "ease": 0.93, "alt": 1}]},
+	"yachie": {"name": "吉吊八千慧", "tex": "c_yachie", "r": 9.0, "coins": 110, "phases": [
+		{"name": "龟符「龟甲地狱」", "hp": 1400.0, "pat": "yac1"},
+		{"name": "鬼符「邪道之畜生」", "hp": 1500.0, "pat": "yac2", "ease": 1.18},
+		{"name": "龙符「龙纹弹」", "hp": 1600.0, "pat": "yac3"},
+		{"name": "鬼符「邪道之鬼畜生」", "hp": 1500.0, "pat": "yac4", "ease": 0.93, "alt": 1},
+		{"name": "龟符「吉吊大结界」", "hp": 1350.0, "pat": "lwyac", "lw": 3}]},
+	"saki_b": {"name": "骊驹早鬼", "tex": "c_saki", "r": 9.0, "coins": 110, "phases": [
+		{"name": "劲疾技「Thrilling Shot」", "hp": 1400.0, "pat": "skb1"},
+		{"name": "劲疾技「Lightning Neigh」", "hp": 1500.0, "pat": "skb2", "ease": 1.2},
+		{"name": "劲疾技「Beast Epidemicity」", "hp": 1600.0, "pat": "skb3"},
+		{"name": "劲疾技「Dense Cloud」", "hp": 1400.0, "pat": "skb4", "alt": 0},
+		{"name": "「Follow Me, Unafraid」", "hp": 1500.0, "pat": "skb5", "ease": 0.8, "alt": 1},
+		{"name": "「鬼形的乌合之众」", "hp": 1350.0, "pat": "lwskb", "ease": 0.86, "lw": 3}]},
 	"kaguya": {"name": "蓬莱山辉夜", "tex": "c_kaguya", "r": 9.0, "coins": 110, "phases": [
 		{"name": "难题「佛御石之钵」", "hp": 1400.0, "pat": "kagu1", "ease": 1.35},
 		{"name": "难题「火鼠的皮衣」", "hp": 1500.0, "pat": "kagu2", "ease": 0.8},
@@ -1288,7 +1332,9 @@ const BOSSES := {
 const WAYS := {1: {"temple": {"name": "第一章 命莲寺", "bg": "temple", "elites": ["nazrin", "ichirin", "murasa", "chimata"], "boss": "shou", "boss2": "byakuren",
 	"mobs": ["mokugyo", "lotuslamp", "bigbell", "beads"], "mobs2": ["ladle", "minianchor", "takaraship", "jellyfish"], "mobs3": ["ufo", "minipagoda", "nyudo", "mouse"]}}, 2: {"under": {"name": "第二章 旧地狱", "bg": "under", "elites": ["kisume", "kutaka", "orin", "yuuma"], "boss": "yuugi", "boss2": "utsuho",
 	"mobs": ["onimask", "tokkuri", "sakebarrel", "dice"], "mobs2": ["coal", "geyser", "boiler", "hellcrow"], "mobs3": ["stainglass", "zfairy", "catcart", "heartrose"]}}, 3: {"moon": {"name": "第三章 寂静月都", "bg": "moon", "elites": ["doremy", "ringo", "clownpiece", "yorihime"], "boss": "sagume", "boss2": "junko",
-	"mobs": ["mrabbit", "lunapeach", "rover", "moonstone"], "mobs2": ["dsheep", "pillow", "baku", "alarm"], "mobs3": ["moonflag", "probe", "mooncannon", "robe"]}}, 4: {"back": {"name": "终章 后户之国", "bg": "backdoor", "elites": ["eternity", "nemuno", "aunn", "maisatono"], "boss": "okina", "boss2": "okina_b",
+	"mobs": ["mrabbit", "lunapeach", "rover", "moonstone"], "mobs2": ["dsheep", "pillow", "baku", "alarm"], "mobs3": ["moonflag", "probe", "mooncannon", "robe"]},
+	"beast": {"name": "第三章 畜生界", "bg": "beast", "elites": ["eika", "urumi", "enoko", "mayumi"], "boss": "yachie", "boss2": "saki_b",
+	"mobs": ["wolfling", "otterling", "bigeagle", "limbo"], "mobs2": ["neon", "cage", "tower", "humanling"], "mobs3": ["cairn", "hanihouse", "dogu", "hani"]}}, 4: {"back": {"name": "终章 后户之国", "bg": "backdoor", "elites": ["eternity", "nemuno", "aunn", "maisatono"], "boss": "okina", "boss2": "okina_b",
 	"mobs": ["foldfan", "dancer", "nohmask", "bambooshoot"], "mobs2": ["caterpillar", "acorn", "chrysalis", "scarecrow"], "mobs3": ["cleaver", "crystal", "komainu", "starlamp"]}}}
 const CHAPTERS := {
 	1: {"name": "第一章 雾之湖", "bg": "lake", "elites": ["rumia", "daiyousei", "letty", "sange"], "boss": "cirno", "mobs": ["fairy", "fairy_red", "bigfairy", "kedama"], "mobs2": ["drop", "icicle", "snowman", "dragonfly"], "mobs3": ["foam", "carp", "turtle", "skater"], "specials": ["m_split", "m_bomber", "m_runner", "m_shield", "m_bell", "m_heal"]},
@@ -1431,6 +1477,9 @@ const ACH := {
 	"boss_kaguya": ["永远与须臾的罪人", "击败蓬莱山辉夜"],
 	"boss_sagume": ["不能说的话", "在月都击败稀神探女"],
 	"boss_junko": ["纯粹的敌意", "在月都击败纯狐"],
+	"boss_yachie": ["没有坐下来", "在畜生界击败吉吊八千慧"],
+	"boss_saki": ["跑赢了天马", "在畜生界击败骊驹早鬼"],
+	"ch3all": ["第三章专家", "竹林、月都、畜生界，三条路都打穿过"],
 	"boss_shou": ["宝塔还在手里", "在命莲寺击败寅丸星"],
 	"boss_byakuren": ["南无三", "在命莲寺击败圣白莲"],
 	"threeways": ["哪条路都熟", "一局里走过命莲寺、旧地狱，又打穿寂静月都"],
@@ -2703,6 +2752,7 @@ const INTER := {
 		12: {"who": "yamame", "name": "黑谷山女", "lines": [["it", "哟，巫女小姐。从那口井下去，就是旧地狱哦。"], ["me", "地底看不见月亮，总该有人睡得着吧？"], ["it", "睡？旧都的人一晚上都在喝酒。不过地底最近特别热，热得有点奇怪。"], ["me", "……又是那只乌鸦。真麻烦。"], ["it", "路上小心感冒。我可没有传染给你哦，今天没有。"]]},
 		13: {"who": "doremy", "name": "哆来咪·苏伊特", "lines": [["me", "……我睡着了？"], ["it", "没有。是你走得太远，走进大家的梦里来了。"], ["me", "正好。把月亮放开，我要睡觉。"], ["it", "不是我。月都的人也在问同一件事。要去的话，从这里上去比较近。"]]},
 		14: {"who": "aunn", "name": "高丽野阿吽", "lines": [["it", "灵梦小姐！请等一下！那道裂口，请不要从正面进去！"], ["me", "怎么，正面有陷阱？"], ["it", "正面都是眼睛，盯得我尾巴都竖起来了。可是背面有一扇门，闻起来像神社的储藏室。"], ["me", "……我家储藏室怎么会通到这种地方。"], ["it", "我先进去看着！汪！"]]},
+		15: {"who": "yuuma", "name": "饕餮尤魔", "lines": [["it", "巫女，下面在打架哦。三个帮派一起打。"], ["me", "平时不也在打吗。"], ["it", "平时打完会吃饭。现在天不亮，打完了没有早饭。"], ["me", "……那确实很严重。带路。"], ["it", "带路费，算你一顿早饭。"]]},
 	},
 	"marisa": {
 		2: {"who": "alice", "name": "爱丽丝", "lines": [["it", "你该不会又要去图书馆吧。"], ["me", "天不亮，图书馆就不会关门。这不是好机会吗？"], ["it", "帕秋莉说，再丢一本书，就在窗户上装捕鼠夹。"], ["me", "那我走门。"], ["it", "……顺便帮我把这本还回去。记住，是「还」。"], ["me", "这个字我认识，就是不常用。"]]},
@@ -2712,6 +2762,7 @@ const INTER := {
 		12: {"who": "nitori", "name": "河城荷取", "lines": [["it", "盟友！你要去地底？那正好，帮我看看核融合炉的温度表。"], ["me", "温度表？那边不是有只鸟在管吗。"], ["it", "就是因为她在管啊！她上次说「红色的数字好漂亮」。"], ["me", "那确实得去看看。报酬呢？"], ["it", "炉子没炸，就是最好的报酬。"]]},
 		13: {"who": "alice", "name": "爱丽丝", "lines": [["it", "你要从湖里跳进月亮？"], ["me", "倒影开了口子，不跳白不跳。"], ["it", "上一次去月亮的人，是坐火箭去的，还输得很惨。"], ["me", "所以这次我不坐火箭。帮我看着扫帚的备用零件！"]]},
 		14: {"who": "narumi", "name": "矢田寺成美", "lines": [["it", "魔理沙，你背后开着一扇门哦。"], ["me", "又来？什么时候开的？"], ["it", "刚才你数碎片的时候。里面吹出来的风，一半热一半冷。"], ["me", "有风就有出口。正门是给老实人走的。"], ["it", "你要是从别的地方出来，记得回森林报个平安。"]]},
+		15: {"who": "nitori", "name": "河城荷取", "lines": [["it", "盟友！听说畜生界的霓虹灯，一整晚都不会灭！"], ["me", "所以呢？"], ["it", "所以电是从哪里来的？帮我拆一个回来看看！"], ["me", "你终于也学会「借」了嘛。"], ["it", "我这叫技术交流！"]]},
 	},
 	"remilia": {
 		2: {"who": "sakuya", "name": "十六夜咲夜", "lines": [["it", "大小姐，地下有些动静。"], ["me", "是芙兰。她也感觉到了，今晚的月亮不对劲。"], ["it", "需要我陪您下去吗？"], ["me", "不必。姐姐去看妹妹，哪用得着带随从。"], ["it", "那么，我去准备两人份的红茶。"], ["me", "三人份。你也辛苦了。"]]},
@@ -2721,6 +2772,7 @@ const INTER := {
 		12: {"who": "sakuya", "name": "十六夜咲夜", "lines": [["it", "大小姐，图书馆的地板今天特别烫。"], ["me", "地板？"], ["it", "帕秋莉大人说，热气是从很深的地方上来的。红茶已经不用另外加热了。"], ["me", "有人敢在本小姐的脚底下点火。……伞带上。"], ["it", "地底没有太阳，大小姐。"], ["me", "命运告诉我，会有的。"]]},
 		13: {"who": "sakuya", "name": "十六夜咲夜", "lines": [["it", "大小姐，月都那边……您还记得上一次吗？"], ["me", "当然记得。沙子不错，海水没有味道，主人不会待客。"], ["it", "那就是要去了。"], ["me", "这次是她们的月亮坏了。上门去看笑话，不去可惜。"]]},
 		14: {"who": "sakuya", "name": "十六夜咲夜", "lines": [["it", "大小姐，裂口的背面有一扇门。需要我先去敲门吗？"], ["me", "不用。让本小姐走后门，成何体统。"], ["it", "是。不过，正门那边全是眼睛，会一直盯着您看。"], ["me", "……今晚就当是微服私访。伞拿好。"]]},
+		15: {"who": "sakuya", "name": "十六夜咲夜", "lines": [["it", "大小姐，有三封信。鬼杰组、劲牙组、刚欲同盟，都想请您当顾问。"], ["me", "哼，消息传得真快。"], ["it", "信封里都放了礼物。要退回去吗？"], ["me", "收下。然后本小姐亲自去告诉他们：不当。"]]},
 	},
 	"mokou": {
 		2: {"who": "keine", "name": "上白泽慧音", "lines": [["it", "妹红，你脸色不好。先休息一下吧。"], ["me", "死不了的人谈什么休息。倒是你，角都歪了。"], ["it", "都怪满月一直不走！……我查了历史，今晚的事一个字都没有。"], ["me", "没有记载？"], ["it", "像是被人从中间剪掉了一段。冥界的人也许知道些什么。"], ["me", "那就去问问。死人的地方，我反倒最不熟。"]]},
@@ -2730,6 +2782,7 @@ const INTER := {
 		12: {"who": "keine", "name": "上白泽慧音", "lines": [["it", "旧地狱？那地方很久以前就不归地狱管了，住着一群被讨厌的妖怪。"], ["me", "听起来会合得来。"], ["it", "里面有鬼，她们最喜欢找人打架喝酒。"], ["me", "听起来更合得来了。"], ["it", "……早点回来。"]]},
 		13: {"who": "keine", "name": "上白泽慧音", "lines": [["it", "月都？那不是辉夜的老家吗。"], ["me", "所以才要去看看。一千多年了，总听她提起。"], ["it", "回来的时候别带药。"], ["me", "……放心，那种东西我已经喝过了。"]]},
 		14: {"who": "keine", "name": "上白泽慧音", "lines": [["it", "妹红，等等。这道裂口的背面，记着一段被藏起来的历史。"], ["me", "你头上的角还没收回去啊。写的什么？"], ["it", "「秘神看守后门」。只有这一句，后面都被涂掉了。"], ["me", "那就去问本人。你先回去睡一会儿。"], ["it", "天亮之前我都睡不着。早去早回。"]]},
+		15: {"who": "keine", "name": "上白泽慧音", "lines": [["it", "妹红，畜生界是弱肉强食的地方，你要小心。"], ["me", "弱的会怎么样？"], ["it", "会被吃掉。"], ["me", "那吃掉以后又长出来的呢？"], ["it", "……历史上没有记载。你别去当第一个。"]]},
 	},
 	"renko": {
 		2: {"who": "merry", "name": "梅莉", "lines": [["it", "莲子，星星还是没有动。"], ["me", "嗯，两点三十分。不管看几次都一样。"], ["it", "山上有一座神社，那边的境界特别薄。"], ["me", "山上的神社？在我们那边，它应该早就没有了。"], ["it", "所以才要去看看，对吧？"], ["me", "不愧是梅莉，很懂嘛。"]]},
@@ -2739,6 +2792,7 @@ const INTER := {
 		12: {"who": "merry", "name": "梅莉", "lines": [["it", "莲子，这里的境界不是横着的，是竖着的。一直往下。"], ["me", "往下多深？"], ["it", "有灯，有街道，还有很多人在唱歌。"], ["me", "地底的城市！教科书上写的可是岩浆。"], ["it", "岩浆也有。"], ["me", "……那就都看一遍。"]]},
 		13: {"who": "merry", "name": "梅莉", "lines": [["it", "莲子，倒影里的月亮，是朝上的。"], ["me", "月面旅行要花多少钱来着？"], ["it", "我们打工三年都不够。"], ["me", "那今晚就是秘封俱乐部的免费月面旅行！抓紧我的手，要跳了哦。"]]},
 		14: {"who": "merry", "name": "梅莉", "lines": [["it", "莲子，这道裂口，我从后面看，是一扇门。"], ["me", "后面？我怎么看都只有一面。"], ["it", "你把手给我，闭上眼睛，往后退一步。"], ["me", "……真的，摸到门把手了。凉的。"], ["it", "要开吗？"], ["me", "秘封俱乐部，什么时候有过不开的门。"]]},
+		15: {"who": "merry", "name": "梅莉", "lines": [["it", "莲子，我看见城市了。很高的楼，红色的天。"], ["me", "是东京？还是京都？"], ["it", "都不是。街上走的，全都是动物的影子。"], ["me", "没有人的城市……梅莉，今晚的部费够不够买门票？"], ["it", "好像是免费进，不免费出。"]]},
 	},
 	"youmu": YoumuTxt.INTER,
 }
@@ -2777,6 +2831,12 @@ const DEFEAT := {
 	"yuugi": "哈哈哈！洒了，真的洒了一滴！痛快！这条路你随便走！",
 	"utsuho": "紧急停机……咦，停机的按钮是哪一个来着？",
 	"yorihime": "……承让。八百万的神明，今晚似乎也想让你过去。",
+	"eika": "呜，塌了……没关系！反正天还没亮，我再堆一座更高的！",
+	"urumi": "哎呀，孩子被你打轻了。……那就不沉你了。过河吧，记得把头发擦干。",
+	"enoko": "呜……三个头都疼……我、我去跟老大说，你是从别的路过去的！",
+	"mayumi": "……精英部队全军覆没。请过去吧。这份战报，我会如实写给袿姬大人。",
+	"yachie": "……看来我出的价还是太低了。请走吧。这次，我不会从背后动手。大概。",
+	"saki_b": "哈哈哈！输得痛快！走，我载你一程！……咦，你不敢坐？",
 	"sagume": "……（她指了指地上，又把手指放在嘴唇上。）",
 	"junko": "真是纯粹的一击。好，今晚就到这里。嫦娥，你又多活了一个晚上。",
 	"keine_ex": "……拦不住你啊。她就在前面。请不要太过分。",
@@ -4153,4 +4213,84 @@ const EVENTS := [
 		{"text": "拍下来当证据（获得一张专属秘符）", "say": "（照片上只有沙子。宫殿的位置，是一片空白。）", "ops": [["skill"]]},
 		{"text": "借一块金色的隔热膜（获得 1 层护身结界和 30 钱）", "say": "梅莉：「莲子，这算不算偷文物？」", "ops": [["shield", 1], ["money", 30]]},
 		{"text": "在旁边踩上自己的脚印（心的上限 +1，失去 1 心）", "say": "（跳得太高，落地花了好久。）", "ops": [["maxhp", 1], ["hurt", 1]]}]},
+	# 畜生界（第三章的第三条路）的事件
+	{"title": "三面旗子的路口", "art": "ev_beastgate", "ch": [3], "way": "beast",
+	 "talk": [["旁白", "十字路口立着三面旗子：鬼杰组、劲牙组、刚欲同盟。每一面底下都站着一个发传单的动物灵，三双眼睛一齐看着你。"]],
+	 "choices": [
+		{"text": "接鬼杰组的传单（获得一件宝具，失去 1 心）", "say": "（传单里夹着一件礼物，也夹着一根很细的针。）", "ops": [["relic", 0], ["hurt", 1]]},
+		{"text": "接劲牙组的传单（强化一张攻符）", "say": "狼灵：「有眼光！先跑十圈热热身！」", "ops": [["upgrade"]]},
+		{"text": "接刚欲同盟的传单（回 2 心）", "say": "（是一张餐券。上面印着：「吃了就是自己人」。）", "ops": [["heal", 2]]}]},
+	{"title": "霓虹街的摊子", "art": "ev_neonstreet", "ch": [3], "way": "beast",
+	 "talk": [["獭灵", "客人，客人！今晚全场九折！……昨晚也是九折，因为一直是同一个晚上。"]],
+	 "choices": [
+		{"text": "来一碗热汤（花 30 钱，心回满）", "cost": 30, "say": "獭灵：「里面是鱼！放心，只有鱼！」", "ops": [["heal", 9]]},
+		{"text": "看看柜台底下的东西（花 60 钱，获得稀有宝具）", "cost": 60, "say": "獭灵：「您没有来过，我也没有卖过。」", "ops": [["relic", 1]]},
+		{"text": "帮忙招呼客人（获得 45 钱）", "say": "（喊了三声，来了二十只水獭。都是来看你的。）", "ops": [["money", 45]]}]},
+	{"title": "地下的赌桌", "art": "ev_casino", "ch": [3], "way": "beast",
+	 "talk": [["八千慧", "难得有客人。放心，这张桌子很公平：你赢了，算你的；你输了，也算你的。"]],
+	 "choices": [
+		{"text": "押一把大的（一半概率 +120 钱，一半概率失去 2 心）", "say": "（牌翻开了。她笑得和刚才一模一样。）", "ops": [["money", 120]], "alt": [["hurt", 2]]},
+		{"text": "押一把小的（一半概率 +50 钱，一半概率失去 1 心）", "say": "（骰子在碗里转了很久。）", "ops": [["money", 50]], "alt": [["hurt", 1]]},
+		{"text": "揭穿她袖子里的牌（伤害永久 +10%，失去 1 心）", "say": "八千慧：「眼力真好。……送客，请走后门。后门没有台阶。」", "ops": [["power"], ["hurt", 1]]}]},
+	{"title": "河滩上的小石堆", "art": "ev_riverstones", "ch": [3], "way": "beast",
+	 "talk": [["旁白", "灰色的河滩上，一座一座的小石堆排到看不见的地方。有个白头发的孩子正踮着脚放最后一块。"], ["璎花", "呜，够不着……"]],
+	 "choices": [
+		{"text": "把她抱起来（心的上限 +1，失去 1 心）", "say": "璎花：「放好了！你看，比昨天高！」（腰扭了一下。）", "ops": [["maxhp", 1], ["hurt", 1]]},
+		{"text": "旁边另堆一座（获得 2 层护身结界）", "say": "（堆好以后，心里也好像稳了一点。）", "ops": [["shield", 2]]},
+		{"text": "捡几块好看的石头（改造一张符札）", "say": "璎花：「那块送你！它想去远一点的地方！」", "ops": [["mod"]]}]},
+	{"title": "河边的牛棚", "art": "ev_ranch", "ch": [3], "way": "beast",
+	 "talk": [["润美", "天不亮，牛也不肯起床，奶倒是照样要挤。……能帮我抱一下这个孩子吗？"]],
+	 "choices": [
+		{"text": "抱住石头婴儿（失去 1 心，获得一件宝具）", "say": "（越来越重，越来越重……放下来的时候，底下压着一件东西。）", "ops": [["hurt", 1], ["relic", 0]]},
+		{"text": "帮忙挤奶（回 3 心）", "say": "润美：「手势不错。多喝点，会长高的。」", "ops": [["heal", 3]]},
+		{"text": "把牛棚打扫干净（获得 60 钱）", "say": "（扫完天还是黑的。润美给了双份工钱。）", "ops": [["money", 60]]}]},
+	{"title": "劲牙组的跑道", "art": "ev_stable", "ch": [3], "way": "beast",
+	 "talk": [["早鬼", "缺一个人！就缺一个人！你，站到那条线上去！"], ["旁白", "跑道旁边挤满了狼灵，全都在下注。"]],
+	 "choices": [
+		{"text": "全力跑（失去 1 心，伤害永久 +10%）", "say": "早鬼：「第二名！了不起！第一名当然是我！」", "ops": [["hurt", 1], ["power"]]},
+		{"text": "押自己输（获得 60 钱）", "say": "（跑到一半停下来系鞋带。狼灵们的表情很复杂。）", "ops": [["money", 60]]},
+		{"text": "喊「预备——跑」（获得一张新符札）", "say": "早鬼：「喊得好！奖品给你！」", "ops": [["weapon"]]}]},
+	{"title": "笼子里的人灵", "art": "ev_beastgate", "ch": [3], "way": "beast",
+	 "talk": [["旁白", "墙角放着一只铁笼，里面缩着几只人灵。它们不出声，只是看着你。看守的狼灵睡着了，钥匙挂在尾巴上。"]],
+	 "choices": [
+		{"text": "偷钥匙（一半概率获得稀有宝具，一半概率失去 1 心）", "say": "（手伸出去的时候，那条尾巴晃了一下……）", "ops": [["relic", 1]], "alt": [["hurt", 1]]},
+		{"text": "把笼子砸开（失去 1 心，获得一张新符札）", "say": "（人灵们飘走了。最后一只回过头，塞给你一张发亮的纸。）", "ops": [["hurt", 1], ["weapon"]]},
+		{"text": "花 50 钱把它们买下来（心的上限 +1）", "cost": 50, "say": "狼灵：「买来干什么？」你说：「放了。」它想了一晚上也没有想通。", "ops": [["maxhp", 1]]}]},
+	# 畜生界里每个角色专属的事件
+	{"title": "分社的旧址", "art": "ev_beastgate", "who": "reimu", "ch": [3], "way": "beast",
+	 "talk": [["旁白", "两栋高楼的夹缝里，立着一座纸箱子做的小神社。箱子上歪歪扭扭地写着「博丽」。"], ["灵梦", "……这是谁弄的。"], ["人灵", "巫女大人！自从您上次来过，大家每天都来拜！"]],
+	 "choices": [
+		{"text": "看看赛钱箱（获得 70 钱）", "say": "灵梦：「比本社还多。……这不对吧？」", "ops": [["money", 70]]},
+		{"text": "给大家画一道平安符（获得一张专属秘符）", "say": "（人灵们排成了一条很长的队。画到最后，手自己会动了。）", "ops": [["skill"]]},
+		{"text": "在里面坐一会儿（回 3 心）", "say": "（纸箱子不隔音，外面很吵。奇怪的是，睡得很香。）", "ops": [["heal", 3]]}]},
+	{"title": "废品回收站", "art": "ev_neonstreet", "who": "marisa", "ch": [3], "way": "beast",
+	 "talk": [["旁白", "坏掉的招牌、断了的埴轮、没人要的齿轮，堆成了一座小山。"], ["魔理沙", "……这里是天堂吗？"], ["獭灵", "是垃圾场。按斤卖。"]],
+	 "choices": [
+		{"text": "挑最亮的那块（改造一张符札）", "say": "（是半块霓虹灯。接上八卦炉，居然还会闪。）", "ops": [["mod"]]},
+		{"text": "全部装走（失去 1 心，获得一件宝具和 20 钱）", "say": "（扫帚被压弯了。飞到一半，掉了一半。）", "ops": [["hurt", 1], ["relic", 0], ["money", 20]]},
+		{"text": "教獭灵分辨蘑菇（回 2 心）", "say": "獭灵：「这个能吃？」「能。」「这个呢？」「能吃一次。」", "ops": [["heal", 2]]}]},
+	{"title": "顶楼的宴会", "art": "ev_casino", "who": "remilia", "ch": [3], "way": "beast",
+	 "talk": [["八千慧", "红魔馆的主人，这是为您留的位子。整座城，都在您的脚底下。"], ["蕾米莉亚", "哼。风景不错，就是红得没有品位。"]],
+	 "choices": [
+		{"text": "坐上去（伤害永久 +10%，失去 1 心）", "say": "（椅子上藏着一根刺。蕾米莉亚面不改色地坐完了全场。）", "ops": [["power"], ["hurt", 1]]},
+		{"text": "命令换成红茶（回 2 心，获得 1 层护身结界）", "say": "咲夜：「茶叶，我自己带了。」八千慧：「……你是从哪里进来的？」", "ops": [["heal", 2], ["shield", 1]]},
+		{"text": "把账单推回去（获得 60 钱）", "say": "蕾米莉亚：「邀请本小姐，当然是你们付钱。」", "ops": [["money", 60]]}]},
+	{"title": "河边的渡船", "art": "ev_riverstones", "who": "mokou", "ch": [3], "way": "beast",
+	 "talk": [["旁白", "渡口拴着一条小船，船上没有人。船板上刻着一行字：「死人半价，活人免谈」。"], ["妹红", "那我该付多少？"]],
+	 "choices": [
+		{"text": "自己划一段（获得一张专属秘符）", "say": "（划到河中间，船自己掉头回来了。它也不收。）", "ops": [["skill"]]},
+		{"text": "在河滩上烤鱼（回 3 心）", "say": "（骨头很多。旁边不知道什么时候坐了一圈石头孩子。）", "ops": [["heal", 3]]},
+		{"text": "把手伸进河里（多 1 次浴火重生，失去 1 心）", "say": "（冷得像什么都没有。火却烧得更旺了。）", "ops": [["rebirth"], ["hurt", 1]]}]},
+	{"title": "像京都的街角", "art": "ev_neonstreet", "who": "renko", "ch": [3], "way": "beast",
+	 "talk": [["莲子", "梅莉，你看这条街。便利店、自动贩卖机、不睡觉的人。"], ["梅莉", "好像我们大学后门那条路。"], ["莲子", "……就是店员是水獭。"]],
+	 "choices": [
+		{"text": "买两杯合成咖啡（花 20 钱，回 3 心）", "cost": 20, "say": "梅莉：「和我们那边一个味道。」莲子：「难喝得一模一样。」", "ops": [["heal", 3]]},
+		{"text": "拍下路牌做记录（获得一张专属秘符）", "say": "（照片里，路牌上写着「京都」。眼睛看过去，却不是。）", "ops": [["skill"]]},
+		{"text": "玩一次街机（一半概率 +60 钱，一半概率失去 1 心）", "say": "（屏幕上写着：请不要让水獭帮你投币。）", "ops": [["money", 60]], "alt": [["hurt", 1]]}]},
+	{"title": "动物灵的澡堂", "art": "ev_ranch", "who": "youmu", "ch": [3], "way": "beast",
+	 "talk": [["旁白", "热气腾腾的大池子里，泡着狼灵、獭灵和一只很大的鹰灵。它们看见半灵，自动让出了一个位置。"], ["妖梦", "它、它好像很想去。"]],
+	 "choices": [
+		{"text": "让半灵泡一会儿（心的上限 +1，失去 1 心）", "say": "（半灵泡得又红又圆。妖梦在岸上，头也跟着晕了。）", "ops": [["maxhp", 1], ["hurt", 1]]},
+		{"text": "替大家搓背（获得 65 钱）", "say": "（搓下来一地的毛。狼灵说，几百年没有这么轻松过。）", "ops": [["money", 65]]},
+		{"text": "在门口守着（强化一张符札）", "say": "（站得笔直。出来的动物灵，每一只都向妖梦敬了个礼。）", "ops": [["upgrade"]]}]},
 ]

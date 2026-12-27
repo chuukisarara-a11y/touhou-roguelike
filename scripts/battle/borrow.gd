@@ -31,13 +31,15 @@ const LIST := {
 	"pot": ["天丸「壶中的天地」", "把敌人关进壶里，弹出不来，壶壁的使魔朝里面射"],
 	"reverse": ["「孤翼的白鹭」", "靠近你的敌弹全部掉头，飞向放它的人"],
 	"lily": ["「杀意的百合」", "敌人身上开出大朵的百合，花开着的时候，那一带的弹都消失"],
+	"shell": ["龟符「吉吊大结界」", "六片龟甲绕着你转，弹碰到就碎，碎了的弹变成獭灵扑过去"],
+	"horde": ["「鬼形的乌合之众」", "狼、獭、鹰从下往上冲过全场，撞碎敌弹，踩过敌人"],
 	"scroll": ["「圣尼公之大空卷轴」", "经卷在你头顶展开，弹过不来，光从卷上升起，追着敌人走"],
 }
 const OF := {"cirno": "freeze", "sakuya": "knives", "sakuya_r": "knives", "yuuka": "spark", "yuyuko": "butterfly", "remilia": "gungnir", "flandre": "laevatein",
 	"patchouli_b": "stones", "kaguya": "jewel", "utsuho": "sun", "yuugi": "fist", "shou": "light", "sanae": "star",
 	"wakasagi": "tide", "alice": "dolls", "narumi": "jizo", "keine": "regalia", "sekibanki": "heads", "sumireko": "tower", "yoshika": "desire", "satori": "recall", "eiki": "judge",
-	"suwako": "rings", "eirin": "pot", "sagume": "reverse", "junko": "lily", "byakuren": "scroll"}
-const KEEP := ["butterfly", "star", "dolls", "jizo", "tower", "rings", "lily"]   # 时间到了也等自己的东西走完
+	"suwako": "rings", "eirin": "pot", "sagume": "reverse", "junko": "lily", "byakuren": "scroll", "yachie": "shell", "saki_b": "horde"}
+const KEEP := ["horde", "butterfly", "star", "dolls", "jizo", "tower", "rings", "lily"]   # 时间到了也等自己的东西走完
 const RAINBOW := [Color(1, 0.4, 0.4), Color(1, 0.7, 0.35), Color(1, 0.95, 0.45), Color(0.5, 1, 0.55), Color(0.45, 0.9, 1), Color(0.55, 0.6, 1), Color(0.9, 0.55, 1)]
 
 var b
