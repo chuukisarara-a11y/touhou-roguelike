@@ -36,6 +36,13 @@ const LIST := {
 	"seven": ["七种颜色", "rainbow_band", "sage", "dmg", 0.12],
 	"prince": ["圣德王的行头", "mimi", "crown12", "spell", 0.25],
 	"dance": ["蝶之舞", "hairpin", "l_fan", "graze", 0.25],
+	# 各角色的两件专属宝具
+	"q_reimu": ["没有参拜客的午后", "q_box", "q_tea", "coin", 15],
+	"q_marisa": ["普通的魔法使", "q_hat", "q_grim", "bomb", 0.5],
+	"q_remilia": ["出门散步的大小姐", "q_umb", "q_cap", "dmg", 0.12],
+	"q_mokou": ["竹林的烧炭人", "q_coal", "q_smoke", "dmg", 0.12],
+	"q_renko": ["深夜的秘封活动", "q_late", "q_disc", "graze", 0.25],
+	"q_youmu": ["跑腿的庭师", "q_lunch", "q_saya", "cd", 0.08],
 }
 const KEYS := {
 	"dmg": "伤害 +%d%%", "cd": "所有攻符的发射间隔 -%d%%", "charge": "擦弹充能 +%d%%", "graze": "擦弹范围 +%d%%",
