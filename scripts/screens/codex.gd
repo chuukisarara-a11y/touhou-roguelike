@@ -162,7 +162,7 @@ func _mobs(sc: UI.Scroll) -> void:
 				met += 1
 	UI.label(sc.content, "拦路的强敌　遇到过 %d / %d 位" % [met, foes], y + 4, 10, Color(0.75, 0.72, 0.95))
 	sc.content_h = _dex_groups(sc, y + 22.0, MobDex.FOES, func(f): return MobDex.foe(f)[0], 50.0, 5,
-		func(f): _mob_detail(Db.BOSSES[f[0]].name, f[1], f[0], "收取过 %d / %d 张符卡" % MobDex.foe(f).slice(1)), "还没遇到过。出没的地方：")
+		func(f): _mob_detail(Db.BOSSES[f[0]].name, f[1], f[0], "收取过 %d / %d 张符卡" % MobDex.foe(f).slice(1) + _tally(f)), "还没遇到过。出没的地方：")
 
 ## 一组一组的小格子；返回排完后的 y
 func _dex_groups(sc: UI.Scroll, y: float, groups: Array, is_got: Callable, hh: float, per: int, on_tap: Callable, unknown: String) -> float:
@@ -266,8 +266,13 @@ func _mob_pic(id: String, box: Rect2, got: bool) -> TextureRect:
 	p.modulate = d.get("tint", Color.WHITE) if got else Color(0.03, 0.03, 0.06)
 	return p
 
+## 「重逢」的记录：和这位交过几次手
+func _tally(f: Array) -> String:
+	var t := Again.tally([f[0]] + f.slice(2))
+	return "" if t == "" else "\n" + t
+
 func _mob_detail(nm: String, text: String, id: String, note: String) -> void:
-	var ov := UI.Overlay.new(nm, 152.0 + UI.text_h(text, G.FIELD_W - 24.0))
+	var ov := UI.Overlay.new(nm, 152.0 + UI.text_h(text, G.FIELD_W - 24.0) + (14.0 if note.contains("\n") else 0.0))
 	add_child(ov)
 	ov.panel.add_child(_mob_pic(id, Rect2(G.FIELD_W / 2.0 - 27.0, ov.y, 54, 54), true))
 	ov.y += 60.0

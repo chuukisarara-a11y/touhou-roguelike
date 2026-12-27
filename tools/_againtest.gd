@@ -45,6 +45,23 @@ func _ready() -> void:
 			for l in m:
 				ok(UI.text_h(l, G.FIELD_W - 28.0) <= 62.0, "太长 " + l)
 	G.meta["again"] = {}
+	G.bot = false
+	G.new_run("reimu")
+	for k in ["ag_pal", "ag_back", "ag_all"]:
+		G.meta.ach.erase(k)
+	for i in 3:
+		Again.note("cirno", false)
+	ok(not G.meta.ach.has("ag_back"), "还没赢就给了成就")
+	Again.note("cirno", true)
+	ok(G.meta.ach.has("ag_back") and not G.meta.ach.has("ag_pal"), "不打不相识")
+	for i in 9:
+		Again.note("cirno", true)
+	ok(G.meta.ach.has("ag_pal"), "老相识")
+	for k in Again.LINES.keys().slice(1, 40):
+		Again.note(k, true)
+	ok(G.meta.ach.has("ag_all"), "今晚都见过了")
+	G.bot = true
+	G.meta["again"] = {}
 	for it in [["marisa", "patchouli_b", 2, true, 1], ["youmu", "yuyuko", 2, false, 0], ["reimu", "yukari", 4, true, 5], ["renko", "prismriver", 2, false, 0], ["reimu", "kisume", 2, true, 1]]:
 		G.new_run(it[0])
 		G.run.chapter = it[2]
@@ -69,5 +86,15 @@ func _ready() -> void:
 			continue
 		await get_tree().create_timer(1.0).timeout
 		get_viewport().get_texture().get_image().save_png("/tmp/again/z_%s.png" % b)
+	G.new_run("reimu")
+	Again.note("cirno", false)
+	Again.note("cirno", true)
+	ok(Again.tally(["cirno"]) == "交手 2 次：赢 1，输 1", "图鉴里的次数 " + Again.tally(["cirno"]))
+	G.meta.spells["cirno:" + Db.BOSSES.cirno.phases[0].name] = {"try": 3, "cap": 1}
+	G.main.goto("codex")
+	await get_tree().create_timer(0.6).timeout
+	G.main.screen._mob_detail(Db.BOSSES.cirno.name, "介绍文字。", "cirno", "收取过 1 / 5 张符卡" + G.main.screen._tally(["cirno"]))
+	await get_tree().create_timer(0.6).timeout
+	get_viewport().get_texture().get_image().save_png("/tmp/again/y_dex.png")
 	print("AGAINTEST 完成，查了 %d 组，失败 %d" % [n, bad])
 	get_tree().quit()

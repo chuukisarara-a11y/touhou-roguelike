@@ -245,7 +245,27 @@ static func note(boss: String, win: bool) -> void:
 	var r: Array = rec(boss).duplicate()
 	r[0 if win else 1] = int(r[0 if win else 1]) + 1
 	r[2] = win
-	G.meta.get_or_add("again", {})[key(boss)] = r
+	var all: Dictionary = G.meta.get_or_add("again", {})
+	all[key(boss)] = r
+	if G.bot:
+		return
+	if win and int(r[0]) >= 10:
+		G.ach("ag_pal")
+	if win and int(r[0]) == 1 and int(r[1]) >= 3:
+		G.ach("ag_back")
+	if all.keys().filter(func(k): return k.begins_with(G.run.char + ":")).size() >= 40:
+		G.ach("ag_all")
+
+## 图鉴里的一行：所有角色加起来赢过、输过她几次；没交过手返回空
+static func tally(ids: Array) -> String:
+	var w := 0
+	var l := 0
+	var all: Dictionary = G.meta.get("again", {})
+	for k in all:
+		if ids.has(k.get_slice(":", 1)):
+			w += int(all[k][0])
+			l += int(all[k][1])
+	return "" if w + l == 0 else "交手 %d 次：赢 %d，输 %d" % [w + l, w, l]
 
 ## 0 上次输了，1 上次赢了，2 赢过四次以上；-1 还没见过
 static func mood(boss: String) -> int:
