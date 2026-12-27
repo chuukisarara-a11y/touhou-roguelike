@@ -77,7 +77,7 @@ func bloom(p: Dictionary) -> void:
 	var n := 14 if epic else 7
 	var burn := 6.0 * G.dmg_mult() if G.pair("firework") else 0.0
 	var slow := 1.6 if G.pair("frostflower") else 0.0
-	var opt := {"homing": 5.0, "life": 2.6, "rot": true, "src": "bloom", "burn": burn, "slow": slow}
+	var opt := {"homing": 5.0, "life": 2.6, "rot": true, "src": "ally" if p.has("ally") else "bloom", "burn": burn, "slow": slow}
 	for i in n:
 		b.shots.spawn("petalshot", c, Vector2.from_angle(TAU * i / n - PI / 2.0) * 150.0, 8.0 * _mult(), opt)
 	var r := BLOOM_R * (1.7 if G.has("fl_wind") else 1.0)
@@ -122,6 +122,8 @@ func tick(dt: float, play: bool) -> void:
 		p.cd -= dt
 		if G.has("fl_walk") and p.pos.distance_to(me) < 26.0:
 			p.eat += 7.0 * dt
+		if p.has("ally"):   # 幽香种的：自己会长
+			p.eat += need() / 4.0 * dt
 		if p.eat >= need():
 			bloom(p)
 		if p.cd <= 0.0:
@@ -139,7 +141,7 @@ func _sun(p: Dictionary) -> void:
 		p.cd = 0.15
 		return
 	p.cd = 0.5 / b.fams.rate("flower")
-	b.shots.spawn("seedshot", p.pos + Vector2(0, -8), (e.pos - p.pos).normalized() * 230.0, 9.5 * p.mul, {"rot": true, "src": "flower", "life": 2.4})
+	b.shots.spawn("seedshot", p.pos + Vector2(0, -8), (e.pos - p.pos).normalized() * 230.0, 9.5 * p.mul, {"rot": true, "src": "ally" if p.has("ally") else "flower", "life": 2.4})
 
 func bell_r(p: Dictionary) -> float:
 	return 32.0 * (1.45 if p.br == 1 else 1.0)

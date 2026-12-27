@@ -26,6 +26,9 @@ var turf_t := 0.0
 var ufo := Vector2.ZERO    # 鵺：飞碟在哪、往哪边飞（0 是没有）、收了几颗弹
 var ufo_v := 0.0
 var ufo_n := 0
+var plates := []           # 布都：立着的盘子 [位置, 还能挡几颗, 剩余时间]
+var path_t := 0.0          # 神子：让开的路还亮多久
+var path_x := 0.0
 var step := 0        # 勇仪：走到第几步
 var pulse := 0.0     # 使出本事时的圆环
 
@@ -103,6 +106,9 @@ func tick(dt: float) -> void:
 	G.turf_on = turf_t > 0.0 and pp.distance_squared_to(turf) < TURF_R * TURF_R
 	if ufo_v != 0.0:
 		_tick_ufo(dt)
+	path_t -= dt
+	if not plates.is_empty():
+		_tick_plates(dt, e)
 	if id == "orin":
 		souls = mini(6, souls + battle.kills - seen_k)
 		seen_k = battle.kills
@@ -175,6 +181,15 @@ func tick(dt: float) -> void:
 		"nue":
 			cd = 0.6
 			shot("needle", up, 4.4, {"rot": true, "homing": 2.0})
+		"yuuka":
+			cd = 0.7
+			shot("petalshot", up * 0.8, 5.4, {"rot": true, "homing": 2.0})
+		"futo":
+			cd = 0.6
+			shot("fire", up * 0.85, 4.8, {"rot": true})
+		"miko":
+			cd = 0.8
+			shot("star", up, 6.4, {"pierce": 1})
 		"ichirin":
 			cd = 0.8
 			shot("star", up * 0.9, 6.4, {"pierce": 1})
@@ -198,7 +213,7 @@ func assist(n: int) -> void:
 	if team != "":
 		G.ach("team1")
 
-const ASSIST := {"cirno": "ice", "reisen": "needle", "youmu": "needle", "suika": "rock", "meiling": "star", "mokou": "fire", "clownpiece": "fire", "orin": "fire", "yuugi": "rock", "doremy": "moon", "mamizou": "tanuki", "nue": "needle", "nemuno": "needle", "tewi": "star"}
+const ASSIST := {"cirno": "ice", "reisen": "needle", "youmu": "needle", "suika": "rock", "meiling": "star", "mokou": "fire", "clownpiece": "fire", "orin": "fire", "yuugi": "rock", "doremy": "moon", "mamizou": "tanuki", "nue": "needle", "nemuno": "needle", "tewi": "star", "yuuka": "petalshot", "futo": "fire"}
 
 func _skill(e) -> void:
 	pulse = 0.35
@@ -339,6 +354,41 @@ func _skill(e) -> void:
 				battle.fx.burst(bl.pos, Color(0.9, 0.9, 0.85), 5, 12.0)   # 一团烟
 				battle.shots.spawn("tanuki", bl.pos, (e.pos - bl.pos).normalized() * 190.0, 5.5 * k, {"homing": 6.0}).src = "ally"
 			Au.sfx("smoke", -6.0)
+		"yuuka":
+			sk = 8.0
+			battle.fams.flower.plant("sun", battle.player.position + Vector2(-side * 16.0, 8.0), 0.9 * k, 2)
+			battle.fams.flower.plants[-1]["ally"] = true
+			Au.sfx("power", -10.0, 0.0, 0.8)
+		"futo":
+			sk = 8.0
+			plates.clear()
+			for i in 3:
+				plates.append([battle.player.position + Vector2((i - 1) * 22.0, -40.0 - (6.0 if i == 1 else 0.0)), 2, 7.0])
+			Au.sfx("select", -8.0, 0.0, 1.5)
+		"miko":
+			sk = 9.0
+			path_x = battle.player.position.x
+			var py: float = battle.player.position.y
+			var mv := 0
+			for bl in battle.bullets.list:
+				var dx: float = bl.pos.x - path_x
+				if bl.dead or bl.delay > 0.0 or absf(dx) > 28.0 or bl.pos.y > py + 6.0:
+					continue
+				var sg := 1.0 if dx >= 0.0 else -1.0
+				bl.pos.x = path_x + sg * (30.0 + absf(dx) * 0.4)
+				if bl.vel.x * sg < 0.0:   # 往路中间飞的，改成往外
+					bl.vel.x = -bl.vel.x
+					bl.face = bl.vel.angle()
+				bl.w = 0.0
+				bl.acc = Vector2.ZERO
+				battle.fx.spark(bl.pos, d.col)
+				mv += 1
+			if mv < 3:   # 头顶上没什么弹：过一会儿再看
+				sk = 0.5
+				pulse = 0.0
+				return
+			path_t = 0.5
+			Au.sfx("bell", -10.0, 0.0, 1.4)
 		"nue":
 			sk = 9.0
 			ufo_v = 78.0 if randf() < 0.5 else -78.0
@@ -366,6 +416,22 @@ func _skill(e) -> void:
 		_:
 			sk = 99999.0
 			pulse = 0.0
+
+## 布都的盘子：碰到的敌弹被挡掉，挡满两颗就碎成瓷片飞向敌人
+func _tick_plates(dt: float, e) -> void:
+	for p in plates:
+		p[2] -= dt
+		for bl in battle.bullets.list:
+			if p[1] > 0 and not bl.dead and bl.delay <= 0.0 and absf(bl.pos.x - p[0].x) < 11.0 and absf(bl.pos.y - p[0].y) < 7.0:
+				bl.dead = true
+				p[1] -= 1
+				battle.fx.spark(bl.pos, d.col)
+				if p[1] <= 0:
+					Au.sfx("ice", -10.0, 0.05, 1.3)
+					battle.fx.burst(p[0], d.col, 10, 24.0)
+					for i in 4:
+						battle.shots.spawn("needle", p[0], Vector2.UP.rotated((i - 1.5) * 0.5) * 220.0, 7.0 * k, {"rot": true, "homing": 5.0 if e != null else 0.0}).src = "ally"
+	plates = plates.filter(func(p): return p[1] > 0 and p[2] > 0.0)
 
 ## 鵺的飞碟：横着飞过去，收走碰到的敌弹
 func _tick_ufo(dt: float) -> void:
@@ -409,6 +475,19 @@ func _draw() -> void:
 		var up := ufo + Vector2(0, sin(t * 7.0) * 2.0)
 		draw_arc(up, 22.0, 0, TAU, 30, Color(d.col, 0.35 + 0.2 * sin(t * 12.0)), 1.0)
 		draw_texture(ut, (up - ut.get_size() / 2.0).round())
+	for p in plates:   # 立着的盘子：挡过一颗就裂一道
+		var pa: float = minf(1.0, p[2]) * a
+		draw_set_transform(p[0], 0.0, Vector2(1.0, 0.5))
+		draw_circle(Vector2.ZERO, 10.0, Color(0.92, 0.97, 1.0, 0.75 * pa))
+		draw_arc(Vector2.ZERO, 7.0, 0, TAU, 20, Color(0.3, 0.5, 0.85, 0.8 * pa), 1.5)
+		draw_set_transform(Vector2.ZERO)
+		if p[1] < 2:
+			draw_polyline(PackedVector2Array([p[0] + Vector2(-3, -4), p[0] + Vector2(1, -1), p[0] + Vector2(-1, 1), p[0] + Vector2(3, 4)]), Color(0.2, 0.25, 0.4, pa), 1.0)
+	if path_t > 0.0 and a > 0.0:
+		var pw := 28.0 * (1.0 - path_t * 0.6)
+		draw_rect(Rect2(path_x - pw, 0, pw * 2.0, battle.player.position.y), Color(d.col, 0.28 * path_t))
+		for sg in [-1.0, 1.0]:
+			draw_line(Vector2(path_x + sg * pw, 0), Vector2(path_x + sg * pw, battle.player.position.y), Color(d.col, 1.4 * path_t), 1.5)
 	if turf_t > 0.0 and a > 0.0:
 		var tk := minf(1.0, turf_t)
 		draw_circle(turf, TURF_R, Color(d.col, 0.10 * tk))
