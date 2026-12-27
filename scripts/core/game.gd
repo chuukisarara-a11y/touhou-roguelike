@@ -23,6 +23,7 @@ var push_k := 0.0         # 寸步不让：离上方多近（0～1）
 var clean_t := 0.0        # 行云流水：多少秒没被弹
 var chain_n := 0          # 渐入佳境：这场放过几次符卡
 var me_pos := Vector2.ZERO   # 自机在哪（山姥的菜刀用）
+var plate_t := 0.0        # 一叠平瓮：还有几秒
 var knob_t := 0.0         # 后户的门把手：还有几秒
 var dense := 0            # 凤蝶的发夹：屏幕上的敌弹每 20 颗算一层
 var youmu_k := 0.0        # 妖梦「其实怕黑」的伤害加成（youmu_fx.gd 每帧写）
@@ -954,6 +955,14 @@ func dmg_mult() -> float:
 		m += 0.05 * mini(8, run.get("sprout_n", 0))
 	if has("mokugyo"):
 		m += 0.04 * mini(8, run.get("mokugyo_n", 0))
+	if has("spork"):
+		m += 0.08 * mini(5, run.get("spork_n", 0))
+	if has("rainbow_band"):
+		m += 0.05 * mini(6, run.get("band_n", 0))
+	if has("plates") and plate_t > 0.0:
+		m += 0.5
+	if has("crown12"):
+		m += 0.09 * run.weapons.filter(func(w): return w.lv >= 3).size()
 	if has("hairpin"):
 		m += 0.03 * mini(8, dense)
 	if turf_on:
@@ -998,6 +1007,8 @@ func target_mult(e) -> float:
 		m += 0.25
 	if has("l_fan"):
 		m += 0.4 * clampf(1.0 - e.hp / maxf(1.0, e.max_hp), 0.0, 1.0)
+	if has("mimi") and e.is_boss and e.phases.size() > 0 and e.phases[e.phase_i].name != "":
+		m += 0.22
 	if has("cleaver_k") and me_pos != Vector2.ZERO:   # 山姥的菜刀：40 以内满加成，220 以外没有
 		m += 0.5 * clampf((220.0 - e.pos.distance_to(me_pos)) / 180.0, 0.0, 1.0)
 	return m

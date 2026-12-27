@@ -208,6 +208,8 @@ func _buy(it: Dictionary) -> void:
 
 func _pay(it: Dictionary) -> void:
 	G.run.money -= it.price
+	if G.has("rainbow_band"):   # 彩虹发箍
+		G.run["band_n"] = G.run.get("band_n", 0) + 1
 	it.buy.call()
 	Au.sfx("buy")
 	if it.name == "灵力结晶":

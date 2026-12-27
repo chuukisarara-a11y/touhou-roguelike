@@ -1481,6 +1481,7 @@ func _apply_hit(after_window := false) -> void:
 	if _by != "":
 		_hit_by[_by] = _hit_by.get(_by, 0) + 1
 	G.clean_t = 0.0
+	G.plate_t = 8.0
 	if boss != null and not boss.dead and boss.phases[0].pat == "yrg0" and G.practice.is_empty() and G.run.money > 0:   # 疫病神：打中了就摸走钱
 		var lost := mini(12, G.run.money)
 		G.run.money -= lost

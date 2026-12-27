@@ -1270,6 +1270,71 @@ P["knob"] = ({"y": (255, 214, 96), "Y": (255, 246, 190), "o": (206, 142, 44), "d
 ..dyyyyyyyood.
 ...dddddddd...""")
 
+# v0.82
+P["plates"] = ({"c": (206, 146, 96), "l": (240, 200, 146), "d": (150, 98, 66), "w": (255, 236, 200)}, """
+...lwwwwwwl...
+.llllllllllll.
+.cllcccccclcc.
+..dccccccccd..
+.llllllllllll.
+.cclccccccccc.
+..dccccccccd..
+.llllllllllll.
+.ccccccclcccc.
+..dccccccccd..
+...dddddddd...""")
+P["rainbow_band"] = ({"r": (236, 84, 90), "o": (246, 160, 80), "y": (250, 220, 100), "g": (120, 206, 130), "b": (110, 186, 240), "p": (150, 120, 226), "k": (90, 70, 120)}, """
+.....yyyy.....
+...ooyyyygg...
+..ooooyyggggb.
+.rrooo..gggbb.
+.rrro....gbbb.
+rrrr......bbbp
+rrr........bpp
+rrr........ppp
+rrr........ppp
+kk..........kk
+kk..........kk""")
+P["spork"] = ({"w": (240, 244, 255), "s": (200, 208, 226), "d": (146, 156, 184)}, """
+.w..w..w......
+.w..w..w......
+.wswwswwd.....
+.wssssssd.....
+.wsddddsd.....
+..wsssssd.....
+...wsssd......
+....wsd.......
+.....wsd......
+......wsd.....
+.......wsd....
+........wsd...
+.........wsd..
+..........wd..""")
+P["mimi"] = ({"p": (120, 76, 176), "l": (190, 150, 240), "d": (78, 46, 124), "y": (255, 222, 110)}, """
+....pppppp....
+..ppllllllpp..
+.ppl......lpp.
+.pl........lp.
+pp..........pp
+pl..........lp
+ppd........dpp
+plpd......dplp
+lylp......plyl
+lylp......plyl
+plpd......dplp
+.pd........dp.""")
+P["crown12"] = ({"p": (120, 70, 170), "l": (170, 120, 216), "d": (80, 44, 120), "y": (250, 216, 110), "r": (220, 60, 70), "b": (80, 130, 230), "w": (250, 246, 240), "k": (60, 50, 70)}, """
+.....pppp.....
+....pllppd....
+....plpppd..yy
+...ppllppd.yyy
+...plppppdyyy.
+...plppppdyy..
+..ppllpppdd...
+..plpppppdd...
+.yyyyyyyyyyyy.
+.ylybyrywykyy.
+.yyyyyyyyyyyy.""")
 
 def icon(k):
     pal, s = P[k]

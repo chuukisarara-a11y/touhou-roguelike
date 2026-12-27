@@ -146,7 +146,9 @@ func run() -> void:
 	b = start(["amulet"], [])
 	await wait(0.6)
 	var base := G.dmg_mult()
-	for q in [["leaf_mark", func(): G.run.seen_ev = ["a", "b", "c"], 0.12], ["sprout", func(): G.run["sprout_n"] = 20, 0.4], ["mokugyo", func(): G.run["mokugyo_n"] = 4, 0.16]]:
+	for q in [["leaf_mark", func(): G.run.seen_ev = ["a", "b", "c"], 0.12], ["sprout", func(): G.run["sprout_n"] = 20, 0.4], ["mokugyo", func(): G.run["mokugyo_n"] = 4, 0.16], ["spork", func(): G.run["spork_n"] = 9, 0.4], ["rainbow_band", func(): G.run["band_n"] = 2, 0.1], ["plates", func(): G.plate_t = 3.0, 0.5], ["crown12", func(): G.run.weapons[0].lv = 3, 0.09]]:
+		if q[0] == "crown12":
+			G.run.weapons[0].lv = 1
 		G.add_relic(q[0])
 		var m1 := G.dmg_mult()
 		q[1].call()

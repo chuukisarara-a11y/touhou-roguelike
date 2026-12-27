@@ -451,6 +451,8 @@ func battle_done(info: Dictionary) -> void:
 		if G.has("elite_hunter"):
 			run.money += 40
 			info.earned += 40
+	if G.has("spork") and info.kind != "battle" and not info.get("skipped", false):   # 贪吃的叉勺
+		run["spork_n"] = run.get("spork_n", 0) + 1
 	if G.has("sprout") and info.get("no_hit", false) and not info.get("skipped", false):   # 竹林的嫩笋
 		run["sprout_n"] = run.get("sprout_n", 0) + 1
 	if G.has("l_lotus"):   # 聚宝的莲灯

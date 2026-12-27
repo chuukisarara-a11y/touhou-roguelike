@@ -33,6 +33,7 @@ func setup(battle) -> void:
 	G.way_k = 0.0
 	G.way_graze = 1.0
 	G.knob_t = 0.0
+	G.plate_t = 0.0
 	G.dense = 0
 	G.me_pos = Vector2.ZERO
 
@@ -47,6 +48,7 @@ func tick(dt: float) -> void:
 	G.me_pos = pp
 	G.dense = b.bullets.list.size() / 20
 	G.knob_t = maxf(0.0, G.knob_t - dt)
+	G.plate_t = maxf(0.0, G.plate_t - dt)
 	var k := 0.0
 	G.way_graze = 1.0
 	if G.has("w_breath"):

@@ -32,6 +32,9 @@ const LIST := {
 	"hoard": ["越攒越多", "greed", "l_lotus", "coin", 20],
 	"riddle": ["辉夜的难题", "jewel", "l_scroll", "spell", 0.25],
 	"notes": ["读书笔记", "leaf_mark", "l_book", "dmg", 0.12],
+	"kitchen": ["厨房里的大家伙", "spork", "cleaver_k", "dmg", 0.12],
+	"seven": ["七种颜色", "rainbow_band", "sage", "dmg", 0.12],
+	"prince": ["圣德王的行头", "mimi", "crown12", "spell", 0.25],
 	"dance": ["蝶之舞", "hairpin", "l_fan", "graze", 0.25],
 }
 const KEYS := {
