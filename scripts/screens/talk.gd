@@ -15,6 +15,9 @@ var _buttons := []
 var _chosen := false
 var _ally := ""
 var _reply := ""
+var _duo := ""        # 可以叫来助阵的人
+var _duo_on := false
+var _duo_asked := false
 var h := 356.0
 
 func setup(arg: Dictionary) -> void:
@@ -58,7 +61,7 @@ func _bg() -> String:
 	return G.chap(G.run.chapter).bg
 
 func _finish() -> void:
-	G.main.goto("battle", {"kind": kind, "boss": boss_id})
+	G.main.goto("battle", {"kind": kind, "boss": boss_id, "duo": _duo_on})
 
 func _ready() -> void:
 	h = G.field_h()
@@ -90,6 +93,8 @@ func _ready() -> void:
 	_text.size.y = 60
 	_hint = UI.label(self, "▼ 点击继续", h - 18, 12, Color(0.7, 0.7, 0.9, 0.7), 10)
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	if kind == "boss" and get_script().resource_path.ends_with("talk.gd"):
+		_duo = Duo.offer(boss_id)
 	_advance()
 
 func _say(who: String, text: String) -> void:
@@ -111,6 +116,11 @@ func _say(who: String, text: String) -> void:
 
 func _advance() -> void:
 	if _chosen:
+		if not _buttons.is_empty():
+			return
+		if _duo != "" and not _duo_asked:
+			_ask_duo()
+			return
 		_finish()
 		return
 	if not _buttons.is_empty():
@@ -127,6 +137,34 @@ func _advance() -> void:
 		_advance()
 	else:
 		_show_choices()
+
+## 通关过以后：开打前问要不要叫上熟人，答应了更难，奖励也更多
+func _ask_duo() -> void:
+	_duo_asked = true
+	_say("boss", Duo.PAIRS[boss_id][4])
+	_hint.visible = false
+	var y := h - 108.0
+	for c in [["一个一个来", false], ["一起上吧\n多一个人放弹；打赢多一件宝具和 %d 钱" % Duo.MONEY, true]]:
+		var on: bool = c[1]
+		var b := UI.button(self, c[0], 0, func(): _pick_duo(on), 26.0)
+		y -= b.size.y + 4
+		b.position.y = y
+		_buttons.append(b)
+
+func _pick_duo(on: bool) -> void:
+	for b in _buttons:
+		b.queue_free()
+	_buttons.clear()
+	Au.sfx("select")
+	_duo_on = on
+	if not on:
+		_finish()
+		return
+	_right.texture = G.tex("p_" + _duo)
+	_say("boss", Duo.PAIRS[boss_id][5])
+	_name.text = UI.GALLERY[_duo][0]
+	_hint.visible = true
+	_hint.text = "▼ 开战"
 
 func _show_choices() -> void:
 	_hint.visible = false
@@ -166,7 +204,9 @@ func _unhandled_input(ev: InputEvent) -> void:
 		_advance()
 
 func bot_step() -> void:
-	if not _buttons.is_empty():
+	if not _buttons.is_empty() and _duo_asked:
+		_pick_duo(G.rng.randf() < 0.5 and not OS.get_cmdline_user_args().has("--noduo") or OS.get_cmdline_user_args().has("--duo"))
+	elif not _buttons.is_empty():
 		_choose(choices[G.rng.randi_range(0, choices.size() - 1)])
 	else:
 		_text.visible_ratio = 1.0

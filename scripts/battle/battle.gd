@@ -70,6 +70,8 @@ var mid := ""        # 道中乱入的人（没有就是空的）
 var mid_say := 0.0   # 乱入时的台词还显示多久
 var weather: WeatherLayer
 var ground: Ground
+var duo: Duo           # Boss 叫来助阵的人（duo.gd）
+var _duo_boss := ""
 var aurora := false     # 天气是极光（每 9 秒换一种）
 var bomb_b: BombB        # 第二套装备的符卡
 var bomb_c: BombC        # 第三套装备的符卡
@@ -135,6 +137,7 @@ var _prac_clean := false  # 练习的这张符卡是不是无伤、没放符卡�
 func setup(arg: Dictionary) -> void:
 	kind = arg.get("kind", "battle")
 	boss_override = arg.get("boss", "")
+	_duo_boss = boss_override if arg.get("duo", false) and Duo.PAIRS.has(boss_override) else ""
 	encore = int(arg.get("encore", -1))
 	encore_back = arg.get("back", {})
 	if arg.has("photo"):
@@ -219,6 +222,7 @@ func _ready() -> void:
 		if ar.begins_with("--raid=") and kind == "battle" and boss_override == "":
 			raid.id = ar.trim_prefix("--raid=")
 	ground = Ground.new(); add_child(ground); ground.setup(self)
+	duo = Duo.new(); add_child(duo); duo.setup(self, _duo_boss)
 	aura = Aura.new(); add_child(aura); aura.setup(self, Aura.here() if kind == "elite" else "")
 	for ar in OS.get_cmdline_user_args():   # 测试：--aura=tide
 		if ar.begins_with("--aura=") and kind == "elite":
@@ -432,6 +436,7 @@ func _process(real_dt: float) -> void:
 		aura.tick(dt)
 		raid.tick(dt)
 		ground.tick(dt)
+		duo.tick(dt)
 	if ally != null:
 		ally.tick(dt)
 	if spark_t > 0.0:
@@ -522,6 +527,8 @@ func _process(real_dt: float) -> void:
 			if state == "won":
 				if raid_say == "":
 					raid_say = raid.result()
+				if raid_say == "":
+					raid_say = duo.result()
 				Quest.on_battle(self)
 				G.main.battle_done({"kind": kind, "no_hit": hits == 0, "hits": hits, "earned": earned, "raid": raid_say, "feats": Feats.of(self) if not G.run.has("rush") else []})
 			else:
@@ -892,7 +899,7 @@ func _wake_up() -> void:
 	G.run["dreamed"] = true
 	G.run.hearts = maxi(mini(2, G.run.max_hearts), G.run.hearts)
 	G.main.toast("从梦中醒来：这场战斗重新开始")
-	G.main.goto.call_deferred("battle", {"kind": kind, "boss": boss_override})
+	G.main.goto.call_deferred("battle", {"kind": kind, "boss": boss_override, "duo": _duo_boss != ""})
 
 ## 凤翼天翔：一只只火鸟从自机身边飞起，扑向敌人，烧掉沿途的敌弹
 func _tick_birds(dt: float) -> void:

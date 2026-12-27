@@ -675,6 +675,7 @@ const ENEMIES := {
 	"jackbox": {"tex": "mob_jackbox", "hp": 290.0, "r": 10.0, "coins": 5, "atk": "surprise", "cd": 2.1},
 	"daruma": {"tex": "mob_daruma", "hp": 44.0, "r": 7.0, "coins": 1, "atk": "bounce", "cd": 1.7},
 	"dango": {"tex": "mob_dango", "hp": 54.0, "r": 7.0, "coins": 2, "atk": "skewer", "cd": 1.8},
+	"duo": {"tex": "c_meiling", "hp": 1000.0, "r": 9.0, "coins": 10, "atk": "", "cd": 9.0},   # 助阵的人（battle/duo.gd），样子和体力开打时再定
 	"r_thief": {"tex": "mob_tanuki", "hp": 700.0, "r": 10.0, "coins": 8, "atk": "", "cd": 9.0},   # 小插曲：偷钱的狸猫
 	"tanuki": {"tex": "mob_tanuki", "hp": 265.0, "r": 10.0, "coins": 5, "atk": "leaves", "cd": 2.2},
 	"sparrow": {"tex": "mob_sparrow", "hp": 22.0, "r": 6.0, "coins": 1, "atk": "feather", "cd": 1.6},
@@ -1626,6 +1627,8 @@ const ACH := {
 	"fair_cards": ["过目不忘", "夜市的翻牌一次都没翻错"],
 	"fair_fish": ["捞鱼高手", "用一张纸网捞到 10 条鱼"],
 	"fair_gun": ["百发百中", "打靶的六发木塞全中"],
+	"duo1": ["以一敌二", "让 Boss 叫上帮手，还是打赢了"],
+	"duo10": ["来者不拒", "和 10 位带着帮手的 Boss 打过并且打赢"],
 	"gd1": ["入乡随俗", "用上一次地利（每个地方自己的机关）"],
 	"gd12": ["占尽地利", "在 12 个不同的地方用过地利"],
 	"raid1": ["路见不平", "在普通战斗里完成一次小插曲"],
