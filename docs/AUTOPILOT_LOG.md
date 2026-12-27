@@ -212,3 +212,5 @@
 ## 2026-12-28 04:10（第十五次开工）
 - 第七位自机咲夜（详见 DECISIONS.md 的 v0.109 一节）。新测试：`--sakutest [--part=dmg/skill/ui]`（攻符和符卡的伤害、每张秘符的效果、对话和结局画面，截图 `/tmp/saku/`）。直接看她：开发者菜单 → 新内容一览。
 - 验证：logictest（11232 条）owntest reachtest endtest sakutest uitest metatest rushtest savetest talktest practest devtest evtest twintest 没有失败；乱配 2 场没有脚本错误；叠字检查带菜单和助阵走了一局（198 个画面）没有发现。整局机器人 56 局赢 35（63%）。打包 v0.109。
+- 交换、立绘表情、难度重新分配、左下角短条（详见 DECISIONS.md 的 v0.110 一节）。新测试：`--moodtest [--show=表情] [--dump [--elite]]`（数每种表情、查指定的台词还在不在）；`--talkshot --char= --boss=`（把一段对话从头拍到尾）；`--rewardtest` 多了栏位满时的交换；`--film` 可加 `--left`。比较新旧数值时，每个种子只跑一套装备：同一个种子跑多套，地图和对手都一样，等于只有一个样本。
+- 验证：logictest（11204 条）sakutest uitest talktest rewardtest rushtest moodtest nighttest practest devtest（32 样）没有失败；乱配 1 场没有脚本错误；叠字检查带菜单和助阵走了一局（199 个画面）没有发现。最终版 83 局赢 55（66%）。打包 v0.110。

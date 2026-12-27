@@ -8,7 +8,7 @@ extends Node2D
 
 const COL := Color(0.72, 0.84, 1.0)
 const RED := Color(1.0, 0.36, 0.42)
-const NEED := 46.0
+const NEED := 42.0
 const NEAR := 24.0
 const PICK := 15.0
 
