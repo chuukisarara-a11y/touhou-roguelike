@@ -1501,6 +1501,14 @@ spr("swave", [".....cWWWWWc.....", "...cWWWWWWWWWc...", "..cWWWWWWWWWWWc..", ".c
 spr("ic_kekka", ["c.......c", "cW.....Wc", ".cW...Wc.", "..cW.Wc..", "...WWW...", "..cW.Wc..", ".cW...Wc.", "YW.....WY", ".Y.....Y."], True)
 spr("soulshot", [".ww..", "wWWw.", "wWWWw", ".wWWw", "...ww"])
 spr("petalshot", [".PP..", "PWPP.", "PPPPP", ".PPP.", "..P.."])
+# 花系
+spr("fl_sun", ["...YYY...", "..YOYOY..", ".YoDDDoY.", ".YDoDoDY.", ".YoDDDoY.", "..YOYOY..", "...YYY...", "....G....", ".G..G..G.", "..G.G.G..", "...GGG...", "....G...."], True)
+spr("fl_bell", ["...GGG...", "..G...G..", ".WWW...G.", ".WwW..WWW", "W...W.WwW", "..WWW.G..", "..WwW.G..", ".W...WG..", "..G...G.G", "...GG.GG.", ".....GG..", ".....G..."], True)
+spr("fl_wild", [".PP.PP.", "PWPPPWP", ".PPYPP.", "PWPPPWP", ".PP.PP.", "...G...", ".G.G...", "..GG.G.", "...GG..", "...G..."], True)
+spr("ic_sunfl", ["...YYY...", ".YYOYOYY.", ".YoDDDoY.", "YODoDoDOY", "YYDDDDDYY", "YODoDoDOY", ".YoDDDoY.", ".YYOYOYY.", "...YYY..."], True)
+spr("ic_bellfl", ["...GGGG.", "..G...G.", ".WWW..G.", ".WWW..G.", "WWwWW.G.", "W.W.W.GG", "..Y...G.", "......G."], True)
+spr("ic_petal", ["..P.P..", ".PPPPP.", "PWPPPWP", "PPPYPPP", ".PPYPP.", ".PWPWP.", "..P.P.."], True)
+spr("seedshot", ["..K..", ".WKW.", ".KWK.", ".KWK.", ".WKW.", "..K.."])
 spr("ic_bolt", ["....YYY", "...YWY.", "..YWY..", ".YWWYY.", "...YWY.", "..YWY..", ".YWY...", ".YY....", "Y......"], True)
 spr("ic_drum", ["..ccc..", ".cYYYc.", "cYWWWYc", "cYWbWYc", "cYWWWYc", ".cYYYc.", "..ccc.."], True)
 spr("ic_arrow", ["...c...", "..cWc..", "...W...", "..YWY..", "...WY..", "..YW...", "...WY..", "..YWY..", "..Y.Y.."], True)
@@ -3823,6 +3831,52 @@ def sc_spirits(d):
     for x in (62, 82): d.ell(x, 55, 3.6, 4.6, (110, 70, 160)); d.ell(x, 55, 2, 2.8, (190, 150, 236)); d.ell(x, 55, 0.9, 1.2, YEL)
     for i, (x, y, q) in enumerate(((44, 44, 4.4), (54, 32, 3.6), (72, 32, 4.2), (92, 38, 3.8), (100, 50, 4.6), (32, 54, 4), (84, 24, 2.8))): _spirit(d, x, y, q, ((110, 214, 190), (110, 170, 240), (240, 150, 190), (250, 214, 110))[i % 4]); face(d, x, y, q * 0.13, (30, 50, 90))
     put_char(d, "miko", 126, 0, 1.5)
+def mix(a, b, k): return tuple(int(x + (y - x) * k) for x, y in zip(a, b))
+def sc_meteor(d):
+    """拖着长尾巴划过夜空的流星，山坡上一个人抬头看"""
+    grad(d, (10, 12, 44), (70, 60, 120)); stars(d, 90, 44, 911)
+    for i in range(60):
+        k = i / 59; x = 172 - k * 104; y = 2 + k * 26; w = 0.3 + k * k * 2.6; d.ell(x, y, w * 1.9, w, mix((40, 44, 100), (190, 220, 255), k))
+    for i in range(26): k = i / 25; d.ell(150 - k * 82, 7.6 + k * 20.4, 0.3 + k * 1.3, 0.3 + k * 1.1, mix((90, 100, 170), WHITE, k))
+    for r0, c in ((7, (110, 140, 220)), (5, (180, 210, 255)), (3, WHITE)): d.ell(67, 28.4, r0, r0, c)
+    for a in range(4): t = a * math.pi / 2; d.line([(67, 28.4), (67 + 13 * math.cos(t), 28.4 + 13 * math.sin(t))], (210, 230, 255), 0.7)
+    for x, y in ((118, 6), (40, 8), (30, 30)): d.line([(x, y), (x + 12, y - 3)], (150, 170, 230), 0.8); d.ell(x, y, 1, 1, WHITE)
+    hills(d, 48, 5, (30, 34, 72), 912); hills(d, 55, 3, (20, 26, 50), 913); trees(d, 57, 7, (16, 30, 40), 914)
+    torii(d, 134, 58, 0.8)
+def sc_bellfield(d):
+    """铃兰花田：一串串白花，飘着淡绿的毒雾"""
+    _night(d, 921, 40, (34, 62, 54)); hills(d, 40, 5, (30, 52, 62), 922)
+    d.poly([(84, 40), (100, 40), (124, SH), (60, SH)], (92, 92, 84))
+    for x, y, w in ((30, 40, 28), (150, 42, 26), (92, 37, 20), (60, 48, 18)): d.ell(x, y, w, 4, (74, 118, 92))
+    r = random.Random(923)
+    for row in range(4):
+        y = 46 + row * 6; k = 0.7 + row * 0.22
+        for i in range(17):
+            x = i * 11.5 + (row % 2) * 5 + r.uniform(-2, 2)
+            if abs(x - 92) < 13 + row * 6: continue
+            d.poly([(x, y), (x - 5 * k, y - 7 * k), (x - 2 * k, y - 8 * k)], (70, 140, 84)); d.line([(x, y), (x + 1 * k, y - 9 * k), (x + 5 * k, y - 11 * k)], (120, 190, 110), 0.7 * k)
+            for j in range(3): d.ell(x + (1.6 + j * 1.8) * k, y - (8.4 + j * 0.9) * k + 1.6 * k, 1.1 * k, 1.2 * k, WHITE)
+    put_char(d, "medicine", 70, 4, 1.45)
+def sc_scarecrow(d):
+    """月光花田里的稻草人，胸前别着一朵大向日葵"""
+    _night(d, 931, 42, (62, 64, 56)); hills(d, 42, 5, (36, 46, 66), 932)
+    for k in range(5): y = 45 + k * 4.4; d.line([(0, y), (SW, y)], (84, 82, 64), 1.4)
+    for i in range(14):
+        x = 6 + i * 13.4
+        if 70 < x < 116: continue
+        y = 58 + (i % 3) * 2; h = 16 + (i * 7) % 6; d.line([(x, y), (x, y - h)], (70, 124, 74), 1.3); d.poly([(x, y - 6), (x + 5, y - 9), (x + 1, y - 9)], (84, 146, 84))
+        for j in range(10): a = j * math.pi / 5; d.ell(x + 3.4 * math.cos(a), y - h + 3.4 * math.sin(a), 1.5, 1.5, (214, 172, 70))
+        d.ell(x, y - h, 2.6, 2.6, (98, 62, 44))
+    d.rect(90.6, 20, 93.4, 62, (130, 96, 62)); d.rect(66, 28, 118, 30.6, (130, 96, 62))
+    d.poly([(80, 27), (104, 27), (108, 48), (76, 48)], (92, 104, 150)); d.poly([(80, 27), (66, 26), (66, 33), (80, 34)], (92, 104, 150)); d.poly([(104, 27), (118, 26), (118, 33), (104, 34)], (92, 104, 150))
+    for x, s0 in ((66, -1), (118, 1)):
+        for j in (-2, 0, 2): d.line([(x, 29.5), (x + s0 * 6, 29.5 + j)], (230, 200, 120), 0.8)
+    for j in range(9): d.line([(77 + j * 3.8, 48), (76 + j * 4, 52)], (230, 200, 120), 0.8)
+    d.ell(92, 18, 8, 7.6, (236, 208, 140)); d.ell(89, 18, 0.9, 1.2, K); d.ell(95, 18, 0.9, 1.2, K); d.line([(88.6, 21), (92, 22.4), (95.4, 21)], K, 0.7)
+    d.poly([(78, 13.6), (106, 13.6), (99, 11), (97, 4), (87, 4), (85, 11)], (196, 156, 88)); d.rect(85.6, 10, 98.4, 12, (190, 70, 70))
+    for j in range(14): a = j * math.pi / 7; d.poly([(92 + 3 * math.cos(a + 0.4), 37 + 3 * math.sin(a + 0.4)), (92 + 7.6 * math.cos(a), 37 + 7.6 * math.sin(a)), (92 + 3 * math.cos(a - 0.4), 37 + 3 * math.sin(a - 0.4))], YEL if j % 2 else (255, 186, 70))
+    d.ell(92, 37, 3.8, 3.8, (112, 68, 46))
+scene("ev_meteor", sc_meteor); scene("ev_bellfield", sc_bellfield); scene("ev_scarecrow", sc_scarecrow)
 scene("ev_nightmarket", sc_nightmarket); scene("ev_bloodpool", sc_bloodpool); scene("ev_spirits", sc_spirits)
 scene("ev_temple", sc_temple); scene("ev_templebell", sc_templebell); scene("ev_lotuspond", sc_lotuspond); scene("ev_deck", sc_deck); scene("ev_treasury", sc_treasury); scene("ev_fork0", sc_fork0)
 scene("ev_oldcity", sc_oldcity); scene("ev_onsen", sc_onsen); scene("ev_furnace", sc_furnace); scene("ev_palace", sc_palace); scene("ev_well", sc_well); scene("ev_fork2", sc_fork2)

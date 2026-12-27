@@ -39,7 +39,19 @@ static func apply(ops: Array) -> Array:
 					lines.append("没有可以改造的符札，换成了 30 钱")
 				else:
 					lines.append(mt)
-			"weapon":
+			"weapon":   # 带 id：指定的那一张（已经有了就升一级）
+				if op.size() > 1:
+					var hw = G.weapon(op[1])
+					if hw != null and hw.lv < 3:
+						hw.lv += 1
+						lines.append("%s 强化到了 Lv%d" % [Db.WEAPONS[op[1]].name, hw.lv])
+					elif hw == null and G.run.weapons.size() < G.run.max_weapons:
+						G.apply_card({"kind": "new", "id": op[1]})
+						lines.append("获得新符札：" + Db.WEAPONS[op[1]].name)
+					else:
+						G.run.money += 40
+						lines.append("符札栏已满，换成了 40 钱")
+					continue
 				var cs := G.card_pool().filter(func(x): return x.kind == "new")
 				if cs.is_empty():
 					G.run.money += 40

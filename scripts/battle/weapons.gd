@@ -362,6 +362,25 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			for i in (2 if br == 1 else 1):
 				b.fams.bolt.arrow(al4[i % al4.size()], d13, 26.0 * (1.6 if br == 0 else 1.0), 10 if br == 0 else 4)
 			return 1.2
+		"flower":   # 向日葵：种在自己脚下
+			var two := br == 1
+			var d14 := m * (1.45 if lv >= 2 else 1.0) * (0.65 if two else 1.0)
+			b.fams.flower.plant("sun", pos + Vector2(-16 if two else 0, 6), d14, lv, br)
+			if two:
+				b.fams.flower.plant("sun", pos + Vector2(16, 6), d14, lv, br)
+			return 3.0
+		"flower_bell":   # 铃兰：扔到敌人脚下
+			var t4 = s.nearest(pos, b.enemies.list)
+			if t4 == null or t4.pos.y < 0.0:
+				return 0.2
+			b.fams.flower.toss(pos, t4, m * (1.45 if lv >= 2 else 1.0), lv, br)
+			return 2.5
+		"flower_petal":   # 樱吹雪
+			var n9 := 3 if lv < 2 else 4
+			for i in n9:
+				var a9 := -PI / 2.0 + (i - (n9 - 1) / 2.0) * 0.2 + randf_range(-0.08, 0.08)
+				s.spawn("petalshot", pos + Vector2(0, -6), Vector2.from_angle(a9) * 170.0, 4.6 * m, {"rot": true, "wave": 1.8, "homing": 0.7, "pierce": 1 if br == 0 else 0, "cut": 1 if br == 1 else 0})
+			return 0.36 if br != 0 else 0.32
 	return 1.0
 
 ## 星图改为按造成的伤害计数（见 FamSys.on_dealt），这里保留接口

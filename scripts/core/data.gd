@@ -62,12 +62,16 @@ const WEAPONS := {
 	"bolt": {"name": "入鹿之雷", "fam": "bolt", "tag": "雷", "desc": ["雷电打中最近的敌人，再跳向旁边2个敌人，每跳一次威力-25%", "伤害+30%，多跳2次"], "br": [["连环雷", "多跳4次，跳跃时威力不减"], ["集束雷", "不再跳跃，伤害×1.5，每次留下2层静电"]]},
 	"bolt_drum": {"name": "雷鼓弹", "fam": "bolt", "tag": "雷", "desc": ["慢慢上升的雷球，不断电击身边最多5个敌人", "伤害+45%"], "br": [["双鼓", "一次放出2颗（每颗65%伤害）"], ["停雷", "碰到敌人后停在那里电2.4秒，伤害+15%"]]},
 	"bolt_arrow": {"name": "雷矢", "fam": "bolt", "tag": "雷", "desc": ["雷从天上劈向最近的敌人，炸伤一片，留下2层静电，并打掉落点附近最多4发敌弹", "伤害+45%"], "br": [["元兴寺的旋风", "落雷范围+60%，最多打掉10发敌弹"], ["连珠雷", "同时劈向2个敌人；只有1个时劈它两次（每次65%伤害）"]]},
+	# —— 花系（养花流）：场上种着花，擦弹给所有花添养分，养满就盛开：撒出追踪花瓣、清掉旁边的敌弹
+	"flower": {"name": "向日葵", "fam": "flower", "tag": "花", "desc": ["每3秒在脚下种一朵向日葵，它会朝敌人吐瓜子。擦弹能养花，养满就盛开：撒出追踪的花瓣，清掉花旁边的敌弹", "伤害+45%"], "br": [["花之火花", "向日葵盛开时，朝正上方射出一道光，重创整列敌人"], ["太阳花田", "一次种2朵（每朵65%伤害），场上能多留2朵花"]]},
+	"flower_bell": {"name": "铃兰", "fam": "flower", "tag": "花", "desc": ["把种子扔到最近的敌人脚下，长出铃兰，毒雾持续伤害周围的敌人。擦弹能养花，养满就盛开", "伤害+45%"], "br": [["剧毒", "敌人在毒雾里待得越久越疼，最多伤害×2"], ["无名之丘", "毒雾范围+45%，并慢慢化掉里面的敌弹"]]},
+	"flower_petal": {"name": "樱吹雪", "fam": "flower", "tag": "花", "desc": ["撒出3片飘摇的花瓣；每命中16次，脚边长出一朵野花。擦弹能养花，养满就盛开", "花瓣增加到4片"], "br": [["花岚", "花瓣可穿透1个敌人，撒得更快"], ["散华", "每片花瓣能打掉1发敌弹"]]},
 }
 
 ## 系列的显示名
-const FAMS := {"amulet": "符札", "yinyang": "阴阳玉", "needle": "封魔针", "laser": "镭射", "star": "星屑", "familiar": "使魔", "pillar": "御柱", "rift": "境界裂隙", "knife": "飞刀", "bat": "蝙蝠", "fire": "火", "ice": "冰", "moon": "月", "slash": "斩", "bolt": "雷"}
+const FAMS := {"amulet": "符札", "yinyang": "阴阳玉", "needle": "封魔针", "laser": "镭射", "star": "星屑", "familiar": "使魔", "pillar": "御柱", "rift": "境界裂隙", "knife": "飞刀", "bat": "蝙蝠", "fire": "火", "ice": "冰", "moon": "月", "slash": "斩", "bolt": "雷", "flower": "花"}
 
-const WEAPON_ICON := {"kekka": "ic_kekka", "twin_star": "star", "flame_claw": "fire", "laser": "ic_laser", "pillar": "ic_pillar", "starmap": "ic_starmap", "rift": "gap", "amulet_fan": "amulet", "amulet_seal": "amulet", "yinyang_big": "yinyang", "yinyang_meteor": "yinyang", "needle_wide": "needle", "needle_side": "needle", "laser_diag": "ic_laser", "laser_sweep": "ic_laser", "star_tail": "star", "familiar": "doll", "pillar_side": "ic_pillar", "shimenawa": "ic_pillar", "rift_gate": "gap", "knife_phantom": "knife", "bat_vamp": "bat", "bat_swarm": "bat", "ice_lance": "ice", "ice_mist": "ice", "fire_bird": "fire", "moon_wave": "moon", "slash": "ic_katana", "slash_iai": "ic_katana", "slash_ghost": "halfghost", "bolt": "ic_bolt", "bolt_drum": "ic_drum", "bolt_arrow": "ic_arrow"}
+const WEAPON_ICON := {"kekka": "ic_kekka", "twin_star": "star", "flame_claw": "fire", "laser": "ic_laser", "pillar": "ic_pillar", "starmap": "ic_starmap", "rift": "gap", "amulet_fan": "amulet", "amulet_seal": "amulet", "yinyang_big": "yinyang", "yinyang_meteor": "yinyang", "needle_wide": "needle", "needle_side": "needle", "laser_diag": "ic_laser", "laser_sweep": "ic_laser", "star_tail": "star", "familiar": "doll", "pillar_side": "ic_pillar", "shimenawa": "ic_pillar", "rift_gate": "gap", "knife_phantom": "knife", "bat_vamp": "bat", "bat_swarm": "bat", "ice_lance": "ice", "ice_mist": "ice", "fire_bird": "fire", "moon_wave": "moon", "slash": "ic_katana", "slash_iai": "ic_katana", "slash_ghost": "halfghost", "bolt": "ic_bolt", "bolt_drum": "ic_drum", "bolt_arrow": "ic_arrow", "flower": "ic_sunfl", "flower_bell": "ic_bellfl", "flower_petal": "ic_petal"}
 
 ## 符札改造：装在某一张符札上，每张最多 2 个。shot=true 表示只能装在发射子弹的符札上
 const MODS := {
@@ -82,7 +86,7 @@ const MODS := {
 	"leech": {"name": "吸灵", "desc": "命中时为符卡槽充能", "shot": true},
 	"homing": {"name": "追尾", "desc": "子弹会缓缓转向敌人", "shot": true},
 }
-const SHOT_WEAPONS := ["twin_star", "gungnir", "flame_claw", "amulet", "amulet_fan", "amulet_seal", "needle", "needle_wide", "needle_side", "star", "knife", "bat", "fire", "ice", "doll", "moon", "rift", "rift_gate", "bat_vamp", "bat_swarm", "ice_lance", "fire_bird", "moon_wave", "slash"]
+const SHOT_WEAPONS := ["twin_star", "gungnir", "flame_claw", "amulet", "amulet_fan", "amulet_seal", "needle", "needle_wide", "needle_side", "star", "knife", "bat", "fire", "ice", "doll", "moon", "rift", "rift_gate", "bat_vamp", "bat_swarm", "ice_lance", "fire_bird", "moon_wave", "slash", "flower_petal"]
 ## 装了也没有效果的搭配，不会出现在奖励和商店里（本来就穿透一切、本来就点火、飞不到边缘等等）
 const MOD_SKIP := {
 	"pierce": ["needle_wide", "gungnir", "rift_gate", "fire_bird", "slash"],
@@ -91,7 +95,7 @@ const MOD_SKIP := {
 	"bounce": ["amulet", "amulet_seal", "bat", "bat_vamp", "bat_swarm", "rift", "rift_gate", "flame_claw"],
 }
 ## 「使魔·复制」可以复制的攻符（会射出子弹的那些）
-const COPYABLE := ["amulet", "amulet_fan", "amulet_seal", "needle", "needle_wide", "needle_side", "star", "knife", "bat", "bat_swarm", "fire", "ice", "ice_lance", "moon", "moon_wave"]
+const COPYABLE := ["amulet", "amulet_fan", "amulet_seal", "needle", "needle_wide", "needle_side", "star", "knife", "bat", "bat_swarm", "fire", "ice", "ice_lance", "moon", "moon_wave", "flower_petal"]
 
 ## 搭配：两种攻符一起带时的额外效果。fam = 两个系列；tag = 两种类型（写同一个就是要两张）
 const PAIRS := {
@@ -101,6 +105,9 @@ const PAIRS := {
 	"dollorb": {"tag": ["召唤", "环绕"], "name": "人偶与玉", "need": "使魔 + 环绕的阴阳玉", "desc": "人偶射速 +30%"},
 	"rod": {"fam": ["pillar", "bolt"], "name": "引雷", "need": "御柱 + 雷", "desc": "每次放电，场上每根御柱也朝最近的敌人放一道雷"},
 	"super": {"fam": ["ice", "bolt"], "name": "超导", "need": "冰 + 雷", "desc": "变慢或冻住的敌人，身上的静电多留 1 层"},
+	"firework": {"fam": ["fire", "flower"], "name": "花火", "need": "火 + 花", "desc": "花盛开时撒出的花瓣会点燃敌人"},
+	"frostflower": {"fam": ["ice", "flower"], "name": "霜花", "need": "冰 + 花", "desc": "花盛开时撒出的花瓣让敌人减速"},
+	"nightsakura": {"fam": ["moon", "flower"], "name": "夜樱", "need": "月 + 花", "desc": "月系攻符打出暴击时，所有花的养分 +1"},
 	"starlight": {"fam": ["star", "laser"], "name": "星光聚焦", "need": "星屑 + 镭射", "desc": "每次降下流星雨，镭射立刻过热到满"},
 	"bloodmoon": {"fam": ["moon", "bat"], "name": "血月", "need": "月 + 蝙蝠", "desc": "月系攻符打出暴击时，「增殖」前进 4%"},
 	"gapjade": {"fam": ["rift", "yinyang"], "name": "双玉出隙", "need": "境界裂隙 + 阴阳玉", "desc": "黑洞每吸进 3 发敌弹，阴阳玉的计数 +1"},
@@ -398,6 +405,11 @@ const SKILLS := {
 	"bo_cloud": {"fam": "bolt", "arch": "雷", "g": "衣", "name": "羽衣摩擦", "rar": 0, "desc": "擦弹时放出一道电光，打中最近的敌人并留下 1 层静电"},
 	"bo_spread": {"fam": "bolt", "arch": "雷", "g": "感", "name": "静电感应", "rar": 1, "desc": "放电时，被波及的敌人身上也各多 2 层静电"},
 	"bo_epic": {"fam": "bolt", "arch": "雷", "g": "鸣", "name": "神鸣", "rar": 2, "desc": "静电只要 4 层就放电；放电时天雷打穿整列敌人，本体受到的伤害 +60%"},
+	"fl_walk": {"fam": "flower", "arch": "花", "g": "露", "name": "浇水", "rar": 0, "desc": "待在花旁边时，那朵花的养分涨得飞快（每秒 7 点）"},
+	"fl_honey": {"fam": "flower", "arch": "花", "g": "蜜", "name": "花蜜", "rar": 0, "desc": "每盛开一次，符卡槽 +3%"},
+	"fl_root": {"fam": "flower", "arch": "花", "g": "根", "name": "宿根", "rar": 1, "desc": "场上能多留 2 朵花，花停留的时间 +50%"},
+	"fl_wind": {"fam": "flower", "arch": "花", "g": "吹", "name": "花吹雪", "rar": 1, "desc": "盛开时清弹的范围 +70%，清掉的敌弹也变成追踪花瓣"},
+	"fl_epic": {"fam": "flower", "arch": "花", "g": "映", "name": "花映冢", "rar": 2, "desc": "盛开需要的养分 -40%，撒出的花瓣 ×2"},
 	"mn_eye": {"fam": "moon", "arch": "月", "g": "波", "name": "波长扰乱", "rar": 1, "desc": "暴击时，附近的敌弹被波长扰乱、向两侧偏开"},
 	"mn_tide": {"fam": "moon", "arch": "月", "g": "潮", "name": "潮汐", "rar": 0, "desc": "没打出暴击时，月运只减 1 层，不再清零"},
 	"mn_full": {"fam": "moon", "arch": "月", "g": "满", "name": "月光柱", "rar": 1, "desc": "月运叠满后打出暴击时，月光从天上照下来，贯穿那个敌人所在的整列（1.5 秒冷却）"},
@@ -1360,6 +1372,7 @@ const ACH := {
 	"loot10": ["幻想乡失物招领处", "图鉴里集齐 10 件战利品"],
 	"mid1": ["不速之客", "赶走一位道中乱入的人"],
 	"midall": ["来者皆是客", "赶走过全部十位道中乱入的人"],
+	"hanami": ["满开", "一局内让花盛开 40 次"],
 	"reso2": ["一门心思", "同一个系列凑齐 5 张符札，达成强共鸣"],
 	"allmax": ["炉火纯青", "同时拥有 4 张 Lv3 的攻符"],
 	"shards3": ["缝隙的钥匙", "一局内集齐 3 片境界碎片"],
@@ -2326,6 +2339,7 @@ const TALKS_BY := {"youmu": YoumuTxt.TALKS, "marisa": {
 const TALK_FAM := {
 	"slash": {"nemuno": [["boss", "好刀。平时磨吗？"], ["me", "偶尔。"], ["boss", "偶尔？拿来，我给你磨。"]], "byakuren": [["boss", "刀法很快。不过，拳头更近。"], ["me", "你真的是尼姑吗？"]], "yuugi": [["boss", "有刀不用，光靠拳头也行吧？来！"], ["me", "刀就是我的拳头。"]], "youmu": [["boss", "那、那是我家的剑路！你从哪里学来的？！"], ["me", "看你练剑，看会的。"]], "yuyuko": [["boss", "哎呀，妖梦也没有你这么会切呢。要不要来帮厨？"], ["me", "……包饭吗？"]], "sakuya": [["boss", "近身挥刀？女仆的飞刀可不会等你走过来。"], ["me", "那就连飞刀一起斩。"]], "suika": [["boss", "哦哦，剑客！鬼最喜欢正面对决了！"], ["me", "那就别变成雾躲。"]], "keine": [["boss", "你什么时候学的剑？历史书上可没有这一段。"], ["me", "今天开始补上。"]]},
 	"bolt": {"maisatono": [["boss", "打雷了！鼓点有了！里乃，数拍子！"], ["me", "……别踩着雷跳舞啊。"]], "murasa": [["boss", "打雷了！海上打雷最危险了！"], ["me", "都说了这里没有海。"]], "utsuho": [["boss", "电！可以发电吗？"], ["me", "反了。电是我的，你是发电的那个。"]], "kisume": [["boss", "……！（桶上的铁箍噼啪响了一声。）"], ["me", "抱歉，忘了井里是湿的。"]], "tenshi": [["boss", "身上噼里啪啦的……你把衣玖的羽衣偷来了？"], ["me", "天气干燥而已。"]], "raiko": [["boss", "好鼓点！要不要来我们乐队？"], ["me", "等打完这一场再说。"]], "nitori": [["boss", "等等，别对着我的机器放电！会短路的！"], ["me", "那就快点关机。"]], "cirno": [["boss", "头、头发竖起来了！"], ["me", "挺精神的。"]], "suika": [["boss", "哈哈，打雷啦！把肚脐藏好哦。"], ["me", "那是你们鬼的说法吧。"]]},
+	"flower": {"yuuka": [["boss", "这些花，是你种的？"], ["me", "打完就谢了。"], ["boss", "……那就在谢之前，好好看着它们。"]], "medicine": [["boss", "铃兰！是铃兰的同伴吗？"], ["me", "别靠太近。"], ["boss", "我不怕毒哦，我就是毒！"]], "eternity": [["boss", "有花！可以停一下吗？"], ["me", "停在别人的花上，要收钱的。"]], "lily": [["boss", "花开了！春天来了哦——！"], ["me", "是擦弹擦出来的春天。"]], "yuyuko": [["boss", "好多花瓣。西行妖见了，会不会也想开？"], ["me", "千万别。"]], "aunn": [["boss", "神社的院子里也种一点嘛！"], ["me", "种了又要有人扫。"]], "cirno": [["boss", "本大爷要把花全冻起来！"], ["me", "冻过的花也挺好看的。"]]},
 	"amulet": {"aunn": [["boss", "这张符！和神社柱子上贴的是同一种！"], ["me", "别去撕，那张是真的在镇东西。"]], "ichirin": [["boss", "云山说，纸贴在身上很痒。"], ["me", "云也会痒？"]], "rumia": [["boss", "那些纸片……一直追着人家跑，好烦哦——"], ["me", "符札就是干这个的。"]], "keine": [["boss", "你从前最讨厌的，不就是符札吗。"], ["me", "……用着用着，就习惯了。"]], "mystia": [["boss", "别往我的摊子上贴符！客人会跑光的！"], ["me", "那就把路让开。"]]},
 	"yinyang": {"okina_b": [["boss", "阴与阳，正面与背面。这颗球，你拿对了。"], ["me", "它一直往门那边滚，拦都拦不住。"]], "nazrin": [["boss", "探宝棒对着你的球一直在抖。那个值多少？"], ["me", "非卖品。"]], "yuugi": [["boss", "圆滚滚的，能当球拍吗？"], ["me", "你一拍就碎了。"]], "okina": [["boss", "背后也绕着阴阳玉？想得周到。你知道门会开在哪里。"], ["me", "你这种人最喜欢从背后来。"]], "yukari": [["boss", "满身都是阴阳玉呢。博丽的秘宝，可不是拿来当护盾转圈圈的哦。"], ["me", "好用就行。"]], "suika": [["boss", "呜……那颗珠子，以前砸得我好疼。"], ["me", "这次有好几颗。"]]},
 	"needle": {"ichirin": [["boss", "云山被针扎了一下，说像是针灸。"], ["me", "第二针收费。"]], "kutaka": [["boss", "针不能带进去！……还是说，要带才能进去？"], ["me", "要带。"], ["boss", "谢谢提醒！"]], "sakuya": [["boss", "针对刀吗。论精准，我可不会输。"], ["me", "那就看谁先失手。"]], "youmu": [["boss", "一根针，也能斩断迷惘吗。"], ["me", "扎一下就知道了。"]]},
@@ -2405,6 +2419,8 @@ const TALK_EXTRA := [
 
 ## 其他角色在事件里替换灵梦的台词（按出现顺序）；没列的事件会略过灵梦的那几句
 const EVENT_LINES := {"youmu": YoumuTxt.EVENT_LINES, "marisa": {
+	"铃兰小径": ["毒草啊，正好。这种蘑菇旁边最容易长……咳，咳咳。"],
+	"花田的稻草人": ["向日葵看我干嘛。因为我最亮？眼光不错嘛。"],
 	"挂满短册的竹子": ["「想要魔导书」……这张不会是我以前写的吧？"],
 	"兔子们的赌局": ["出老千之前，先把手洗干净啊。"],
 	"月光下的药圃": ["割多少都归我？那我可带了麻袋。"],
@@ -2437,6 +2453,8 @@ const EVENT_LINES := {"youmu": YoumuTxt.EVENT_LINES, "marisa": {
 	"忘在缝隙里的东西": ["宝山啊！可惜只带了一个箩筐。"],
 	"打瞌睡的式神的式神": ["睡得真香。……那只包袱，好像在叫我。"],
 }, "remilia": {
+	"铃兰小径": ["吸血鬼不用呼吸。所以这种花，只是好看而已。"],
+	"花田的稻草人": ["花也懂得朝着主人低头。很好。"],
 	"挂满短册的竹子": ["把愿望交给一根竹子？命运可是要自己抓的。"],
 	"兔子们的赌局": ["命运告诉我，两只碗都是空的。"],
 	"月光下的药圃": ["让我割草？……咲夜不在，算你运气好。"],
@@ -2471,6 +2489,8 @@ const EVENT_LINES := {"youmu": YoumuTxt.EVENT_LINES, "marisa": {
 	"忘在缝隙里的东西": ["那个八云的仓库吗。品味真差。"],
 	"打瞌睡的式神的式神": ["猫就该这样睡。小声点，别吵醒她。"],
 }, "mokou": {
+	"铃兰小径": ["中毒这种事，倒下了再站起来就行。让一让。"],
+	"花田的稻草人": ["看我也没用。我只会烧，不会晒。"],
 	"挂满短册的竹子": ["「希望妹红多睡一会儿」……这字，是慧音的吧。"],
 	"兔子们的赌局": ["这把戏，八百年前就有人玩过了。"],
 	"月光下的药圃": ["我可以帮你烧掉，更快。"],
@@ -2504,6 +2524,8 @@ const EVENT_LINES := {"youmu": YoumuTxt.EVENT_LINES, "marisa": {
 	"忘在缝隙里的东西": ["人扔掉的东西，都比我年轻呢。"],
 	"打瞌睡的式神的式神": ["真冷的地方。……我来生个小火吧。"],
 }, "renko": {
+	"铃兰小径": ["铃兰苷，会让心率变慢……教科书上的东西，原来是这个味道。"],
+	"花田的稻草人": ["向光性，对着我？……口袋里的手机还亮着啊。"],
 	"挂满短册的竹子": ["「想看见真正的星空」……梅莉，你什么时候写的？"],
 	"兔子们的赌局": ["两只碗，期望值是负的。梅莉，别掏钱包。"],
 	"月光下的药圃": ["这是天然的药草，梅莉，拍照！"],
@@ -3258,7 +3280,7 @@ const EVENTS := [
 	 "choices": [
 		{"text": "押 30 钱（一半概率赢回 80）", "cost": 30, "say": "荷取：「开——！」", "ops": [["money", 80]], "alt": []},
 		{"text": "不赌", "say": "荷取：「真没劲。」", "ops": []}]},
-	{"title": "流星", "art": "ev_shrine",
+	{"title": "流星", "art": "ev_meteor",
 	 "talk": [["旁白", "一颗流星拖着长长的尾巴划过夜空。"], ["灵梦", "许个愿吧。虽然神社的巫女对着星星许愿有点奇怪。"]],
 	 "choices": [
 		{"text": "想变强（强化一张符札）", "say": "（手里的符札微微发亮。）", "ops": [["upgrade"]]},
@@ -3726,6 +3748,18 @@ const EVENTS := [
 		{"text": "把叉勺拔出来（失去 1 心，伤害永久 +10%）", "say": "（重得要命。插回去的时候，手臂好像粗了一圈。）", "ops": [["hurt", 1], ["power"]]},
 		{"text": "往池子里扔一个饭团（获得一件宝具，失去 20 钱）", "cost": 20, "say": "（池子打了个嗝，吐出来一样亮闪闪的东西。）", "ops": [["relic", 0]]},
 		{"text": "舀一瓢，兑水喝（回 2 心）", "say": "（一股铁锈味。身体倒是热起来了。）", "ops": [["heal", 2]]}]},
+	{"title": "铃兰小径", "art": "ev_bellfield", "ch": [1, 2], "way": "",
+	 "talk": [["旁白", "路两边开满了铃兰，白花花的一片。闻久了，舌头有点发麻。"], ["梅蒂欣", "站住！这里是苏儿和我的地盘！……你怎么还没倒下？"], ["灵梦", "屏住呼吸就行了。让我过去。"]],
+	 "choices": [
+		{"text": "请她教你种铃兰（失去 1 心，获得攻符「铃兰」）", "say": "梅蒂欣：「真的要学？！那先闻一口！……好，你合格了！」", "ops": [["hurt", 1], ["weapon", "flower_bell"]]},
+		{"text": "送人偶一条缎带（花 25 钱，获得宝具）", "cost": 25, "say": "梅蒂欣：「苏儿说谢谢！这是她捡到的，给你！」", "ops": [["relic", 0]]},
+		{"text": "憋着气跑过去（符卡槽充满）", "say": "（跑出去很远才敢喘气。脑子清醒得不得了。）", "ops": [["bomb"]]}]},
+	{"title": "花田的稻草人", "art": "ev_scarecrow", "ch": [1, 2, 3], "way": "",
+	 "talk": [["旁白", "月光下的花田里立着一个稻草人，胸口别着一朵朝着你转的向日葵。"], ["灵梦", "没有太阳，它在看什么啊。……看我？"]],
+	 "choices": [
+		{"text": "摘下那朵花带走（获得攻符「向日葵」）", "say": "（稻草人松了口气似的，肩膀垂了下来。）", "ops": [["weapon", "flower"]]},
+		{"text": "帮它把帽子扶正（回 2 心）", "say": "（帽子里有个还热着的饭团。……是谁放的？）", "ops": [["heal", 2]]},
+		{"text": "翻它的口袋（一半概率获得 60 钱）", "say": "（稻草沙沙地响，好像在笑。）", "ops": [["money", 60]], "alt": [["hurt", 1]]}]},
 	{"title": "掉在路上的耳罩", "art": "ev_spirits", "ch": [2, 3], "way": "",
 	 "talk": [["旁白", "路边落着一副紫色的耳罩。一群神灵围着它，叽叽喳喳说个不停。"], ["神子", "啊，备用的那副，原来掉在这里。今晚太吵，一副不够用。"]],
 	 "choices": [

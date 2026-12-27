@@ -224,6 +224,10 @@ func _on_hit(s: Shot, e, battle) -> void:
 		battle.fams.add_frost(e, s.frost)
 	if s.kind == "bat" or s.kind == "gungnir":
 		battle.fams.on_bat_hit(d, s.vamp)
+	if s.src == "flower_petal":
+		battle.fams.flower.on_petal_hit()
+	if s.crit and G.pair("nightsakura"):
+		battle.fams.flower.feed(1.0)
 	if s.crit and G.has("mn_eye"):
 		battle.fams.moon_eye(e.pos)
 	if s.crit and G.has("mn_full"):
