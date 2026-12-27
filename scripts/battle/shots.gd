@@ -39,14 +39,15 @@ class Shot:
 	var life := 3.0
 	var back := false     # 神枪·必中：飞到尽头后折返一次
 	var aim = null        # 指定追踪的敌人
-	var look := ""        # 分支攻符自己的样子（LOOK 表），空的就画 kind 那张
+	var look := {}        # 弹的样子（LOOK 表），空的就照 kind 直接画
+	var tex := ""
 	var sc := 1.0
 	var twin := 0         # 秘封双星：1 = 莲子，2 = 梅莉
 	var cut := 0          # 破魔矢：还能击碎几发敌弹
 	var hit_ids := {}
 	var src := ""         # 来自哪张攻符（只用于自动测试统计伤害占比）
 
-## 分支攻符的弹换个样子，一眼认得出是哪张：t 图，sc 大小，rot 跟着方向转，spin 自转，tail 残影，big 只换大的（或只换小的）那种
+## 自机弹的样子，键是「攻符/弹」或只写弹。分支攻符一眼认得出是哪张，也不和敌弹（圆的、黄星的）混：t 图，sc 大小，rot 跟着方向转，spin 自转，tail 残影，big 只换大的（或只换小的）那种
 const LOOK := {
 	"ice_lance/ice": {"t": "s_lance", "rot": true, "tail": 2, "sc": 1.15},
 	"ice_mist/ice": {"t": "s_flake", "spin": 4.0},
@@ -55,6 +56,10 @@ const LOOK := {
 	"knife_phantom/knife": {"t": "s_pknife", "rot": true},
 	"bat_vamp/bat": {"t": "s_vbat", "tail": 1},
 	"moon_wave/moon": {"t": "s_wave", "rot": true, "tail": 1},
+	"orb": {"t": "s_orb", "spin": 9.0, "tail": 1},
+	"scarlet": {"t": "s_scar", "rot": true, "tail": 1},
+	"amulet": {"t": "amulet", "tail": 1},
+	"petalshot": {"t": "petalshot", "spin": 6.0, "tail": 1},
 	"twin_star/star": {"t": "s_star1", "t2": "s_star2", "tail": 1},
 	"star/star": {"t": "star", "tail": 2, "spin": 5.0},
 	"star_tail/star": {"t": "s_comet", "rot": true},
@@ -82,10 +87,11 @@ func spawn(kind: String, pos: Vector2, vel: Vector2, dmg: float, opts := {}) -> 
 	for k in opts:
 		s.set(k, opts[k])
 	s.sc = 1.7 if s.big else 1.0
-	var lk = LOOK.get(s.src + "/" + kind)
+	var lk = LOOK.get(s.src + "/" + kind, LOOK.get(kind))
 	if lk != null and (not lk.has("big") or s.big == lk.big):
-		s.look = lk.t2 if s.twin == 2 and lk.has("t2") else lk.t
-		s.sc = lk.get("sc", 1.7 if s.big and lk.t == kind else 1.0)
+		s.look = lk
+		s.tex = lk.t2 if s.twin == 2 and lk.has("t2") else lk.t
+		s.sc = lk.get("sc", 1.7 if s.big and (lk.t == kind or LOOK.has(kind)) else 1.0)
 	if G.nd_full and kind == "needle" and G.has("nd_epic"):
 		s.cut = 2
 	if kind == "knife" and G.has("kn_back"):
@@ -417,8 +423,8 @@ func _draw() -> void:
 		draw_texture(gt, (g[0] - gt.get_size() / 2.0), Color(1, 1, 1, minf(1.0, g[1] * 4.0)))
 	var col := Color(1, 1, 1, vis)
 	for s in list:
-		var lk: Dictionary = LOOK[s.src + "/" + s.kind] if s.look != "" else {}
-		var id: String = s.look if s.look != "" else s.kind
+		var lk: Dictionary = s.look
+		var id: String = s.tex if s.tex != "" else s.kind
 		if FLAP.has(id) and int(s.age * 9.0 + s.pos.x * 0.05) % 2:   # 蝙蝠扇翅膀
 			id = FLAP[id]
 		var t: Texture2D = G.tex(id)

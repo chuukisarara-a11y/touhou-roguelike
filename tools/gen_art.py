@@ -1836,6 +1836,8 @@ spr("s_wave", ["....YYYYYYY....", "..YYWWWWWWWYY..", ".YWWYYoooYYWWY.", "YWYo...
 spr("s_comet", ["....W....", "...WYW...", "...YYY...", "WYYYWYYYW", ".YYWWWYY.", "..YYWYY..", ".YYY.YYY.", ".Yo...oY.", "..o...o..", "....o....", "...o.o..."])
 for _n, _a, _b in [("s_star1", "c", "W"), ("s_star2", "P", "W")]:   # 秘封双星：莲子蓝白、梅莉粉紫，和敌人的黄星弹分开
     spr(_n, [r.replace("Y", _a).replace("W", _b) for r in ["...Y...", "...Y...", "YYYWYYY", ".YWWWY.", "..YWY..", ".YY.YY.", ".Y...Y."]])
+spr("s_scar", ["...R...", "...R...", "..RPR..", "..RPR..", ".RPWPR.", "RRPWPRR", ".RPPPR.", "..RRR..", "..r.r..", ".r...r."])   # 红弹：带尖的红晶，不再是和敌弹一样的圆
+spr("s_orb", ["..RRRR..", ".RRRRRW.", "RRRWRRWW", "RRRRRWWW", "RRRWWWWW", "RRWWRWWW", ".RWWWWW.", "..WWWW.."], True)
 spr("flame0", ["...e...", "...ee..", "..eOe..", ".eOOe.e", ".eOYOee", "eOYYOOe", "eOYWYOe", ".eOYOe."])
 spr("flame1", [".e.....", "..e.e..", "..eOe..", "e.eOOe.", "eeOYOe.", "eOOYYOe", "eOYWYOe", ".eOYOe."])
 spr("doll", ["..YYYY..", ".YYYYYY.", ".YSSSSY.", ".YSKKSY.", "..SSSS..", ".BBWWBB.", ".BBBBBB.", "BBBBBBBB", ".WWWWWW.", "..S..S.."], True)
