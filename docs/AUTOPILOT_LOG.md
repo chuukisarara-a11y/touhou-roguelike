@@ -208,3 +208,7 @@
 - 验证：logictest（10861 条）uitest practest phototest metatest rushtest 没有失败；乱配 2 场没有脚本错误；叠字检查带助阵走了一局没有发现。普通难度 60 局赢 40（67%），四章倒下 8、7、2、3 局。Extra 六关各 18 局赢 7～8 局；符卡连战 18 局赢 11。打包 v0.107。
 - 背景压高光、音符弹拉开（详见 DECISIONS.md 的 v0.108 一节）。`--spelltest --dense` 现在多输出一行 OVER：有样子的弹有几成叠在一起。连拍战斗：`--film --char=reimu --ch=4 --way=castle --n=9 --gap=4 --dir=/tmp/fl1`。
 - 验证：logictest uitest groundtest wayfxtest 没有失败；乱配 1 场没有脚本错误。没有改数值，通关率沿用 v0.107 的 60 局赢 40。打包 v0.108。
+
+## 2026-12-28 04:10（第十五次开工）
+- 第七位自机咲夜（详见 DECISIONS.md 的 v0.109 一节）。新测试：`--sakutest [--part=dmg/skill/ui]`（攻符和符卡的伤害、每张秘符的效果、对话和结局画面，截图 `/tmp/saku/`）。直接看她：开发者菜单 → 新内容一览。
+- 验证：logictest（11232 条）owntest reachtest endtest sakutest uitest metatest rushtest savetest talktest practest devtest evtest twintest 没有失败；乱配 2 场没有脚本错误；叠字检查带菜单和助阵走了一局（198 个画面）没有发现。整局机器人 56 局赢 35（63%）。打包 v0.109。
