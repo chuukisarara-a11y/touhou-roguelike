@@ -143,7 +143,7 @@ func _ask_duo() -> void:
 	_duo_asked = true
 	_say("boss", Duo.PAIRS[boss_id][4])
 	_hint.visible = false
-	var y := h - 108.0
+	var y := h - 96.0 - 118.0 + 14.0   # 摆在头顶上方，不挡脸
 	for c in [["一个一个来", false], ["一起上吧\n多一个人放弹；打赢多一件宝具和 %d 钱" % Duo.MONEY, true]]:
 		var on: bool = c[1]
 		var b := UI.button(self, c[0], 0, func(): _pick_duo(on), 26.0)
@@ -152,7 +152,7 @@ func _ask_duo() -> void:
 		_solid(b)
 		_buttons.append(b)
 
-## 选项压在立绘上：底色做实，描一圈边，字才看得清
+## 选项后面是背景和头饰：底色做实，描一圈边，字才看得清
 func _solid(b: Button) -> void:
 	for st in ["normal", "hover", "pressed"]:
 		var x := StyleBoxFlat.new()
@@ -179,7 +179,7 @@ func _pick_duo(on: bool) -> void:
 
 func _show_choices() -> void:
 	_hint.visible = false
-	var y := h - 100 - 8.0
+	var y := h - 96.0 - 118.0 + 14.0
 	for i in range(choices.size() - 1, -1, -1):
 		var ch: Dictionary = choices[i]
 		var b := UI.button(self, ch.text, 0, func(): _choose(ch), 26.0)

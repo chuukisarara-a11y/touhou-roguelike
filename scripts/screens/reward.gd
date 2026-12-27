@@ -59,6 +59,8 @@ func _ready() -> void:
 	if info.get("raid", "") != "":
 		var rl := UI.label(self, info.raid, y, 12, Color(1.0, 0.85, 0.65), 8)
 		y += rl.size.y + 4
+	if info.get("gift", "") != "":
+		y += UI.card_row(self, y, ["relic", info.gift], "获得" + G.relic_text(info.gift)) + 5
 	if info.has("bet"):
 		var bl := UI.label(self, info.bet, y, 12, Color(1, 0.8, 0.5), 8)
 		y += bl.size.y + 4

@@ -530,7 +530,7 @@ func _process(real_dt: float) -> void:
 				if raid_say == "":
 					raid_say = duo.result()
 				Quest.on_battle(self)
-				G.main.battle_done({"kind": kind, "no_hit": hits == 0, "hits": hits, "earned": earned, "raid": raid_say, "feats": Feats.of(self) if not G.run.has("rush") else []})
+				G.main.battle_done({"kind": kind, "no_hit": hits == 0, "hits": hits, "earned": earned, "raid": raid_say, "gift": duo.gift, "feats": Feats.of(self) if not G.run.has("rush") else []})
 			else:
 				G.main.game_over()
 

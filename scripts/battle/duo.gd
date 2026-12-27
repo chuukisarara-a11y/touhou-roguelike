@@ -220,6 +220,7 @@ func _fire() -> void:
 					x.bounce = 2
 
 ## 打赢之后写在奖励画面上的话
+var gift := ""
 func result() -> String:
 	if who == "" or state == 0:
 		return ""
@@ -228,7 +229,7 @@ func result() -> String:
 	var rid := G.roll_relic(0, 2)
 	if rid != "":
 		G.add_relic(rid)
-		s += "\n获得" + G.relic_text(rid)
+		gift = rid   # 结算画面单独画一行
 	if not G.bot:
 		G.ach("duo1")
 		var m: Dictionary = G.meta.get_or_add("duos", {})
