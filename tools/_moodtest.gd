@@ -7,7 +7,7 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--show="): show = a.trim_prefix("--show=")
 		if a.begins_with("--n="): n = int(a.trim_prefix("--n="))
-	if "--dump" in OS.get_cmdline_user_args():   # 章末 Boss 和幕间的台词：谁|表情|句子
+	if "--dump" in OS.get_cmdline_user_args():   # 章末 Boss 和幕间的台词：谁|表情|句子（加 --elite 换成精英的）
 		for src in [Db.DEFEAT, Db.DEFEAT_ANY] + Db.DEFEAT_BY.values():
 			for b in src:
 				print("输|%s|%s" % [Mood.of(src[b]), src[b]])
@@ -23,7 +23,7 @@ func _ready() -> void:
 						t = src[c][b]
 				if t.is_empty():
 					t = Db.TALKS_BY.get(c, {}).get(b, Db.TALKS.get(b, {}) if c == "reimu" else {})
-				if t.is_empty() or not (Db.BOSSES[b].get("phases", []).size() >= 5):
+				if t.is_empty() or (Db.BOSSES[b].get("phases", []).size() >= 5) == ("--elite" in OS.get_cmdline_user_args()):
 					continue
 				print("# %s vs %s" % [c, b])
 				for l in t.lines:
