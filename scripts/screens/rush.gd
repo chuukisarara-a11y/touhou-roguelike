@@ -31,6 +31,7 @@ func _ready() -> void:
 	UI.label(self, "被弹 %d 次　用时 %s" % [G.run.get("stats", {}).get("hits", 0), G.clock(G.run.get("stats", {}).get("time", 0.0))], 230, 10, Color(0.8, 0.8, 0.95))
 	pic.modulate.a = 1.0
 	UI.button(self, Bag.summary(), h - 84, func(): Bag.open(self), 24.0)
+	ACard.trim.call_deferred(self)
 	UI.button(self, "开打", h - 56, _fight, 28.0)
 	UI.label(self, "退出后可以从「继续游戏」接着打", h - 18, 10, Color(0.6, 0.6, 0.75))
 

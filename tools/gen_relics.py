@@ -1565,8 +1565,258 @@ P["q_saya"] = ({"k": (50, 60, 74), "K": (92, 110, 130), "g": (120, 200, 170), "y
 .Kkk..........
 yyk...........""")
 
+P["cardbook"] = ({"b": (120, 70, 150), "B": (176, 118, 210), "w": (252, 246, 230), "W": (222, 208, 190), "y": (255, 214, 90), "r": (232, 80, 90), "c": (70, 170, 210), "g": (90, 180, 100)}, """
+.....wwww.....
+.www.wrrw.www.
+wggw.wrrw.wccw
+wgggwwrrwwcccw
+.wggwwwwwwccw.
+.wwggwwwwccww.
+..wwwwwwwwww..
+.bbbbbbbbbbbb.
+.bBBBByyBBBBb.
+.bBBBByyBBBBb.
+.bBBBBBBBBBBb.
+.bbbbbbbbbbbb.""")
+
+# ---------- 能力卡的图标（ac_ 开头，画法一样） ----------
+C = {}
+C["ac_drum"] = ({"r": (206, 60, 58), "R": (246, 120, 96), "w": (252, 246, 232), "g": (214, 204, 190), "y": (255, 214, 90), "k": (90, 40, 50)}, """
+.y..........y.
+..y........y..
+...wwwwwwww...
+..wwwggggwww..
+.wwggggggggww.
+.rwwwggggwwwr.
+.rRwwwwwwwwRr.
+.rRRRRRRRRRRr.
+.ryRRyRRyRRyr.
+.rRyRRyRRyRRr.
+.rRRRRRRRRRRr.
+..rrRRRRRRrr..
+....rrrrrr....""")
+C["ac_stone"] = ({"g": (130, 122, 132), "G": (178, 170, 178), "d": (92, 84, 98), "w": (255, 255, 250), "y": (240, 214, 140)}, """
+.....GGGG.....
+...GGGGGGGG...
+..GGGGGGGGgg..
+.GGGGGGGGgggg.
+yyyyyyyyyyyyyy
+.gwggwwggwwgd.
+.gwwgggwggwgd.
+..gwggwwggwd..
+..ggggggggdd..
+...gggggddd...
+....gggddd....
+.....gddd.....
+......dd......""")
+C["ac_mallet"] = ({"y": (255, 206, 70), "Y": (255, 238, 150), "o": (212, 148, 40), "r": (222, 64, 74), "b": (150, 94, 50), "w": (255, 255, 255)}, """
+..yyyyyyyyy...
+.yYYYYYYYYYo..
+.yYrrYYYrrYo..
+.yYrrYYYrrYo..
+.yYYYYYYYYYo..
+.yyyyyyyyyyo..
+..ooooooooo...
+.....bb.......
+.....bb.....w.
+.....bb....www
+.w...bb.....w.
+www..bb.......
+.w...rr.......
+......r.......""")
+C["ac_vial"] = ({"b": (176, 220, 240), "w": (255, 255, 255), "p": (214, 90, 170), "P": (255, 160, 220), "k": (190, 140, 90), "y": (255, 240, 160)}, """
+.....kkkk.....
+.....kkkk.....
+....bbbbbb....
+.....b..b.....
+.....b..b.....
+....bw..bb....
+...bw....bb...
+..bwPPPPPPbb..
+..bPPyPPPPPb..
+..bPPPPpPyPb..
+..bpPyPPPppb..
+..bbppppppbb..
+...bbbbbbbb...""")
+C["ac_rice"] = ({"w": (255, 252, 240), "s": (226, 214, 186), "t": (190, 150, 90), "r": (206, 60, 58), "R": (240, 110, 90), "d": (140, 36, 46), "y": (255, 214, 90)}, """
+....w....w....
+.....w..w.....
+....wwwwww....
+...wwtwwwww...
+..wwwwwtwwws..
+.wtwwwwwwtwss.
+.wwwwtwwwwwss.
+rrrrrrrrrrrrrr
+.rRRRyyyRRRRd.
+.rRRRyRyRRRRd.
+..rRRRRRRRRd..
+...rrrrrrrd...
+....dddddd....""")
+C["ac_gap"] = ({"p": (70, 26, 110), "P": (124, 60, 170), "k": (30, 10, 50), "r": (236, 70, 90), "w": (255, 240, 240)}, """
+......rr......
+.....rrr......
+......kk......
+.....kppk.....
+....kpPPpk....
+...kpPwwPpk...
+...kPwrrwPk...
+...kPwrrwPk...
+...kpPwwPpk...
+....kpPPpk....
+.....kppk.....
+......kk......
+......rrr.....
+......rr......""")
+C["ac_halo"] = ({"y": (255, 214, 90), "Y": (255, 244, 180), "w": (255, 255, 255), "o": (230, 150, 50), "b": (120, 90, 190)}, """
+......yy......
+..y...YY...y..
+...y..YY..y...
+....yyYYyy....
+...yYwwwwYy...
+...YwoooowY...
+yyYYwobbowYYyy
+yyYYwobbowYYyy
+...YwoooowY...
+...yYwwwwYy...
+....yyYYyy....
+...y..YY..y...
+..y...YY...y..
+......yy......""")
+C["ac_moon"] = ({"y": (252, 226, 130), "Y": (255, 246, 196), "o": (214, 176, 96), "p": (190, 80, 220), "r": (232, 60, 90)}, """
+....yyyyyy....
+...yYYYYyyy...
+..yYYooYyyyy..
+.yYYYooYyyooy.
+.yYYYYYyyyooyy
+.yYyrryyyrryyy
+.yYyyryyyryyyy
+.yyyyyyyyyyyyo
+.yyoyyyyyyyyyo
+.yyyyrrrrryyo.
+..yyyyrrryyoo.
+...yyyyyyyoo..
+....ooyyoo....""")
+C["ac_fang"] = ({"r": (190, 30, 60), "R": (240, 80, 100), "w": (255, 252, 250), "g": (220, 210, 224), "k": (70, 10, 34)}, """
+.rrrrrrrrrrrr.
+rRRRRRRRRRRRRr
+rwwwRwwwwRwwwr
+kwwwkwwwwkwwwk
+k.wwk.gg.kww.k
+k.wgk....kwg.k
+k..w......w..k
+k..g......g..k
+k............k
+k..gg.gg.gg..k
+rwwwwwwwwwwwwr
+rRRRRRRRRRRRRr
+.rrrrrrrrrrrr.""")
+C["ac_lily"] = ({"w": (255, 252, 248), "p": (255, 170, 200), "P": (240, 110, 160), "g": (110, 190, 110), "y": (255, 224, 110), "h": (250, 220, 140), "r": (230, 70, 90), "s": (255, 226, 206), "k": (70, 50, 90)}, """
+......ww......
+....wwwwww....
+...wrwwwwrw...
+..wwwwwwwwww..
+.hhhhhhhhhhhh.
+.hhshhsshhshh.
+.hhsksssskshh.
+.hhssssssssh..
+..hhssPPsshh..
+...wwwrrwww...
+.ppwwwwwwwwpp.
+pPyppwwwwppyPp
+.pp.wwwwww.pp.
+.g.wwwwwwww.g.""")
+C["ac_psy"] = ({"p": (150, 90, 210), "P": (200, 150, 250), "w": (255, 255, 255), "k": (60, 34, 90), "y": (255, 224, 110)}, """
+.....pppp.....
+...pp....pp...
+..p..w..w..p..
+.p.w......w.p.
+.p...kkkk...p.
+p...kPPPPk...p
+p.w.kPwwPk.w.p
+p.w.kPwwPk.w.p
+p...kPPPPk...p
+.p...kkkk...p.
+.p.w......w.p.
+..p..w..w..p..
+...pp....pp...
+.....pppp.....""")
+C["ac_ghost"] = ({"p": (255, 170, 210), "P": (240, 110, 170), "w": (255, 240, 250), "k": (90, 40, 90), "b": (170, 190, 250)}, """
+.ppp......ppp.
+pwwPp.kk.pPwwp
+pwPPPpkkpPPPwp
+pwPPbPkkPbPPwp
+.pPbbPkkPbbPp.
+..pPPPkkPPPp..
+...ppPkkPpp...
+..pPPPkkPPPp..
+.pPbPPkkPPbPp.
+.pwPPpkkpPPwp.
+.pwPp.kk.pPwp.
+..pp......pp..""")
+C["ac_sun"] = ({"r": (232, 80, 40), "o": (255, 150, 50), "y": (255, 214, 90), "w": (255, 252, 220), "k": (40, 34, 40)}, """
+......r.......
+.r....rr...r..
+..rrooooorr...
+..royyyyyor...
+.royywwwyyor..
+.oyywwwwwyyorr
+royywkwkwyyo..
+.oyywwkwwyyo..
+.oyywwwwwyyor.
+.royywwwyyor.r
+..royyyyyor...
+.rrrooooorr...
+.r...r...rr...
+.....r........""")
+C["ac_med"] = ({"w": (255, 255, 255), "g": (214, 222, 234), "r": (222, 60, 70), "b": (70, 90, 170), "B": (120, 140, 220), "k": (40, 40, 80)}, """
+....bbbbbb....
+....BBBBBB....
+....bbbbbb....
+.....wwww.....
+...wwwwwwgg...
+..wwwwrrwwgg..
+..wwwwrrwwgg..
+..wwrrrrrrgg..
+..wwrrrrrrgg..
+..wwwwrrwwgg..
+..wwwwrrwwgg..
+..wwwwwwwwgg..
+...gggggggg...""")
+C["ac_tail"] = ({"r": (226, 60, 40), "o": (255, 140, 50), "y": (255, 220, 100), "w": (255, 250, 210)}, """
+..........rr..
+........rroor.
+.......rooyor.
+......roywyor.
+..r..royywyr..
+.ror.roywyor..
+.roorroyyor...
+.royoroyyor...
+..rooooyor....
+..rroyooor....
+...rooyor.....
+....rooor.....
+.....ror......
+.....rr.......""")
+C["ac_hat"] = ({"k": (56, 56, 66), "K": (92, 92, 106), "y": (255, 224, 90), "Y": (255, 244, 170), "g": (110, 200, 140), "p": (240, 120, 160)}, """
+.....KKKK.....
+...KKKKKKKk...
+..KKKKKKKKkk..
+..KKKKKKKKkk..
+..KKKKKKKkkk..
+..yyyyyyyyyy..
+..YYyyyyyyyY..
+.kkkkkkkkkkyy.
+kKKKKKKKKKkkyk
+.kkkkkkkkkkkk.""")
+C["mothshot"] = ({"p": (255, 170, 210), "P": (240, 110, 170), "w": (255, 240, 250), "k": (110, 60, 120)}, """
+pp..pp
+pwkkwp
+.PkkP.
+pwkkwp
+pp..pp""")
+
 def icon(k):
-    pal, s = P[k]
+    pal, s = P[k] if k in P else C[k]
     rows = s.strip("\n").split("\n")
     w = max(map(len, rows)); h = len(rows)
     assert w <= 14 and h <= 14, (k, w, h)
@@ -1589,7 +1839,12 @@ def icon(k):
 def main():
     for k in P:
         icon(k).resize((32, 32), Image.NEAREST).save(os.path.join(OUT, "relic_%s.png" % k))
-    print("relics", len(P))
+    for k in C:   # 能力卡；蝴蝶是「弹幕的亡灵」放出来的子弹，裁到刚好大小
+        im = icon(k)
+        if k == "mothshot":
+            im = im.crop(im.getbbox())
+        im.resize((im.width * 2, im.height * 2), Image.NEAREST).save(os.path.join(OUT, k + ".png"))
+    print("relics", len(P), "cards", len(C))
 
 if __name__ == "__main__":
     main()

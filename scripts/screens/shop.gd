@@ -105,6 +105,10 @@ func _stock_util() -> void:
 	_add(2, ["util", "偶"], "替身人偶", "心归零时复活一次并回 2 心（可叠加）", int(120 * disc), func(): run.dolls += 1, true)
 	_add(2, ["util", "盾"], "护身结界", "抵挡接下来 2 次被弹", int(100 * disc), func(): run.shield += 2, true)
 	_add(2, ["util", "符"], "灵符补充", "符卡槽充满", int(60 * disc), func(): G.fill_bomb(), true)
+	for i in 2:   # 能力卡：一次进两张
+		var ac := ACard.roll(items.map(func(it): return it.card[1]))
+		var ad: Dictionary = ACard.LIST[ac]
+		_add(2, ["acard", ac], "%s〔能力卡〕" % ad.name, ad.desc + "（用一次就没）", int(ACard.PRICE[ad.rar] * disc), func(): ACard.gain(ac))
 	# 强化
 	for w in run.weapons:
 		if w.lv >= 3 and not w.get("awake", false):
@@ -122,6 +126,8 @@ func _why_not(it: Dictionary) -> String:
 		return "钱不够"
 	if it.name == "替身人偶" and G.run.get("night", 1) > 1 and G.run.dolls >= G.NIGHT_DOLL:
 		return "夜里只带得住 1 个"
+	if it.card[0] == "acard" and ACard.held().size() >= ACard.cap():
+		return "卡带满了"
 	if it.name == "团子" and G.run.hearts >= G.run.max_hearts:
 		return "心是满的"
 	if it.name == "灵符补充" and G.run.bomb >= G.bomb_max():

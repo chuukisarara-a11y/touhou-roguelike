@@ -55,6 +55,11 @@ var phase_clean := true
 var defeat_line := ""
 var youmu: YoumuFx   # 妖梦的半灵、符卡、专属秘符（youmu_fx.gd）
 var own: OwnFx          # 各角色的第二张专属攻符
+var cards: ACardFx    # 能力卡（acardfx.gd）
+var card_finger := -1    # 按在能力卡上的手指：轻点一下松开才用，拖开就当成移动
+var _card_i := -1
+var _card_t := 0.0
+var _card_at := Vector2.ZERO
 var engr: Engrave   # 刻印：Boss 在你的符卡上添的一笔
 var wayfx: WayFx     # 岔路上学来的秘符（way_fx.gd）
 var raid_say := ""
@@ -219,6 +224,7 @@ func _ready() -> void:
 	youmu = YoumuFx.new(); add_child(youmu)
 	own = OwnFx.new(); add_child(own)
 	engr = Engrave.new(); add_child(engr); engr.setup(self)
+	cards = ACardFx.new(); add_child(cards); cards.setup(self)
 	player.position = Vector2(G.FIELD_W / 2, field_h - 70)
 	_ally_in()
 	merry = player.position + Vector2(18, 0)
@@ -320,12 +326,26 @@ func _input(ev: InputEvent) -> void:
 			elif G.familiar_count() > 0 and hud.fam_rect.grow(4).has_point(ev.position):
 				btn_finger = ev.index
 				fams.toggle_familiars()
+			elif hud.card_at(ev.position) >= 0 and card_finger == -1:
+				card_finger = ev.index
+				_card_i = hud.card_at(ev.position)
+				_card_t = Time.get_ticks_msec() / 1000.0
+				_card_at = ev.position
 			elif move_finger == -1:
 				move_finger = ev.index
 		elif ev.index == move_finger:
 			move_finger = -1
 		elif ev.index == btn_finger:
 			btn_finger = -1
+		elif ev.index == card_finger:
+			card_finger = -1
+			if Time.get_ticks_msec() / 1000.0 - _card_t < 0.5:
+				cards.use(_card_i)
+	elif ev is InputEventScreenDrag and ev.index == card_finger:   # 只是从这里开始划：当成移动，不用卡
+		if ev.position.distance_to(_card_at) > 9.0:
+			card_finger = -1
+			if move_finger == -1:
+				move_finger = ev.index
 	elif ev is InputEventScreenDrag and move_finger == -1 and ev.index != btn_finger:   # 换手指、暂停回来时手指没离开屏幕：接着用这根手指移动
 		move_finger = ev.index
 		player.touch_delta += ev.relative * touch_k()
@@ -333,6 +353,8 @@ func _input(ev: InputEvent) -> void:
 		player.touch_delta += ev.relative * touch_k()
 	elif ev.is_action_pressed("bomb"):
 		use_bomb()
+	elif ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode in [KEY_1, KEY_2, KEY_3]:   # 键盘：数字键用能力卡
+		cards.use(ev.keycode - KEY_1)
 	elif ev is InputEventKey and ev.pressed and ev.keycode == KEY_C and G.familiar_count() > 0:
 		fams.toggle_familiars()
 
@@ -401,6 +423,7 @@ func _process(real_dt: float) -> void:
 		youmu.tick(dt)
 		own.tick(dt)
 		engr.tick(dt)
+		cards.tick(dt)
 		if state == "play" and items.poc_on:
 			feat["high"] = feat.get("high", 0.0) + dt
 		aura.tick(dt)
@@ -1205,6 +1228,7 @@ func on_graze(pos: Vector2, real := true) -> void:
 	wayfx.on_combo(graze_combo)
 	fams.slash.on_graze()
 	youmu.on_graze()
+	cards.on_graze()
 	fams.bolt.on_graze()
 	fams.flower.on_graze()
 	if graze_combo == 50:
@@ -1476,7 +1500,7 @@ func player_hit(by := "") -> void:
 		bullets.clear_near(player.position, 45.0, fx)
 		fx.text(player.position + Vector2(0, -16), "不夜城！" if by_bat else "不动明王！", Color(0.6, 0.95, 1.0))
 		return
-	if sealfx.pay() or wayfx.leaf():
+	if cards.guard() or sealfx.pay() or wayfx.leaf():
 		return
 	if G.run.char == "remilia" and _remilia_dodge():
 		return

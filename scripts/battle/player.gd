@@ -59,7 +59,9 @@ func tick(dt: float, real_dt: float, battle) -> void:
 	var sm: float = G.speed_mult() * (0.5 if (battle.spark_t > 0.0 and not G.has("m_comet")) else 1.0)
 	var sp := (SLOW_SPEED if focused else SPEED) * sm
 	var before := position
-	position += v * sp * real_dt + touch_delta * sm
+	var step := v * sp * real_dt + touch_delta * sm
+	position += step
+	battle.cards.wrap_x(self, step.x)
 	touch_delta = Vector2.ZERO
 	position.x = clampf(position.x, 7.0, G.FIELD_W - 7.0)
 	position.y = clampf(position.y, 12.0, battle.field_h - 12.0)

@@ -5,8 +5,10 @@ extends Node2D
 var battle
 var bomb_rect := Rect2()
 var fam_rect := Rect2()   # 使魔跟随/原地切换按钮（有使魔时才显示）
+var card_rects := []      # 能力卡：在符卡按钮的另一边，一张一格
 var cutin_t := 0.0
 var _tick_s := -1
+var _card_a := 1.0
 var _btn_a := 1.0   # 人物走到按钮底下时，按钮变淡
 var cutin_tex: Texture2D
 
@@ -23,6 +25,17 @@ func layout() -> void:
 	var left: bool = G.meta.settings.get("left", false)
 	bomb_rect = Rect2(6.0 if left else G.FIELD_W - 42.0, battle.field_h - 42, 36, 36)
 	fam_rect = Rect2(48.0 if left else G.FIELD_W - 76.0, battle.field_h - 34, 28, 28)
+	card_rects.clear()
+	if battle.cards != null and battle.cards.open():
+		for i in ACard.held().size():
+			card_rects.append(Rect2(G.FIELD_W - 26.0 - i * 25.0 if left else 4.0 + i * 25.0, battle.field_h - 33, 22, 28))
+
+## 手指按在第几张能力卡上（没有就是 -1）
+func card_at(p: Vector2) -> int:
+	for i in card_rects.size():
+		if card_rects[i].grow_individual(1.5, 5, 1.5, 5).has_point(p):
+			return i
+	return -1
 
 func tick() -> void:
 	layout()
@@ -130,6 +143,19 @@ func _draw() -> void:
 		draw_arc(ctr, 17.0 + 15.0 * (1.0 - battle.boss.spell_t / battle.DUEL_T), 0, TAU, 32, Color(1, 0.85, 0.4, 0.95), 2.0)
 		draw_circle(ctr, 15.0, Color(1, 0.7, 0.2, 0.3))
 	draw_string(f, ctr + Vector2(-12, 4), "对决" if duel else "符卡", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 0.9, 0.55) if duel else Color(1, 1, 1, ka) if ready else Color(0.6, 0.6, 0.7, ka))
+	if not card_rects.is_empty():
+		G.tip("card")
+		_card_a = move_toward(_card_a, 0.3 if card_rects.any(func(x): return x.grow(12.0).has_point(battle.player.position)) else 1.0, get_process_delta_time() * 4.0)
+		var held := ACard.held()
+		for i in mini(held.size(), card_rects.size()):
+			var cr: Rect2 = card_rects[i]
+			var can: bool = battle.cards.why_not(held[i]) == ""
+			if battle.card_finger != -1 and battle._card_i == i:
+				cr = cr.grow(2.0)
+			var ca := _card_a * (1.0 if can else 0.45)
+			draw_rect(cr, Color(0.1, 0.06, 0.2, 0.75 * ca))
+			draw_rect(cr, Color(UI.RAR_COL[ACard.LIST[held[i]].rar], ca), false, 1.0)
+			draw_texture(G.tex(held[i]), (cr.get_center() - Vector2(8, 8)).round(), Color(1, 1, 1, ca))
 	# 使魔切换按钮
 	if G.familiar_count() > 0:
 		var fc := fam_rect.get_center()

@@ -46,4 +46,5 @@ func _draw() -> void:
 	for x in texts:
 		var c2: Color = x[3]
 		c2.a = minf(1.0, x[2] * 2.0)
-		draw_string(G.font, (x[0] + Vector2(-40, 0)), x[1], HORIZONTAL_ALIGNMENT_CENTER, 80, 12, c2)
+		var tw := G.font.get_string_size(x[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x   # 长的字不截断，靠边时往里挪
+		draw_string(G.font, Vector2(clampf(x[0].x - tw / 2.0, 2.0, maxf(2.0, G.FIELD_W - tw - 2.0)), x[0].y), x[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, c2)

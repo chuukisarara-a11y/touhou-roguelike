@@ -14,6 +14,8 @@ static func open(parent: Node) -> void:
 	var run: Dictionary = G.run
 	y = _section(sc, ov, "攻符　%d / %d" % [run.weapons.size(), run.max_weapons], run.weapons.map(func(w): return ["weapon", w.id]), y)
 	y = _section(sc, ov, "秘符　%d / %d" % [run.skills.size(), run.max_skills], run.skills.map(func(s): return ["skill", s]), y)
+	if not ACard.held().is_empty():
+		y = _section(sc, ov, "能力卡　%d / %d（用一次就没）" % [ACard.held().size(), ACard.cap()], ACard.held().map(func(c): return ["acard", c]), y)
 	if G.borrowed() != "":
 		var bw: Array = Borrow.LIST[G.borrowed()]
 		var bt := UI.label(sc.content, "借来的符卡", y, 12, Color(1, 0.85, 0.55), 10)
@@ -109,6 +111,8 @@ static func _section(sc: UI.Scroll, ov: UI.Overlay, title: String, items: Array,
 static func item_name(kind: String, id: String) -> String:
 	if kind == "weapon":
 		return Db.WEAPONS[id].name
+	if kind == "acard":
+		return ACard.LIST[id].name
 	return (Db.SKILLS[id] if kind == "skill" else Db.RELICS[id]).name
 
 ## 这件战利品是哪位 Boss 的
@@ -139,6 +143,11 @@ static func detail(parent: Node, kind: String, id: String) -> void:
 				lines.append("改造〔%s〕%s" % [Db.MODS[m].name, Db.MODS[m].desc])
 			if w.get("awake", false):
 				lines.append("已觉醒：伤害 +60%")
+	elif kind == "acard":
+		var ad: Dictionary = ACard.LIST[id]
+		head = "能力卡 · %s · 印着%s" % [Db.RAR[ad.rar], ad.who]
+		lines.append(ad.desc)
+		lines.append("（用一次就没。不算放符卡，收取不会断）")
 	else:
 		var d2: Dictionary = Db.SKILLS[id] if kind == "skill" else Db.RELICS[id]
 		head = "%s · %s%s" % ["秘符" if kind == "skill" else "宝具", Db.RAR[d2.rar], ("　" + d2.arch + ("系" if d2.has("fam") else "流")) if d2.has("arch") else ""]

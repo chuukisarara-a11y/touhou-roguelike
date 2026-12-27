@@ -28,7 +28,7 @@ func _ready() -> void:
 	match tab:
 		0: _ach(sc)
 		1: _cards(sc, [["weapon", Db.WEAPONS], ["skill", Db.SKILLS]])
-		2: _cards(sc, [["relic", Db.RELICS]])
+		2: _cards(sc, [["relic", Db.RELICS], ["acard", ACard.LIST]])
 		3: _spells(sc)
 		4: _mobs(sc)
 		5: _bonds(sc)
@@ -127,7 +127,7 @@ func _cards(sc: UI.Scroll, groups: Array) -> void:
 		var ids: Array = g[1].keys()
 		var n: int = ids.filter(func(k): return G.meta.codex.get(k, false)).size()
 		var tn := "　成对过 %d / %d" % [G.meta.get("twins", {}).size(), Twins.LIST.size()] if kind == "relic" else ""
-		UI.label(sc.content, "%s　%d / %d%s" % [{"weapon": "攻符", "skill": "秘符", "relic": "宝具"}[kind], n, ids.size(), tn], y, 12, Color(0.75, 0.72, 0.95))
+		UI.label(sc.content, "%s　%d / %d%s" % [{"weapon": "攻符", "skill": "秘符", "relic": "宝具", "acard": "能力卡"}[kind], n, ids.size(), tn], y, 12, Color(0.75, 0.72, 0.95))
 		y += 18.0
 		for i in ids.size():
 			var id: String = ids[i]

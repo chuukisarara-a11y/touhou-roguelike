@@ -103,6 +103,16 @@ static func apply(ops: Array) -> Array:
 				else:
 					Engrave.add(er[0])
 					lines.append("刻印「%s」：%s" % [Engrave.LIST[er[0]][0], Engrave.LIST[er[0]][1]])
+			"acard":   # 能力卡：随机 n 张（带不下的，回地图时再挑）
+				for i in op[1]:
+					var ac := ACard.roll()
+					ACard.gain(ac)
+					lines.append("获得能力卡「%s」：%s" % [ACard.LIST[ac].name, ACard.LIST[ac].desc])
+			"acsell":   # 把手里的能力卡全部卖掉
+				var cn := ACard.held().size()
+				G.run["cards"] = []
+				G.run.money += op[1] * cn
+				lines.append("卖掉 %d 张能力卡，获得 %d 钱" % [cn, op[1] * cn] if cn > 0 else "你身上一张能力卡也没有")
 			"doll":
 				G.run.dolls += 1
 				lines.append("获得 1 个替身人偶")

@@ -65,6 +65,10 @@ func _ready() -> void:
 		if rid != "":
 			G.add_relic(rid)
 			y += UI.card_row(self, y, ["relic", rid], "获得" + G.relic_text(rid)) + 5
+	var ac := ACard.drop(info)
+	if ac != "":
+		ACard.gain(ac)
+		y += UI.card_row(self, y, ["acard", ac], "捡到能力卡　" + ACard.text(ac)) + 5
 	if info.kind == "boss":
 		if G.run.has("rush"):   # 连战不回满
 			G.heal(2)

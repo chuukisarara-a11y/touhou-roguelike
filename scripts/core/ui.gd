@@ -280,7 +280,7 @@ static func card_row(parent: Node, y: float, card: Array, text: String, hint := 
 	var top := 16.0 + (0.0 if ts == 12 else maxf(0.0, text_h(title, w, 10) - 13.0))
 	var dh := text_h(desc, w, 10)
 	var rh := maxf(43.0, top + 4.0 + dh + (maxf(14.0, text_h("★ " + hint, w, 10)) if hint != "" else 0.0) + 4.0)
-	var col: Color = RAR_COL[(Db.SKILLS[card[1]] if card[0] == "skill" else Db.RELICS[card[1]]).rar] if card[0] in ["skill", "relic"] else Color(0.8, 0.6, 1.0)
+	var col: Color = RAR_COL[ACard.LIST[card[1]].rar] if card[0] == "acard" else RAR_COL[(Db.SKILLS[card[1]] if card[0] == "skill" else Db.RELICS[card[1]]).rar] if card[0] in ["skill", "relic"] else Color(0.8, 0.6, 1.0)
 	var bg := ColorRect.new()
 	bg.color = Color(0.15, 0.11, 0.28, 0.95)
 	bg.position = Vector2(6, y)
@@ -732,6 +732,10 @@ class Card extends Control:
 		var d := {}
 		if kind == "util":
 			d = {"g": id, "rar": 0}
+		elif kind == "acard":
+			d = ACard.LIST[id]
+			bgk = "burst"
+			border = UI.RAR_COL[d.rar]
 		elif kind != "weapon":
 			d = Db.SKILLS[id] if kind == "skill" else Db.RELICS[id]
 			bgk = UI.ARCH_KEY.get(d.get("arch", ""), "misc")
@@ -754,8 +758,8 @@ class Card extends Control:
 					draw_rect(Rect2(2 + i * (r * 2 + 1), 2, r * 2, r * 2), Color(0.5, 0.9, 1.0))
 				if w.get("awake", false):
 					draw_rect(Rect2(Vector2.ONE, size - Vector2(2, 2)), Color(1, 0.85, 0.3), false, 1.0)
-		elif kind == "relic":   # 宝具：16×16 像素物件，按整数倍放大保持像素整齐
-			var t := G.tex("relic_" + id)
+		elif kind == "relic" or kind == "acard":   # 宝具、能力卡：16×16 像素物件，按整数倍放大保持像素整齐
+			var t := G.tex("relic_" + id if kind == "relic" else id)
 			var k := maxf(1.0, floorf(minf(size.x * 0.9 / 16.0, size.y * 0.7 / 16.0)))
 			var sz := Vector2(16, 16) * k
 			var o := ((size - sz) / 2.0).round()
