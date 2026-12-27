@@ -193,3 +193,5 @@
 - 验证：talktest againtest uitest metatest logictest savetest rushtest dbtest practest duotest 没有失败；乱配 6 场没有脚本错误；叠字检查带菜单和助阵走了一局（202 个画面）没有发现。60 局赢 42（70%），四章倒下 9、5、2、2 局。打包 v0.101。
 - 夜市、神社、宝箱、商店（详见 DECISIONS.md 的 v0.102 一节）。新测试：`--hosttest`（十二位主人 × 六个角色、七种箱子，截图 `/tmp/host/`）、`--shoptest`（七位老板，截图 `/tmp/shop/`）。指定某一种：`--host=hina`、`--box=dark,swap`、`--shop=mamizou`。
 - 回看：`--rewtest`（真的倒下五次再打开，截图 `/tmp/rew/`）。流畅度逐张量：`--perftest --cards --from=0 --to=200`（分三份并行约 6 分钟）。
+- 旧存档：把 v0.17、v0.29、v0.60、v0.80 的代码各自取出来，真的跑出 144 份存档（每个角色 × 地图、战斗、精英、商店、事件、神社、宝箱、奖励），再用 `--oldtest --dir=/tmp/olds` 逐个读进新版本，走一遍主要画面，没有脚本错误，没有读不出来的。
+- 验证：hosttest shoptest rewtest fairtest savetest logictest metatest uitest dbtest tiptest rewardtest talktest rushtest practest wxtest endtest twintest owntest questtest 没有失败（twintest 有一条是抽样太少碰上的偏差，样本从 4000 加到 20000 后通过）；乱配 4 场没有脚本错误；叠字检查带菜单走了一局（202 个画面）没有发现。60 局赢 39（65%），上一版 42，在波动范围内。打包 v0.102。

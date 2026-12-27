@@ -44,7 +44,7 @@ func run() -> void:
 	var n := [0, 0]
 	for k in 2:
 		G.run.relics = ["saisen"] if k == 1 else ["dango"]
-		for i in 4000:
+		for i in 20000:
 			if G.roll_relic() == "gohei":
 				n[k] += 1
 	ok(n[1] > n[0] * 1.5, "没有更容易出现 %s" % [n])
