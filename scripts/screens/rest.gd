@@ -33,9 +33,9 @@ func _ready() -> void:
 		Au.sfx("heal")
 		G.main.goto("rest"), 28.0)
 	var need_reb: bool = G.has("k_potato") and G.run.get("rebirth", 0) < 2
-	if G.rule("d_norest"):
-		UI.set_text(b, "休息（每日异变：神社关门）")
-	UI.set_disabled(b, G.rule("d_norest") or _used() or (G.run.hearts >= G.run.max_hearts and not need_reb))
+	if G.rule("d_norest") or G.rule("r_noheal"):
+		UI.set_text(b, "休息（%s）" % ("整局不能回心" if G.rule("r_noheal") else "今晚神社关门"))
+	UI.set_disabled(b, G.rule("d_norest") or G.rule("r_noheal") or _used() or (G.run.hearts >= G.run.max_hearts and not need_reb))
 	y += b.size.y + 4.0
 	var b2 := UI.button(self, "祈愿（强化一张符札）", y, _pick_upgrade, 28.0)
 	UI.set_disabled(b2, _used() or G.upgradable().is_empty())
@@ -155,7 +155,7 @@ func bot_step() -> void:
 		var who := Host.who()
 		if G.run.hearts >= G.run.max_hearts - 1 and G.rng.randf() < 0.4 and not G.off("host") and Host.why_not(who) == "":
 			Host.ask(who)
-		elif G.run.hearts < G.run.max_hearts and not G.rule("d_norest"):
+		elif G.run.hearts < G.run.max_hearts and not G.rule("d_norest") and not G.rule("r_noheal"):
 			G.heal(2)
 		elif not G.upgradable().is_empty():
 			G.upgradable()[0].lv += 1

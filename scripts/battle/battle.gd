@@ -182,11 +182,11 @@ func _ready() -> void:
 	if G.has("h_dream") and not G.run.get("dreamed", false):
 		dream_snap = G.run.duplicate(true)
 	slow_budget = slow_max()
-	if G.run.char == "marisa":   # 八卦炉：每场战斗开始时符卡至少有 1 格
+	if G.run.char == "marisa" and not G.rule("r_nobomb"):   # 八卦炉：每场战斗开始时符卡至少有 1 格
 		G.run.bomb = maxf(G.run.bomb, 1.0)
 	if G.has("bomb_start"):
 		add_bomb(0.5)
-	if G.has("q_tea"):
+	if G.has("q_tea") and not G.rule("r_nobomb"):
 		G.run.bomb = minf(G.run.bomb + 0.5, G.bomb_max())
 	if G.has("l_esp"):
 		add_bomb(1.0)
@@ -1181,6 +1181,8 @@ func slow_max() -> float:
 	return SLOW_MAX * (2.0 if G.has("bullet_time") else 1.0)
 
 func add_bomb(v: float) -> void:
+	if G.rule("r_nobomb"):
+		return
 	if G.wx("hanagumori") and v > 0.0 and v < 1.0:
 		return
 	if G.wx("souten") and v > 0.0 and v < 1.0:
@@ -1632,7 +1634,7 @@ func use_bomb() -> void:
 		return
 	if trial != null:
 		return
-	if encore >= 0:   # 加演不能放符卡
+	if encore >= 0 or G.rule("r_nobomb"):   # 加演、「不许放符卡」
 		Au.sfx("deny", -8.0)
 		return
 	var k := int(floorf(G.run.bomb))

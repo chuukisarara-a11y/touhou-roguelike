@@ -204,7 +204,8 @@ func result() -> String:
 	if not good:
 		return "「%s」%s" % [d.name, d.no]
 	if id == "lamp":
-		G.run.bomb = minf(float(G.bomb_max()), G.run.bomb + 1.0)
+		if not G.rule("r_nobomb"):
+			G.run.bomb = minf(float(G.bomb_max()), G.run.bomb + 1.0)
 	if not G.bot:
 		var n: Dictionary = G.meta.get_or_add("raids", {})
 		n[id] = int(n.get(id, 0)) + 1

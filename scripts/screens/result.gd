@@ -21,6 +21,8 @@ func setup(arg: Dictionary) -> void:
 	if G.is_custom():   # 自选规则：只记挑战值，不解锁别的
 		if win and not G.bot:
 			G.rule_note()
+			if Riddles.note():
+				G.main.toast("难题「%s」解开了" % Riddles.get_def(G.run.daily.riddle)[3])
 		return
 	if G.run.has("daily") and not G.bot:
 		var sc := G.daily_score(win, true_end)
@@ -157,6 +159,9 @@ func _ready() -> void:
 		dt = "%s的最好成绩\n%s\n" % [G.cdef().short, G.rush_text(run.char, G.rush_key())]
 	if run.get("night", 1) > 1:
 		dt = "长夜　%s\n%s的最好成绩：%s\n" % [G.night_text(run.night * 10 + run.chapter), G.cdef().short, G.night_text(int(G.meta.get("night", {}).get(run.char, 0)))]
+	elif G.is_custom() and G.run.daily.get("riddle", "") != "":
+		var rd := Riddles.get_def(G.run.daily.riddle)
+		dt = "难题「%s」\n" % rd[3] + ("%s：「%s」\n" % [rd[2], rd[7]] if win else "还没解开。%s\n" % "、".join(rd[4].map(func(r): return Db.rule_def(r)[0])))
 	elif G.is_custom():
 		dt = "自选规则　挑战值 %d\n%s\n" % [G.rule_value(run.daily.rules, G.asc()), "、".join(run.daily.rules.map(func(r): return Db.rule_def(r)[0]))]
 	elif run.has("daily"):

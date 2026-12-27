@@ -35,7 +35,7 @@ func _ready() -> void:
 		G.ach("allmax")
 	if G.run.shards >= 3 and not G.rule("c_shard"):
 		G.ach("shards3")
-	var cl := UI.label(self, (G.chap(G.run.chapter).name.get_slice(" ", 1) + ("　自选" if G.is_custom() else "　每日")) if G.run.has("daily") else (load("res://scripts/screens/night.gd").num(G.run.night) + "·" + G.chap(G.run.chapter).name.get_slice(" ", 1) if G.run.get("night", 1) > 1 else G.chap(G.run.chapter).name if G.asc() == 0 else G.chap(G.run.chapter).name.get_slice(" ", 1) + "　" + G.asc_name(G.asc())), 3, 12, Color(0.85, 0.8, 1.0), maxf(52.0, UI.life_w() + 1.0), 84.0 - maxf(0.0, UI.life_w() - 51.0))
+	var cl := UI.label(self, (G.chap(G.run.chapter).name.get_slice(" ", 1) + ("　难题" if G.is_custom() and G.run.daily.has("riddle") else "　自选" if G.is_custom() else "　每日")) if G.run.has("daily") else (load("res://scripts/screens/night.gd").num(G.run.night) + "·" + G.chap(G.run.chapter).name.get_slice(" ", 1) if G.run.get("night", 1) > 1 else G.chap(G.run.chapter).name if G.asc() == 0 else G.chap(G.run.chapter).name.get_slice(" ", 1) + "　" + G.asc_name(G.asc())), 3, 12, Color(0.85, 0.8, 1.0), maxf(52.0, UI.life_w() + 1.0), 84.0 - maxf(0.0, UI.life_w() - 51.0))
 	cl.size.y = 0
 	if UI.fit(cl, 14.0) > 14.0:   # 心和结界太多，放不下就只写地名
 		UI.put(cl, G.chap(G.run.chapter).name.get_slice(" ", 1))

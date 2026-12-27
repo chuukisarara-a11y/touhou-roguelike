@@ -28,7 +28,7 @@ func _ready() -> void:
 	_sc = sc
 	UI.button(self, "返回", h - 30, func(): G.main.goto("title"), 24.0)
 	if tab == 1:
-		sc.content_h = _ends(sc, _inters(sc, _photos(sc, _forge(sc, _trials(sc, _extra(sc, _extra(sc, _extra(sc, _extra(sc, _extra(sc, _extra(sc, _rush(sc, _night(sc, _custom(sc, _daily(sc)))), "extra"), "extra2"), "extra3"), "extra4"), "extra5"), "extra6"))))))
+		sc.content_h = _ends(sc, _inters(sc, _photos(sc, _forge(sc, _trials(sc, _extra(sc, _extra(sc, _extra(sc, _extra(sc, _extra(sc, _extra(sc, _rush(sc, _night(sc, _custom(sc, _riddle(sc, _daily(sc))))), "extra"), "extra2"), "extra3"), "extra4"), "extra5"), "extra6"))))))
 		if _back.has("inter"):
 			_pick_inter.call_deferred()
 		if _back.has("trial"):
@@ -183,6 +183,24 @@ func _daily(sc: UI.Scroll) -> float:
 	if open:
 		sc.add_tap(Rect2(6, 0, G.FIELD_W - 12, hh), func(): _ask_daily(info))
 	return hh + 6.0
+
+## 难题：通关一次后开放
+func _riddle(sc: UI.Scroll, y: float) -> float:
+	var open: bool = G.meta.wins > 0 or G.meta.dev
+	var bg := ColorRect.new()
+	bg.color = Color(0.32, 0.22, 0.1, 0.95)
+	bg.position = Vector2(6, y)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sc.content.add_child(bg)
+	var a := UI.label(sc.content, "难题", y + 5, 12, Color(1.0, 0.85, 0.5), 12, G.FIELD_W - 24)
+	a.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var l := UI.label(sc.content, "八个人各出一道题，辉夜另有五道。每道是一局带着古怪规则的夜晚，通关就算解开。\n解开 %d / %d" % [Riddles.total(), Riddles.LIST.size()] if open else "通关一次后开放：别人出题，你来通关。", y + 23, 10, Color(1.0, 0.94, 0.85), 12, G.FIELD_W - 24)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var hh := 23.0 + l.size.y + 6.0
+	bg.size = Vector2(G.FIELD_W - 12, hh)
+	if open:
+		sc.add_tap(Rect2(6, y, G.FIELD_W - 12, hh), func(): G.main.goto("riddle"))
+	return y + hh + 6.0
 
 ## 自选规则：通关一次后开放
 func _custom(sc: UI.Scroll, y: float) -> float:

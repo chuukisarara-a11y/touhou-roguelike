@@ -486,6 +486,12 @@ func new_daily(info: Dictionary) -> void:
 		run.hearts = 1
 	if rule("c_duo"):
 		run.max_weapons = 2
+	if rule("r_solo"):
+		run.max_weapons = 1
+	if rule("r_few"):
+		run.max_skills = 3
+	if rule("r_nobomb"):
+		run.bomb = 0.0
 	if rule("c_shard"):
 		run.shards = 3
 		run.sh = [true, true, true]
@@ -964,6 +970,8 @@ func dmg_mult() -> float:
 		m += 0.35
 	if rule("c_duo"):
 		m += 0.7
+	if rule("r_solo"):
+		m += 1.5
 	if rule("c_glass"):
 		m += 0.8
 	m += 0.05 * spirit_lv
@@ -1181,6 +1189,8 @@ func heal(n: int) -> void:
 		if run.hearts >= run.max_hearts:
 			run.shield = maxi(run.shield, mini(2, run.shield + 1))
 		n += 1
+	if n > 0 and rule("r_noheal"):
+		return
 	run.hearts = mini(run.max_hearts, run.hearts + n)
 
 func add_relic(id: String) -> void:

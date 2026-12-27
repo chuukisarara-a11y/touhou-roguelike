@@ -1581,14 +1581,19 @@ const RULES_MORE := {
 	"c_lw": ["压箱底的一张", "章末 Boss 一定会放 Last Word"],
 	"c_bomb": ["灵力枯竭", "符卡充能减半"],
 	"c_double": ["雪上加霜", "每次被弹多扣 1 颗心"],
+	"r_solo": ["一枝独秀", "攻符栏位只有 1 个；你的伤害 +150%"],
+	"r_few": ["轻装", "秘符栏位只有 3 个"],
+	"r_poor": ["过路费", "敌人身上不掉钱"],
+	"r_nobomb": ["不许放符卡", "整局不能放符卡"],
+	"r_noheal": ["覆水难收", "整局不能回复心"],
 }
 ## 自选规则的挑战值：负数是占便宜，正数是加难。异变等级每级另加 1，轻松 -3
 const RULE_PT := {
 	"d_money": -1, "d_epic": -1, "d_relic": -1, "d_charge": -1, "d_graze": -1, "d_arms": -2, "c_hp": -2, "c_skill": -2, "c_loot": -1,
-	"c_shard": 0, "c_sky": 0, "c_duo": 0,
-	"d_shop": 1, "d_frail": 1, "d_norest": 1, "d_alt": 1, "c_bomb": 1, "d_fast": 2, "d_rate": 2, "c_dark": 2, "c_elite": 2, "c_lw": 2, "c_glass": 3, "c_double": 3,
+	"c_shard": 0, "c_sky": 0, "c_duo": 0, "r_solo": 0,
+	"d_shop": 1, "d_frail": 1, "d_norest": 1, "d_alt": 1, "c_bomb": 1, "r_few": 1, "r_poor": 1, "d_fast": 2, "d_rate": 2, "c_dark": 2, "c_elite": 2, "c_lw": 2, "r_nobomb": 2, "r_noheal": 2, "c_glass": 3, "c_double": 3,
 }
-const RULE_NOT := [["c_hp", "c_glass"], ["d_frail", "c_glass"], ["c_double", "c_glass"], ["c_hp", "d_frail"], ["d_charge", "c_bomb"]]
+const RULE_NOT := [["c_hp", "c_glass"], ["d_frail", "c_glass"], ["c_double", "c_glass"], ["c_hp", "d_frail"], ["d_charge", "c_bomb"], ["r_solo", "c_duo"], ["r_solo", "d_arms"], ["r_nobomb", "c_bomb"], ["r_nobomb", "d_charge"], ["r_poor", "d_money"], ["r_noheal", "d_norest"]]
 
 static func rule_def(id: String) -> Array:
 	return DAILY_GOOD.get(id, DAILY_BAD.get(id, RULES_MORE.get(id, [])))
@@ -1609,6 +1614,9 @@ const ACH := {
 	"night3": ["今晚也没有明天", "在「长夜」里走完第三夜"],
 	"night5": ["数不清的月亮", "在「长夜」里走完第五夜"],
 	"rule1": ["自己定的规矩", "用「自选规则」通关"],
+	"riddle1": ["第一道题", "解开一道「难题」"],
+	"riddle8": ["来者皆答", "解开八道「难题」"],
+	"riddle5": ["新竹取物语", "解开辉夜的五道难题"],
 	"rule8": ["自讨苦吃", "用「自选规则」通关，挑战值 8 以上"],
 	"hisouten": ["绯想天之下", "在天气「绯想天」里无伤打赢一场战斗"],
 	"seal": ["不该打开的东西", "打开一个贴着封条的箱子"],

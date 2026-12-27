@@ -49,7 +49,7 @@ func tick(dt: float, battle) -> void:
 			it[0] += it[1] * dt
 			if it[0].y > h + 8:
 				it[2] = "lost"
-		if it[2] == "got_coin":
+		if it[2] == "got_coin" and not G.rule("r_poor"):
 			var v := (2 if (G.has("saisen") and randf() < 0.25) else 1) * (2 if G.wx("taifuu") else 1) * (2 if G.has("greed") else 1) * (2 if G.rule("d_money") else 1)
 			G.run.money += v
 			Au.sfx("coin", -4.0)
