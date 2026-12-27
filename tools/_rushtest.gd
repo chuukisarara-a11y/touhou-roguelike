@@ -136,6 +136,30 @@ func _extra() -> void:
 		G.main.battle_done({"kind": "boss", "no_hit": false, "earned": 60})
 		await snap("ex5_win_" + ch)
 		ok(G.main.screen_name == "result" and G.meta.extra5[ch].i == 3 and G.meta.ach.has("extra5") and G.meta.ach.has("extra50"), "灵长园通关记录")
+	# 虚构都市：条件、对手、对话
+	for k in ["boss_shinmyo_b", "boss_seija_b"]:
+		G.meta.ach.erase(k)
+	G.meta["dev"] = false
+	ok(not G.extra_open("extra6"), "没走过辉针城，虚构都市不开")
+	G.ach("boss_seija_b")
+	ok(G.extra_open("extra6"), "打败正邪后开放")
+	G.meta["dev"] = dev
+	for ch in Db.CHARS:
+		G.new_extra(ch, 0, "extra6")
+		G.run.rush.i = 2
+		G.run.rush.todo = []
+		G.main.goto("rush")
+		if ch == "reimu":
+			await snap("ex6_rush")
+		G.main.rush_fight()
+		await snap("ex6_talk_" + ch)
+		ok(G.main.screen_name == "talk" and G.main.screen.boss_id == "beiko_ex" and G.main.screen.lines == Mirage.TALKS[ch].lines, "虚构都市的对话 " + ch)
+		for l in Mirage.TALKS[ch].lines:
+			ok(UI.text_h(l[1], G.FIELD_W - 28.0) <= 62.0, "对话放得下 " + l[1])
+		G.run["stats"] = {"hits": 2, "graze": 200, "time": 421.0, "dmg": {"star": 5000.0}}
+		G.main.battle_done({"kind": "boss", "no_hit": false, "earned": 60})
+		await snap("ex6_win_" + ch)
+		ok(G.main.screen_name == "result" and G.meta.extra6[ch].i == 3 and G.meta.ach.has("extra6") and G.meta.ach.has("extra60"), "虚构都市通关记录")
 	G.new_extra("reimu", 0)
 	G.run["stats"] = {"hits": 4, "graze": 20, "time": 21.0, "dmg": {"star": 5000.0}}
 	G.main.game_over()

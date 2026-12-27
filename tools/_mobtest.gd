@@ -43,7 +43,7 @@ func _ready() -> void:
 			b.bg.mode = rt.bg
 		if a.begins_with("--ex="):   # --ex=extra5：放 Extra 关第一场的小怪
 			tag = a.trim_prefix("--ex=")
-			var f: Dictionary = {"extra": Db.EXTRA, "extra2": Db.EXTRA2, "extra3": Db.EXTRA3, "extra4": Db.EXTRA4, "extra5": Db.EXTRA5}[tag][0]
+			var f: Dictionary = {"extra": Db.EXTRA, "extra2": Db.EXTRA2, "extra3": Db.EXTRA3, "extra4": Db.EXTRA4, "extra5": Db.EXTRA5, "extra6": Mirage.STAGE}[tag][0]
 			b.pending.clear()
 			for k in 8:
 				b.pending.append(Waves._hover(f.mobs[k % 4], 0.1 * k, 35.0 + (k % 4) * 43.0, 60.0 + (k / 4) * 40.0, 20.0))

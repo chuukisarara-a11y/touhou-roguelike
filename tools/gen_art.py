@@ -1089,6 +1089,43 @@ def f_enobody(d, fr):   # 慧之子：肩膀露着的紫上衣，腰上一圈白
     for m in (1, -1):
         d.ell(mx(9.4, m), 48.6, 4.6, 3.6, (196, 54, 60)); d.ell(mx(9.4, m), 49.4, 3, 2.2, SKIN)
         for q in (-3, 0, 3): d.poly([(mx(9.4, m) + q - 1, 46), (mx(9.4, m) + q + 1, 46), (mx(9.4, m) + q, 43.6)], (236, 238, 246))
+# ---- v0.97：维缦·浅间、渡里贝子
+YTEAL = (70, 170, 196)
+def f_yuiribbon(d, fr):   # 浅间：缠在身上的青蓝色布条，到裙子左边变成一条蛇，衔着黄色的小纸人
+    for a, w, c in (([(33, 46), (43, 42), (45.6, 50), (37, 55), (38, 61), (42, 60)], 4.2, dark(YTEAL, 0.7)), ([(33, 46), (43, 42), (45.6, 50), (37, 55), (38, 61), (42, 60)], 3, YTEAL)):
+        d.line(a, c, w)
+    d.ell(42, 59.4, 3.2, 2.5, YTEAL); d.ell(42.8, 58.8, 0.7, 0.8, RED); d.poly([(43.6, 60), (47.4, 57.6), (46.4, 60.6), (47.6, 63), (44, 62)], (250, 214, 90))
+def f_yuibody(d, fr):   # 浅间：黑色无袖上衣、斜着缠过的布条、裙摆飘着的碎布
+    d.poly([(17, 35), (31, 35), (32.4, 44), (15.6, 44)], (40, 38, 50))
+    for m in (1, -1): d.poly(mir([(17.2, 35.6), (12, 37.6), (8.4, 46.8), (13.6, 48.6), (17.6, 43)], m), SKIN)
+    d.poly([(28, 34.6), (32, 35.6), (20, 45), (15.4, 43.4)], YTEAL); d.line([(29, 36), (18, 43.6)], (250, 220, 110), 0.7)
+    for x, y in ((27, 37.4), (23.4, 40), (19.6, 43)): d.ell(x, y, 0.8, 0.8, WHITE)
+    d.poly([(18.4, 37.4), (22.4, 37.4), (20.4, 41)], (250, 220, 110)); d.ell(20.4, 38.8, 0.8, 0.7, (40, 38, 50))
+    for i, x in enumerate((8, 13, 18.4, 24, 29.4, 35, 39)): d.poly([(x - 2.2, 53.4), (x + 2.2, 53.4), (x + (1.6 if i % 2 else -1.4), 60 - (i % 3))], (40, 60, 120) if i % 2 else (56, 80, 150))
+    for x, y in ((6, 58), (11, 60)): d.poly([(x - 1.6, y), (x + 1.6, y), (x, y - 3)], (250, 214, 90))
+def f_yuihair(d, fr):   # 浅间：长长的白刘海
+    c = (244, 244, 250); d.poly([(11, 12), (23, 9), (20, 25), (16, 20), (13, 27)], c); d.poly([(37, 12), (25, 9), (28, 23), (31.6, 19), (35, 27)], c); d.line([(16, 13), (15, 22)], (206, 210, 226), 0.8); d.line([(32, 13), (33, 22)], (206, 210, 226), 0.8)
+def f_beishell(d, fr):   # 贝子：坐着的大贝壳，里白外棕，后面还有高楼的影子
+    for x, y, w in ((-1, 24, 6), (6, 8, 6), (37, 4, 7), (45, 18, 6)): d.rect(x, y, x + w, 46, (96, 92, 150)); [d.rect(x + 1.4, yy, x + 2.6, yy + 1.4, (250, 226, 150)) or d.rect(x + 3.6, yy, x + 4.8, yy + 1.4, (180, 176, 226)) for yy in range(int(y) + 3, 42, 5)]
+    d.ell(24, 55, 27, 10.4, (142, 104, 84)); d.ell(24, 53.6, 24.6, 8.6, (250, 246, 250)); d.ell(24, 54.6, 19, 5.8, (240, 222, 240))
+    for i in range(7): d.line([(24 + (i - 3) * 3.4, 60), (24 + (i - 3) * 8.2, 64.4 - abs(i - 3) * 1.6)], (112, 80, 66), 0.9)
+def f_beidress(d, fr):   # 贝子：左衽的白短衣，衣边一圈波浪，紫、粉、黄、蓝一路变过去
+    cs = ((180, 130, 230), (240, 150, 210), (250, 190, 170), (250, 226, 130), (170, 226, 190), (120, 196, 246))
+    for i in range(12): d.ell(9.4 + i * 2.65, 54.6 + (i % 2) * 1.2, 2.1, 2, cs[i // 2])
+    d.line([(19, 35), (25, 40.6), (31, 45)], cs[1], 1.3); d.line([(29, 35), (24.6, 39.6)], cs[5], 1.3)
+    d.poly([(15.8, 43), (32.2, 43), (32.5, 45.2), (15.5, 45.2)], (46, 42, 58)); d.line([(23, 45), (21, 50)], (46, 42, 58), 1.1)
+    for m in (1, -1):
+        d.line(mir([(12.4, 40.6), (16.6, 42)], m), (46, 42, 58), 1.2)
+        for j in range(4): d.ell(mx(8.6 + j * 1.6, m), 47 + j * 0.6, 1.3, 1.3, cs[j + (0 if m == 1 else 2)])
+def f_beihair(d, fr):   # 贝子：芥末黄的卷发，右边一缕卷成螺旋；黑发卡，左边别着蚌壳
+    c = (222, 184, 72); k = dark(c, 0.76)
+    for m in (1, -1):
+        for x, y, r in ((7, 28, 3.6), (5, 36, 3.8), (7, 44, 3.4)): d.ell(mx(x, m), y, r, r, c); d.ell(mx(x + 0.8, m), y + 0.8, r * 0.5, r * 0.5, k)
+        d.rect(mx(7.6, m) - 1.6, 31.4, mx(7.6, m) + 1.6, 33, (46, 42, 58))
+    for r, cc in ((4.6, c), (3.2, k), (2.2, c), (1, k)): d.ell(43, 49, r, r, cc)
+    d.line([(11, 14), (18, 8.6), (30, 8.6), (37, 14)], (46, 42, 58), 1.7)
+    d.ell(12, 11.4, 4.6, 3.6, (250, 236, 246)); d.ell(12, 12.6, 4.6, 2.2, (206, 160, 206))
+    for q in (-2.4, 0, 2.4): d.line([(12, 14), (12 + q, 8.8)], (190, 140, 196), 0.6)
 # ---- v0.88：杖刀偶磨弓
 def f_mizura(d, fr):   # 磨弓：两边各扎一个圆圆的发髻，系着竖起来的绢带
     c = (246, 206, 100)
@@ -1515,6 +1552,8 @@ SPECS = {
     "shinmyo": dict(hair=(176, 150, 206), dress=(214, 70, 76), top=(214, 70, 76), sleeve=(214, 70, 76), trim=(250, 214, 120), eye=(150, 70, 170), mid=[f_collar((250, 214, 120)), f_shinkimono, f_sash((250, 226, 150))], front=[f_bowlhat, f_needlesword], style="bob", bangs=2, shoe=SKIN),
     "saki": dict(hair=(50, 46, 60), dress=(84, 120, 190), top=(84, 120, 190), sleeve=(84, 120, 190), trim=(140, 96, 70), eye=(214, 50, 56), back=[f_pegwings, f_hiponytail((50, 46, 60), RED)], mid=[f_sakidress], front=[f_cowboy], style="bob", bangs=1, shoe=(120, 80, 56)),
     "megumu": dict(hair=(56, 72, 140), dress=(70, 110, 206), top=(70, 110, 206), sleeve=(70, 110, 206), trim=WHITE, eye=(214, 56, 60), back=[f_megumucape], mid=[f_megumubody], front=[f_megumuhat, f_tripod], style="long", bangs=2, shoe=(120, 80, 150)),
+    "yuiman": dict(hair=(238, 238, 246), dress=(46, 62, 128), top=(40, 38, 50), sleeve=SKIN, trim=(40, 54, 112), eye=(210, 44, 56), back=[f_yuiribbon], mid=[f_yuibody], front=[f_yuihair], style="verylong", bangs=3, shoe=SKIN),
+    "beiko": dict(hair=(222, 184, 72), dress=(250, 248, 252), top=(250, 248, 252), sleeve=(250, 248, 252), trim=(240, 220, 240), eye=(160, 124, 40), back=[f_beishell], mid=[f_beidress], front=[f_beihair], style="verylong", bangs=2, shoe=SKIN),
     "mayumi": dict(hair=(246, 206, 100), dress=(250, 236, 206), top=(250, 246, 240), sleeve=(250, 246, 240), trim=(232, 186, 84), eye=(214, 160, 40), back=[f_mayumibow], mid=[f_mayumiarmor], front=[f_mizura], style="bob", bangs=2, shoe=(56, 70, 120)),
     "keiki": dict(hair=(110, 150, 220), dress=(246, 206, 104), top=(250, 220, 130), sleeve=(250, 220, 130), trim=(150, 214, 160), eye=(190, 80, 170), back=[f_beastfire], mid=[f_chisels], front=[f_kerchief], style="verylong", bangs=2, shoe=(120, 90, 70)),
     "eika": dict(hair=(244, 240, 246), dress=(252, 248, 250), top=(252, 248, 250), sleeve=(252, 236, 242), trim=(250, 180, 204), eye=(236, 110, 160), mid=[f_eikadress], front=[f_jellyhair], style="bob", bangs=3, shoe=SKIN),
@@ -1535,7 +1574,7 @@ SPECS = {
     "starf": dict(hair=(70, 60, 92), dress=BLUE, eye=(130, 96, 70), back=[f_wings((214, 228, 255))], mid=[f_collar(WHITE)], front=[f_bow(BLUE)], style="long", bangs=3),
 }
 ANIM = {"fairy", "fairy_red", "bigfairy", "daiyousei", "cirno", "maid", "bamboo"}
-PORTRAITS = ["momiji", "hatate", "kanako", "kasen", "takane", "sannyo", "misumaru", "tsukasa", "momoyo", "enoko", "eika", "urumi", "yachie", "mayumi", "keiki", "mike", "shinmyo", "saki", "megumu", "seija", "yuuma", "chimata", "futo", "tojiko", "miko", "nue", "mamizou", "eternity", "nemuno", "aunn", "ichirin", "murasa", "shou", "byakuren", "nazrin", "kisume", "kutaka", "orin", "yuugi", "utsuho", "lily", "shizuha", "minoriko", "kyouko", "yamame", "parsee", "kokoro", "seiga", "raiko", "tenshi", "hecatia", "hecatia_e", "hecatia_m", "letty", "wriggle", "hina", "medicine", "kagerou", "koishi", "wakasagi", "narumi", "yuuka", "sekibanki", "yoshika", "eiki", "satori", "suwako", "reimu", "rumia", "daiyousei", "cirno", "nitori", "rinnosuke", "meiling", "patchouli", "tewi", "reisen", "sakuya", "kaguya", "eirin", "ran", "yukari", "okina", "mai", "satono", "seiran", "iku", "doremy", "ringo", "clownpiece", "yorihime", "sagume", "junko", "marisa", "alice", "remilia", "flandre", "koakuma", "mokou", "keine", "mystia", "chen", "youmu", "yuyuko", "renko", "merry", "sumireko", "sanae", "kogasa", "komachi", "aya", "suika"]
+PORTRAITS = ["yuiman", "beiko", "momiji", "hatate", "kanako", "kasen", "takane", "sannyo", "misumaru", "tsukasa", "momoyo", "enoko", "eika", "urumi", "yachie", "mayumi", "keiki", "mike", "shinmyo", "saki", "megumu", "seija", "yuuma", "chimata", "futo", "tojiko", "miko", "nue", "mamizou", "eternity", "nemuno", "aunn", "ichirin", "murasa", "shou", "byakuren", "nazrin", "kisume", "kutaka", "orin", "yuugi", "utsuho", "lily", "shizuha", "minoriko", "kyouko", "yamame", "parsee", "kokoro", "seiga", "raiko", "tenshi", "hecatia", "hecatia_e", "hecatia_m", "letty", "wriggle", "hina", "medicine", "kagerou", "koishi", "wakasagi", "narumi", "yuuka", "sekibanki", "yoshika", "eiki", "satori", "suwako", "reimu", "rumia", "daiyousei", "cirno", "nitori", "rinnosuke", "meiling", "patchouli", "tewi", "reisen", "sakuya", "kaguya", "eirin", "ran", "yukari", "okina", "mai", "satono", "seiran", "iku", "doremy", "ringo", "clownpiece", "yorihime", "sagume", "junko", "marisa", "alice", "remilia", "flandre", "koakuma", "mokou", "keine", "mystia", "chen", "youmu", "yuyuko", "renko", "merry", "sumireko", "sanae", "kogasa", "komachi", "aya", "suika"]
 
 def char_img(name, k, frame=0):
     return draw_char(SPECS[name], k, frame)
@@ -3817,6 +3856,60 @@ def m_dogu(d):
     d.ell(17, 14.4, 1.4, 1, (70, 40, 40))
     for x, y in ((12, 21), (22, 21), (17, 24)): d.ell(x, y, 2.2, 1.7, L); d.ell(x, y, 1, 0.8, dark(c, 0.6))
 small("mob_dogu", 34, 35, m_dogu)
+def m_clam(d):
+    d.ell(13, 14, 11, 6.4, (142, 104, 84)); d.ell(13, 12.6, 10, 5, (250, 236, 246)); d.ell(13, 13, 3, 3, WHITE); d.ell(12.2, 12, 1, 1, (255, 240, 200)); d.ell(13, 7, 11, 6, (156, 116, 92))
+    for i in range(5): d.line([(13, 2), (13 + (i - 2) * 4.6, 10.6 - abs(i - 2))], (112, 80, 66), 0.8)
+    d.poly([(3, 9.6), (23, 9.6), (21, 11.6), (5, 11.6)], (120, 80, 110))
+    for x in (9.4, 16.6): d.ell(x, 7.4, 1.1, 1.4, (50, 36, 44))
+small("mob_clam", 26, 21, m_clam)
+def m_airliner(d):
+    d.poly([(13, 9), (0, 18), (0, 20), (13, 16)], (190, 200, 222)); d.poly([(15, 9), (28, 18), (28, 20), (15, 16)], (166, 176, 204)); d.ell(14, 13, 3.6, 12, (240, 244, 252)); d.ell(15.4, 13, 1.8, 11, (212, 220, 238))
+    d.poly([(12, 3), (7, 0), (7, 2), (13, 6)], (190, 200, 222)); d.poly([(16, 3), (21, 0), (21, 2), (15, 6)], (166, 176, 204)); d.ell(14, 21.4, 2.2, 1.4, (70, 90, 140))
+    for m in (6, 22): d.ell(m, 16.6, 1.6, 2.4, (120, 130, 164))
+small("mob_airliner", 28, 26, m_airliner)
+def m_greyman(d):
+    c = (176, 188, 190); d.poly([(6, 14), (12, 14), (13, 22), (5, 22)], dark(c, 0.86)); d.line([(6, 15), (2.6, 19)], c, 1.5); d.line([(12, 15), (15.4, 19)], c, 1.5)
+    d.ell(9, 7.4, 8, 6.6, c); d.poly([(4, 10), (14, 10), (9, 16)], c); d.ell(6.4, 3.4, 2.6, 1.4, light(c, 0.5))
+    for m in (1, -1): d.poly([(9 - m * 1.4, 10), (9 - m * 6, 6.6), (9 - m * 5, 10.4), (9 - m * 3, 11.4)], (24, 24, 36)); d.ell(9 - m * 4.4, 8.4, 0.6, 0.6, WHITE)
+small("mob_greyman", 18, 23, m_greyman)
+def m_trieye(d):
+    d.poly([(17, 0), (34, 30), (0, 30)], (226, 186, 90)); d.poly([(17, 0), (34, 30), (17, 30)], (192, 148, 66))
+    for y in (22, 26): d.line([(17 - y * 0.55, y), (17 + y * 0.55, y)], (150, 110, 52), 0.8)
+    for x, y in ((8, 28), (16, 28), (25, 28), (12, 24), (21, 24)): d.line([(x, y - 2), (x, y + 2)], (150, 110, 52), 0.7)
+    d.ell(17, 16, 8, 5, WHITE); d.ell(17, 16, 3.6, 4.2, (206, 50, 60)); d.ell(17, 16, 1.5, 2.6, (40, 20, 34)); d.ell(16, 14.6, 0.9, 0.9, WHITE); d.line([(9, 15.4), (17, 11), (25, 15.4)], (120, 84, 44), 1.1)
+small("mob_trieye", 34, 31, m_trieye)
+# 虚构都市的战斗背景：夜里的海面，雾上面浮着一座座高楼，窗子亮着，楼的下半截化在雾里；海里有倒影
+d = Dr(200, 256, S); d.rect(0, 0, 200, 256, (26, 26, 58)); rm = random.Random(9797)
+for i in range(70):
+    x = rm.uniform(0, 200); y = rm.uniform(0, 256); w = rm.uniform(10, 30); c = rm.choice([(32, 32, 70), (30, 36, 72), (24, 24, 52)])
+    for yy in (-256, 0, 256): d.ell(x, y + yy, w, w * 0.22, c)
+for k in range(12):   # 楼：两边高，中间空出来
+    side = k % 2; w = rm.uniform(13, 22); x = rm.uniform(-4, 40) if not side else rm.uniform(160 - w, 204 - w); top = (k * 256 / 12.0) % 256; h = rm.uniform(38, 62); c = rm.choice([(48, 44, 92), (56, 48, 100), (42, 48, 94)])
+    for yy in (-256, 0, 256):
+        t = top + yy; d.rect(x, t, x + w, t + h, c); d.rect(x + w * 0.68, t, x + w, t + h, dark(c, 0.8)); r2 = random.Random(k)
+        if k % 3 == 0: d.poly([(x, t), (x + w, t), (x + w / 2, t - 9)], c); d.line([(x + w / 2, t - 9), (x + w / 2, t - 15)], (120, 110, 170), 0.8)
+        elif k % 3 == 1: d.rect(x + 3, t - 5, x + w - 3, t, c); d.ell(x + w / 2, t - 6, 1, 1, (230, 90, 110))
+        else: d.ell(x + w / 2, t, w / 2, 7, c)
+        for wy in range(int(h // 6) - 2):
+            for wx in range(int(w // 4.4)):
+                if r2.random() < 0.55: d.rect(x + 2 + wx * 4.4, t + 4 + wy * 6, x + 4 + wx * 4.4, t + 6.6 + wy * 6, r2.choice([(150, 132, 120), (110, 104, 160), (96, 130, 160)]))
+        for j in range(4): d.ell(x + w / 2, t + h - 2 + j * 3, w * (0.75 + j * 0.12), 5, (40 + j * 3, 40 + j * 3, 84 + j * 4))
+for i in range(26):   # 珠光的雾
+    x = rm.uniform(0, 200); y = rm.uniform(0, 256); w = rm.uniform(12, 26); c = rm.choice([(52, 46, 96), (46, 54, 100), (58, 48, 92)])
+    if 60 < x < 140: c = (36, 36, 76)
+    for yy in (-256, 0, 256): d.ell(x, y + yy, w, 2.2, c)
+d.save("bg_mirage")
+def end_mirage(d):
+    """Extra 关·虚构都市的通关画面：天快亮的海面，高楼淡下去了，贝子坐在贝壳里，浅间在旁边拿着弓"""
+    grad(d, (70, 70, 150), (252, 190, 170)); stars(d, 20, 16, 977); d.ell(36, 16, 8, 8, (255, 250, 226))
+    for i, (x, w, y) in enumerate(((6, 14, 20), (26, 12, 28), (112, 16, 12), (134, 12, 22), (150, 18, 8), (174, 14, 18))):
+        c = (150 + i * 4, 130 + i * 3, 180); d.rect(x, y, x + w, 48, c)
+        for yy in range(y + 3, 42, 6): d.rect(x + 3, yy, x + 5, yy + 2, (240, 210, 200)); d.rect(x + w - 5, yy, x + w - 3, yy + 2, (200, 180, 216))
+    for i in range(8): d.ell(12 + i * 26, 46 + (i % 2) * 2, 22, 5, (232, 190, 200))
+    d.rect(0, 48, SW, SH, (90, 110, 176)); d.rect(0, 48, SW, 50, (240, 200, 206))
+    for i in range(16): d.line([((i * 37) % 200, 52 + i * 0.9), ((i * 37) % 200 + 14, 52 + i * 0.9)], (150, 160, 210), 0.8)
+    put_char(d, "beiko", 112, -2, 1.5); put_char(d, "yuiman", 54, 1, 1.4)
+scene("end_mirage", end_mirage)
 # 灵长园的战斗背景：前方后圆的古坟之间一条红土路，路边站着一排排埴轮，草丛里有野兽的眼睛
 d = Dr(200, 256, S); d.rect(0, 0, 200, 256, (24, 34, 30)); r10 = random.Random(1788)
 for i in range(60):

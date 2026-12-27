@@ -152,7 +152,13 @@ const PAGES := [
 		["tsukumo_b", "tkb3", "姐妹合奏，星星听得掉了下来"],
 		["tenshi_b", "tnb3", "要石坠落现场，记者站位略有失误"],
 		["shinmyo_b", "smb6", "小人军团夜间操练，步伐整齐得吓人"],
-		["seija_b", "sjb4", "金字塔倒过来盖，工头是天邪鬼"]]}
+		["seija_b", "sjb4", "金字塔倒过来盖，工头是天邪鬼"]]},
+	{"name": "虚构都市特派", "ch": 3, "bg": "mirage", "need": 5, "list": [
+		["yuiman_ex", "yma1", "天上跑鹿，地上有人拉弓，记者趴下了"],
+		["beiko_ex", "bko1", "三角形里的眼睛，拍它的时候它也在拍你"],
+		["beiko_ex", "bko4", "白弹集体变绿，目击者称「早就知道了」"],
+		["beiko_ex", "bko10", "恐怖大王如期从天而降，只迟到了几十年"],
+		["beiko_ex", "bko9", "巧克力河实拍，记者的手帐黏住了"]]}
 ]
 
 static func key(p: int, i: int) -> String:

@@ -853,6 +853,26 @@ static func enemy_attack(e, b) -> void:
 			for i in 9:
 				var d9 := absi(i - 4)
 				b.bullets.add(e.pos + Vector2((i - 4) * 4.0, d9 * 2.5 - 6.0), Vector2((i - 4) * 9.0, 62.0 - d9 * 6.0), 6, 7 if i % 2 else 0)
+		"pearl":   # 小蚌：吐一颗大珠子，珠子两边各一口慢慢散开的雾
+			b.bullets.add(e.pos + Vector2(0, 4), Vector2(0, 74.0), 1, 6)
+			for i in 8:
+				var pe = b.bullets.add(e.pos + Vector2((i - 3.5) * 3.0, 4.0), Vector2((i - 3.5) * 11.0, 40.0 + absf(i - 3.5) * 3.0), 0, [4, 3, 5][i % 3])
+				pe.w = 0.12 * signf(3.5 - i)
+		"contrail":   # 飞机：机翼下面两道尾迹，停一下再落
+			for s in [-1.0, 1.0]:
+				for i in 5:
+					var ct = b.bullets.add(e.pos + Vector2(s * (5.0 + i * 5.0), -i * 3.0), Vector2(s * 5.0, 60.0 - i * 5.0), 0, 6 if i % 2 else 5)
+					Spells.hold(ct, 0.35 + i * 0.05)
+		"beamup":   # 小灰人：一束光锥照下来，光边上落两列弹
+			for m in 5:
+				for s in [-1.0, 1.0]:
+					b.bullets.add(e.pos + Vector2(s * (2.0 + m * 3.0), m * 6.0), Vector2(s * (5.0 + m * 2.0), 66.0), 2, 2)
+			b.bullets.add(e.pos, Vector2(0, 52.0), 4, 7)
+		"allsee":   # 看着你的三角：三条边往外推，中间的眼睛朝你眨一下
+			SpellsKikei._form(b, e.pos, 3, 8, 8.0, PI / 2.0 + e.t * 0.4, Vector2.ZERO, 52.0, 2, 7)
+			for i in 3:
+				var ey = b.bullets.add(e.pos, Vector2.from_angle(Spells.aim(b, e.pos)) * 88.0, 1 if i == 0 else 0, 0)
+				Spells.hold(ey, 0.3 + i * 0.12)
 		"dogueye":   # 遮光器土偶：两只眼睛轮流睁开，各放一圈
 			for s in [-1.0, 1.0]:
 				for i in 13:

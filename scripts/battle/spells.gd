@@ -931,6 +931,8 @@ static func run(e, id: String, dt: float, b) -> void:
 				SpellsCave.run(e, id, dt, b)
 			elif SpellsBeast.IDS.has(id):
 				SpellsBeast.run(e, id, dt, b)
+			elif SpellsJinkei.IDS.has(id):
+				SpellsJinkei.run(e, id, dt, b)
 			elif SpellsKikei.IDS.has(id):
 				SpellsKikei.run(e, id, dt, b)
 			elif SpellsElite3.IDS.has(id):

@@ -15,9 +15,10 @@ const LIST := [
 	["extra3", "Extra 关·夜空", "打通 Extra 关「夜空」"],
 	["extra4", "Extra 关·仙界", "打通 Extra 关「仙界」"],
 	["extra5", "Extra 关·灵长园", "打通 Extra 关「灵长园」"],
+	["extra6", "Extra 关·虚构都市", "打通 Extra 关「虚构都市」"],
 ]
 const MAIN := 7   # 前七个是一般流程的，后面是 Extra 关
-const EXTRA_PIC := {"extra": "end_normal", "extra2": "end_hell", "extra3": "end_heian", "extra4": "end_senkai", "extra5": "end_primate"}
+const EXTRA_PIC := {"extra": "end_normal", "extra2": "end_hell", "extra3": "end_heian", "extra4": "end_senkai", "extra5": "end_primate", "extra6": "end_mirage"}
 
 ## 这一局打赢了，看到的是哪个结局；没有结局的（普通连战）返回空
 static func of_run(true_end: bool) -> String:
@@ -42,6 +43,7 @@ static func text(c: String, id: String) -> String:
 		"extra3": return Db.EXTRA3_END[c]
 		"extra4": return Db.EXTRA4_END[c]
 		"extra5": return Db.EXTRA5_END[c]
+		"extra6": return Mirage.END[c]
 	return Db.CHARS[c].end_normal
 
 static func pic(c: String, id: String) -> String:

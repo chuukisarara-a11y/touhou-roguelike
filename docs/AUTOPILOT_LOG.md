@@ -181,3 +181,5 @@
 - 能力卡 10 张、提示排队（详见 DECISIONS.md 的 v0.96 一节）。只看几张卡：`--acardtest --only=ac_ice,ac_frog`。
 - 五位新同行者：`--allytest --only=shinmyo,raiko,tenshi,kokoro,seija`（截图 `/tmp/ally/`）。
 - 验证：allytest acardtest dueltest logictest metatest midtest dbtest savetest uitest rewardtest endtest tiptest evtest encoretest 没有失败（acardtest 第一次有 1 处，是新存档头两场不掉卡引起的，已改测试）；乱配 5 场没有脚本错误；叠字检查走了三整局没有发现。打包 v0.96。
+- 第六个 Extra 关「虚构都市」（详见 DECISIONS.md 的 v0.97 一节）。机器人打这一关：`--autotest --fast --runs=1 --char=reimu --extra6 --human`；看弹幕：`--spelltest --only=yuiman_ex,beiko_ex --at=8`；看小怪：`--mobtest --ex=extra6`；量难度：`python3 tools/spellbench.py --only=yuiman_ex,beiko_ex`。
+- 验证：rushtest endtest dbtest logictest outfittest talktest phototest savetest uitest practest 没有失败；四局机器人都打通虚构都市；文花帖新页五张 7～8/8（原来选的三张机器人拍不到，已换）；叠字检查带菜单走了两局，查出结局列表换行压字，已修。v0.96 的通关率：48 局赢 33，和 v0.91～v0.93 的 31～36 一样。打包 v0.97。
