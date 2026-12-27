@@ -109,7 +109,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 				b.fams.beam(pos + Vector2(o, -10), -PI / 2.0, lw, d2)
 			if br == 1:   # 棱镜：两侧细激光
 				for o2 in [-16.0, 16.0]:
-					b.fams.beam(pos + Vector2(o2, -6), -PI / 2.0, 2.0, d2 * 0.8, Color(1, 0.85, 1.0))
+					b.fams.beam(pos + Vector2(o2, -6), -PI / 2.0, 3.0, d2, Color(1, 0.85, 1.0))
 			return 0.1
 		"laser_diag":
 			var dd := 2.75 * m * (1.4 if lv >= 2 else 1.0) * (1.5 if br == 1 else 1.0)
@@ -276,7 +276,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 		"moon_wave":
 			var crit2: bool = randf() < 0.1 + 0.08 * b.fams.luck
 			b.fams.on_moon(crit2)
-			var ws2 := s.spawn("moon", pos + Vector2(0, -6), Vector2(0, -200.0), 8.8 * m * (1.4 if lv >= 2 else 1.0) * (1.7 if br == 0 else (1.25 if br == 1 else 1.0)) * (3.0 if crit2 else 1.0), {"wave": 2.6 if br == 0 else 1.8, "crit": crit2, "radius": 6.0 if crit2 else 4.0})
+			var ws2 := s.spawn("moon", pos + Vector2(0, -6), Vector2(0, -200.0), 9.6 * m * (1.4 if lv >= 2 else 1.0) * (1.7 if br == 0 else (1.25 if br == 1 else 1.0)) * (3.0 if crit2 else 1.0), {"wave": 2.6 if br == 0 else 1.8, "crit": crit2, "radius": 6.0 if crit2 else 4.0})
 			if crit2 and br == 1:
 				ws2.split_mod = true
 			return 0.24
