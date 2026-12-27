@@ -28,7 +28,16 @@ func _ready() -> void:
 	_sc = sc
 	UI.button(self, "返回", h - 30, func(): G.main.goto("title"), 24.0)
 	if tab == 1:
-		sc.content_h = _ends(sc, _inters(sc, _photos(sc, _forge(sc, _trials(sc, _extra(sc, _extra(sc, _extra(sc, _extra(sc, _extra(sc, _extra(sc, _rush(sc, _night(sc, _custom(sc, _riddle(sc, _daily(sc))))), "extra"), "extra2"), "extra3"), "extra4"), "extra5"), "extra6"))))))
+		var yy := _head(sc, 0.0, "开一局")
+		for f in [_daily, _riddle, _custom, _rush, _extras, _night]:
+			yy = f.call(sc, yy)
+		yy = _head(sc, yy, "小游戏")
+		for f in [_trials, _photos, _forge]:
+			yy = f.call(sc, yy)
+		yy = _head(sc, yy, "回头看看")
+		for f in [_inters, _ends]:
+			yy = f.call(sc, yy)
+		sc.content_h = yy
 		if _back.has("inter"):
 			_pick_inter.call_deferred()
 		if _back.has("trial"):
@@ -159,15 +168,15 @@ func _wardrobe(cid: String) -> void:
 	ov.add_button("关闭", func(): ov.close())
 
 ## 每日异变：通关一次后开放
-func _daily(sc: UI.Scroll) -> float:
+func _daily(sc: UI.Scroll, y := 0.0) -> float:
 	var open: bool = G.meta.wins > 0 or G.meta.dev
 	var info: Dictionary = G.daily_info(G.today())
 	var bg := ColorRect.new()
 	bg.color = Color(0.30, 0.13, 0.22, 0.95)
-	bg.position = Vector2(6, 0)
+	bg.position = Vector2(6, y)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	sc.content.add_child(bg)
-	var a := UI.label(sc.content, "每日异变　%s" % info.date.substr(5), 5, 12, Color(1, 0.85, 0.5), 12, G.FIELD_W - 24)
+	var a := UI.label(sc.content, "每日异变　%s" % info.date.substr(5), y + 5, 12, Color(1, 0.85, 0.5), 12, G.FIELD_W - 24)
 	a.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	var txt := "通关一次后开放：每天一张固定的地图，加上一好一坏两条规则。"
 	if open:
@@ -176,13 +185,51 @@ func _daily(sc: UI.Scroll) -> float:
 		var g: Array = Db.DAILY_GOOD[info.rules[0]]
 		var d: Array = Db.DAILY_BAD[info.rules[1]]
 		txt = "角色：%s\n○ %s：%s\n× %s：%s\n今天最好：%s　解决过 %d 天" % [Db.CHARS[info.char].name, g[0], g[1], d[0], d[1], G.daily_text(best), int(rec.get("days", 0))]
-	var l := UI.label(sc.content, txt, 23, 10, Color(0.95, 0.88, 0.95), 12, G.FIELD_W - 24)
+	var l := UI.label(sc.content, txt, y + 23, 10, Color(0.95, 0.88, 0.95), 12, G.FIELD_W - 24)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	var hh := 23.0 + l.size.y + 6.0
 	bg.size = Vector2(G.FIELD_W - 12, hh)
 	if open:
-		sc.add_tap(Rect2(6, 0, G.FIELD_W - 12, hh), func(): _ask_daily(info))
-	return hh + 6.0
+		sc.add_tap(Rect2(6, y, G.FIELD_W - 12, hh), func(): _ask_daily(info))
+	return y + hh + 6.0
+
+## 分组的小标题
+func _head(sc: UI.Scroll, y: float, text: String) -> float:
+	var l := UI.label(sc.content, text, y + 2, 10, Color(0.75, 0.72, 0.95), 10, G.FIELD_W - 20)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	return y + 16.0
+
+const EXTRAS := ["extra", "extra2", "extra3", "extra4", "extra5", "extra6"]
+
+## 六个 Extra 关收在一张卡里，点开再挑
+func _extras(sc: UI.Scroll, y: float) -> float:
+	var n: int = EXTRAS.filter(func(k): return G.extra_open(k)).size()
+	var won: int = EXTRAS.filter(func(k): return Db.CHARS.keys().any(func(c): return int(G.meta.get(k, {}).get(c, {}).get("i", 0)) >= 3)).size()
+	var bg := ColorRect.new()
+	bg.color = Color(0.36, 0.14, 0.12, 0.95)
+	bg.position = Vector2(6, y)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sc.content.add_child(bg)
+	var a := UI.label(sc.content, "Extra 关", y + 5, 12, Color(1, 0.75, 0.5), 12, G.FIELD_W - 24)
+	a.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var l := UI.label(sc.content, "异变结束以后，还有人没睡。一共六处，每处连打三场，最后的对手有很多张符卡。\n开放 %d / 6　打赢过 %d 处" % [n, won], y + 23, 10, Color(1, 0.9, 0.85), 12, G.FIELD_W - 24)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var hh := 23.0 + l.size.y + 6.0
+	bg.size = Vector2(G.FIELD_W - 12, hh)
+	sc.add_tap(Rect2(6, y, G.FIELD_W - 12, hh), _pick_extra)
+	return y + hh + 6.0
+
+func _pick_extra() -> void:
+	var ov := UI.Overlay.new("Extra 关", G.field_h() - 30.0)
+	add_child(ov)
+	var sc := UI.Scroll.new(Vector2(0, ov.y), Vector2(G.FIELD_W, G.field_h() - 30.0 - ov.y - 34.0))
+	ov.panel.add_child(sc)
+	var y := 0.0
+	for k in EXTRAS:
+		y = _extra(sc, y, k)
+	sc.content_h = y
+	ov.y += sc.size.y + 4.0
+	ov.add_button("返回", func(): ov.close(), 24.0)
 
 ## 难题：通关一次后开放
 func _riddle(sc: UI.Scroll, y: float) -> float:
@@ -568,7 +615,7 @@ func _pick_asc(cid: String) -> void:
 			ov.close()
 			G.main.goto("chars"))
 		y += 25.0
-	var note := UI.label(sc.content, "用「轻松」通关不会解锁异变等级，其他都一样。\n\n用普通难度通关，会解锁等级 1；再通关等级 1，会解锁等级 2，以此类推。高等级包含前面所有的词条。\n\n等级 3 起，第三章和终章的 Boss 会多放一张 Last Word；等级 6 起第二章也有，等级 9 起第一章也有。", y + 2, 10, Color(0.7, 0.7, 0.85), 12, G.FIELD_W - 24)
+	var note := UI.label(sc.content, "用「轻松」通关不会解锁异变等级，其他都一样。\n\n用普通难度通关，会解锁等级 1；再通关等级 1，会解锁等级 2，以此类推。高等级包含前面所有的词条。敌人变快变硬的那几条，第一章只算四成，后面几章越来越足。\n\n等级 3 起，第三章和终章的 Boss 会多放一张 Last Word；等级 6 起第二章也有，等级 9 起第一章也有。", y + 2, 10, Color(0.7, 0.7, 0.85), 12, G.FIELD_W - 24)
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	sc.content_h = y + note.size.y + 6
 

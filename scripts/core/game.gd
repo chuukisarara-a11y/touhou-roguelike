@@ -545,16 +545,20 @@ func wx_dmg() -> float:
 	return 1.0
 
 func asc_speed() -> float:
-	return {"kaisei": 1.08, "hyou": 0.85, "fuuu": 1.1, "hisouten": 1.1}.get(weather, 1.0) * (0.92 if has("l_ice") else 1.0) * (1.0 - Mids.gift("slow")) * (0.85 if asc() < 0 else 1.0) * (1.05 if asc() >= 1 else 1.0) * (1.07 if asc() >= 9 else 1.0) * (1.15 if rule("d_fast") else 1.0)
+	return {"kaisei": 1.08, "hyou": 0.85, "fuuu": 1.1, "hisouten": 1.1}.get(weather, 1.0) * (0.92 if has("l_ice") else 1.0) * (1.0 - Mids.gift("slow")) * (0.85 if asc() < 0 else 1.0) * (1.0 + ((0.05 if asc() >= 1 else 0.0) + (0.07 if asc() >= 9 else 0.0)) * asc_k()) * (1.15 if rule("d_fast") else 1.0)
 
 func asc_name(n: int) -> String:
 	return "轻松" if n < 0 else ("异变%d" % n if n > 0 else "")
 
+## 异变等级的加成按章来：第一章牌还没成形，只给四成；越往后给得越足。不这样的话，高异变全倒在第一章，后面反而轻松
+func asc_k() -> float:
+	return 1.0 if run.has("rush") else [0.4, 1.0, 1.2, 1.4][clampi(run.get("chapter", 1) - 1, 0, 3)]
+
 func asc_hp() -> float:
-	return 1.1 if asc() >= 2 else 1.0
+	return 1.0 + (0.1 * asc_k() if asc() >= 2 else 0.0)
 
 func asc_rate() -> float:
-	return (1.15 if weather in ["kirisame", "hisouten"] else 1.0) * (0.89 if has("l_watch") else 1.0) * (0.87 if asc() < 0 else 1.0) * (1.1 if asc() >= 5 else 1.0) * (1.2 if rule("d_rate") else 1.0)
+	return (1.15 if weather in ["kirisame", "hisouten"] else 1.0) * (0.89 if has("l_watch") else 1.0) * (0.87 if asc() < 0 else 1.0) * (1.0 + (0.1 * asc_k() if asc() >= 5 else 0.0)) * (1.2 if rule("d_rate") else 1.0)
 
 ## 达成成就（已达成过的不会重复提示）
 func ach(id: String) -> void:

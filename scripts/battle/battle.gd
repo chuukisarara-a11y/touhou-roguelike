@@ -1188,7 +1188,7 @@ func add_bomb(v: float) -> void:
 	if G.wx("souten") and v > 0.0 and v < 1.0:
 		v *= 1.6
 	if G.asc() >= 10 and v > 0.0 and v < 1.0:
-		v *= 0.75
+		v *= 1.0 - 0.25 * G.asc_k()
 	if G.rule("d_charge") and v > 0.0 and v < 1.0:
 		v *= 1.6
 	if G.rule("c_bomb") and v > 0.0 and v < 1.0:

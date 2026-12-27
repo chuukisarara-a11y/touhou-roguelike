@@ -55,7 +55,7 @@ func _ask(id: String) -> void:
 	if r[5] > 0:
 		rules += "\n· 难度：" + G.asc_name(r[5])
 	var w := G.FIELD_W - 24.0
-	var said := "%s：「%s」" % [r[2], r[6]]
+	var said := "%s：「%s」" % [r[2], r[6] if Riddles.done(id).is_empty() else r[7]]   # 解开以后换成答完的那句
 	var ov := UI.Overlay.new(r[3], 34.0 + UI.text_h(said, w, 12) + UI.text_h(rules, w, 10) + 14.0 + 28.0 * 3 + 8.0)
 	add_child(ov)
 	UI.label(ov.panel, said, ov.y, 12, Color(0.95, 0.92, 1.0), 12, w).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
