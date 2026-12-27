@@ -249,6 +249,7 @@ func tick(dt: float, battle) -> void:
 			MobMech.tick(e, edt, battle)
 		if battle.state == "play" and e.pos.distance_squared_to(pp) < (e.radius + 2.0) * (e.radius + 2.0):
 			if not battle.ram(e):
+				battle.rewind.hit = [battle.player.position, -2, 0, e.kind]
 				battle.player_hit(e.kind)
 	battle.bullets.by = ""
 	# 钻进隙间的敌人：从 list 拿出来，预警结束后从屏幕下方冲出

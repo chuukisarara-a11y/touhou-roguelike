@@ -362,11 +362,13 @@ func _practice_result() -> void:
 	G.meta.spells[key] = rec
 	G.save_meta()
 	Au.sfx("win" if ok else "select")
-	var ov := UI.Overlay.new("无伤收取！" if ok else ("击破了，但没能收取" if _res.won else "满身疮痍"), 142.0)
+	var ov := UI.Overlay.new("无伤收取！" if ok else ("击破了，但没能收取" if _res.won else "满身疮痍"), 142.0 if _res.won or Rewind.clip.is_empty() else 170.0)
 	add_child(ov)
 	ov.add_label(nm, Color(1, 0.92, 0.7))
 	ov.add_label("练习成功 %d / %d 次" % [rec.get("pc", 0), rec.p])
 	ov.add_button("再来一次", func(): ov.close(); G.main.start_practice(p.boss, p.phase, p.char), 28.0)
+	if not _res.won and not Rewind.clip.is_empty():
+		ov.add_button("回看倒下时", func(): Rewind.open(self))
 	ov.add_button("返回图鉴", func(): ov.close())
 
 func on_back() -> void:

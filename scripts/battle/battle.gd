@@ -89,6 +89,7 @@ var ts_real := 0.0
 var _ts: ColorRect
 var _dim: ColorRect
 var _dbf: ColorRect      # 决死窗口的白闪
+var rewind := Rewind.new()   # 最近 4 秒，倒下以后回看
 var db_t := 0.0          # 决死窗口剩余时间（真实秒）
 var db_power := 1.0      # 这次符卡是决死放出的：威力倍率
 var _bt := 0.0
@@ -156,6 +157,7 @@ func setup(arg: Dictionary) -> void:
 		boss_override = arg.trial
 
 func _ready() -> void:
+	Rewind.clip = {}
 	G.night_trim()
 	field_h = G.field_h()
 	bg = Background.new(); add_child(bg); bg.setup(field_h)
@@ -470,6 +472,8 @@ func _process(real_dt: float) -> void:
 	shots.tick(dt, self)
 	bullet_slow_t -= dt
 	bullets.tick(dt * (0.35 if bullet_slow_t > 0.0 else 1.0) * G.tune("spd") * pace, self)
+	if state == "play" and not G.bot:
+		rewind.tick(dt, self)
 	items.tick(dt, self)
 	fx.tick(dt)
 	banner_t -= real_dt
@@ -1418,6 +1422,7 @@ func on_boss_phase(e) -> void:
 
 ## 倒下了：记下倒在谁的哪张符卡（结算页用），这张也算挑战过一次
 func _fell() -> void:
+	rewind.seal(self)
 	if G.bot:   # 测试：记下机器人倒在第几章的谁手里
 		for c in G.main.get_children().filter(func(c): return c.has_method("note")):
 			c.note("fell@%d.%d %s hits=%d sum=%d by=%s" % [G.run.chapter, G.run.floor, boss.kind if boss != null else kind, hits, G.run.get("stats", {}).get("hits", 0), ",".join(_hit_by.keys().map(func(k): return "%s*%d" % [k, _hit_by[k]]))])

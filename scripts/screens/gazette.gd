@@ -76,6 +76,11 @@ static func compose(win: bool, true_end: bool, who_did: String, src_name: Callab
 	var al: Dictionary = run.get("ally", {})
 	if not al.is_empty():
 		ps.append("同行的%s补充说：「%s」" % [Allies.LIST[al.id].name, Allies.LIST[al.id].bye])
+	var hs: Array = run.get("hosts", [])
+	if not hs.is_empty() and Host.LIST.has(hs[-1]):
+		ps.append("途中曾在%s落脚。%s" % [Host.LIST[hs[-1]].place, pick.call(["那里的主人表示，香客许了什么愿，不便透露。", "记者随后也去许了愿：头条。", "据说走的时候，脸色好了不少。"])])
+	if run.get("keeper", "rinnosuke") != "rinnosuke":
+		ps.append("有人看见当事人在「%s」掏钱。%s" % [Keeper.LIST[run.keeper].name, pick.call(["老板笑得合不拢嘴。", "买了什么，本报仍在调查。"])])
 	if run.money >= 300:
 		ps.append("钱包里还剩 %d 钱。博丽神社方面对此十分关注。" % run.money)
 	elif run.money < 20:

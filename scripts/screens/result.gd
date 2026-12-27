@@ -105,7 +105,7 @@ func _ready() -> void:
 	var run: Dictionary = G.run
 	var y := h * 0.04
 	var fp := _fell_phase()
-	var foot := (68.0 if run.has("stats") else 38.0) + (30.0 if fp >= 0 else 0.0)
+	var foot := (68.0 if run.has("stats") else 38.0) + (30.0 if fp >= 0 or not Rewind.clip.is_empty() else 0.0)
 	var sc := UI.Scroll.new(Vector2(0, y + 32), Vector2(G.FIELD_W, h - y - 32 - foot))   # 文字太长时可以上下拖
 	add_child(sc)
 	var body: Label
@@ -181,7 +181,10 @@ func _ready() -> void:
 	if fp >= 0:
 		var fb: String = run.fell.boss
 		var who: String = run.char
-		UI.button(self, "练习这张符卡", h - foot + 4.0, func(): G.main.start_practice(fb, fp, who), 24.0)
+		UI.button(self, "练习这张符卡", h - foot + 4.0, func(): G.main.start_practice(fb, fp, who), 24.0, false, {}, 8.0, -1.0 if Rewind.clip.is_empty() else (G.FIELD_W - 20.0) / 2.0)
+	if not Rewind.clip.is_empty():   # 慢放倒下前的 4 秒
+		var bw := (G.FIELD_W - 20.0) / 2.0
+		UI.button(self, "回看倒下的瞬间" if fp < 0 else "回看倒下时", h - foot + 4.0, func(): Rewind.open(self), 24.0, false, {}, 8.0 if fp < 0 else 12.0 + bw, -1.0 if fp < 0 else bw)
 	if win and true_end and not run.has("daily") and not rush:   # 带着整副牌继续走
 		var half := (G.FIELD_W - 20.0) / 2.0
 		UI.button(self, "回到标题", h - 34, func(): G.main.goto("title"), 28.0, false, {}, 8.0, half)

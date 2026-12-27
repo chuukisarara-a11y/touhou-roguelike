@@ -225,6 +225,7 @@ func tick(dt: float, battle) -> void:
 				_van(b)
 		elif d2 < hr * hr:
 			b.dead = true
+			battle.rewind.hit = [b.pos, b.shape, b.col, b.by, b.vel, b.age * 5.0 if b.shape == 4 else (b.face + PI / 2.0 if b.shape in ROT_SHAPES else 0.0)]
 			battle.player_hit(b.by)
 		elif not b.grazed and d2 < (b.r + graze_r) * (b.r + graze_r):
 			b.grazed = true
@@ -276,6 +277,7 @@ func _tick_lasers(dt: float, battle, pp: Vector2, graze_r: float, alive: bool) -
 		var dist: float = (rel - dir * along).length()
 		var half: float = l.cur_w() * 0.35
 		if dist < half + battle.player.hit_r():
+			battle.rewind.hit = [pp, -1, l.col, l.by]
 			battle.player_hit(l.by)
 		elif dist < half + graze_r:
 			l.graze_cd -= dt

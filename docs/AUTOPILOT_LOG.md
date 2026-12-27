@@ -192,3 +192,4 @@
 - 精英重逢、补死角、加密（详见 DECISIONS.md 的 v0.101 一节）。新测法：`--headless --fixed-fps 30 … --spellbench --still [--only=…] [--part=0/4]`，人站着不动换五个位置，输出每个位置 24 秒被弹几次；601 张分四份约 11 分钟。
 - 验证：talktest againtest uitest metatest logictest savetest rushtest dbtest practest duotest 没有失败；乱配 6 场没有脚本错误；叠字检查带菜单和助阵走了一局（202 个画面）没有发现。60 局赢 42（70%），四章倒下 9、5、2、2 局。打包 v0.101。
 - 夜市、神社、宝箱、商店（详见 DECISIONS.md 的 v0.102 一节）。新测试：`--hosttest`（十二位主人 × 六个角色、七种箱子，截图 `/tmp/host/`）、`--shoptest`（七位老板，截图 `/tmp/shop/`）。指定某一种：`--host=hina`、`--box=dark,swap`、`--shop=mamizou`。
+- 回看：`--rewtest`（真的倒下五次再打开，截图 `/tmp/rew/`）。流畅度逐张量：`--perftest --cards --from=0 --to=200`（分三份并行约 6 分钟）。
