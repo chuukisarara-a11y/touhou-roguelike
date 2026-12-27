@@ -61,6 +61,8 @@ func run() -> void:
 	G.main.screen._choices[0].call(); await wait(0.4); await snap("second")
 	ok(G.main.screen_name == "reward" and G.main.screen._choices.size() == 3, "选完一样还能再选一样")
 	G.main.screen._choices[2].call(); await wait(0.6)
+	ok(G.main.screen_name == "reward" and G.main.screen._choices.size() == 3, "没有刻印那一步")
+	G.main.screen._choices[0].call(); await wait(0.6)
 	ok(G.run.relics.size() == n0 + 1 and G.borrowed() == "freeze", "两样没有都拿到")
 	ok(G.main.screen_name != "reward" and G.run.money == m0, "没有往下走，或者多给了钱")
 	b = await start("shou")

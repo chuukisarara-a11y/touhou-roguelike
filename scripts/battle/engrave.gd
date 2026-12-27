@@ -7,14 +7,14 @@ extends Node2D
 const LIST := {
 	"echo": ["回声", "放完符卡 1.5 秒后，身边再响一次：清掉周围一大圈敌弹，并伤害圈里的敌人", "声"],
 	"trace": ["留痕", "放符卡的地方留下一个 6 秒的圈，敌弹进不来。站回去可以躲", "痕"],
-	"refund": ["拾弹", "符卡每清掉 25 发敌弹，返还 0.1 格（一次最多 0.5 格）", "拾"],
+	"refund": ["拾弹", "符卡每清掉 30 发敌弹，返还 0.1 格（一次最多 0.3 格）", "拾"],
 	"full": ["满溢", "一次用掉三格时，威力 +50%，之后 4 秒敌弹变慢", "溢"],
-	"thrift": ["细水长流", "每次只用掉一格，剩下的留着。每格的威力 +40%", "流"],
+	"thrift": ["细水长流", "每次只用掉一格，剩下的留着。每格的威力 +20%", "流"],
 	"star": ["引星", "清掉的敌弹里，每四发有一发变成追踪敌人的星星（一次最多 24 颗）", "星"],
-	"haste": ["余威", "放完符卡 7 秒内，攻符的发射间隔 -25%", "威"],
-	"guard": ["护身", "每场战斗第一次放符卡，得到 1 层护身结界（身上已经有就不加）", "护"],
+	"haste": ["余威", "放完符卡 6 秒内，攻符的发射间隔 -20%", "威"],
+	"guard": ["护身", "精英战和 Boss 战里第一次放符卡，得到 1 层护身结界（身上已经有就不加）", "护"],
 	"halt": ["凝时", "放符卡时，小怪定住 2.5 秒，精英和 Boss 定住 0.8 秒", "凝"],
-	"brush": ["贴身", "放完符卡 6 秒内，擦弹充能变成三倍", "擦"],
+	"brush": ["贴身", "放完符卡 6 秒内，擦弹充能变成两倍", "擦"],
 	"burn": ["燃符", "放符卡时点燃所有敌人 6 秒，用的格数越多烧得越旺", "燃"],
 	"coin": ["赛钱", "符卡清掉的敌弹，每六发掉一枚钱（一次最多 15 枚）", "钱"],
 }
@@ -22,7 +22,7 @@ const CLASH := {"full": "thrift", "thrift": "full"}   # 互相矛盾，不会一
 const ECHO_R := 78.0
 const TRACE_R := 34.0
 const TRACE_T := 6.0
-const STAR_DMG := 26.0
+const STAR_DMG := 13.0
 
 static func has(id: String) -> bool:
 	return G.run.get("engr", []).has(id)
@@ -62,7 +62,7 @@ func cut_k(k: int) -> int:
 
 ## 威力倍率
 func power(k: int) -> float:
-	return (1.4 if has("thrift") else 1.0) * (1.5 if has("full") and k >= 3 else 1.0)
+	return (1.2 if has("thrift") else 1.0) * (1.5 if has("full") and k >= 3 else 1.0)
 
 ## pts：被清掉的敌弹的位置；m：符卡的伤害倍率
 func fire(k: int, m: float, pts: Array) -> void:
@@ -72,8 +72,8 @@ func fire(k: int, m: float, pts: Array) -> void:
 		echo_dmg = 90.0 * k * m
 	if has("trace"):
 		traces.append([pp, TRACE_T])
-	if has("refund") and pts.size() >= 25:
-		b.add_bomb(minf(0.5, 0.1 * int(pts.size() / 25.0)))
+	if has("refund") and pts.size() >= 30:
+		b.add_bomb(minf(0.3, 0.1 * int(pts.size() / 30.0)))
 	if has("full") and k >= 3:
 		b.bullet_slow_t = maxf(b.bullet_slow_t, 4.0)
 	if has("star"):
@@ -81,8 +81,8 @@ func fire(k: int, m: float, pts: Array) -> void:
 			var p: Vector2 = pts[i * 4]
 			b.shots.spawn("star", p, Vector2.from_angle(randf() * TAU) * 60.0, STAR_DMG * m, {"homing": 5.5, "life": 3.0, "src": "engr"})
 	if has("haste"):
-		G.eng_haste = 7.0
-	if has("guard") and not guarded:
+		G.eng_haste = 6.0
+	if has("guard") and not guarded and b.kind != "battle":
 		guarded = true
 		if G.run.shield <= 0:
 			G.run.shield = 1
@@ -102,7 +102,7 @@ func fire(k: int, m: float, pts: Array) -> void:
 		b.items.drop_coins(pp + Vector2(0, -30), mini(15, pts.size() / 6))
 
 func charge() -> float:
-	return 3.0 if brush_t > 0.0 else 1.0
+	return 2.0 if brush_t > 0.0 else 1.0
 
 func _wipe(c: Vector2, r: float) -> void:
 	for bl in b.bullets.list:
@@ -155,6 +155,6 @@ func _draw() -> void:
 	elif echo_t > 0.0:   # 快响了：圈往里收
 		draw_arc(pp, 14.0 + 26.0 * echo_t, 0, TAU, 36, Color(1.0, 0.85, 0.55, 0.45), 1.2)
 	if G.eng_haste > 0.0:
-		draw_arc(pp, 11.0, -PI / 2.0, -PI / 2.0 + TAU * G.eng_haste / 7.0, 24, Color(1.0, 0.5, 0.4, 0.7), 1.2)
+		draw_arc(pp, 11.0, -PI / 2.0, -PI / 2.0 + TAU * G.eng_haste / 6.0, 24, Color(1.0, 0.5, 0.4, 0.7), 1.2)
 	if brush_t > 0.0:
 		draw_arc(pp, 13.5, -PI / 2.0, -PI / 2.0 + TAU * brush_t / 6.0, 24, Color(0.5, 0.9, 1.0, 0.7), 1.2)

@@ -210,7 +210,7 @@ func _orb_specs() -> Array:
 	var wb = G.weapon("yinyang_big")
 	if wb != null:
 		var r: float = 11.0 * (1.4 if G.br("yinyang_big") == 1 else 1.0)
-		out.append({"kind": "big", "r": r, "dmg": 18.0 * (1.6 if wb.lv >= 2 else 1.0) * (2.0 if G.br("yinyang_big") == 0 else 1.0), "orbit": 28.0, "spd": 2.0})
+		out.append({"kind": "big", "r": r, "dmg": 23.0 * (1.6 if wb.lv >= 2 else 1.0) * (1.3 if G.br("yinyang_big") == 0 else 1.0), "orbit": 28.0, "spd": 2.0})
 	var wm = G.weapon("yinyang_meteor")
 	if wm != null:
 		for i in (2 if G.br("yinyang_meteor") == 0 else 1):
@@ -267,6 +267,30 @@ func _tick_orbs(dt: float, play: bool) -> void:
 					if o.pos.distance_to(home) < 3.0:
 						o.state = 0
 						o.rt = sp.every
+		elif sp.kind == "big" and (G.br("yinyang_big") == 0 or o.state != 0):   # 重压：滚过去碾 0.8 秒，再滚回来
+			match o.state:
+				0:
+					o.pos = home
+					o.rt -= dt * ort
+					if o.rt <= 0.0 and play:
+						var tg3 = b.shots.nearest(o.pos, b.enemies.list)
+						if tg3 != null:
+							o.tgt = tg3
+							o.state = 1
+							o.rt = 0.8
+				1:
+					var tg4 = o.get("tgt")
+					if tg4 == null or tg4.dead or tg4.gone or o.rt <= 0.0:
+						o.state = 2
+					else:
+						o.pos = o.pos.move_toward(tg4.pos, 240.0 * dt)
+						if o.pos.distance_to(tg4.pos) < tg4.radius + o.r:
+							o.rt -= dt
+				2:
+					o.pos = o.pos.move_toward(home, 260.0 * dt)
+					if o.pos.distance_to(home) < 4.0:
+						o.state = 0
+						o.rt = 4.0
 		else:
 			o.pos = home
 		# 撞击敌人

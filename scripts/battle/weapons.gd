@@ -69,7 +69,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 				s.spawn("amulet", pos + Vector2(0, -4), Vector2.from_angle(a) * 240.0, 7.5 * m, {"rot": true, "near_bonus": true, "pierce": 1 if br == 1 else 0, "life": 1.4})
 			return 0.34
 		"amulet_seal":
-			var d0 := 20.0 * m * (1.4 if lv >= 2 else 1.0)
+			var d0 := 25.0 * m * (1.4 if lv >= 2 else 1.0)
 			s.spawn("amulet", pos + Vector2(0, -6), Vector2(0, -130.0), d0, {"rot": true, "big": true, "homing": 1.2, "radius": 7.0, "stun": 1.0 + (0.6 if lv >= 2 else 0.0), "seal": br == 0, "clear_r": 32.0 if br == 1 else 0.0})
 			return 0.9
 		"needle":
@@ -84,7 +84,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			var n2b := 2 if br == 0 else 1
 			for i in n2b:
 				var off2 := 0.0 if n2b == 1 else (i * 2 - 1) * 5.0
-				s.spawn("needle", pos + Vector2(off2, -10), Vector2(0, -300.0), 17.2 * m * line * (1.5 if lv >= 2 else 1.0) * (1.45 if br == 1 else 1.0), {"pierce": 99, "radius": 5.0, "big": true, "pen": br == 1})
+				s.spawn("needle", pos + Vector2(off2, -10), Vector2(0, -300.0), 18.6 * m * line * (1.5 if lv >= 2 else 1.0) * (1.45 if br == 1 else 1.0), {"pierce": 99, "radius": 5.0, "big": true, "pen": br == 1})
 			return 0.45
 		"needle_side":
 			var angs := [0.5] if lv < 2 else [0.4, 0.7]
@@ -238,7 +238,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 				var dir := Vector2.UP
 				if target != null:
 					dir = (target.pos - dp).normalized()
-				s.spawn("needle", dp, dir * 280.0, 6.0 * m, {"pierce": 2 if br == 1 else 0, "rot": true})
+				s.spawn("needle", dp, dir * 280.0, 7.0 * m, {"pierce": 2 if br == 1 else 0, "rot": true})
 			if br == 0:   # 冲锋：每 4 秒一次大伤害
 				w["dash"] = w.get("dash", 0) + 1
 				if w.dash >= int(4.0 / (0.45 if lv < 2 else 0.3)):
@@ -246,7 +246,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 					var tg = s.nearest(pos, b.enemies.list)
 					if tg != null:
 						b.dmg_src = w.id
-						tg.hurt(40.0 * m, b)
+						tg.hurt(50.0 * m, b)
 						b.fx.burst(tg.pos, Color(1, 0.8, 0.9), 14, 26.0)
 						for dp2 in p.dolls:
 							b.player.beams.append([dp2, (tg.pos - dp2).angle(), 2.0, 0.15, Color(1, 0.8, 0.9), false, 420.0])
@@ -341,7 +341,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			for i in gs.ghosts.size():
 				var tg1 = gs.ghost_target(i)
 				if tg1 != null and gs.ghosts[i].distance_to(tg1.pos) < tg1.radius + 34.0:
-					gs.swing(gs.ghosts[i], 0.0, 26.0 * (1.6 if br == 1 else 1.0), PI, (13.0 if lv < 2 else 18.5) * m * (0.75 if br == 0 else 1.0), (2 if lv < 2 else 3) + (2 if br == 1 else 0), "slash_ghost")
+					gs.swing(gs.ghosts[i], 0.0, 26.0 * (1.6 if br == 1 else 1.0), PI, (12.0 if lv < 2 else 16.5) * m * (0.75 if br == 0 else 1.0), (2 if lv < 2 else 3) + (2 if br == 1 else 0), "slash_ghost")
 			return 0.55
 		"bolt":   # 入鹿之雷
 			var d11 := 13.0 * m * (1.3 if lv >= 2 else 1.0) * (1.5 if br == 1 else 1.0)
@@ -413,7 +413,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			var n9 := 3 if lv < 2 else 4
 			for i in n9:
 				var a9 := -PI / 2.0 + (i - (n9 - 1) / 2.0) * 0.2 + randf_range(-0.08, 0.08)
-				s.spawn("petalshot", pos + Vector2(0, -6), Vector2.from_angle(a9) * 170.0, 4.2 * m, {"rot": true, "wave": 1.8, "homing": 0.7, "pierce": 1 if br == 0 else 0, "cut": 1 if br == 1 else 0})
+				s.spawn("petalshot", pos + Vector2(0, -6), Vector2.from_angle(a9) * 170.0, 4.6 * m, {"rot": true, "wave": 1.8, "homing": 0.7, "pierce": 1 if br == 0 else 0, "cut": 1 if br == 1 else 0})
 			return 0.36 if br != 0 else 0.32
 	return 1.0
 
