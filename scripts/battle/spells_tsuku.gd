@@ -58,7 +58,7 @@ static func run(e, id: String, dt: float, b) -> void:
 						e.tm.get_or_add("later", []).append([0.01 + j * 0.11, func():
 							b.bullets.add(Vector2(x + sin(j * 1.6) * 3.0, H * 0.12), Vector2(0, 74.0), 2, [4, 5, 0, 7, 3, 2, 1, 4, 5][i])])
 			if Spells.every(e, "c", 1.5, dt):
-				Spells.ring(b, ben, 16, 44.0, randf() * TAU, 0, 4)
+				Spells.ring(b, ben, 24, 44.0, randf() * TAU, 11, 4)
 		"ttk3":  # 乐符「Double Score」：两张五线谱从两边垂下来，左右摆着交错；谱上隔一会儿断开一截，可以穿过去
 			if Spells.every(e, "_a", 0.13, dt):
 				var k := _n(e, "k")

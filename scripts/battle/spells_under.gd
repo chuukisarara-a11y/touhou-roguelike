@@ -391,6 +391,8 @@ static func run(e, id: String, dt: float, b) -> void:
 					bl.w = -0.2
 			if Spells.every(e, "d", 1.6, dt):
 				Spells.fan(b, c, (pp - c).angle(), 3, 0.5, 66.0, 0, 6)
+			if Spells.every(e, "z4", 1.4, dt):   # 外面一圈日冕
+				Spells.ring(b, P, 20, 40.0, -t * 0.5, 9, 0)
 		"uts4":  # 焰星「十凶星」：十颗星在她身边排成一圈，转着转着一颗接一颗朝你掉下来
 			if Spells.every(e, "_a", 3.6, dt):
 				var off := randf() * TAU

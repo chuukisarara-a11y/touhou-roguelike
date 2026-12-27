@@ -154,6 +154,7 @@ static func run(e, id: String, dt: float, b) -> void:
 						x.vel = Vector2.from_angle(lerp_angle(a, PI / 2.0, 0.45)) * 44.0 * b.bullets.speed_mult())
 			if Spells.every(e, "b", 1.6, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 3, 0.4, 78.0, 4, 7)
+				Spells.ring(b, P, 20, 40.0, t, 5, RAINBOW[int(t) % 7])
 		"chm2":  # 「Bullet Market」：四个摊子，一家卖一种弹，轮着吆喝
 			var k: int = e.tm.get("k", 0)
 			for i in 4:
@@ -165,12 +166,12 @@ static func run(e, id: String, dt: float, b) -> void:
 				k += 1
 				match i:
 					0:  # 卖星星的
-						Spells.ring(b, at, 13, 50.0, k * 0.27, 4, 7)
+						Spells.ring(b, at, 18, 50.0, k * 0.27, 4, 7)
 					1:  # 卖刀的
 						Spells.fan(b, at, Spells.aim(b, at), 5, 0.7, 84.0, 3, 6)
 						Spells.fan(b, at, Spells.aim(b, at), 4, 0.52, 66.0, 3, 5)
 					2:  # 卖蝴蝶的
-						for bl in Spells.ring(b, at, 12, 42.0, k * 0.31, 5, 3):
+						for bl in Spells.ring(b, at, 18, 42.0, k * 0.31, 5, 3):
 							if bl != null:
 								bl.w = 0.25
 					3:  # 卖水果的

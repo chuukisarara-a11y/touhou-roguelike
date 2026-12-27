@@ -20,14 +20,17 @@ static func run(e, id: String, dt: float, b) -> void:
 				Spells.ring(b, P, 17, 48.0, randf() * TAU, 0, 1)
 			if Spells.every(e, "c", 1.5, dt):
 				Spells.fan(b, P, PI / 2.0 + randf_range(-0.12, 0.12), 4, 0.62, 58.0, 4, 7)
+			if Spells.every(e, "z3", 0.24, dt):   # 月亮旁边的星屑
+				for zm in 2:
+					Spells.shot(b, P, t * 1.3 + TAU * zm / 2.0, 46.0, 4, 7 if zm else 6)
 		"dai3":  # 妖精「湖面捉迷藏」：她的影子在湖面上东一下西一下地冒出来，每冒一次开一朵小花
 			if Spells.every(e, "_a", 0.52, dt):
 				var k: int = _n(e, "k")
 				var at := Vector2(randf_range(22.0, W - 22.0), randf_range(36.0, H * 0.34))
 				b.fx.burst(at, Color(0.6, 1.0, 0.7), 9, 16.0)
 				var off := randf() * TAU
-				for i in 12:
-					var a := off + TAU * i / 12.0
+				for i in 16:
+					var a := off + TAU * i / 16.0
 					var bl = b.bullets.add(at + Vector2.from_angle(a) * 7.0, Vector2.from_angle(a) * (50.0 if i % 2 else 40.0), 2 if i % 2 else 0, [2, 3, 5][k % 3])
 					Spells.hold(bl, 0.45)
 			if Spells.every(e, "b", 1.7, dt):
@@ -76,7 +79,7 @@ static func run(e, id: String, dt: float, b) -> void:
 						bl.acc = Vector2(0, 12.0)
 						bl.maxs = 42.0
 			if Spells.every(e, "b", 1.15, dt):
-				Spells.ring(b, P, 12, 46.0, randf() * TAU, 2, 3)
+				Spells.ring(b, P, 20, 46.0, randf() * TAU, 5, 3)
 			if Spells.every(e, "c", 2.1, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 3, 0.5, 66.0, 1, 0)
 		"kog3":  # 光晕「唐伞惊吓闪光」：伞面先悄悄撑开停住，然后「哇！」地一下全弹出去
@@ -90,9 +93,12 @@ static func run(e, id: String, dt: float, b) -> void:
 						Spells.hold(bl, 0.95)
 				b.fx.burst(P, Color(0.8, 0.7, 1.0), 12, 26.0)
 			if Spells.every(e, "_b", 2.3, dt):   # 伞骨之间补一圈雨点
-				Spells.ring(b, P, 16, 40.0, randf() * TAU, 2, 1)
+				Spells.ring(b, P, 24, 40.0, randf() * TAU, 2, 1)
 			if Spells.every(e, "c", 1.5, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 2, 0.35, 66.0, 4, 3)
+			if Spells.every(e, "z2", 0.2, dt):   # 伞外面的雨
+				var zb = b.bullets.add(Vector2(randf_range(4.0, G.FIELD_W - 4.0), -4.0), Vector2(randf_range(-9.0, 9.0), 46.0), 2, 1 if randf() < 0.6 else 5)
+				zb.w = 0.0
 		"mei3":  # 虹符「彩虹的风铃」：七种颜色的弹帘顺着转、倒着转，像风铃一样来回摆
 			if Spells.every(e, "a", 0.17, dt):
 				var k: int = _n(e, "k")
@@ -164,7 +170,7 @@ static func run(e, id: String, dt: float, b) -> void:
 						f.drag = 0.95
 						f.life = 5.0
 			if Spells.every(e, "b", 0.95, dt):
-				Spells.ring(b, P, 16, 52.0, randf() * TAU, 2, 2)
+				Spells.ring(b, P, 23, 50.0, randf() * TAU, 8, 6)
 			if Spells.every(e, "c", 1.9, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 3, 0.4, 76.0, 0, 6)
 		"you3":  # 狱界剑「二百由旬之一闪」：先亮一道剑光，砍过去之后，剑痕上的弹向两边裂开

@@ -42,7 +42,7 @@ static func run(e, id: String, dt: float, b) -> void:
 					if bl != null:
 						bl.w = s * tw
 			if Spells.every(e, "b", 1.0, dt):
-				Spells.ring(b, P, 18, 46.0, randf() * TAU, 0, 5)
+				Spells.ring(b, P, 24, 46.0, randf() * TAU, 12, 5)
 			if Spells.every(e, "c", 2.0, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 4, 0.8, 66.0, 1, 1)
 		"alice5":  # 回符「轮回的西藏人偶」：两圈人偶朝相反的方向绕着走，绕出去又绕回来
@@ -55,6 +55,8 @@ static func run(e, id: String, dt: float, b) -> void:
 				Spells.ring(b, P, 8, 72.0, -t * 1.1, 2, 6)
 			if Spells.every(e, "c", 2.1, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 3, 0.5, 78.0, 1, 3)
+			if Spells.every(e, "z1", 1.3, dt):   # 人偶的心
+				Spells.ring(b, P, 18, 40.0, t * 0.7, 14, 3)
 		"nar5":  # 地藏「菩萨践踏」：地上先亮起一圈脚印，然后一脚踩下来，震出两层波
 			if Spells.every(e, "_a", 1.55, dt):
 				var k: int = _n(e, "k")
@@ -109,6 +111,8 @@ static func run(e, id: String, dt: float, b) -> void:
 						Spells.shot(b, o, -a * 1.4 + PI, 46.0, 0, 0)
 			if Spells.every(e, "b", 1.9, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 5, 0.9, 66.0, 1, 6)
+			if Spells.every(e, "z1", 1.2, dt):   # 天上的星
+				Spells.ring(b, P, 20, 40.0, t * 0.5, 4, 7)
 		"sek5":  # 眼光「地狱之光」：两只眼睛先盯住你的左右两边，光照下来以后慢慢往外扫，路上留下红点
 			if Spells.every(e, "_a", 3.1, dt):
 				var a := Spells.aim(b, P)

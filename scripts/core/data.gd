@@ -770,9 +770,9 @@ const ENEMIES := {
 const BOSSES := {
 	"alice": {"name": "爱丽丝", "tex": "c_alice", "r": 9.0, "coins": 90, "ease": 0.85, "phases": [
 		{"name": "咒符「上海人偶」", "hp": 1650.0, "pat": "alice1"},
-		{"name": "战符「小小军势」", "hp": 1800.0, "pat": "alice2", "ease": 0.84},
+		{"name": "战符「小小军势」", "hp": 1800.0, "pat": "alice2", "ease": 0.76},
 		{"name": "诅咒「魔彩光的上海人偶」", "hp": 1900.0, "pat": "alice3"},
-		{"name": "苍符「博爱的法兰西人偶」", "hp": 1800.0, "pat": "alice4", "ease": 0.88, "alt": 1},
+		{"name": "苍符「博爱的法兰西人偶」", "hp": 1800.0, "pat": "alice4", "ease": 0.75, "alt": 1},
 		{"name": "回符「轮回的西藏人偶」", "hp": 1900.0, "pat": "alice5", "ease": 0.9, "alt": 2},
 		{"name": "「猎奇剧团里的怪人」", "hp": 750.0, "pat": "lwali", "ease": 1.3, "lw": 9}]},
 	"patchouli_b": {"name": "帕秋莉", "tex": "c_patchouli", "r": 9.0, "coins": 100, "phases": [
@@ -810,16 +810,16 @@ const BOSSES := {
 		{"name": "禁忌「莱瓦汀」", "hp": 1400.0, "pat": "fla1"},
 		{"name": "禁忌「四重存在」", "hp": 1500.0, "pat": "fla2"},
 		{"name": "QED「495年的波纹」", "hp": 1600.0, "pat": "fla3"},
-		{"name": "禁弹「星弧破碎」", "hp": 1500.0, "pat": "fla4", "ease": 0.74, "alt": 1},
+		{"name": "禁弹「星弧破碎」", "hp": 1500.0, "pat": "fla4", "ease": 0.67, "alt": 1},
 		{"name": "禁忌「恋之迷宫」", "hp": 1600.0, "pat": "fla5", "alt": 2},
 		{"name": "秘弹「之后就一个人都没有了吗？」", "hp": 1200.0, "pat": "lwfla", "lw": 6}]},
 	"mystia": {"name": "米斯蒂娅", "tex": "c_mystia", "r": 9.0, "coins": 45, "phases": [
 		{"name": "", "hp": 480.0, "pat": "mys0", "ease": 0.91},
 		{"name": "声符「枭的夜鸣声」", "hp": 800.0, "pat": "mys1", "ease": 0.94},
 		{"name": "夜雀「午夜的合唱指挥」", "hp": 800.0, "pat": "mys2", "ease": 0.62, "alt": 1},
-		{"name": "毒符「毒蛾的鳞粉」", "hp": 800.0, "pat": "mys3", "alt": 1}]},
+		{"name": "毒符「毒蛾的鳞粉」", "hp": 800.0, "pat": "mys3", "ease": 0.88, "alt": 1}]},
 	"keine": {"name": "上白泽慧音", "tex": "c_keine", "r": 9.0, "coins": 90, "ease": 0.78, "phases": [
-		{"name": "国符「三种神器」", "hp": 1400.0, "pat": "kei1"},
+		{"name": "国符「三种神器」", "hp": 1400.0, "pat": "kei1", "ease": 0.9},
 		{"name": "旧史「旧秘境史」", "hp": 1500.0, "pat": "kei2"},
 		{"name": "虚史「幻想乡传说」", "hp": 1600.0, "pat": "kei3"},
 		{"name": "产灵「最初的金字塔」", "hp": 1500.0, "pat": "kei4", "alt": 1},
@@ -846,10 +846,10 @@ const BOSSES := {
 		{"name": "", "hp": 480.0, "pat": "kog0", "ease": 0.98},
 		{"name": "伞符「大颗的泪雨」", "hp": 800.0, "pat": "kog1"},
 		{"name": "化符「遗忘之伞的夜行列车」", "hp": 800.0, "pat": "kog2", "ease": 0.8, "alt": 1},
-		{"name": "光晕「唐伞惊吓闪光」", "hp": 800.0, "pat": "kog3", "alt": 1}]},
+		{"name": "光晕「唐伞惊吓闪光」", "hp": 800.0, "pat": "kog3", "ease": 0.82, "alt": 1}]},
 	"komachi": {"name": "小野塚小町", "tex": "c_komachi", "r": 9.0, "coins": 50, "phases": [
 		{"name": "", "hp": 480.0, "pat": "kom0"},
-		{"name": "死神「彼岸归航」", "hp": 820.0, "pat": "kom1"},
+		{"name": "死神「彼岸归航」", "hp": 820.0, "pat": "kom1", "ease": 0.85},
 		{"name": "投钱「过夜的钱不留」", "hp": 820.0, "pat": "kom2", "alt": 1},
 		{"name": "古雨「黄泉中有旅途之雨」", "hp": 820.0, "pat": "kom3", "alt": 1}]},
 	"sumireko": {"name": "宇佐见堇子", "tex": "c_sumireko", "r": 9.0, "coins": 90, "ease": 1.0, "phases": [
@@ -870,7 +870,7 @@ const BOSSES := {
 		{"name": "洪水「泥泞泛滥」", "hp": 820.0, "pat": "nit2", "alt": 1},
 		{"name": "河童「妖怪黄瓜」", "hp": 820.0, "pat": "nit3", "alt": 1}]},
 	"wakasagi": {"ease": 0.9, "name": "若鹭姬", "tex": "c_wakasagi", "r": 9.0, "coins": 90, "phases": [
-		{"name": "水符「尾鳍拍击」", "hp": 1400.0, "pat": "wak1"},
+		{"name": "水符「尾鳍拍击」", "hp": 1400.0, "pat": "wak1", "ease": 0.88},
 		{"name": "鳞符「鳞之波」", "hp": 1500.0, "pat": "wak2", "ease": 0.61},
 		{"name": "鳞符「逆鳞的惊涛」", "hp": 1600.0, "pat": "wak3", "ease": 0.88},
 		{"name": "潮符「湖中的潮汐波」", "hp": 1500.0, "pat": "wak4", "alt": 1},
@@ -891,9 +891,9 @@ const BOSSES := {
 		{"name": "花符「数不完的葵花籽」", "hp": 1850.0, "pat": "yuu5", "alt": 1},
 		{"name": "花符「四季同开的花田」", "hp": 750.0, "pat": "lwyuu", "lw": 9}]},
 	"sekibanki": {"name": "赤蛮奇", "tex": "c_sekibanki", "r": 9.0, "coins": 90, "phases": [
-		{"name": "飞符「飞行之头」", "hp": 1400.0, "pat": "sek1", "ease": 1.51},
+		{"name": "飞符「飞行之头」", "hp": 1400.0, "pat": "sek1", "ease": 1.2},
 		{"name": "首符「闭目射击」", "hp": 1500.0, "pat": "sek2", "ease": 1.05},
-		{"name": "飞头「倍增之头」", "hp": 1600.0, "pat": "sek3", "ease": 0.99},
+		{"name": "飞头「倍增之头」", "hp": 1600.0, "pat": "sek3", "ease": 0.82},
 		{"name": "飞头「无头骑士之夜」", "hp": 1500.0, "pat": "sek4", "ease": 1.12, "alt": 1},
 		{"name": "眼光「地狱之光」", "hp": 1600.0, "pat": "sek5", "ease": 1.12, "alt": 2},
 		{"name": "飞头「第七个头」", "hp": 750.0, "pat": "lwsek", "ease": 0.81, "lw": 9}]},
@@ -1066,12 +1066,12 @@ const BOSSES := {
 		{"name": "", "hp": 480.0, "pat": "dai0", "ease": 0.88},
 		{"name": "妖精「绿野之风」", "hp": 800.0, "pat": "dai1", "ease": 1.02},
 		{"name": "妖精「湖上的轮舞」", "hp": 800.0, "pat": "dai2", "alt": 1},
-		{"name": "妖精「湖面捉迷藏」", "hp": 800.0, "pat": "dai3", "alt": 1}]},
+		{"name": "妖精「湖面捉迷藏」", "hp": 800.0, "pat": "dai3", "ease": 0.9, "alt": 1}]},
 	"cirno": {"ease": 0.9, "name": "琪露诺", "tex": "c_cirno", "anim": true, "r": 9.0, "coins": 90, "phases": [
 		{"name": "冰符「冰瀑」", "hp": 1400.0, "pat": "cirno1", "ease": 0.92},
 		{"name": "冻符「完美冻结」", "hp": 1500.0, "pat": "cirno2"},
 		{"name": "雪符「钻石风暴」", "hp": 1600.0, "pat": "cirno3", "ease": 0.76},
-		{"name": "雹符「冰雹暴风」", "hp": 1400.0, "pat": "cirno4", "ease": 0.77, "alt": 0},
+		{"name": "雹符「冰雹暴风」", "hp": 1400.0, "pat": "cirno4", "ease": 0.68, "alt": 0},
 		{"name": "冻符「冷冻之神」", "hp": 1500.0, "pat": "cirno5", "alt": 1},
 		{"name": "冰王「冰霜之王」", "hp": 750.0, "pat": "lwcir", "ease": 0.85, "lw": 9}]},
 	"meiling": {"name": "红美铃", "tex": "c_meiling", "r": 9.0, "coins": 50, "phases": [
@@ -1127,8 +1127,8 @@ const BOSSES := {
 		{"name": "烧芋「Sweet Potato Room」", "hp": 800.0, "pat": "aki4", "alt": 1}]},
 	"mike_b": {"name": "豪德寺三花", "tex": "c_mike", "r": 9.0, "coins": 45, "phases": [
 		{"name": "", "hp": 480.0, "pat": "mkb0", "ease": 1.57},
-		{"name": "招符「弹灾招福」", "hp": 800.0, "pat": "mkb1", "ease": 0.95},
-		{"name": "招符「弹幕万来」", "hp": 800.0, "pat": "mkb2", "ease": 2.46, "alt": 1},
+		{"name": "招符「弹灾招福」", "hp": 800.0, "pat": "mkb1", "ease": 0.85},
+		{"name": "招符「弹幕万来」", "hp": 800.0, "pat": "mkb2", "ease": 2.0, "alt": 1},
 		{"name": "金符「对三花猫谈小判」", "hp": 800.0, "pat": "mke2", "ease": 1.12, "alt": 1}]},
 	"momiji_b": {"ease": 0.8, "name": "犬走椛", "tex": "c_momiji", "r": 9.0, "coins": 45, "phases": [
 		{"name": "", "hp": 480.0, "pat": "inu0", "ease": 1},
@@ -1149,8 +1149,8 @@ const BOSSES := {
 		{"name": "神符「如水眼之美丽源泉」", "hp": 1500.0, "pat": "kan5", "alt": 1},
 		{"name": "「Mountain of Faith」", "hp": 750.0, "pat": "lwkan", "ease": 1.2, "lw": 9}]},
 	"kasen": {"ease": 0.82, "name": "茨木华扇", "tex": "c_kasen", "r": 9.0, "coins": 90, "phases": [
-		{"name": "龙符「Dragon's Growl」", "hp": 1400.0, "pat": "kas1", "ease": 1.02},
-		{"name": "鹰符「Hawk Beacon」", "hp": 1500.0, "pat": "kas2", "ease": 2.3},
+		{"name": "龙符「Dragon's Growl」", "hp": 1400.0, "pat": "kas1", "ease": 0.88},
+		{"name": "鹰符「Hawk Beacon」", "hp": 1500.0, "pat": "kas2", "ease": 1.7},
 		{"name": "雷符「低速的务光」", "hp": 1600.0, "pat": "kas3", "ease": 1.7},
 		{"name": "虎符「两门的彭祖」", "hp": 1400.0, "pat": "kas4", "ease": 1.35, "alt": 0},
 		{"name": "包符「假肢变形」", "hp": 1500.0, "pat": "kas5", "ease": 1.4, "alt": 1},
@@ -1176,7 +1176,7 @@ const BOSSES := {
 		{"name": "", "hp": 700.0, "pat": "tnb0"},
 		{"name": "天符「天道是非之剑」", "hp": 1200.0, "pat": "tnb1", "ease": 1.15},
 		{"name": "地震「避难险路」", "hp": 1200.0, "pat": "tnb2", "alt": 1},
-		{"name": "地符「一击震乾坤」", "hp": 1200.0, "pat": "tnb3", "ease": .68, "alt": 1},
+		{"name": "地符「一击震乾坤」", "hp": 1200.0, "pat": "tnb3", "ease": 0.6, "alt": 1},
 		{"name": "气符「天启气象之剑」", "hp": 1200.0, "pat": "tnb4", "alt": 1}]},
 	"shinmyo_b": {"name": "少名针妙丸", "ach": "shinmyo_b", "tex": "c_shinmyo", "r": 9.0, "coins": 150, "phases": [
 		{"name": "小弹「小人的道路」", "hp": 1650.0, "pat": "smb1", "ease": .85},
@@ -1248,7 +1248,7 @@ const BOSSES := {
 	"utsuho": {"name": "灵乌路空", "tex": "c_utsuho", "r": 9.0, "coins": 110, "ease": 0.87, "phases": [
 		{"name": "核热「核聚变」", "hp": 1400.0, "pat": "uts1"},
 		{"name": "爆符「百万耀斑」", "hp": 1500.0, "pat": "uts2"},
-		{"name": "「地狱的人造太阳」", "hp": 1600.0, "pat": "uts3", "ease": 0.62},
+		{"name": "「地狱的人造太阳」", "hp": 1600.0, "pat": "uts3", "ease": 0.57},
 		{"name": "焰星「十凶星」", "hp": 1400.0, "pat": "uts4", "ease": 0.95, "alt": 0},
 		{"name": "核热「核反应失控」", "hp": 1500.0, "pat": "uts5", "alt": 1},
 		{"name": "「地底太阳」", "hp": 1250.0, "pat": "lwuts", "lw": 6}]},
@@ -1286,7 +1286,7 @@ const BOSSES := {
 	"misumaru": {"name": "玉造魅须丸", "tex": "c_misumaru", "r": 9.0, "coins": 50, "phases": [
 		{"name": "", "hp": 480.0, "pat": "msm0"},
 		{"name": "玉符「虹龙阴阳玉」", "hp": 820.0, "pat": "msm1", "ease": .75},
-		{"name": "玉将「Queen of Yin Yang Sphere」", "hp": 820.0, "pat": "msm2", "ease": 1.7, "alt": 1},
+		{"name": "玉将「Queen of Yin Yang Sphere」", "hp": 820.0, "pat": "msm2", "ease": 1.3, "alt": 1},
 		{"name": "「阴阳窒息」", "hp": 820.0, "pat": "msm3", "ease": 1.7, "alt": 1}]},
 	"tsukasa": {"name": "菅牧典", "tex": "c_tsukasa", "r": 9.0, "coins": 50, "phases": [
 		{"name": "", "hp": 480.0, "pat": "tks0", "ease": 3},
@@ -1310,7 +1310,7 @@ const BOSSES := {
 	# 畜生界（第三章的第三条路）
 	"eika": {"name": "戎璎花", "tex": "c_eika", "r": 9.0, "coins": 55, "ease": 0.94, "phases": [
 		{"name": "", "hp": 480.0, "pat": "eka0"},
-		{"name": "石符「Stone Woods」", "hp": 820.0, "pat": "eka1", "ease": 0.95},
+		{"name": "石符「Stone Woods」", "hp": 820.0, "pat": "eka1", "ease": 0.84},
 		{"name": "石符「Stone Conifer」", "hp": 820.0, "pat": "eka2", "ease": 0.88, "alt": 1},
 		{"name": "石符「Children's Limbo」", "hp": 820.0, "pat": "eka3", "alt": 1}]},
 	"urumi": {"name": "牛崎润美", "tex": "c_urumi", "r": 9.0, "coins": 55, "ease": 0.94, "phases": [
@@ -1496,13 +1496,13 @@ const BOSSES := {
 		{"name": "逆弓「天壤梦弓」", "hp": 620.0, "pat": "sja2", "ease": 0.75, "time": 30.0, "alt": 0}]},
 	"shinmyo": {"name": "少名针妙丸", "tex": "c_shinmyo", "r": 9.0, "coins": 20, "mid": true, "phases": [
 		{"name": "小弹「小人的荆棘路」", "hp": 620.0, "pat": "shm1", "ease": 1.0, "time": 30.0},
-		{"name": "小槌「变大吧」", "hp": 620.0, "pat": "shm2", "ease": 1.0, "time": 30.0, "alt": 0}]},
+		{"name": "小槌「变大吧」", "hp": 620.0, "pat": "shm2", "ease": 0.85, "time": 30.0, "alt": 0}]},
 	"mike": {"name": "豪德寺三花", "tex": "c_mike", "r": 9.0, "coins": 20, "mid": true, "phases": [
 		{"name": "招符「弹幕万来」", "hp": 620.0, "pat": "mke1", "ease": 0.85, "time": 30.0},
 		{"name": "金符「对三花猫谈小判」", "hp": 620.0, "pat": "mke2", "ease": 1.0, "time": 30.0, "alt": 0}]},
 	"saki": {"name": "骊驹早鬼", "tex": "c_saki", "r": 9.0, "coins": 20, "mid": true, "phases": [
 		{"name": "劲疾技「三角追击」", "hp": 620.0, "pat": "sky1", "ease": 0.85, "time": 30.0},
-		{"name": "劲疾技「黑色天马流星弹」", "hp": 620.0, "pat": "sky2", "ease": 1.0, "time": 30.0, "alt": 0}]},
+		{"name": "劲疾技「黑色天马流星弹」", "hp": 620.0, "pat": "sky2", "ease": 0.88, "time": 30.0, "alt": 0}]},
 	"megumu": {"name": "饭纲丸龙", "tex": "c_megumu", "r": 9.0, "coins": 20, "mid": true, "phases": [
 		{"name": "祸星「星火燎原之舞」", "hp": 620.0, "pat": "mgm1", "ease": 1.25, "time": 30.0},
 		{"name": "光马「天马行空之舞」", "hp": 620.0, "pat": "mgm2", "ease": 0.85, "time": 30.0, "alt": 0}]},

@@ -259,6 +259,9 @@ static func run(e, id: String, dt: float, b) -> void:
 					b.fx.spark(bl.pos, Color(1.0, 0.9, 0.5))
 			if Spells.every(e, "c", 1.4, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 3, 0.5, 74.0, 3, 6)
+			if Spells.every(e, "z2", 0.26, dt):   # 金针一根根落下来
+				var zb = b.bullets.add(Vector2(randf_range(4.0, G.FIELD_W - 4.0), -4.0), Vector2(randf_range(-9.0, 9.0), 42.0), 2, 7 if randf() < 0.6 else 3)
+				zb.w = 0.0
 		# ---------------------------------------------------------------- 豪德寺三花
 		"mke1":  # 招符「弹幕万来」：左手招一招，左边的弹幕过来；右手招一招，右边的也过来
 			if Spells.every(e, "_a", 0.95, dt):
@@ -277,6 +280,9 @@ static func run(e, id: String, dt: float, b) -> void:
 				Spells.ring(b, P, 13, 48.0, t * 0.8, 4, 7)
 			if Spells.every(e, "c", 1.9, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 3, 0.5, 66.0, 0, 0)
+			if Spells.every(e, "z2", 0.3, dt):   # 小判从天上掉下来
+				var zb = b.bullets.add(Vector2(randf_range(4.0, G.FIELD_W - 4.0), -4.0), Vector2(randf_range(-9.0, 9.0), 44.0), 12, 7)
+				zb.w = 0.0
 		"mke2":  # 金符「对三花猫谈小判」：一枚枚大小判朝你扔过来，落空的就碎成零钱
 			if Spells.every(e, "_a", 1.0, dt):
 				var k := _n(e, "k")
@@ -324,6 +330,9 @@ static func run(e, id: String, dt: float, b) -> void:
 				if Spells.every(e, "h", 0.4, dt):   # 马蹄
 					for m in [-1.0, 1.0]:
 						Spells.ring(b, P + Vector2(m * 26.0, 0), 11, 46.0, t * 1.7 * m, 0, 0)
+			if Spells.every(e, "z2", 0.2, dt):   # 马蹄踢起来的星尘
+				var zb = b.bullets.add(Vector2(randf_range(4.0, G.FIELD_W - 4.0), -4.0), Vector2(randf_range(-9.0, 9.0), 44.0), 2, 4 if randf() < 0.5 else 1)
+				zb.w = 0.0
 		# ---------------------------------------------------------------- 饭纲丸龙
 		"mgm1":  # 祸星「星火燎原之舞」：几颗星落在半空点起火，火烧开以后又在旁边点起一圈
 			if Spells.every(e, "_a", 0.9, dt):

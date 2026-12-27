@@ -102,6 +102,11 @@ static func run(e, id: String, dt: float, b) -> void:
 				bl.w = -side * 0.2
 			if every(e, "b", 1.3, dt):
 				fan(b, P, aim(b, P), 3, 0.35, 70.0, 1, 0)
+			if Spells.every(e, "z3", 0.2, dt):   # 夜雀的羽毛，两股绕着往外飘
+				for zm in 2:
+					Spells.shot(b, P, t * 1.3 + TAU * zm / 2.0, 48.0, 2, 5 if zm else 6)
+			if Spells.every(e, "z1", 1.6, dt):   # 黑暗里的蝴蝶
+				Spells.ring(b, P, 16, 40.0, t, 5, 1)
 		"dai0":
 			if every(e, "a", 0.11, dt):
 				for k in 6:
@@ -137,6 +142,8 @@ static func run(e, id: String, dt: float, b) -> void:
 					bl.maxs = 95.0
 			if every(e, "b", 1.4, dt):
 				fan(b, P, aim(b, P), 5, 0.6, 70.0, 1, 1)
+			if Spells.every(e, "z1", 1.3, dt):   # 冰柱上掉下来的冰花
+				Spells.ring(b, P, 18, 42.0, t * 0.6, 10, 5)
 		"cirno2":  # 冻符「完美冻结」：彩色乱弹 → 全部冻成白色 → 缓慢随机散开
 			var c := fmod(t, 6.0)
 			if c < 2.0:
@@ -204,6 +211,8 @@ static func run(e, id: String, dt: float, b) -> void:
 					b.bullets.add(Vector2((i + 0.5 + xo) / 11.0 * G.FIELD_W, -4), Vector2(0, sp), 6, 1 if int(e.tm["row"]) % 2 == 0 else 5)
 			if every(e, "b", 1.6, dt):
 				fan(b, P, aim(b, P), 3, 0.4, 84.0, 3, 3)
+			if Spells.every(e, "z1", 1.3, dt):   # 站在后面的人偶
+				Spells.ring(b, P, 18, 42.0, t * 0.7, 7, 3)
 		"alice3":  # 诅咒「魔彩光的上海人偶」：五个人偶各自射出缓缓转动的彩色激光
 			_dolls(b, e, 5, 42.0, dt)
 			if not e.tm.has("_las"):
@@ -468,6 +477,8 @@ static func run(e, id: String, dt: float, b) -> void:
 					for s5 in [-1.0, 1.0]:
 						var mg = shot(b, P, PI / 2.0 + s5 * (0.4 + fmod(t * 1.7, 1.5)), 64.0, 1, 3 if s5 > 0 else 2)
 						mg.w = -s5 * 0.5
+			if Spells.every(e, "z1", 1.3, dt):   # 神器上的光
+				Spells.ring(b, P, 18, 42.0, t * 0.5, 4, 7)
 		"kei2":  # 旧史「旧秘境史」：像写书一样一列列写下文字，写满后整页散开
 			if every(e, "col", 0.55, dt):
 				var c3: int = e.tm.get("c", 0)
@@ -622,6 +633,8 @@ static func run(e, id: String, dt: float, b) -> void:
 				var ky := randf_range(70.0, b.field_h - 30.0)
 				var ks := 1.0 if randf() < 0.5 else -1.0
 				b.bullets.add(Vector2(G.FIELD_W / 2.0 - ks * (G.FIELD_W / 2.0 + 4.0), ky), Vector2(ks * randf_range(22.0, 34.0), 8.0), 1, 2 if randf() < 0.5 else 6)
+			if Spells.every(e, "z1", 1.2, dt):   # 船上带着的灵魂
+				Spells.ring(b, P, 18, 42.0, t * 0.6, 13, 6 if fmod(t, 2.4) < 1.2 else 1)
 		"smi1":  # 枪符「3D打印枪」：一把把枪打印出来，瞄准后连射；中间夹着彩色的弹环
 			if every(e, "gun", 1.9, dt):
 				for s9 in [-1.0, 0.0, 1.0]:
@@ -679,6 +692,8 @@ static func run(e, id: String, dt: float, b) -> void:
 				lf.w = -wd * 0.12
 			if every(e, "b", 0.9, dt):
 				fan(b, P, aim(b, P), 9, 1.7, 58.0, 2, 0)
+			if Spells.every(e, "z1", 1.3, dt):   # 卷起来的叶子
+				Spells.ring(b, P, 20, 42.0, t * 0.6, 8, 2)
 		"nit0":
 			if every(e, "a", 0.14, dt):   # 两股水流左右摆动
 				for s2 in [-1.0, 1.0]:

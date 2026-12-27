@@ -339,6 +339,9 @@ static func run(e, id: String, dt: float, b) -> void:
 							bl.maxs = 96.0)
 			if Spells.every(e, "b", 0.95, dt):
 				Spells.ring(b, P, 20, 48.0, t * 0.7, 2, 3)
+			if Spells.every(e, "z2", 0.22, dt):   # 天界的桃花
+				var zb = b.bullets.add(Vector2(randf_range(4.0, G.FIELD_W - 4.0), -4.0), Vector2(randf_range(-9.0, 9.0), 42.0), 8, 3 if randf() < 0.6 else 5)
+				zb.w = 0.0
 		"tnb4":  # 气符「天启气象之剑」：剑一挥就换一种天气：雨、雪、风、星
 			var w := int(t / 3.2) % 4
 			if w != int(e.tm.get("wx", -1)):

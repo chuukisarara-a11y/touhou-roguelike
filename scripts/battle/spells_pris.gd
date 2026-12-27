@@ -70,6 +70,8 @@ static func run(e, id: String, dt: float, b) -> void:
 								b.bullets.add(pos[2] + KEYS[i] * 1.2, Vector2(KEYS[i].x * 1.4, 52.0 + 8.0 * (i % 2)), 6, 6 if i % 2 else 0)
 			if Spells.every(e, "b", BEAT * 4.0, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 3, 0.36, 76.0, 2, 3)
+			if Spells.every(e, "z1", 1.2, dt):   # 三种音色混在一起
+				Spells.ring(b, P, 18, 42.0, t * 0.6, 11, [7, 4, 6][int(t) % 3])
 		"pri2":  # 合葬「棱镜协奏曲」：一束白光照进棱镜，散成七色，慢慢来回扫
 			var c := Vector2(W / 2.0, H * 0.33)
 			var tri := []

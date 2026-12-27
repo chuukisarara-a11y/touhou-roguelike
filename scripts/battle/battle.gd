@@ -1693,9 +1693,9 @@ func use_bomb() -> void:
 	if G.has("camera"):
 		items.drop_coins(player.position + Vector2(0, -30), mini(n / 4, 20))
 	if G.has("watch"):
-		bullet_slow_t = 3.0
+		bullet_slow_t = maxf(bullet_slow_t, 3.0)
 	if G.has("afterglow"):
-		afterglow_t = 4.0
+		afterglow_t = maxf(afterglow_t, 4.0)
 	var kb: bool = G.run.get("kit", 0) >= 1
 	if G.borrowed() != "":   # 借来的符卡
 		borrow.start(k, G.dmg_mult() * G.bomb_dmg() * db_power, spots)

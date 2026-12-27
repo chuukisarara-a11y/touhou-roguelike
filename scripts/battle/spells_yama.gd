@@ -99,6 +99,9 @@ static func run(e, id: String, dt: float, b) -> void:
 						Spells.shot(b, c, TAU * i / 10.0 + k * 0.5, 44.0 if i % 2 else 30.0, 2 if i % 2 else 0, col))
 			if Spells.every(e, "b", 1.5, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 5, 1.0, 62.0, 6, 0)
+			if Spells.every(e, "z3", 0.26, dt):   # 跟着落下来的叶子
+				for zm in 2:
+					Spells.shot(b, P, t * 1.2 + TAU * zm / 2.0, 48.0, 8, 0 if zm else 7)
 		"aki4":  # 烧芋「Sweet Potato Room」：热乎乎的番薯在你四周围成一间小屋，屋顶冒烟；门开着，趁它合上之前出去
 			if Spells.every(e, "_a", 3.0, dt):
 				var k := _n(e, "k")
@@ -119,6 +122,9 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "b", 0.95, dt):
 				var k := _n(e, "k2")
 				Spells.ring(b, P, 11, 46.0, k * 0.29, 1 if k % 3 == 0 else 0, 0 if k % 2 else 7)
+			if Spells.every(e, "z2", 0.24, dt):   # 院子里的落叶
+				var zb = b.bullets.add(Vector2(randf_range(4.0, G.FIELD_W - 4.0), -4.0), Vector2(randf_range(-9.0, 9.0), 42.0), 8, 0 if randf() < 0.5 else 7)
+				zb.w = randf_range(-0.2, 0.2)
 		# ---------------------------------------------------------------- 豪德寺三花
 		"mkb0":  # 热身：左一个右一个，往下按猫爪印
 			if Spells.every(e, "a", 0.8, dt):
@@ -147,6 +153,7 @@ static func run(e, id: String, dt: float, b) -> void:
 					bl.bounce = 1
 			if Spells.every(e, "b", 1.8, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 3, 0.4, 70.0, 2, 6)
+				Spells.ring(b, P, 20, 42.0, t, 4, 7)
 		"mkb2":  # 招符「弹幕万来」：举起两只手一起招，两边的客人排着队进门，在门口挤成一团，再一哄而散
 			if Spells.every(e, "_a", 1.8, dt):
 				var k := _n(e, "k")
@@ -163,7 +170,7 @@ static func run(e, id: String, dt: float, b) -> void:
 							if not bl.dead:
 								bl.vel = (bl.pos - c + Vector2(0, 3.0)).normalized() * (40.0 + i * 3.0))
 			if Spells.every(e, "b", 1.4, dt):
-				Spells.ring(b, P, 12, 46.0, t * 0.7, 2, 6)
+				Spells.ring(b, P, 20, 46.0, t * 0.7, 4, 7)
 		# ---------------------------------------------------------------- 犬走椛
 		"inu0":  # 热身：盾挡在前面，刀从旁边斜着砍出来
 			if Spells.every(e, "a", 1.1, dt):
@@ -219,7 +226,7 @@ static func run(e, id: String, dt: float, b) -> void:
 							if not bl.dead:
 								bl.w = -s * 0.25
 								bl.vel = bl.vel.rotated(-s * 0.9) * 0.9)
-			if Spells.every(e, "c", 0.5, dt):   # 山上飘下来的红叶
+			if Spells.every(e, "c", 0.2, dt):   # 山上飘下来的红叶
 				var bl = b.bullets.add(Vector2(randf_range(4, W - 4), -4.0), Vector2(randf_range(-12, 12), randf_range(22, 30)), 8, [0, 7, 3][randi() % 3])
 				bl.w = randf_range(-0.2, 0.2)
 			if Spells.every(e, "b", 1.5, dt):
@@ -263,7 +270,7 @@ static func run(e, id: String, dt: float, b) -> void:
 								var p: Vector2 = [Vector2(u, -1), Vector2(1, u), Vector2(-u, 1), Vector2(-1, -u)][side]
 								b.bullets.add(P + v * 12.0 + p * 6.0, v * 66.0 + p * 7.0 * k, 6, [4, 3, 7][m]))
 			if Spells.every(e, "b", 1.3, dt):
-				Spells.ring(b, P, 10, 44.0, _n(e, "r") * 0.31, 0, 4)
+				Spells.ring(b, P, 18, 44.0, _n(e, "r") * 0.31, 0, 4)
 		"hat2":  # 远视「天狗念写法」：人不过来，隔空把你框进取景框里；停一秒，相框四散，底片上的影子慢慢显出来
 			if Spells.every(e, "_a", 2.4, dt):
 				var k := _n(e, "k")
@@ -280,6 +287,8 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "_n", 0.2, dt):
 				var bl = b.bullets.add(Vector2(randf_range(6.0, W - 6.0), H * randf_range(0.05, 0.34)), Vector2(0, 36.0), 2, 3 if randf() < 0.5 else 6)
 				Spells.hold(bl, 0.8)
+			if Spells.every(e, "z1", 0.9, dt):   # 洗出来的照片
+				Spells.ring(b, P, 18, 44.0, t * 0.7, 6, 3 if fmod(t, 1.8) < 0.9 else 6)
 		"hat3":  # 写真「全景拍照」：手机从左到右慢慢转一圈，扫过的地方一格一格显影，连成一长条，再整条往下掉
 			if Spells.every(e, "_a", 1.9, dt):
 				var k := _n(e, "k")
@@ -311,7 +320,7 @@ static func run(e, id: String, dt: float, b) -> void:
 							for s in [-1.0, 1.0]:
 								b.bullets.add(p, Vector2.from_angle(a + s * PI / 2.0) * (24.0 + (j % 3) * 7.0), 4, 4 if s > 0.0 else 7))
 			if Spells.every(e, "b", 1.0, dt):
-				Spells.ring(b, P, 11, 48.0, t * 0.5, 2, 4)
+				Spells.ring(b, P, 18, 48.0, t * 0.5, 4, 4)
 		# ---------------------------------------------------------------- 八坂神奈子
 		"kan1":  # 神祭「Expanded Onbashira」：一根根御柱从天上落下来，扎在田里；柱子之间是红蓝两把符札
 			if Spells.every(e, "_a", 1.7, dt):
@@ -376,7 +385,7 @@ static func run(e, id: String, dt: float, b) -> void:
 						bl.face = a
 						Spells.hold(bl, 0.75 + r * 0.22)
 			if Spells.every(e, "b", 0.9, dt):
-				Spells.ring(b, P, 13, 44.0, _n(e, "k2") * 0.24, 0, 2 if _n(e, "k3") % 2 else 7)
+				Spells.ring(b, P, 20, 44.0, _n(e, "k2") * 0.24, 0, 2 if _n(e, "k3") % 2 else 7)
 		"kan5":  # 神符「如水眼之美丽源泉」：泉眼一鼓一鼓地往外冒水，五瓣，一瓣蓝一瓣白，开到远处自己合拢
 			if Spells.every(e, "a", 0.2, dt):
 				var k := _n(e, "k")
@@ -429,6 +438,9 @@ static func run(e, id: String, dt: float, b) -> void:
 				Spells.ring(b, P, 14, 46.0, t * 0.5, 0, 2)
 			if Spells.every(e, "c", 2.1, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 3, 0.4, 70.0, 2, 7)
+			if Spells.every(e, "z2", 0.2, dt):   # 龙走过以后的雨
+				var zb = b.bullets.add(Vector2(randf_range(4.0, G.FIELD_W - 4.0), -4.0), Vector2(randf_range(-9.0, 9.0), 44.0), 12, 2 if randf() < 0.6 else 5)
+				zb.w = 0.0
 		"kas2":  # 鹰符「Hawk Beacon」：大鹫收到信号，张着翅膀从天上扎下来，羽毛留在半空，慢慢飘落
 			if Spells.every(e, "_a", 2.4, dt):
 				var k := _n(e, "k")
@@ -450,7 +462,7 @@ static func run(e, id: String, dt: float, b) -> void:
 							fe.acc = Vector2(0, 10.0)
 							fe.maxs = 48.0)
 			if Spells.every(e, "b", 1.05, dt):
-				Spells.ring(b, P, 12, 46.0, -t * 0.6, 0, 3)
+				Spells.ring(b, P, 20, 46.0, -t * 0.6, 8, 3)
 		"kas3":  # 雷符「低速的务光」：雷兽滚成一个球，慢吞吞地弹来弹去，走两步放一道拐来拐去的电
 			var c := Vector2(W * 0.5 + (W * 0.5 - 24.0) * (1.0 - absf(fposmod(t * 0.17, 2.0) - 1.0) * 2.0), H * 0.24 + absf(sin(t * 1.5)) * -20.0 + 14.0)
 			var ball := [Vector2(0, 0)]
@@ -500,6 +512,9 @@ static func run(e, id: String, dt: float, b) -> void:
 				var k := _n(e, "k2")
 				for i in 9:
 					Spells.shot(b, P, PI / 2.0 + (i - 4) * 0.3 + (0.15 if k % 2 else 0.0), 44.0, 1 if i % 2 else 0, 3)
+			if Spells.every(e, "z3", 0.24, dt):   # 松开的线头
+				for zm in 2:
+					Spells.shot(b, P, t * -1.2 + TAU * zm / 2.0, 48.0, 2, 6 if zm else 2)
 		"lwkas":  # ＊猿之手啊！捏碎敌人！＊：一只比人还大的手从天上伸下来，五根手指张开，罩住你，慢慢捏紧；指缝就是出路
 			if Spells.every(e, "_a", 3.6, dt):
 				var k := _n(e, "k")

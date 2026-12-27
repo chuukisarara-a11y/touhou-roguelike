@@ -18,12 +18,14 @@ static func run(e, id: String, dt: float, b) -> void:
 				hl.bounce = 3
 			if Spells.every(e, "c", 1.7, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 5, 0.8, 76.0, 4, 5)
+			if Spells.every(e, "z1", 1.1, dt):   # 跟着风转的冰晶
+				Spells.ring(b, P, 18, 42.0, -t * 0.7, 10, 5)
 		"alice4":  # 苍符「博爱的法兰西人偶」：人偶弹散开后一分为三，再一分为三，像三色旗一样铺开
 			if Spells.every(e, "a", 1.5, dt):
 				var fo := randf() * TAU
 				var fk: int = e.tm.get("fk", 0)
 				e.tm["fk"] = fk + 1
-				for bl in Spells.ring(b, P, 9, 50.0, fo, 7, [1, 6, 0][fk % 3]):
+				for bl in Spells.ring(b, P, 11, 50.0, fo, 7, [1, 6, 0][fk % 3]):
 					bl.split = 0.95
 					bl.split_n = 3
 					bl.split_spread = 0.95
@@ -33,6 +35,8 @@ static func run(e, id: String, dt: float, b) -> void:
 					Spells.shot(b, P, -t * 1.1 + k * PI, 52.0, 6, 1 if k else 0)
 			if Spells.every(e, "c", 2.3, dt):
 				Spells.jitter(Spells.fan(b, P, Spells.aim(b, P), 5, 0.7, 74.0, 2, 6))
+			if Spells.every(e, "z1", 1.4, dt):   # 跟着跳舞的人偶
+				Spells.ring(b, P, 16, 40.0, t * 0.5, 7, 3)
 		"patb4":  # 火水木金土符「贤者之石」：五颗贤者之石绕着帕秋莉转，各放各的颜色
 			var rad := 34.0 + 10.0 * sin(t * 0.8)
 			for k in 5:
@@ -67,7 +71,9 @@ static func run(e, id: String, dt: float, b) -> void:
 						bl.acc = Vector2(0, 20.0)
 						bl.maxs = 88.0
 			if Spells.every(e, "b", 1.7, dt):
-				Spells.ring(b, P, 13, 46.0, t * 0.9, 1, 0)
+				Spells.ring(b, P, 18, 46.0, t * 0.9, 4, 0)
+			if Spells.every(e, "z1", 1.3, dt):   # 碎掉的星星
+				Spells.ring(b, P, 16, 36.0, -t * 0.6, 4, [1, 7, 3, 5][int(t) % 4])
 		"kei4":  # 产灵「最初的金字塔」：三角形的光阵一座座张开，三个顶点再各放一圈
 			if Spells.every(e, "a", 1.45, dt):
 				var rot := randf() * TAU
@@ -100,6 +106,8 @@ static func run(e, id: String, dt: float, b) -> void:
 					so.w = randf_range(-0.12, 0.12)
 			if Spells.every(e, "c", 2.4, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 7, 1.1, 70.0, 2, 4)
+			if Spells.every(e, "z1", 1.1, dt):   # 落下来的樱花
+				Spells.ring(b, P, 16, 38.0, -t * 0.5, 8, 3)
 		"rem1":  # 天罚「大卫之星」：两个三角的光线叠成六芒星，六个角上各开出一圈蓝弹，圈与圈之间就是路
 			if Spells.every(e, "star", 3.0, dt):
 				var so := randf() * TAU / 6.0
@@ -245,6 +253,8 @@ static func run(e, id: String, dt: float, b) -> void:
 					bl.w = 0.25
 			if Spells.every(e, "c", 1.0, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 5, 1.0, 70.0, 2, 6)
+			if Spells.every(e, "z1", 1.3, dt):   # 翡翠的碎片
+				Spells.ring(b, P, 18, 42.0, -t * 0.6, 10, 2)
 		# ---- 第一章的另一个 Boss（v0.38）：比第二章松一些
 		"let0":
 			if Spells.every(e, "a", 0.85, dt):
@@ -299,7 +309,7 @@ static func run(e, id: String, dt: float, b) -> void:
 					var w2 = Spells.shot(b, Vector2(W / 2.0 - s * (W / 2.0 + 2.0), 24.0 + randf_range(-9, 9)), PI / 2.0 - s * wa + randf_range(-0.1, 0.1), randf_range(58, 66), 2, 2 if s > 0 else 4)
 					w2.w = s * 0.1
 			if Spells.every(e, "r", 1.6, dt):
-				Spells.ring(b, P, 13, 48.0, randf() * TAU, 0, 6)
+				Spells.ring(b, P, 22, 48.0, randf() * TAU, 0, 7)
 			if Spells.every(e, "b", 2.8, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 3, 0.5, 66.0, 1, 2)
 		"hin0":
@@ -453,7 +463,9 @@ static func run(e, id: String, dt: float, b) -> void:
 					wb.acc = Vector2(-ws * 5.0, 62.0)
 					wb.maxs = 88.0
 			if Spells.every(e, "a", 1.0, dt):
-				Spells.ring(b, P, 15, 46.0, t * 0.8, 2, 6)
+				Spells.ring(b, P, 20, 46.0, t * 0.8, 12, 6)
+			if Spells.every(e, "z2", 1.0, dt):   # 水面上的圈
+				Spells.ring(b, P, 14, 36.0, -t * 0.5, 0, 1)
 		"wak2":  # 鳞符「鳞之波」：一排排鳞片像波浪一样起伏着落下来，浪谷就是路
 			if Spells.every(e, "a", 0.62, dt):
 				var ph := t * 0.75
@@ -464,7 +476,7 @@ static func run(e, id: String, dt: float, b) -> void:
 						continue
 					b.bullets.add(Vector2(x, 16.0 + 14.0 * sin(i * 0.7 + t * 2.0)), Vector2(0, 58.0), 2, 5 if i % 2 else 2)
 			if Spells.every(e, "b", 1.8, dt):
-				for bl in Spells.ring(b, P, 12, 54.0, randf() * TAU, 0, 1):
+				for bl in Spells.ring(b, P, 22, 48.0, randf() * TAU, 12, 1):
 					bl.w = 0.3
 		"wak3":  # 鳞符「逆鳞的惊涛」：两边的大浪轮流涌过来，浪头高低不同；趁浪没到，从另一边绕过去
 			if Spells.every(e, "w", 2.6, dt):
@@ -508,6 +520,9 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "a", 0.3, dt):
 				for s in [-1.0, 1.0]:
 					Spells.shot(b, P, PI / 2.0 + s * (0.5 + 0.8 * absf(sin(t * 0.7))), 60.0, 0, 6)
+			if Spells.every(e, "z3", 0.26, dt):   # 慢慢张开的新叶
+				for zm in 2:
+					Spells.shot(b, P, t * 1.2 + TAU * zm / 2.0, 48.0, 8, 2 if zm else 3)
 		"nar2":  # 魔符「弹丸魔像」：弹幕拼成的石像迈着步子走过来，走到半路散架
 			if Spells.every(e, "g", 3.3, dt):
 				var gx := clampf(P.x + randf_range(-46, 46), 44.0, W - 44.0)
@@ -582,13 +597,18 @@ static func run(e, id: String, dt: float, b) -> void:
 				px2.w = randf_range(-0.25, 0.25)
 			if Spells.every(e, "r", 1.9, dt):
 				Spells.ring(b, P, 16, 58.0, randf() * TAU, 1, 0)
+			if Spells.every(e, "z1", 1.2, dt):   # 光柱旁边开的花
+				for zb in Spells.ring(b, P, 22, 42.0, t, 8, 3 if fmod(t, 2.4) < 1.2 else 7):
+					zb.w = 0.18
 		"sek1":  # 飞符「飞行之头」：头离开身体绕着飞，一边飞一边开火；身体自己放弹圈
 			Spells._dolls(b, e, 1, 46.0, dt, "a_head")
 			if Spells.every(e, "a", 0.85, dt):
-				Spells.ring(b, P, 17, 50.0, t * 0.6, 2, 0)
+				Spells.ring(b, P, 24, 50.0, t * 0.6, 2, 0)
 			if Spells.every(e, "b", 0.26, dt):
 				for s in [-1.0, 1.0]:
 					Spells.shot(b, P, PI / 2.0 + s * (0.3 + 0.9 * absf(sin(t * 0.8))), 62.0, 0, 1)
+			if Spells.every(e, "z1", 1.4, dt):   # 夜里的鬼火
+				Spells.ring(b, P, 18, 38.0, -t * 0.5, 9, 4)
 		"sek2":  # 首符「闭目射击」：眼睛一睁开，两道细光交叉着射过来；光灭后沿路裂开红弹
 			if Spells.every(e, "l", 1.9, dt):
 				var la := Spells.aim(b, P)
@@ -606,7 +626,7 @@ static func run(e, id: String, dt: float, b) -> void:
 			Spells._dolls(b, e, 4, 42.0, dt, "a_head")
 			if Spells.every(e, "a", 1.05, dt):
 				for lay in 2:
-					Spells.ring(b, P, 14, 44.0 + lay * 13.0, t * 0.5 + lay * 0.22, 1 if lay else 2, 0 if lay else 1)
+					Spells.ring(b, P, 19, 44.0 + lay * 13.0, t * 0.5 + lay * 0.22, 1 if lay else 2, 0 if lay else 1)
 			if Spells.every(e, "f", 1.9, dt):
 				Spells.jitter(Spells.fan(b, P, Spells.aim(b, P), 5, 0.8, 68.0, 0, 6))
 		"yos1":  # 毒爪「剧毒抹消」：左右两只手轮流挥下来，每次三道爪痕，爪痕之间能站人
@@ -650,7 +670,7 @@ static func run(e, id: String, dt: float, b) -> void:
 				Spells.shot(b, P, PI / 2.0 + ym + randf_range(-0.1, 0.1), randf_range(56, 78), 0, 4)
 				Spells.shot(b, P, PI / 2.0 - ym + randf_range(-0.1, 0.1), randf_range(56, 78), 0, 2)
 			if Spells.every(e, "r", 1.5, dt):
-				Spells.ring(b, P, 16, 48.0, randf() * TAU, 2, 0)
+				Spells.ring(b, P, 24, 48.0, randf() * TAU, 13, 4)
 		"wak4":  # 潮符「湖中的潮汐波」：潮水涌下来，到底了又退回去；涨潮退潮走的是同一条缝
 			if Spells.every(e, "w", 2.1, dt):
 				var tg: float = clampf(b.player.position.x + randf_range(-70, 70), 26.0, W - 26.0)
@@ -814,7 +834,7 @@ static func run(e, id: String, dt: float, b) -> void:
 					var gl = Spells.shot(b, P, t * 0.9 + k * TAU / 4.0, 50.0, 4, 5 if k % 2 else 6)
 					gl.w = 0.2
 			if Spells.every(e, "b", 1.8, dt):
-				Spells.ring(b, P, 19, 60.0, randf() * TAU, 0, 1)
+				Spells.ring(b, P, 26, 56.0, randf() * TAU, 6, 1)
 		"sat1":  # 想起「恐怖的回忆」：几道红光钉在画面上，光一灭，沿着光的位置裂开两排弹
 			if Spells.every(e, "l", 2.4, dt):
 				var la := Spells.aim(b, P) + randf_range(-0.12, 0.12)
@@ -1167,6 +1187,8 @@ static func run(e, id: String, dt: float, b) -> void:
 					Spells.hold(bl, i * 0.045)
 			if Spells.every(e, "b", 1.5, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 5, 1.0, 66.0, 5, 1)
+			if Spells.every(e, "z1", 1.2, dt):   # 合唱的尾音
+				Spells.ring(b, P, 18, 42.0, t * 0.6, 11, 6 if fmod(t, 2.4) < 1.2 else 3)
 		"chen2":  # 鬼符「青鬼赤鬼」：红蓝两团鬼火滚下来，到一半炸成花
 			if Spells.every(e, "a", 1.9, dt):
 				for s in [-1.0, 1.0]:
@@ -1218,7 +1240,9 @@ static func run(e, id: String, dt: float, b) -> void:
 				for i in 6:
 					Spells.hold(Spells.shot(b, P, Spells.aim(b, P), 82.0, 0, 0), i * 0.09)
 			if Spells.every(e, "c", 2.2, dt):
-				Spells.ring(b, P, 14, 40.0, randf() * TAU, 2, 4)
+				Spells.ring(b, P, 24, 40.0, randf() * TAU, 13, 4)
+			if Spells.every(e, "z4", 1.2, dt):   # 滚了一地的钱
+				Spells.ring(b, P, 16, 46.0, t * 0.6, 12, 7)
 		"aya2":  # 疾风「风神少女」：左右飞快地来回，身后留下一道道风刃
 			var ax := W / 2.0 + 74.0 * sin(t * 1.5)
 			e.pos = Vector2(move_toward(P.x, ax, 220.0 * dt), 58.0 + 12.0 * sin(t * 3.0))

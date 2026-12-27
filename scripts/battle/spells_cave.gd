@@ -214,6 +214,8 @@ static func run(e, id: String, dt: float, b) -> void:
 						b.bullets.add(o, Vector2.from_angle(PI / 2.0 + sin(k * 0.21) * 0.9 * s) * 74.0, 1, 0 if s > 0.0 else 6)
 			if Spells.every(e, "_b", 2.6, dt):
 				SpellsKikei._form(b, P, 9, 3, 10.0, t, Vector2.ZERO, 56.0, 2, 7)
+			if Spells.every(e, "z1", 1.3, dt):   # 勾玉的碎光
+				Spells.ring(b, P, 20, 42.0, t * 0.6, 10, 5 if fmod(t, 2.6) < 1.3 else 3)
 		"msm3":  # 「阴阳窒息」：黑白两圈从外面往里收，圈上的缺口一边一个，收到半路又松开
 			if Spells.every(e, "_a", 1.7, dt):
 				var k := _n(e, "k")

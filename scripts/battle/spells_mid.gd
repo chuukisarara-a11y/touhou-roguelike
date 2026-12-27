@@ -59,7 +59,7 @@ static func run(e, id: String, dt: float, b) -> void:
 				bl.w = s * 0.55
 				_sway(e, bl, s)
 			if Spells.every(e, "b", 1.5, dt):
-				for bl in Spells.ring(b, P, 14, 48.0, randf() * TAU, 6, 7):
+				for bl in Spells.ring(b, P, 20, 48.0, randf() * TAU, 8, 7):
 					bl.w = 0.4 if _n(e, "r") % 2 else -0.4
 			if Spells.every(e, "c", 2.0, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 3, 0.6, 66.0, 0, 0)
@@ -77,7 +77,7 @@ static func run(e, id: String, dt: float, b) -> void:
 					var bl = b.bullets.add(Vector2(x, y + randf_range(-13.0, 13.0)), Vector2(s * randf_range(4.0, 20.0), randf_range(44.0, 64.0)), 2, [0, 7, 0, 3][i % 4])
 					Spells.hold(bl, 1.1 + absf(x - gap) * 0.003)
 			if Spells.every(e, "b", 0.85, dt):
-				Spells.ring(b, P, 14, 50.0, t * 0.6, 0, 7)
+				Spells.ring(b, P, 20, 50.0, t * 0.6, 8, 7)
 		# ---------------------------------------------------------------- 秋穰子
 		"min1":  # 秋符「无常秋日与少女的心」：一圈札弹走到半路改了主意，拐向另一边；下一圈又反过来
 			if Spells.every(e, "a", 0.62, dt):

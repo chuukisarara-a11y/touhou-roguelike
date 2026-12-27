@@ -75,6 +75,8 @@ static func run(e, id: String, dt: float, b) -> void:
 						_pile(e, b, Vector2(x, H * (0.34 + 0.05 * ((i + k) % 3))), 7, 0.9 + i * 0.12, 1.0 if (i + k) % 2 else -1.0, [3, 5, 2][(i + k) % 3])
 			if Spells.every(e, "b", 1.2, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 5, 0.9, 66.0, 0, 6)
+			if Spells.every(e, "z4", 0.9, dt):   # 滚下来的小石子
+				Spells.ring(b, P, 18, 44.0, t * 0.6, 0, 3 if fmod(t, 1.8) < 0.9 else 5)
 		"eka2":  # 石符「Stone Conifer」：三层三角形叠成一棵针叶树，整棵落下来，一层一层地散开
 			if Spells.every(e, "_a", 1.25, dt):
 				var k := _n(e, "k")
