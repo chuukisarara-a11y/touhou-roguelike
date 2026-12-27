@@ -182,7 +182,7 @@ func _draw() -> void:
 		draw_circle(s.from.lerp(s.to, q) + Vector2(0, -26.0 * sin(q * PI)), 2.0, GREEN)
 	for p in plants:
 		var c: Vector2 = p.pos
-		var al: float = clampf((p.life - p.t) / 1.0, 0.0, 1.0) * 0.85
+		var al: float = clampf((p.life - p.t) / 1.0, 0.0, 1.0) * (0.4 if c.distance_to(b.player.position) < 16.0 else 0.85)   # 人站在花上时变淡，不挡判定点
 		var grow: float = clampf(p.t / 0.35, 0.2, 1.0)
 		if p.kind == "bell":   # 毒雾
 			var r2 := bell_r(p)
