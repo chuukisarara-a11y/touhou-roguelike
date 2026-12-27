@@ -44,6 +44,8 @@ static func text(id: String) -> String:
 
 static func roll(skip := []) -> String:
 	var ids: Array = LIST.keys().filter(func(k): return not held().has(k) and not skip.has(k))
+	if ids.is_empty():   # 全都有了：随便给一张
+		ids = LIST.keys()
 	return ids[G._weighted(ids.map(func(k): return [6.0, 3.6, 1.6][LIST[k].rar]))]
 
 ## 收下一张。可能会超过能带的数量，回到地图时由 trim() 问要丢哪张

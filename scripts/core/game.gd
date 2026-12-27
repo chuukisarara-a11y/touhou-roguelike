@@ -4,7 +4,7 @@ extends Node
 const FIELD_W := 200.0
 const MAX_WEAPONS := 4
 const TEX_SCALE := 2
-const VER := "v0.111"
+const VER := "v0.112"
 # 难度系数（v0.4：整体压力约 +50%）
 const DIFF_SPEED := 1.25    # 敌弹速度
 const DIFF_RATE := 1.3      # 敌人射击频率
@@ -742,9 +742,9 @@ func roll_alt() -> void:
 		on = false
 	run.alt_boss = on or OS.get_cmdline_user_args().has("--eirin")
 
-## 走到多深了：第一章 0、第二章 1……长夜（第二夜起）从终章接着往上，每章加 0.45。敌人体力按 1.55 的这个次方算
+## 走到多深了：第一章 0、第二章 1……长夜（第二夜起）从终章接着往上，每章加 0.62（v0.112 前是 0.45）。敌人体力按 1.55 的这个次方算
 func depth() -> float:
-	return run.get("chapter", 1) - 1.0 if run.get("night", 1) <= 1 else 3.0 + 0.45 * night_step()
+	return run.get("chapter", 1) - 1.0 if run.get("night", 1) <= 1 else 3.0 + 0.62 * night_step()
 
 ## 长夜里走过第几章了：第二夜第一章是 1（不在长夜里是 0）
 func night_step() -> int:

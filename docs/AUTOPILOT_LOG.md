@@ -216,3 +216,5 @@
 - 验证：logictest（11204 条）sakutest uitest talktest rewardtest rushtest moodtest nighttest practest devtest（32 样）没有失败；乱配 1 场没有脚本错误；叠字检查带菜单和助阵走了一局（199 个画面）没有发现。最终版 83 局赢 55（66%）。打包 v0.110。
 - 双子无限复活、斩系和镭射、交换说明（详见 DECISIONS.md 的 v0.111 一节）。新测试：`--stucktest`（普通战斗会不会打不完，配 `--headless --fixed-fps 60`）；`--fuzztest --long`（随机构筑把终章普通战整场打完，超过 200 秒就打印场上剩什么）；`--moodtest --dump --again`（重逢的台词）。机器人成绩里出现 TIMEOUT，就是有一场打不完，要查。
 - 验证：logictest（11214 条）stucktest uitest shoptest talktest rewardtest rushtest youmutest mobtest devtest（32 样）没有失败；乱配 2 场没有脚本错误；叠字检查带菜单走了一局（198 个画面）没有发现；长跑 345 场终章普通战都能打完。打包 v0.111。
+- 长夜重调、五位对手微调（详见 DECISIONS.md 的 v0.112 一节）。量长夜：`--autotest --fast --runs=1 --char= --human --night --ch4 --mortal`（第一夜不会倒，之后才算；一局三到五分钟）。
+- 验证：logictest（11218 条）nighttest uitest metatest 没有失败；乱配 2 场没有脚本错误；四章各路线、Extra、连战、异变 10～20 共 40 局都走到底。打包 v0.112。
