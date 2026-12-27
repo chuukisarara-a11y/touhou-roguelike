@@ -7,7 +7,7 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--show="): show = a.trim_prefix("--show=")
 		if a.begins_with("--n="): n = int(a.trim_prefix("--n="))
-	if "--dump" in OS.get_cmdline_user_args():   # 章末 Boss 和幕间的台词：谁|表情|句子（加 --elite 换成精英的）
+	if "--dump" in OS.get_cmdline_user_args():   # 章末 Boss 和幕间的台词：谁|表情|句子（加 --elite 换成精英的，--again 换成重逢的）
 		for src in [Db.DEFEAT, Db.DEFEAT_ANY] + Db.DEFEAT_BY.values():
 			for b in src:
 				print("输|%s|%s" % [Mood.of(src[b]), src[b]])
@@ -15,6 +15,12 @@ func _ready() -> void:
 			for k in Mids.LINES[id]:
 				if k != "gift":
 					print("乱|%s|%s" % [Mood.of(str(Mids.LINES[id][k]), id if not k in ["win", "bye"] else ""), Mids.LINES[id][k]])
+		if "--again" in OS.get_cmdline_user_args():   # 重逢的台词
+			for b in Again.LINES:
+				for l in Again.LINES[b]:
+					print("逢|%s|%s" % [Mood.of(l, Db.BOSSES[b].tex.trim_prefix("c_") if Db.BOSSES.has(b) else ""), l])
+			get_tree().quit()
+			return
 		for c in Db.CHARS:
 			for b in Db.BOSSES:
 				var t: Dictionary = {}
@@ -45,6 +51,9 @@ func _ready() -> void:
 	for id in Mids.LINES:
 		for k in Mids.LINES[id]:
 			by.get_or_add("mid", []).append(str(Mids.LINES[id][k]))
+	for b in Again.LINES:
+		for l in Again.LINES[b]:
+			by.get_or_add("again", []).append(l)
 	for dir in ["res://scripts/core/", "res://scripts/battle/"]:
 		for f in DirAccess.get_files_at(dir):
 			if f.ends_with(".gd"):
