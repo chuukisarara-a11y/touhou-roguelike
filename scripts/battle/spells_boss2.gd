@@ -166,9 +166,12 @@ static func run(e, id: String, dt: float, b) -> void:
 					Spells.fan(b, P, Spells.aim(b, P), 3, 0.7, 62.0 + j * 10.0, 3, 0)
 		"patb5":  # 水木符「水精灵」：绿叶打着旋，蓝色的水泡一颗颗浮起来又落下
 			if Spells.every(e, "a", 0.15, dt):
-				for i in 3:
-					var bl = Spells.shot(b, P, t * 1.15 + TAU * i / 3.0, 62.0, 2, 2)
+				for i in 4:
+					var bl = Spells.shot(b, P, t * 1.15 + TAU * i / 4.0, 62.0, 2, 2)
 					bl.w = 0.35
+			if Spells.every(e, "d", 1.3, dt):   # 水面的波纹，和叶子反着转
+				for bl in Spells.ring(b, P, 20, 42.0, t * 0.5, 12, 5 if int(t) % 2 else 1):
+					bl.w = -0.14
 			if Spells.every(e, "b", 0.42, dt):
 				var bl = b.bullets.add(P, Vector2(randf_range(-56.0, 56.0), randf_range(-52.0, -24.0)), 1, 1 if randf() < 0.5 else 5)
 				if bl != null:

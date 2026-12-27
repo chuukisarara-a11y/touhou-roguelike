@@ -163,6 +163,8 @@ static func run(e, id: String, dt: float, b) -> void:
 						bl.acc = bl.vel.normalized() * randf_range(20, 45)
 						bl.maxs = 60.0
 						bl.tag = ""
+			if c > 3.6 and every(e, "d", 0.5, dt):   # 解冻以后，冰晶一圈一圈地落下来
+				ring(b, P, 18, 46.0, t * 1.3, 2, 5)
 		"cirno3":  # 雪符「钻石风暴」：Boss 周围随机炸开冰晶；星形雪花环缓缓旋转
 			if every(e, "a", 0.04, dt):
 				var p: Vector2 = P + Vector2.from_angle(randf() * TAU) * randf_range(0, 32)
@@ -328,11 +330,13 @@ static func run(e, id: String, dt: float, b) -> void:
 			if every(e, "a", 1.7, dt):
 				var off3 := randf() * TAU
 				for layer in 3:
-					for bl in ring(b, P, 11 if G.run.chapter == 1 else 15, 48.0 + layer * 16.0, off3 + layer * 0.1, 3, [1, 5, 6][layer]):
+					for bl in ring(b, P, 13 if G.run.chapter == 1 else 16, 48.0 + layer * 16.0, off3 + layer * 0.1, 3, [1, 5, 6][layer]):
 						bl.tag = "sa"
 						bl.go_spread = randf_range(-0.75, 0.75)   # 太集中的话会从四面八方同时扎过来，没有路
 			if every(e, "b", 0.9, dt):
 				fan(b, P, aim(b, P), 3, 0.3, 84.0, 3, 0)
+			if every(e, "c", 1.2, dt):   # 刀环之间漏下来的银光
+				ring(b, P, 18, 40.0, t * 0.7, 2, 6)
 		# ---------------------------------------------------------------- 蕾米莉亚线
 		"saku4":  # 奇术「误导」：两侧甩出的弧形飞刀绕向身后，正面的刀先虚晃一下再改向
 			if every(e, "a", 0.11, dt):
@@ -383,7 +387,8 @@ static func run(e, id: String, dt: float, b) -> void:
 					var em = b.bullets.add(P + dv * randf_range(30.0, 380.0), dv.orthogonal() * -signf(sw.rot) * randf_range(16.0, 40.0), 0 if randf() < 0.7 else 1, 0 if randf() < 0.6 else 3)
 					hold(em, 0.5)
 			if every(e, "a", 1.25, dt):
-				ring(b, P, 16, 48.0, t * 0.8, 2, 0)
+				ring(b, P, 20, 48.0, t * 0.8, 2, 0)
+				ring(b, P, 12, 36.0, -t * 0.6, 0, 3)
 			if every(e, "b", 2.4, dt):
 				fan(b, P, aim(b, P), 5, 0.7, 78.0, 1, 0)
 		"fla2":  # 禁忌「四重存在」：三个分身和本体一起转圈，各放一种弹幕（打掉的分身 6 秒后回来）
@@ -488,6 +493,8 @@ static func run(e, id: String, dt: float, b) -> void:
 					bl.split = 1.1
 					bl.split_n = 6
 					bl.split_spread = TAU * 5.0 / 6.0
+			if every(e, "c", 1.3, dt):   # 史书的残页，慢慢铺到下面
+				ring(b, P, 20, 38.0, t * 0.45, 6, 6)
 			if every(e, "_l", 7.5, dt):
 				sweep_lasers(b, e, 1.0 if randf() < 0.5 else -1.0, 2, 0.75, 0.3, 2, 1.6, 4.0)
 		"chen0":
@@ -592,7 +599,10 @@ static func run(e, id: String, dt: float, b) -> void:
 					bd8.acc = Vector2(0, 42.0)
 					bd8.maxs = 92.0
 			if every(e, "b", 1.8, dt):
-				ring(b, P, 12, 44.0, randf() * TAU, 1, 1)
+				ring(b, P, 14, 44.0, randf() * TAU, 1, 1)
+			if every(e, "c", 0.95, dt):   # 伞面转起来甩出去的水珠
+				for bl in ring(b, P, 20, 40.0, t * 0.8, 2, 5):
+					bl.w = 0.22
 		"kom0":
 			if every(e, "a", 1.0, dt):   # 撒钱：三排钱币一样的圆弹，快慢不同
 				var kb := aim(b, P)
@@ -623,7 +633,9 @@ static func run(e, id: String, dt: float, b) -> void:
 						hold(shot(b, gp, ga, 72.0 + i * 9.0, 3, 6 if i % 2 else 4), 0.75)
 			if every(e, "a", 0.75, dt):
 				e.tm["c"] = e.tm.get("c", 0) + 1
-				ring(b, P, 17, 48.0, t * 0.6, 0, [4, 3, 1][int(e.tm["c"]) % 3])
+				ring(b, P, 21, 48.0, t * 0.6, 0, [4, 3, 1][int(e.tm["c"]) % 3])
+				if int(e.tm["c"]) % 2 == 0:   # 打印剩下的碎屑
+					ring(b, P, 16, 36.0, -t * 0.4, 6, 5)
 		"smi2":  # 念力「念动力 电波塔」：两座电波塔一圈圈放出电波，被念力举起的碎片一起砸落
 			if every(e, "a", 1.05, dt):
 				for s1 in [-1.0, 1.0]:

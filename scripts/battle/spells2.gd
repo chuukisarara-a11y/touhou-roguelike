@@ -483,7 +483,12 @@ static func run(e, id: String, dt: float, b) -> void:
 						Spells.hold(bw, 0.05 + k * 0.17 + 0.2 * absf(sin(i * 0.6)))   # 浪头高低不同：晚一点出发
 						bw.acc = Vector2(0, 2.0)
 			if Spells.every(e, "a", 1.0, dt):
-				Spells.ring(b, P, 14, 50.0, t * 0.9, 2, 2)
+				Spells.ring(b, P, 18, 50.0, t * 0.9, 2, 2)
+			if Spells.every(e, "sp", 0.3, dt):   # 浪花：从两边溅进来，划个弧落下去
+				var ss := 1.0 if randf() < 0.5 else -1.0
+				var sb = b.bullets.add(Vector2(W / 2.0 - ss * (W / 2.0 + 3.0), randf_range(20.0, b.field_h * 0.35)), Vector2(ss * randf_range(24.0, 60.0), -14.0), 0, 5)
+				sb.acc = Vector2(0, 26.0)
+				sb.maxs = 60.0
 			if Spells.every(e, "f", 2.3, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 3, 0.5, 72.0, 1, 6)
 		"nar1":  # 魔符「顷刻菩提」：叶子一瞬间铺满半空，静一下，再慢慢张开
@@ -531,6 +536,8 @@ static func run(e, id: String, dt: float, b) -> void:
 					Spells.hold(bl, 0.35)
 			if Spells.every(e, "b", 2.4, dt):
 				Spells.jitter(Spells.fan(b, P, Spells.aim(b, P), 5, 0.9, 64.0, 6, 6))
+			if Spells.every(e, "c", 1.5, dt):   # 莲台：外圈一层花瓣，慢慢沉到地面
+				Spells.ring(b, P, 22, 38.0, t * 0.5, 8, 3)
 		"yuu1":  # 花符「幻想乡的开花」：半空里一朵朵花打开，花瓣转着圈散开；花心周围先别靠近
 			if Spells.every(e, "f", 0.95, dt):
 				var fk2: int = e.tm.get("fk", 0)
@@ -706,7 +713,11 @@ static func run(e, id: String, dt: float, b) -> void:
 					hb.split_n = 2
 					hb.split_spread = 2.6
 			if Spells.every(e, "a", 0.95, dt):
-				Spells.ring(b, P, 16, 50.0, -t * 0.6, 2, 1)
+				Spells.ring(b, P, 20, 50.0, -t * 0.6, 2, 1)
+			if Spells.every(e, "fog", 0.34, dt):   # 马蹄扬起来的夜雾，左右两边慢慢往下飘
+				for s in [-1.0, 1.0]:
+					var fb = b.bullets.add(Vector2(W / 2.0 + s * randf_range(30.0, W / 2.0 - 4.0), -4.0), Vector2(-s * 6.0, randf_range(30.0, 42.0)), 13 if randf() < 0.5 else 0, 4)
+					fb.w = s * 0.08
 		"yos4":  # 毒爪「不死杀人鬼」：弹倒在地上一动不动，过一会儿又一颗颗爬起来往前走
 			if Spells.every(e, "d", 1.7, dt):
 				for i in 26:
@@ -1212,6 +1223,9 @@ static func run(e, id: String, dt: float, b) -> void:
 					bl.w = -av * 0.22
 			if Spells.every(e, "b", 1.35, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 7, 1.2, 70.0, 3, 6)
+			if Spells.every(e, "c", 0.9, dt):   # 卷起来的旋风：一圈叶子，方向跟着她换
+				for bl in Spells.ring(b, P, 14, 44.0, t, 12, 2):
+					bl.w = signf(cos(t * 1.5)) * 0.3
 		"nit2":  # 洪水「泥泞泛滥」：两股水流从两边涌下来，在中间交汇、漫开
 			if Spells.every(e, "a", 0.09, dt):
 				for s in [-1.0, 1.0]:

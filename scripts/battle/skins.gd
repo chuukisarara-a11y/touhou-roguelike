@@ -12,6 +12,10 @@ const SOUL := 13
 const HEART := 14
 
 const BOSS := {
+	"tr_mystia": {-1: NOTE},   # 弹幕试炼
+	"tr_kyouko": {-1: NOTE},
+	"tr_youmu": {-3: PETAL},
+	"tr_yuuka": {-3: PETAL},
 	"lily1": {-3: PETAL},
 	"yuu1": {20: PETAL, 16: PETAL, 19: PETAL, 22: PETAL},
 	"yuu2": {16: PETAL, 19: PETAL},

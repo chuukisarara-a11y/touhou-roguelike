@@ -212,7 +212,7 @@ static func run(e, id: String, dt: float, b) -> void:
 				for bl in Spells.fan(b, P, Spells.aim(b, P), 5, 0.9, 62.0, 1, 3):
 					bl.w = randf_range(-0.1, 0.1)
 			if Spells.every(e, "c", 1.9, dt):
-				Spells.ring(b, P, 14, 42.0, randf() * TAU, 0, 4)
+				Spells.ring(b, P, 22, 42.0, randf() * TAU, 0, 4)
 		"aya3":  # 岐符「天之八衢」：八条路笔直伸出去，走到岔口一齐拐弯；从路口中间穿过去
 			if Spells.every(e, "_a", 1.2, dt):
 				var k: int = _n(e, "k")

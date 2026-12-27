@@ -195,8 +195,12 @@ static func run(e, id: String, dt: float, b) -> void:
 							bl.acc = Vector2(0, 8.0))
 			if Spells.every(e, "b", 0.8, dt):
 				var k2 := _n(e, "k2")
-				for i in 14:
-					b.bullets.add(P, Vector2.from_angle(TAU * i / 14.0 + k2 * 0.16) * (44.0 + 6.0 * (i % 2)), 2, RAIN[(i / 2 + k2) % 7])
+				for i in 21:
+					b.bullets.add(P, Vector2.from_angle(TAU * i / 21.0 + k2 * 0.16) * (44.0 + 6.0 * (i % 3)), 2, RAIN[(i / 3 + k2) % 7])
+			if Spells.every(e, "c", 0.24, dt):   # 虹色的珠串，绕着她慢慢放开
+				var k3 := _n(e, "k3")
+				for i in 2:
+					Spells.shot(b, P, k3 * 0.21 + PI * i, 40.0, 0, RAIN[k3 % 7])
 		"msm2":  # 玉将「Queen of Yin Yang Sphere」：一红一白两颗大玉绕着她转，玉的背后各开一把扇子
 			if Spells.every(e, "a", 0.13, dt):
 				var k := _n(e, "k")

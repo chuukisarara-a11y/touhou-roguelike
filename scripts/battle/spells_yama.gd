@@ -197,8 +197,14 @@ static func run(e, id: String, dt: float, b) -> void:
 						bl.acc = Vector2(0, 62.0)
 						bl.maxs = 74.0)
 			if Spells.every(e, "b", 1.25, dt):   # 吠声：一圈套一圈地荡下来，两圈错开，缝对着缝
-				Spells.ring(b, P, 14, 46.0, t * 0.8, 0, 0)
-				Spells.ring(b, P, 14, 38.0, t * 0.8 + TAU / 28.0, 2, 6)
+				Spells.ring(b, P, 18, 46.0, t * 0.8, 0, 0)
+				Spells.ring(b, P, 18, 38.0, t * 0.8 + TAU / 36.0, 2, 6)
+			if Spells.every(e, "c", 1.9, dt):   # 爪痕：三道弯弯的爪印从上角斜着划下来
+				var s := 1.0 if _n(e, "kc") % 2 else -1.0
+				for r in 3:
+					for i in 7:
+						var bl = b.bullets.add(Vector2(W * 0.5 - s * (W * 0.42 - r * 15.0) + s * i * 7.0, 20.0 + i * 9.0), Vector2(s * 26.0, 44.0), 12, 0)
+						Spells.hold(bl, 0.35 + i * 0.05)
 		"inu2":  # 山窝「Expellees' Canaan」：三圈弯弯的山路绕着她盘上去，走到一半掉头，散成满山的叶子
 			if Spells.every(e, "_a", 2.6, dt):
 				var k := _n(e, "k")
@@ -213,6 +219,9 @@ static func run(e, id: String, dt: float, b) -> void:
 							if not bl.dead:
 								bl.w = -s * 0.25
 								bl.vel = bl.vel.rotated(-s * 0.9) * 0.9)
+			if Spells.every(e, "c", 0.5, dt):   # 山上飘下来的红叶
+				var bl = b.bullets.add(Vector2(randf_range(4, W - 4), -4.0), Vector2(randf_range(-12, 12), randf_range(22, 30)), 8, [0, 7, 3][randi() % 3])
+				bl.w = randf_range(-0.2, 0.2)
 			if Spells.every(e, "b", 1.5, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 3, 0.5, 70.0, 3, 6)
 		"inu3":  # 牙符「咀嚼玩味」：左边一排牙，右边一排牙，从上往下一口一口地嚼；每一口都嚼不到中间那一条
@@ -322,8 +331,8 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "_a", 2.3, dt):
 				var k := _n(e, "k")
 				for s in [-1.0, 1.0]:
-					for i in 22:
-						var a := TAU * i / 22.0 + k * 0.14
+					for i in 28:
+						var a := TAU * i / 28.0 + k * 0.14
 						var bl = Spells.shot(b, P, a, 58.0 if s > 0.0 else 42.0, 6, 0 if s > 0.0 else 1)
 						_later(e, 0.85, func():
 							if not bl.dead:
@@ -333,6 +342,9 @@ static func run(e, id: String, dt: float, b) -> void:
 								bl.vel = Vector2.from_angle(a + s * 0.62) * 56.0)
 			if Spells.every(e, "b", 1.5, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 3, 0.44, 72.0, 1, 6)
+			if Spells.every(e, "c", 1.15, dt):   # 环外的注连绳：黄色的一圈，慢慢沉到下面
+				for bl in Spells.ring(b, P, 22, 38.0, _n(e, "k5") * 0.11, 2, 7):
+					bl.w = 0.08
 		"kan3":  # 天流「天水奇迹」：两股水从她肩头冲上去，在天上绕个弯，变成雨落下来；雨幕里有一条干的路，慢慢地走
 			if Spells.every(e, "a", 0.13, dt):
 				var k := _n(e, "k")
@@ -350,6 +362,7 @@ static func run(e, id: String, dt: float, b) -> void:
 					bl.life = 0.9
 			if Spells.every(e, "b", 1.35, dt):
 				Spells.ring(b, P, 12, 44.0, t * 0.4, 1, 1)
+				Spells.ring(b, P, 24, 36.0, -t * 0.3, 0, 5)
 		"kan4":  # 贽符「御射山御狩神事」：两边的射手拉开弓，箭搭成一个扇面，数到三，一排一排地放出来
 			if Spells.every(e, "_a", 1.8, dt):
 				var k := _n(e, "k")
@@ -379,8 +392,10 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "_a", 0.92, dt):
 				var k := _n(e, "k")
 				var s := 1.0 if k % 2 else -1.0
-				for i in 24:
-					var a := TAU * i / 24.0 + int(k / 2) * 0.09
+				if k % 2 == 0:   # 山脚下的一圈白札，慢慢沉下来
+					Spells.ring(b, P, 26, 36.0, k * 0.07, 6, 6)
+				for i in 28:
+					var a := TAU * i / 28.0 + int(k / 2) * 0.09
 					var bl = Spells.shot(b, P, a, 76.0, 6, 0 if s > 0.0 else 1)
 					bl.acc = Vector2.from_angle(a) * -58.0
 					_later(e, 0.95, func():
@@ -509,6 +524,11 @@ static func run(e, id: String, dt: float, b) -> void:
 						Spells.shot(b, c, TAU * i / 20.0, 58.0 if i % 2 else 38.0, 2 if i % 2 else 0, 3 if i % 2 else 4))
 			if Spells.every(e, "b", 0.85, dt):
 				var k := _n(e, "k2")
-				Spells.ring(b, P, 14, 46.0, k * 0.17, 6 if k % 2 else 0, 6 if k % 2 else 3)
+				Spells.ring(b, P, 20, 46.0, k * 0.17, 6 if k % 2 else 0, 6 if k % 2 else 3)
+			if Spells.every(e, "d", 0.36, dt):   # 从手腕上淌下来的影子
+				var k := _n(e, "k3")
+				for s in [-1.0, 1.0]:
+					var bl = b.bullets.add(P + Vector2(s * 12.0, 0), Vector2(s * (16.0 + (k % 5) * 9.0), 34.0), 12, 4)
+					bl.w = -s * 0.05
 			if Spells.every(e, "c", 2.4, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 3, 0.5, 66.0, 1, 0)

@@ -219,7 +219,9 @@ static func run(e, id: String, dt: float, b) -> void:
 				for i in 3:
 					Spells.shot(b, P, k * 0.37 + TAU * i / 3.0, 52.0, 1, 4 if i else 0)
 			if Spells.every(e, "c", 1.0, dt):
-				Spells.ring(b, P, 10, 58.0, -t * 0.7, 2, 6)
+				Spells.ring(b, P, 14, 58.0, -t * 0.7, 2, 6)
+			if Spells.every(e, "d", 1.4, dt):   # 罪人的魂，飘在针山上头
+				Spells.ring(b, P, 16, 36.0, t * 0.5, 13, 5)
 		# ---------------------------------------------------------------- 星熊勇仪
 		"yug1":  # 怪轮「地狱之苦轮」：两只大铁轮滚着从两边压过来，轮辐往外甩火星
 			if Spells.every(e, "_a", 2.8, dt):
@@ -439,3 +441,8 @@ static func run(e, id: String, dt: float, b) -> void:
 					bl.life = 0.64
 			if Spells.every(e, "c", 1.5, dt):
 				Spells.fan(b, c3, (pp - c3).angle(), 3, 0.44, 70.0, 2, 6)
+			if Spells.every(e, "d", 0.2, dt):   # 日冕：两股火舌一正一反地卷出来，越靠下越散
+				var k := _n(e, "kd")
+				for i in 3:
+					Spells.shot(b, c3, k * 0.17 + TAU * i / 3.0, 48.0, 9, 0)
+					Spells.shot(b, c3, -k * 0.13 + TAU * i / 3.0, 40.0, 9, 7)

@@ -215,6 +215,10 @@ static func run(e, id: String, dt: float, b) -> void:
 				var c := Vector2(randf_range(20.0, W - 20.0), randf_range(26.0, H * 0.28))
 				for i in 10:
 					Spells.hold(b.bullets.add(c, Vector2.from_angle(TAU * i / 10.0) * (58.0 if i % 2 else 36.0), 4, 7), 0.6)
+			if Spells.every(e, "d", 0.3, dt):   # 星河的倒影：从她身边卷出来的两道细流
+				var k := int(t / 0.3)
+				for i in 2:
+					Spells.shot(b, P, k * 0.2 + PI * i, 44.0, 2, 1)
 			if Spells.every(e, "c", 1.4, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 3, 0.5, 76.0, 3, 6)
 		"yor3":  # 「天照大御神」：岩户打开，日光一道道照出来，光与光之间慢慢转；日轮一圈一圈往外推

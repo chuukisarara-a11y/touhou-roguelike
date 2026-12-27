@@ -764,8 +764,11 @@ func next_chapter() -> void:
 	if novice() and run.chapter > 1:
 		heal(1)
 		run.shield += 2
+		var gift := roll_relic(0, 1)
+		if gift != "":
+			add_relic(gift)
 		if not bot:
-			main.toast("头几次走夜路，神明多照应一点：回 1 心，加 2 层护身结界")
+			main.toast("头几次走夜路，神明多照应一点：回 1 心，加 2 层护身结界" + ("" if gift == "" else "，送你「%s」" % Db.RELICS[gift].name))
 	run.floor = 0
 	run.pos = -1
 	run.chapter_first = true

@@ -780,7 +780,7 @@ const BOSSES := {
 		{"name": "火水符「燃素之雨」", "hp": 1750.0, "pat": "pat1", "ease": 0.76},
 		{"name": "日符「皇家烈焰」", "hp": 1600.0, "pat": "patb3", "ease": 1.2},
 		{"name": "火水木金土符「贤者之石」", "hp": 1750.0, "pat": "patb4", "alt": 1},
-		{"name": "水木符「水精灵」", "hp": 1600.0, "pat": "patb5", "alt": 2},
+		{"name": "水木符「水精灵」", "hp": 1600.0, "pat": "patb5", "ease": 0.85, "alt": 2},
 		{"name": "日月符「皇家钻戒」", "hp": 1200.0, "pat": "lwpat", "lw": 6}]},
 	"sakuya_e": {"name": "十六夜咲夜", "tex": "c_sakuya", "r": 9.0, "coins": 50, "phases": [
 		{"name": "", "hp": 600.0, "pat": "saku0"},
@@ -862,7 +862,7 @@ const BOSSES := {
 	"aya": {"name": "射命丸文", "tex": "c_aya", "r": 9.0, "coins": 50, "phases": [
 		{"name": "", "hp": 480.0, "pat": "aya0"},
 		{"name": "风神「天狗颪」", "hp": 820.0, "pat": "aya1"},
-		{"name": "疾风「风神少女」", "hp": 820.0, "pat": "aya2", "ease": 0.85, "alt": 1},
+		{"name": "疾风「风神少女」", "hp": 820.0, "pat": "aya2", "ease": 0.75, "alt": 1},
 		{"name": "岐符「天之八衢」", "hp": 820.0, "pat": "aya3", "alt": 1}]},
 	"nitori": {"ease": 1.15, "name": "河城荷取", "tex": "c_nitori", "r": 9.0, "coins": 50, "phases": [
 		{"name": "", "hp": 480.0, "pat": "nit0"},
@@ -1060,7 +1060,7 @@ const BOSSES := {
 		{"name": "", "hp": 460.0, "pat": "sge0"},
 		{"name": "虹光「Prism Flash」", "hp": 780.0, "pat": "sge1"},
 		{"name": "月光「Silent Flower」", "hp": 780.0, "pat": "sge2", "alt": 1},
-		{"name": "星光「Star Laser」", "hp": 780.0, "pat": "sge3", "alt": 1},
+		{"name": "星光「Star Laser」", "hp": 780.0, "pat": "sge3", "ease": 0.85, "alt": 1},
 		{"name": "协力技「Fairy Overdrive」", "hp": 780.0, "pat": "sge4", "alt": 1}]},
 	"daiyousei": {"name": "大妖精", "tex": "c_daiyousei", "anim": true, "r": 9.0, "coins": 45, "phases": [
 		{"name": "", "hp": 480.0, "pat": "dai0", "ease": 0.88},
@@ -1147,14 +1147,14 @@ const BOSSES := {
 		{"name": "天流「天水奇迹」", "hp": 1600.0, "pat": "kan3", "ease": .8},
 		{"name": "贽符「御射山御狩神事」", "hp": 1400.0, "pat": "kan4", "ease": .92, "alt": 0},
 		{"name": "神符「如水眼之美丽源泉」", "hp": 1500.0, "pat": "kan5", "alt": 1},
-		{"name": "「Mountain of Faith」", "hp": 750.0, "pat": "lwkan", "ease": 1.4, "lw": 9}]},
+		{"name": "「Mountain of Faith」", "hp": 750.0, "pat": "lwkan", "ease": 1.2, "lw": 9}]},
 	"kasen": {"ease": 0.82, "name": "茨木华扇", "tex": "c_kasen", "r": 9.0, "coins": 90, "phases": [
 		{"name": "龙符「Dragon's Growl」", "hp": 1400.0, "pat": "kas1", "ease": 1.02},
 		{"name": "鹰符「Hawk Beacon」", "hp": 1500.0, "pat": "kas2", "ease": 2.3},
 		{"name": "雷符「低速的务光」", "hp": 1600.0, "pat": "kas3", "ease": 1.7},
 		{"name": "虎符「两门的彭祖」", "hp": 1400.0, "pat": "kas4", "ease": 1.35, "alt": 0},
 		{"name": "包符「假肢变形」", "hp": 1500.0, "pat": "kas5", "ease": 1.4, "alt": 1},
-		{"name": "＊猿之手啊！捏碎敌人！＊", "hp": 750.0, "pat": "lwkas", "ease": .74, "lw": 9}]},
+		{"name": "＊猿之手啊！捏碎敌人！＊", "hp": 750.0, "pat": "lwkas", "ease": .68, "lw": 9}]},
 	# 辉针城（终章的第三条路）
 	"kokoro_b": {"name": "秦心", "tex": "c_kokoro", "r": 9.0, "coins": 60, "phases": [
 		{"name": "", "hp": 700.0, "pat": "kkb0"},
@@ -1203,7 +1203,7 @@ const BOSSES := {
 		{"name": "", "hp": 480.0, "pat": "ich0", "ease": 1.5},
 		{"name": "铁拳「问答无用妖怪拳」", "hp": 800.0, "pat": "ich1", "ease": 0.64},
 		{"name": "拳符「天网沙袋」", "hp": 800.0, "pat": "ich2", "ease": 0.8, "alt": 1},
-		{"name": "忿怒「天变巨眼焚身」", "hp": 800.0, "pat": "ich3", "ease": 1.7, "alt": 1}]},
+		{"name": "忿怒「天变巨眼焚身」", "hp": 800.0, "pat": "ich3", "ease": 1.35, "alt": 1}]},
 	"murasa": {"name": "村纱水蜜", "tex": "c_murasa", "r": 9.0, "coins": 45, "phases": [
 		{"name": "", "hp": 480.0, "pat": "mur0", "ease": 1.5},
 		{"name": "倾覆「击沉之锚」", "hp": 800.0, "pat": "mur1", "ease": 0.85},
@@ -1219,7 +1219,7 @@ const BOSSES := {
 	"byakuren": {"ease": 0.60, "name": "圣白莲", "tex": "c_byakuren", "r": 9.0, "coins": 90, "phases": [
 		{"name": "魔法「紫云之兆」", "hp": 1400.0, "pat": "bya1", "ease": 1.10},
 		{"name": "魔法「魔法之蝶」", "hp": 1500.0, "pat": "bya2", "ease": 1.76},
-		{"name": "光魔「星之漩涡」", "hp": 1600.0, "pat": "bya3", "ease": 1.98},
+		{"name": "光魔「星之漩涡」", "hp": 1600.0, "pat": "bya3", "ease": 1.8},
 		{"name": "飞钵「传说的飞空圆盘」", "hp": 1400.0, "pat": "bya4", "ease": 1.65, "alt": 0},
 		{"name": "大魔法「魔神复诵」", "hp": 1500.0, "pat": "bya5", "ease": 1.65, "alt": 1},
 		{"name": "「圣尼公之大空卷轴」", "hp": 750.0, "pat": "lwbya", "ease": 0.70, "lw": 9}]},
@@ -1285,7 +1285,7 @@ const BOSSES := {
 		{"name": "山花「杀戮的驹草」", "hp": 820.0, "pat": "sny3", "alt": 1}]},
 	"misumaru": {"name": "玉造魅须丸", "tex": "c_misumaru", "r": 9.0, "coins": 50, "phases": [
 		{"name": "", "hp": 480.0, "pat": "msm0"},
-		{"name": "玉符「虹龙阴阳玉」", "hp": 820.0, "pat": "msm1", "ease": .9},
+		{"name": "玉符「虹龙阴阳玉」", "hp": 820.0, "pat": "msm1", "ease": .75},
 		{"name": "玉将「Queen of Yin Yang Sphere」", "hp": 820.0, "pat": "msm2", "ease": 1.7, "alt": 1},
 		{"name": "「阴阳窒息」", "hp": 820.0, "pat": "msm3", "ease": 1.7, "alt": 1}]},
 	"tsukasa": {"name": "菅牧典", "tex": "c_tsukasa", "r": 9.0, "coins": 50, "phases": [

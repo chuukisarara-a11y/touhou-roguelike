@@ -66,8 +66,10 @@ static func run(e, id: String, dt: float, b) -> void:
 					b.bullets.laser(Vector2(x, H * 0.13), PI / 2.0, 520.0, 6.0, 1.3, 0.9, [5, 1, 4, 7][i], 0.0)
 			if Spells.every(e, "b", 0.5, dt):
 				var k2 := _n(e, "k2")
-				for i in 7:
-					Spells.shot(b, P, k2 * 0.41 + TAU * i / 7.0, 50.0, 4, [5, 7, 6][k2 % 3])
+				for i in 9:
+					Spells.shot(b, P, k2 * 0.41 + TAU * i / 9.0, 50.0, 4, [5, 7, 6][k2 % 3])
+			if Spells.every(e, "d", 0.3, dt):   # 天上慢慢落下来的小星星
+				b.bullets.add(Vector2(randf_range(4, W - 4), -4.0), Vector2(randf_range(-7, 7), randf_range(30, 42)), 4, [6, 7, 1][randi() % 3])
 			if Spells.every(e, "c", 1.7, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 5, 0.7, 74.0, 2, 1)
 		"sge4":  # 协力技「Fairy Overdrive」：三个人手拉手转圈，日、月、星三色的光拧成一股
