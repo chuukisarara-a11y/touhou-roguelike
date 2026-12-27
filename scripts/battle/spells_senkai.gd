@@ -235,7 +235,7 @@ static func run(e, id: String, dt: float, b) -> void:
 		"mik9":  # 「星辰降落的神灵庙」：满天的星星斜着落下来，一阵往左，一阵往右；换方向之前会停一下
 			var ph := fposmod(t, 5.2)
 			var s := 1.0 if int(t / 5.2) % 2 else -1.0
-			if ph < 4.1 and Spells.every(e, "a", 0.105, dt):
+			if ph < 4.1 and Spells.every(e, "a", 0.085, dt):
 				var k := _n(e, "k")
 				var x := W * fposmod(k * 0.618, 1.0) * 1.5 - (W * 0.5 if s > 0.0 else 0.0)
 				b.bullets.add(Vector2(x, -5.0), Vector2(s * 26.0, 62.0), 4, [7, 5, 6, 3][k % 4])
@@ -243,10 +243,10 @@ static func run(e, id: String, dt: float, b) -> void:
 					b.bullets.add(Vector2(W * fposmod(k * 0.377, 1.0), -5.0), Vector2(0, 40.0), 0, 1)
 			if Spells.every(e, "b", 1.25, dt):   # 屋檐一样的弧
 				var k2 := _n(e, "k2")
-				for i in 15:
-					var bl = Spells.shot(b, P, PI / 2.0 + (i - 7) * 0.2, 44.0 + absf(i - 7) * 3.4, 6, 4 if k2 % 2 else 0)
+				for i in 19:
+					var bl = Spells.shot(b, P, PI / 2.0 + (i - 9) * 0.17, 44.0 + absf(i - 9) * 2.8, 6, 4 if k2 % 2 else 0)
 					if bl != null and k2 % 2:
-						bl.w = (i - 7) * 0.012
+						bl.w = (i - 9) * 0.01
 			if Spells.every(e, "c", 2.2, dt):
 				b.bullets.laser(P, Spells.aim(b, P), 620.0, 8.0, 0.9, 0.4, 7)
 		"mik10":  # 「新生的神灵」：十个愿望同时在说话。十团神灵围成一圈，轮流出声；体力越少，说得越急
@@ -266,11 +266,11 @@ static func run(e, id: String, dt: float, b) -> void:
 				b.fx.spark(at, b.bullets.COLORS[col])
 				match k % 3:
 					0:
-						Spells.ring(b, at, 12, 48.0, k * 0.4, 0, col)
+						Spells.ring(b, at, 15, 48.0, k * 0.4, 0, col)
 					1:
-						Spells.fan(b, at, Spells.aim(b, at), 3, 0.4, 72.0, 2, col)
+						Spells.fan(b, at, Spells.aim(b, at), 5, 0.7, 72.0, 2, col)
 					2:
-						for bl in Spells.ring(b, at, 9, 54.0, k * 0.3, 5, col):
+						for bl in Spells.ring(b, at, 12, 54.0, k * 0.3, 5, col):
 							if bl != null:
 								bl.w = 0.3 if k % 2 else -0.3
 			if lv >= 1 and Spells.every(e, "b", 2.4, dt):

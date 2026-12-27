@@ -235,6 +235,10 @@ static func run(e, id: String, dt: float, b) -> void:
 			_ufos(e, dt, b)
 			if Spells.every(e, "b", 1.5, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 5, 0.6, 78.0, 3, 6)
+			if Spells.every(e, "c", 0.34, dt):   # 她自己也在撒绿色的小星
+				var k: int = _n(e, "k")
+				for m in 3:
+					Spells.shot(b, P, k * 0.29 + m * TAU / 3.0, 50.0, 4, 2 if m else 7)
 		"nue7":  # 鵺符「Undefined Darkness」：四周黑下来，只看得清身边。弹都很慢，早点看、早点让
 			if not e.tm.has("night"):
 				e.tm["night"] = true
@@ -259,7 +263,8 @@ static func run(e, id: String, dt: float, b) -> void:
 			_ufos(e, dt, b, 1.15)
 			if Spells.every(e, "b", 0.13, dt):
 				var k2: int = _n(e, "k2")
-				Spells.shot(b, P, k2 * 0.61, 54.0, 0, [0, 7, 2, 5, 1, 4][k2 % 6])
+				for m in 2:
+					Spells.shot(b, P, k2 * 0.61 + PI * m, 54.0 - m * 8.0, 4 if m else 0, [0, 7, 2, 5, 1, 4][k2 % 6])
 		"nue9":  # 「平安京的恶梦」：四面八方的影子朝中间聚过来，转着圈擦身而过
 			if Spells.every(e, "a", 1.2, dt):
 				var k: int = _n(e, "k")

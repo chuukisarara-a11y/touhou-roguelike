@@ -205,7 +205,7 @@ static func run(e, id: String, dt: float, b) -> void:
 						bl.maxs = 124.0
 						bl.life = 9.0
 			if Spells.every(e, "b", 0.95, dt):
-				Spells.fan(b, P, Spells.aim(b, P) + sin(t) * 0.2, 4, 0.9, 64.0, 2, 3)
+				Spells.fan(b, P, Spells.aim(b, P) + sin(t) * 0.2, 7, 1.5, 64.0, 2, 3)
 		# ---------------------------------------------------------------- 丁礼田舞、尔子田里乃
 		"mst0":  # 热身：两个人轮流转圈，竹叶和茗荷交错着飞
 			if Spells.every(e, "a", 0.46, dt):
@@ -225,7 +225,8 @@ static func run(e, id: String, dt: float, b) -> void:
 					var x := W * (i + off) / n
 					var y := H + 4.0
 					b.bullets.laser(Vector2(x, y), -PI / 2.0 + (0.1 if k % 2 else -0.1), H * 0.86, 5.0, 1.05, 0.35, 2)
-				Spells.ring(b, P, 16, 44.0, k * 0.3, 2, 2)
+				Spells.ring(b, P, 18, 44.0, k * 0.3, 2, 2)
+				Spells.ring(b, P, 12, 34.0, -k * 0.23, 8, 7)
 			if Spells.every(e, "b", 0.36, dt):
 				var k2 := _n(e, "k2")
 				for s in [-1.0, 1.0]:

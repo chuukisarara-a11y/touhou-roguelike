@@ -773,6 +773,9 @@ static func run(e, id: String, dt: float, b) -> void:
 					bl.col = 0 if n2 % 2 == 0 else 4
 					bl.tag = "sa"
 					bl.go_spread = randf_range(-0.4, 0.4)
+				for bl in ring(b, P, 15, 40.0, -t, 1, 0):   # 里面一圈慢慢散开的红眼睛
+					if bl != null:
+						bl.w = 0.1
 		"kagu1":  # 难题「佛御石之钵」：三条激光互成 120°（风车），一起转约 65° 后消失，每轮换方向、起始角随机；
 			# 稀疏的固定弹道与激光反向旋转，另有少量缓慢的自机狙
 			if not e.tm.has("_las"):

@@ -276,13 +276,13 @@ static func run(e, id: String, dt: float, b) -> void:
 			if k0 != int(e.tm.get("bk", -1)):
 				e.tm["bk"] = k0
 				var f: float = e.tm["pulse"]
-				var n := 27
+				var n := 34
 				for i in n:
 					b.bullets.add(P, Vector2.from_angle(TAU * i / n + k0 * 0.13) * 52.0 * f, 1 if k0 % 4 == 0 else 6, [0, 7, 4, 5][k0 % 4], "beat")
 				if k0 % 2:
 					for s in [-1.0, 1.0]:
-						for i in 8:
-							b.bullets.add(P + Vector2(s * 58.0, 6.0), Vector2.from_angle(PI / 2.0 + (i - 3.5) * 0.36) * 46.0 * f, 2, 6, "beat")
+						for i in 10:
+							b.bullets.add(P + Vector2(s * 58.0, 6.0), Vector2.from_angle(PI / 2.0 + (i - 4.5) * 0.31) * 46.0 * f, 2, 6, "beat")
 				if k0 % 4 == 3:
 					Spells.fan(b, P, Spells.aim(b, P), 5, 0.7, 76.0, 4, 7)
 		# ---------------------------------------------------------------- 比那名居天子

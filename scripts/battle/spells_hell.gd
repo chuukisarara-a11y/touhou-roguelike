@@ -127,7 +127,9 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "_f", 0.25, dt):   # 不下雨的地方，天上有一点光
 				b.fx.burst(Vector2(gx, 8.0), Color(0.7, 0.85, 1.0), 2, 8.0)
 			if Spells.every(e, "b", 1.5, dt):
-				Spells.ring(b, P, 13, 44.0, randf() * TAU, 1, 1)
+				var off := randf() * TAU
+				Spells.ring(b, P, 13, 44.0, off, 1, 1)
+				Spells.ring(b, P, 13, 38.0, off + PI / 13.0, 10, 5)
 			if Spells.every(e, "c", 2.0, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 2, 0.5, 62.0, 0, 6)
 		"hec6":  # 月「月狂冲击」：把月亮整个砸下来。先看光柱落在哪里，砸到地上之后碎片往上溅

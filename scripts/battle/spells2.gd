@@ -1498,11 +1498,11 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "b", 1.25, dt):
 				var ek: int = e.tm.get("k", 0)
 				e.tm["k"] = ek + 1
-				for bl in Spells.ring(b, P, 22, 48.0, t * 0.4, 6, 4 if ek % 2 else 6):
+				for bl in Spells.ring(b, P, 27, 48.0, t * 0.4, 6, 4 if ek % 2 else 6):
 					bl.w = 0.12 if ek % 2 else -0.12
 			if Spells.every(e, "c", 0.32, dt):   # 悔悟棒：绕着转的一串
-				for k in 3:
-					Spells.shot(b, P, t * 1.5 + k * TAU / 3.0, 58.0, 2, 1)
+				for k in 4:
+					Spells.shot(b, P, t * 1.5 + k * TAU / 4.0, 58.0, 2, 1)
 		"lwsan":  # 大奇迹「八坂之神风」：一股股大风卷着弹打转，风向说变就变
 			var gk := int(t / 2.6)
 			var dirw := 1.0 if gk % 2 else -1.0
@@ -1652,9 +1652,10 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "b", 0.7, dt):
 				var rk: int = e.tm.get("r", 0)
 				e.tm["r"] = rk + 1
-				Spells.ring(b, sun, 20, 46.0, rk * 0.11, 1 if rk % 3 == 0 else 0, 0 if rk % 2 else 7)
+				Spells.ring(b, sun, 26, 46.0, rk * 0.11, 1 if rk % 3 == 0 else 0, 0 if rk % 2 else 7)
 			if Spells.every(e, "c", 0.16, dt):
-				Spells.shot(b, P, -t * 1.8, 58.0, 6, 0)
+				for m in 2:
+					Spells.shot(b, P, -t * 1.8 + PI * m, 58.0, 6, 7 if m else 0)
 			if Spells.every(e, "d", 1.7, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 5, 0.6, 68.0, 1, 3)
 		"lwsek":  # 飞头「第七个头」：七颗头绕着大圈飞，一边飞一边往回看

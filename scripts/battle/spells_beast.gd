@@ -151,7 +151,7 @@ static func run(e, id: String, dt: float, b) -> void:
 						bl.life = 4.2
 			if Spells.every(e, "b", 0.85, dt):
 				var k2 := _n(e, "k2")
-				Spells.ring(b, P, 15, 48.0, k2 * 0.21, 2, 7)
+				Spells.ring(b, P, 21, 48.0, k2 * 0.21, 9 if k2 % 2 else 2, 0 if k2 % 2 else 7)
 		# ---------------------------------------------------------------- 三头慧之子
 		"eno0":  # 捕兽夹：地上先亮出一圈牙，过一会儿合拢
 			if Spells.every(e, "_a", 1.5, dt):
@@ -283,6 +283,7 @@ static func run(e, id: String, dt: float, b) -> void:
 					SpellsSenkai._bolt(e, b, P, k * 0.29 + TAU * i / 9.0, 92.0, 8, [7, 4][k % 2], 1.0 if (k + i) % 2 else -1.0)
 			if Spells.every(e, "b", 1.1, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 6, 1.4, 62.0, 4, 0)
+				Spells.ring(b, P, 18, 44.0, t * 0.7, 2, 7)
 		"skb3":  # 劲疾技「Beast Epidemicity」：一头狼带出两头，两头带出四头，越跑越多
 			if Spells.every(e, "_a", 1.7, dt):
 				var k := _n(e, "k")

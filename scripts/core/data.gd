@@ -1023,7 +1023,7 @@ const BOSSES := {
 		{"name": "", "hp": 480.0, "pat": "kag0"},
 		{"name": "牙符「月下的犬齿」", "hp": 820.0, "pat": "kag1", "ease": 1.12},
 		{"name": "变身「三角齿」", "hp": 820.0, "pat": "kag2", "ease": 0.62, "alt": 1},
-		{"name": "咆哮「满月的远吠」", "hp": 820.0, "pat": "kag3", "alt": 1}]},
+		{"name": "咆哮「满月的远吠」", "hp": 820.0, "pat": "kag3", "ease": 0.88, "alt": 1}]},
 	"seiran": {"name": "清兰", "tex": "c_seiran", "r": 9.0, "coins": 55, "phases": [
 		{"name": "", "hp": 480.0, "pat": "sei0", "ease": 1.35},
 		{"name": "弹符「鹰已击中」", "hp": 820.0, "pat": "sei1"},
@@ -1098,7 +1098,7 @@ const BOSSES := {
 		{"name": "借符「大穴牟迟大人的药」", "hp": 820.0, "pat": "tewi3", "ease": 1.3, "alt": 1}]},
 	"reisen": {"ease": 0.85, "name": "铃仙", "tex": "c_reisen", "r": 9.0, "coins": 55, "phases": [
 		{"name": "", "hp": 480.0, "pat": "rei0", "ease": 0.96},
-		{"name": "幻波「赤眼催眠」", "hp": 820.0, "pat": "rei1", "ease": 0.9},
+		{"name": "幻波「赤眼催眠」", "hp": 820.0, "pat": "rei1", "ease": 0.75},
 		{"name": "散符「真实之月」", "hp": 820.0, "pat": "rei2", "ease": 1.17, "alt": 1},
 		{"name": "幻爆「近眼花火」", "hp": 820.0, "pat": "rei3", "alt": 1}]},
 	# ---- 月都（第三章的另一条路）
@@ -1171,7 +1171,7 @@ const BOSSES := {
 		{"name": "三鼓「午夜零时的三振」", "hp": 1200.0, "pat": "rkb1", "ease": .86},
 		{"name": "死鼓「Land Percuss」", "hp": 1200.0, "pat": "rkb2", "ease": 1.9, "alt": 1},
 		{"name": "七鼓「高速和太鼓火箭」", "hp": 1200.0, "pat": "rkb3", "alt": 1},
-		{"name": "「Pristine Beat」", "hp": 1200.0, "pat": "rkb4", "alt": 1}]},
+		{"name": "「Pristine Beat」", "hp": 1200.0, "pat": "rkb4", "ease": 0.72, "alt": 1}]},
 	"tenshi_b": {"name": "比那名居天子", "tex": "c_tenshi", "r": 9.0, "coins": 60, "phases": [
 		{"name": "", "hp": 700.0, "pat": "tnb0"},
 		{"name": "天符「天道是非之剑」", "hp": 1200.0, "pat": "tnb1", "ease": 1.15},
@@ -1317,7 +1317,7 @@ const BOSSES := {
 		{"name": "", "hp": 480.0, "pat": "uru0"},
 		{"name": "石符「Heavy Stone Baby」", "hp": 820.0, "pat": "uru1"},
 		{"name": "溺符「三途的沦溺」", "hp": 820.0, "pat": "uru2", "ease": 0.94, "alt": 1},
-		{"name": "鬼符「Demon Siege」", "hp": 820.0, "pat": "uru3", "alt": 1}]},
+		{"name": "鬼符「Demon Siege」", "hp": 820.0, "pat": "uru3", "ease": 0.85, "alt": 1}]},
 	"enoko": {"name": "三头慧之子", "tex": "c_enoko", "r": 9.0, "coins": 55, "ease": 0.94, "phases": [
 		{"name": "", "hp": 560.0, "pat": "eno0", "ease": 0.88},
 		{"name": "三头「Cerberus Fire」", "hp": 1150.0, "pat": "eno1", "ease": 0.77}]},
@@ -1400,7 +1400,7 @@ const BOSSES := {
 		{"name": "鵺符「鵺的蛇行表演」", "hp": 1100.0, "pat": "nue3", "ease": 0.85},
 		{"name": "真相不明「哀愁的蓝色UFO袭来」", "hp": 1150.0, "pat": "nue4", "ease": 1.70},
 		{"name": "鵺符「弹幕奇美拉」", "hp": 1100.0, "pat": "nue5"},
-		{"name": "真相不明「忠义的绿色UFO袭来」", "hp": 1150.0, "pat": "nue6", "ease": 0.86},
+		{"name": "真相不明「忠义的绿色UFO袭来」", "hp": 1150.0, "pat": "nue6", "ease": 0.7},
 		{"name": "鵺符「Undefined Darkness」", "hp": 1100.0, "pat": "nue7", "ease": 1.15},
 		{"name": "真相不明「恐怖的虹色UFO袭来」", "hp": 1300.0, "pat": "nue8"},
 		{"name": "「平安京的恶梦」", "hp": 1200.0, "pat": "nue9", "ease": 1.15},
@@ -1490,7 +1490,7 @@ const BOSSES := {
 	"tenshi": {"name": "比那名居天子", "tex": "c_tenshi", "r": 9.0, "coins": 20, "mid": true, "phases": [
 		{"name": "要石「天地开辟之挤压」", "hp": 620.0, "pat": "ten1", "ease": 0.90, "time": 30.0},
 		{"name": "「全人类的绯想天」", "hp": 620.0, "pat": "ten2", "ease": 1.40, "time": 30.0, "alt": 0},
-		{"name": "要石「要石浮游炮」", "hp": 620.0, "pat": "ten3", "ease": 1.25, "time": 30.0, "alt": 0}]},
+		{"name": "要石「要石浮游炮」", "hp": 620.0, "pat": "ten3", "ease": 0.95, "time": 30.0, "alt": 0}]},
 	"seija": {"name": "鬼人正邪", "tex": "c_seija", "r": 9.0, "coins": 20, "mid": true, "phases": [
 		{"name": "逆符「天地有用」", "hp": 620.0, "pat": "sja1", "ease": 1.15, "time": 30.0},
 		{"name": "逆弓「天壤梦弓」", "hp": 620.0, "pat": "sja2", "ease": 0.75, "time": 30.0, "alt": 0}]},

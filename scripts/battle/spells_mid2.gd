@@ -160,12 +160,13 @@ static func run(e, id: String, dt: float, b) -> void:
 				var k := _n(e, "k")
 				var o := Vector2(W * [0.14, 0.62, 0.38, 0.86][k % 4], H * [0.2, 0.1, 0.1, 0.2][k % 4])
 				b.fx.burst(o, Color(0.7, 0.6, 1.0), 6, 18.0)
-				Spells.ring(b, o, 13, 48.0, k * 0.23, 0, [4, 5][k % 2])
+				Spells.ring(b, o, 17, 48.0, k * 0.23, 0, [4, 5][k % 2])
 				var g = b.bullets.add(o, (pp - o).normalized() * 40.0, 5, 6)   # 怨灵：身后拖着鬼火
 				g.emit = 0.55
 				g.emit_t = 0.3
 			if Spells.every(e, "c", 1.5, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 3, 0.8, 66.0, 1, 0)
+				Spells.ring(b, P, 16, 40.0, t, 13, 6)
 		# ---------------------------------------------------------------- 比那名居天子
 		"ten3":  # 要石「要石浮游炮」：四块要石浮在她两边，轮流瞄准你射出细光，同时撒下碎石
 			for m in 4:
@@ -183,6 +184,9 @@ static func run(e, id: String, dt: float, b) -> void:
 				_later(e, 0.9, func():
 					for i in 4:
 						b.bullets.add(o, Vector2.from_angle(a + (i - 1.5) * 0.5) * 62.0, 2, 1))
+			if Spells.every(e, "c", 1.3, dt):   # 脚下震出来的一圈碎石
+				var k2 := _n(e, "k2")
+				Spells.ring(b, P, 20, 42.0, k2 * 0.21, 0, 7 if k2 % 2 else 1)
 		# ---------------------------------------------------------------- 鬼人正邪
 		"sja1":  # 逆符「天地有用」：弹雨落到一半，天地倒过来——停一下，全部掉头往上；再倒回来
 			if Spells.every(e, "a", 0.15, dt):

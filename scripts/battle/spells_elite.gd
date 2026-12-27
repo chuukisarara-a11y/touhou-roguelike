@@ -163,7 +163,7 @@ static func run(e, id: String, dt: float, b) -> void:
 						for bl in Spells.fan(b, P + Vector2(s * 16.0, 0), Spells.aim(b, P) + s * 0.3, 5, 0.4, 82.0, 3, 0):
 							bl.w = -s * 0.22
 			if Spells.every(e, "_m", 2.6, dt):   # 月亮掉下来的碎光
-				for i in 6:
+				for i in 11:
 					b.bullets.add(Vector2(randf_range(8.0, W - 8.0), randf_range(4.0, 20.0)), Vector2(0, randf_range(30.0, 46.0)), 4, 1)
 		"ran3":  # 式神「仙狐思念」：大弹飞出去停住，一颗接一颗在原地炸成一圈小弹；前后两批往相反方向转
 			if Spells.every(e, "_a", 1.3, dt):
