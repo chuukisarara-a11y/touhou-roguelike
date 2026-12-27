@@ -27,7 +27,7 @@ func run() -> void:
 			ok(Allies.pool().size() >= 4, "%s 第 %d 章能遇到的人太少 %s" % [ch, c, Allies.pool()])
 			ok(not Allies.pool().has(ch), "%s 遇到了自己" % ch)
 	for id in Allies.LIST:
-		if only != "" and id != only:
+		if only != "" and not id in only.split(","):
 			continue
 		G.new_run("renko" if id in ["marisa", "mokou"] else "marisa")
 		G.next_chapter()

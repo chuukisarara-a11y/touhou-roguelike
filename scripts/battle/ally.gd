@@ -30,6 +30,8 @@ var plates := []           # 布都：立着的盘子 [位置, 还能挡几颗, 
 var path_t := 0.0          # 神子：让开的路还亮多久
 var path_x := 0.0
 var step := 0        # 勇仪：走到第几步
+var rock := []             # 天子：要石 [位置, 剩余秒数, 挡了几颗]
+var mask := -1             # 心：现在戴着哪张面（0 怒 1 哀 2 喜）
 var pulse := 0.0     # 使出本事时的圆环
 
 func setup(b, who: String) -> void:
@@ -107,6 +109,8 @@ func tick(dt: float) -> void:
 	if ufo_v != 0.0:
 		_tick_ufo(dt)
 	path_t -= dt
+	if not rock.is_empty():
+		_tick_rock(dt, e)
 	if not plates.is_empty():
 		_tick_plates(dt, e)
 	if id == "orin":
@@ -190,6 +194,21 @@ func tick(dt: float) -> void:
 		"keiki":
 			cd = 0.7
 			shot("clayshot", up * 0.85, 5.6, {"rot": true, "homing": 2.0})
+		"shinmyo":
+			cd = 0.55
+			shot("needle", up, 4.4, {"rot": true})
+		"raiko":
+			cd = 0.7
+			shot("star", up * 0.9, 4.4)
+		"tenshi":
+			cd = 0.75
+			shot("needle", up * 0.95, 5.8, {"rot": true, "pierce": 1})
+		"kokoro":
+			cd = 0.7
+			shot("star", up * 0.85, 5.0, {"homing": 2.0})
+		"seija":
+			cd = 0.6
+			shot("needle", -up * 0.55, 5.2, {"rot": true, "homing": 7.0})   # 先往反方向飞，再绕回来
 		"mayumi":
 			cd = 0.7
 			shot("clayarrow", up * 1.1, 5.4, {"rot": true, "pierce": 1})
@@ -219,7 +238,7 @@ func assist(n: int) -> void:
 	if team != "":
 		G.ach("team1")
 
-const ASSIST := {"cirno": "ice", "reisen": "needle", "youmu": "needle", "suika": "rock", "meiling": "star", "mokou": "fire", "clownpiece": "fire", "orin": "fire", "yuugi": "rock", "doremy": "moon", "mamizou": "tanuki", "nue": "needle", "nemuno": "needle", "tewi": "star", "yuuka": "petalshot", "futo": "fire", "keiki": "clayshot", "mayumi": "clayarrow"}
+const ASSIST := {"cirno": "ice", "reisen": "needle", "youmu": "needle", "suika": "rock", "meiling": "star", "mokou": "fire", "clownpiece": "fire", "orin": "fire", "yuugi": "rock", "doremy": "moon", "mamizou": "tanuki", "nue": "needle", "nemuno": "needle", "tewi": "star", "yuuka": "petalshot", "futo": "fire", "keiki": "clayshot", "mayumi": "clayarrow", "shinmyo": "needle", "tenshi": "rock", "seija": "needle"}
 
 func _skill(e) -> void:
 	pulse = 0.35
@@ -389,6 +408,77 @@ func _skill(e) -> void:
 				pulse = 0.0
 				return
 			Au.sfx("select", -8.0, 0.0, 0.8)
+		"shinmyo":
+			sk = 4.0
+			var grown := 0
+			for s in battle.shots.list:
+				if not s.big and s.src != "bomb":
+					s.big = true
+					s.radius *= 1.6
+					s.dmg *= 1.5
+					grown += 1
+			if grown < 3:
+				sk = 0.3
+				pulse = 0.0
+				return
+			battle.fx.burst(pos, d.col, 12, 30.0)
+			Au.sfx("power", -9.0, 0.0, 1.5)
+		"raiko":
+			step = (step + 1) % 4
+			sk = 0.75
+			battle.dmg_src = "ally"
+			if step != 0:
+				e.hurt(5.0 * k, battle)
+				battle.fx.burst(e.pos, d.col, 5, 14.0)
+				Au.sfx("drum", -16.0, 0.0, 1.5)
+				return
+			sk = 1.5
+			for en in battle.enemies.list:
+				if not en.dead:
+					en.hurt(11.0 * k, battle)
+			battle.bullets.clear_near(battle.player.position, 38.0, battle.fx)
+			battle.fx.burst(battle.player.position, d.col, 14, 38.0)
+			Au.sfx("drum", -8.0)
+		"tenshi":
+			sk = 9.0
+			rock = [battle.player.position + Vector2(0, -36.0), 3.0, 0]
+			Au.sfx("shield", -10.0, 0.0, 0.8)
+		"kokoro":
+			sk = 5.0
+			mask = (mask + 1) % 3
+			battle.fx.burst(pos, _mask_col(), 12, 26.0)
+			if mask == 0:
+				for i in 6:
+					shot("needle", (e.pos - pos).normalized().rotated((i - 2.5) * 0.12) * 280.0, 6.0, {"rot": true, "pierce": 1})
+				Au.sfx("eknife", -9.0)
+			elif mask == 1:
+				for bl in battle.bullets.list:
+					if not bl.dead and bl.delay <= 0.0 and bl.pos.distance_squared_to(battle.player.position) < 6400.0:
+						bl.vel *= 0.6
+						battle.fx.spark(bl.pos, _mask_col())
+				Au.sfx("stop", -14.0)
+			else:
+				battle.items.drop_coins(pos + Vector2(0, -20), 1)
+				battle.items.drop_power(pos + Vector2(8, -24), 1)
+				Au.sfx("coin", -8.0)
+		"seija":
+			sk = 8.0
+			var turned := 0
+			for bl in battle.bullets.list:
+				var o: Vector2 = bl.pos - battle.player.position
+				if bl.dead or bl.delay > 0.0 or o.length_squared() > 3600.0 or bl.vel.dot(o) >= 0.0:   # 只管朝你飞来的
+					continue
+				bl.vel = -bl.vel
+				bl.acc = Vector2.ZERO
+				bl.w = 0.0
+				bl.face = bl.vel.angle()
+				battle.fx.spark(bl.pos, d.col)
+				turned += 1
+			if turned < 4:
+				sk = 0.4
+				pulse = 0.0
+				return
+			Au.sfx("ufo", -10.0, 0.0, 1.6)
 		"mayumi":
 			sk = 5.0
 			var heavy := 1.0 + minf(1.0, battle.fams.clay.safe / 20.0)
@@ -463,6 +553,23 @@ func _tick_plates(dt: float, e) -> void:
 						battle.shots.spawn("needle", p[0], Vector2.UP.rotated((i - 1.5) * 0.5) * 220.0, 7.0 * k, {"rot": true, "homing": 5.0 if e != null else 0.0}).src = "ally"
 	plates = plates.filter(func(p): return p[1] > 0 and p[2] > 0.0)
 
+func _mask_col() -> Color:
+	return [Color(1.0, 0.35, 0.3), Color(0.45, 0.65, 1.0), Color(1.0, 0.88, 0.4)][maxi(0, mask)]
+
+## 天子的要石：先挡弹，时间到了砸向敌人
+func _tick_rock(dt: float, e) -> void:
+	rock[1] -= dt
+	for bl in battle.bullets.list:
+		if not bl.dead and absf(bl.pos.x - rock[0].x) < 20.0 and absf(bl.pos.y - rock[0].y) < 11.0:
+			bl.dead = true
+			rock[2] += 1
+			battle.fx.spark(bl.pos, d.col)
+	if rock[1] <= 0.0:
+		var to: Vector2 = Vector2.UP if e == null else (e.pos - rock[0]).normalized()
+		battle.shots.spawn("rock", rock[0], to * 190.0, (18.0 + minf(18.0, rock[2])) * k, {"pierce": 4, "radius": 13.0}).src = "ally"
+		Au.sfx("ebig", -10.0)
+		rock = []
+
 ## 鵺的飞碟：横着飞过去，收走碰到的敌弹
 func _tick_ufo(dt: float) -> void:
 	ufo.x += ufo_v * dt
@@ -505,6 +612,17 @@ func _draw() -> void:
 		var up := ufo + Vector2(0, sin(t * 7.0) * 2.0)
 		draw_arc(up, 22.0, 0, TAU, 30, Color(d.col, 0.35 + 0.2 * sin(t * 12.0)), 1.0)
 		draw_texture(ut, (up - ut.get_size() / 2.0).round())
+	if not rock.is_empty() and a > 0.0:
+		var ro: Vector2 = rock[0] + Vector2(randf_range(-1, 1) if rock[1] < 0.4 else 0.0, 0)
+		draw_colored_polygon(PackedVector2Array([ro + Vector2(-17, -7), ro + Vector2(17, -7), ro + Vector2(12, 5), ro + Vector2(0, 10), ro + Vector2(-12, 5)]), Color(0.45, 0.41, 0.46, a))
+		draw_colored_polygon(PackedVector2Array([ro + Vector2(-17, -7), ro + Vector2(17, -7), ro + Vector2(13, -3), ro + Vector2(-13, -3)]), Color(0.66, 0.62, 0.65, a))
+		draw_line(ro + Vector2(-15, 0), ro + Vector2(15, 0), Color(0.95, 0.9, 0.75, a), 1.5)
+	if id == "kokoro" and mask >= 0 and a > 0.0:   # 头边的面具：颜色就是现在的心情
+		var mp := pos + Vector2(8, -9)
+		draw_circle(mp, 4.0, Color(0.98, 0.95, 0.9, a))
+		draw_arc(mp, 4.0, 0, TAU, 14, Color(_mask_col(), a), 1.5)
+		draw_line(mp + Vector2(-2, -1), mp + Vector2(-1, -1), Color(0.1, 0.05, 0.1, a), 1.0)
+		draw_line(mp + Vector2(1, -1), mp + Vector2(2, -1), Color(0.1, 0.05, 0.1, a), 1.0)
 	for p in plates:   # 立着的盘子：挡过一颗就裂一道
 		var pa: float = minf(1.0, p[2]) * a
 		draw_set_transform(p[0], 0.0, Vector2(1.0, 0.5))
@@ -526,7 +644,7 @@ func _draw() -> void:
 		draw_arc(battle.player.position, 15.0 + sin(t * 18.0) * 1.5, 0, TAU, 26, Color(1.0, 0.55, 0.25, minf(0.6, torch)), 1.5)
 	if say_t > 0.0:
 		var w := G.font10.get_string_size(say, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
-		var p := Vector2(clampf(pos.x - w / 2.0, 4.0, G.FIELD_W - 4.0 - w), pos.y - 20.0).round()
+		var p := Vector2(clampf(pos.x - w / 2.0, 4.0, G.FIELD_W - 4.0 - w), minf(pos.y - 20.0, battle.player.position.y - 21.0)).round()   # 别被自机的头挡住
 		var al := minf(1.0, say_t * 2.0)
 		draw_rect(Rect2(p + Vector2(-3, -10), Vector2(w + 6, 13)), Color(0.05, 0.04, 0.12, 0.7 * al))
 		draw_string(G.font10, p, say, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(d.col, al))

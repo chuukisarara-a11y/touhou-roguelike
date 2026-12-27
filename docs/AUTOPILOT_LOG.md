@@ -179,3 +179,4 @@
 - 结局收集、第一次玩的第一场（详见 DECISIONS.md 的 v0.95 一节）。新测试：`--endtest`（每个结局的正文、插图、记录，截图 `/tmp/end/`）；全新存档走一遍：`--firsttest`（截图 `/tmp/first/`）。
 - 验证：endtest metatest savetest logictest rewardtest uitest rushtest 没有失败。性能（`--perftest`，电脑上量的）：每帧脚本平均不超过 2.5 毫秒，最慢一帧 5.6 毫秒；手机上还没量过。打包 v0.95。
 - 能力卡 10 张、提示排队（详见 DECISIONS.md 的 v0.96 一节）。只看几张卡：`--acardtest --only=ac_ice,ac_frog`。
+- 五位新同行者：`--allytest --only=shinmyo,raiko,tenshi,kokoro,seija`（截图 `/tmp/ally/`）。

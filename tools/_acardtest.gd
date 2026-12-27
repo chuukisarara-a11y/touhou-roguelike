@@ -58,6 +58,7 @@ func drag(pos: Vector2, rel: Vector2, idx := 0) -> void:
 func run() -> void:
 	DirAccess.make_dir_recursive_absolute("/tmp/acard")
 	G.dev_god = true
+	G.meta.wins = maxi(1, G.meta.wins)   # 新存档的头两场不掉卡
 	for id in ACard.LIST:
 		if G.tex(id) == null:
 			ok(false, "没有图标 " + id)
