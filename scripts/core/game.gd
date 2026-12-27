@@ -10,10 +10,10 @@ const DIFF_SPEED := 1.25    # 敌弹速度
 const DIFF_RATE := 1.3      # 敌人射击频率
 const DIFF_HP := 1.2        # 杂鱼血量
 const DIFF_BOSS_HP := 1.25  # 精英/Boss 血量
-const BOSS_HP_CH := [1.35, 1.75, 2.15, 2.15]   # 章末 Boss 血量再乘（第 1～4 章）
+const BOSS_HP_CH := [1.45, 1.95, 2.45, 2.5]   # 章末 Boss 血量再乘（第 1～4 章）
 const HP_FIX := {"yoshika": 1.15, "sumireko": 1.12, "patchouli_b": 1.1, "sanae": 1.18, "satori": 1.12, "suwako": 1.18,
 	"hina": 1.2, "nitori": 1.25, "medicine": 1.2, "ringo": 1.25, "yorihime": 1.22, "sakuya_e": 1.12, "orin": 1.25, "kisume": 1.1, "kutaka": 1.1, "yuugi": 1.1}   # 比同章的人明显短的，再乘
-const ELITE_HP := [1.65, 1.75, 2.1, 2.1]   # 精英血量再乘（第 1～4 章）
+const ELITE_HP := [1.65, 1.95, 2.4, 2.3]   # 精英血量再乘（第 1～4 章）
 const EASE_CH := {"elite": [0.83, 0.9, 1.56, 1.84], "boss": [0.82, 0.93, 1.5, 1.82], "mob": [0.92, 0.89, 1.38, 1.62]}   # 出弹快慢按章再乘，让难度一章一章往上走
 
 var touch_mode := false  # 手机/平板为 true（决定是否启用松手慢动作）
@@ -30,6 +30,7 @@ var own_k := 0.0          # 莲子「趁教授没来」的伤害加成（own.gd 
 var youmu_k := 0.0        # 妖梦「其实怕黑」的伤害加成（youmu_fx.gd 每帧写）
 var way_k := 0.0          # 岔路秘符的伤害加成（way_fx.gd 每帧写）
 var way_graze := 1.0      # 同上：擦弹充能的倍数
+var ground := 0.0         # 地利给的伤害加成（battle/ground.gd 每帧更新）
 var turf_on := false      # 站在同行者合欢的地盘里（战斗里每帧更新）
 var torch_on := false     # 同行者皮丝举着火把（战斗里每帧更新）
 var moon_on := false      # 「满月之夜」生效中（战斗里每帧更新）
@@ -612,6 +613,8 @@ func way4_open() -> bool:
 ## 这张秘符当前角色能不能用
 func skill_ok(id: String) -> bool:
 	var d: Dictionary = Db.SKILLS[id]
+	if id == "g_use" and run.has("rush") and not has("g_more"):   # 连战里没有普通战斗，用不到地利
+		return false
 	return (not d.has("chars") or d.chars.has(run.char)) and d.get("kit", run.get("kit", 0)) == run.get("kit", 0) \
 		and (not d.has("kit") or borrowed() == "")   # 借了别人的符卡以后，改自己符卡的秘符不再出现
 
@@ -906,7 +909,7 @@ func dmg_mult() -> float:
 		m += 0.15
 	if has("laevatein") and run.hearts >= run.max_hearts:
 		m += 0.5
-	m += 0.1 * run.power
+	m += 0.1 * run.power + ground
 	if rice:
 		m += 0.3
 	m += centi
@@ -1180,6 +1183,8 @@ func roll_relic(min_rar := 0, max_rar := 2, exclude := []) -> String:
 		if not Db.RELICS[id].get("chars", [run.char]).has(run.char):
 			continue
 		if Db.RELICS[id].get("need", "") == "familiar" and familiar_count() == 0:   # 没有使魔时不出使魔宝具
+			continue
+		if id == "compass" and run.has("rush") and not has("g_more"):
 			continue
 		pool.append(id)
 		weights.append([6.0, 3.0, 1.0][r] * (2.0 if Twins.mate(id) != "" and has(Twins.mate(id)) else 1.0))   # 能凑成一对的更容易出现

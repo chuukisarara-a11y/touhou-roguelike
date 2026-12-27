@@ -38,10 +38,20 @@ func _card(way: String, d: Dictionary, y: float, h: float) -> void:
 	var f: Array = [{}, Temple.FORK.merged({"yama": Yama.FORK}), Under.FORK.merged({"cave": Cave.FORK}), Moon.FORK.merged({"beast": Beast.FORK}), Back.FORK.merged({"castle": Castle.FORK})][_next()][way]
 	var tl := UI.label(self, f[0] if f[0] != "" else d.name.get_slice(" ", 1), y + 6, 12, col, 14, G.FIELD_W - 28.0)
 	tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT   # 居中的话，次数到三位数会压到标题
+	if Ground.LIST.has(d.bg):   # 这个地方的机关：贴一个小图，放得下时再写名字
+		var gi := TextureRect.new()
+		gi.texture = G.tex(Ground.LIST[d.bg].tex)
+		gi.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		gi.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		gi.position = Vector2(18.0 + tl.text.length() * 12.0, y + 4)
+		gi.size = Vector2(20, 18)
+		gi.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(gi)
 	var done: int = G.meta.get("ways", {}).get("%d%s" % [_next(), way], 0)
 	var dl := UI.label(self, "打穿 %d 次" % done if done > 0 else "还没走过" if way != "" else "", y + 7, 10, Color(0.75, 0.75, 0.88), 14, G.FIELD_W - 30.0)
 	dl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	var t := UI.label(self, f[1] if h > 90.0 else f[1].get_slice("。", 0) + "。", y + 23, 10, Color(0.88, 0.88, 1.0), 16, G.FIELD_W - 32.0)
+	var full: String = f[1] + ("地利：%s。" % Ground.LIST[d.bg].name if Ground.LIST.has(d.bg) else "")
+	var t := UI.label(self, full if h > 90.0 else f[1].get_slice("。", 0) + "。", y + 23, 10, Color(0.88, 0.88, 1.0), 16, G.FIELD_W - 32.0)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	var ids: Array = d.elites + [d.boss]
 	if d.has("boss2") and Db.BOSSES[d.boss2].tex != Db.BOSSES[d.boss].tex:

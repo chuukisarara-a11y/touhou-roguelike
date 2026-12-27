@@ -121,6 +121,9 @@ func _shard_info() -> void:
 			var ad: Dictionary = Aura.LIST[a]
 			ah.append("「%s」%s。打赢：%s" % [ad.name, ad.desc, ad.win])
 		lines = ah + ([""] if not lines.is_empty() else []) + lines
+	var gl := Ground.line(G.chap(G.run.chapter).bg)
+	if gl != "":
+		lines = [gl, ""] + lines
 	var txt := "\n".join(lines)
 	var th := UI.text_h(txt, G.FIELD_W - 24.0, 10)
 	var box := minf(th + 6.0, G.field_h() - 110.0)   # 太长时正文可以上下拖

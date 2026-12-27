@@ -69,6 +69,7 @@ var sealfx: SealFx   # 机制秘符（seal_fx.gd）
 var mid := ""        # 道中乱入的人（没有就是空的）
 var mid_say := 0.0   # 乱入时的台词还显示多久
 var weather: WeatherLayer
+var ground: Ground
 var aurora := false     # 天气是极光（每 9 秒换一种）
 var bomb_b: BombB        # 第二套装备的符卡
 var bomb_c: BombC        # 第三套装备的符卡
@@ -164,6 +165,7 @@ func _ready() -> void:
 	G.moon_on = false
 	G.torch_on = false
 	G.turf_on = false
+	G.ground = 0.0
 	G.place_on = false
 	G.weather = ""
 	if kind == "battle" and G.practice.is_empty() and G.run.pos >= 0 and G.run.pos < G.run.map.size():
@@ -216,6 +218,7 @@ func _ready() -> void:
 	for ar in OS.get_cmdline_user_args():   # 测试：--raid=lamp
 		if ar.begins_with("--raid=") and kind == "battle" and boss_override == "":
 			raid.id = ar.trim_prefix("--raid=")
+	ground = Ground.new(); add_child(ground); ground.setup(self)
 	aura = Aura.new(); add_child(aura); aura.setup(self, Aura.here() if kind == "elite" else "")
 	for ar in OS.get_cmdline_user_args():   # 测试：--aura=tide
 		if ar.begins_with("--aura=") and kind == "elite":
@@ -428,6 +431,7 @@ func _process(real_dt: float) -> void:
 			feat["high"] = feat.get("high", 0.0) + dt
 		aura.tick(dt)
 		raid.tick(dt)
+		ground.tick(dt)
 	if ally != null:
 		ally.tick(dt)
 	if spark_t > 0.0:

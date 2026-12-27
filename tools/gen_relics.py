@@ -1609,6 +1609,22 @@ wgggwwrrwwcccw
 .bBBBBBBBBBBb.
 .bbbbbbbbbbbb.""")
 
+P["compass"] = ({"y": (232, 190, 96), "Y": (255, 228, 150), "b": (150, 100, 52), "w": (252, 246, 230), "r": (226, 66, 70), "k": (70, 60, 90), "g": (90, 170, 120)}, """
+....yyyyyy....
+..yyYYYYYYyy..
+.yYYkkYYkkYYb.
+.yYkwwwwwwkYb.
+yYYwwwrrwwwYYb
+yYkwwwrrwwwkYb
+yYkwggrrggwkYb
+yYkwggkkggwkYb
+yYkwwwkkwwwkYb
+yYYwwwkkwwwYYb
+.yYkwwwwwwkYb.
+.yYYkkYYkkYYb.
+..bbYYYYYYbb..
+....bbbbbb....""")
+
 P["cardtag"] = ({"w": (252, 246, 230), "W": (222, 208, 190), "r": (232, 80, 90), "o": (255, 170, 70), "y": (255, 224, 110), "g": (100, 200, 120), "c": (90, 180, 240), "k": (80, 60, 90), "s": (214, 60, 80)}, """
 .......ss.....
 ......s..s....
