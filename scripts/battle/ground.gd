@@ -69,6 +69,9 @@ func setup(battle) -> void:
 		if d.has("r"):
 			d.r *= 1.35
 
+func _exit_tree() -> void:
+	G.ground = 0.0
+
 ## 地图用：这个地方的机关写成一句
 static func line(bg: String) -> String:
 	return "地利「%s」：%s" % [LIST[bg].name, LIST[bg].desc] if LIST.has(bg) else ""

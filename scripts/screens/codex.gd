@@ -144,7 +144,7 @@ func _cards(sc: UI.Scroll, groups: Array) -> void:
 				sc.add_tap(Rect2(cx, cy, 46, 78), func(): Bag.detail(self, kind, id))
 			elif kind == "relic" and Db.RELICS[id].rar == 3:   # 没拿到的战利品：告诉玩家去找谁
 				sc.add_tap(Rect2(cx, cy, 46, 78), func(): G.main.toast("打败 %s 后可以拿到" % Bag.loot_from(id)))
-		y += ceilf(ids.size() / 4.0) * 86 + 4
+		y += ceilf(ids.size() / 4.0) * 86 + 14   # 最后一排名字有两行时，不碰到下一段的标题
 	sc.content_h = y
 
 ## 小怪按出没的地方分组；没打倒过的只有影子。名字和介绍在 MobDex

@@ -12,6 +12,7 @@ const SCREENS := {
 	"trial": "res://scripts/screens/trial.gd",
 	"forge": "res://scripts/screens/forge.gd",
 	"ally": "res://scripts/screens/ally.gd",
+	"fair": "res://scripts/screens/fair.gd",
 	"inter": "res://scripts/screens/inter.gd",
 	"night": "res://scripts/screens/night.gd",
 	"fork": "res://scripts/screens/fork.gd",
@@ -167,7 +168,7 @@ func _ready() -> void:
 	_cl = cl
 	apply_view()
 	goto("title")
-	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest", "_perftest", "_logictest", "_dailytest", "_rewardtest", "_wxtest", "_talktest", "_playshots", "_rushtest", "_devshot", "_questtest", "_spellbench", "_tiptest", "_film", "_trialtest", "_intertest", "_ruletest", "_allytest", "_midtest", "_sealtest", "_wayfxtest", "_auratest", "_bolttest", "_flowertest", "_claytest", "_phototest", "_waytest", "_endtest", "_fuzztest", "_nighttest", "_borrowtest", "_dueltest", "_encoretest", "_youmutest", "_owntest", "_mechtest", "_feattest", "_engrtest", "_acardtest", "_firsttest", "_forgetest", "_followtest", "_tourtest", "_twintest", "_raidtest", "_groundtest", "_outfittest"]:   # 开发用的自动测试脚本
+	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest", "_perftest", "_logictest", "_dailytest", "_rewardtest", "_wxtest", "_talktest", "_playshots", "_rushtest", "_devshot", "_questtest", "_spellbench", "_tiptest", "_film", "_trialtest", "_intertest", "_ruletest", "_allytest", "_midtest", "_sealtest", "_wayfxtest", "_auratest", "_bolttest", "_flowertest", "_claytest", "_phototest", "_waytest", "_endtest", "_fuzztest", "_nighttest", "_borrowtest", "_dueltest", "_encoretest", "_youmutest", "_owntest", "_mechtest", "_feattest", "_engrtest", "_acardtest", "_firsttest", "_forgetest", "_followtest", "_tourtest", "_twintest", "_raidtest", "_groundtest", "_fairtest", "_outfittest"]:   # 开发用的自动测试脚本
 		if OS.get_cmdline_user_args().has("--" + tn.trim_prefix("_")):
 			G.meta.tips["all"] = true   # 自动测试不弹教学提示
 			add_child(load("res://tools/%s.gd" % tn).new())
@@ -182,12 +183,12 @@ func goto(name: String, arg := {}) -> void:
 	screen = Node2D.new()
 	screen.set_script(load(SCREENS[name]))
 	screen_name = name
-	if name in ["reward", "shop", "event", "chest", "trial", "ally"] and not G.bot:   # 记下随机种子：退出重进，出现的东西和第一次一样
+	if name in ["reward", "shop", "event", "chest", "trial", "ally", "fair"] and not G.bot:   # 记下随机种子：退出重进，出现的东西和第一次一样
 		arg = arg.duplicate()
 		if not arg.has("rs"):
 			arg["rs"] = G.rng.randi()
 		G.rng.seed = arg.rs
-	if name in ["map", "battle", "reward", "shop", "event", "rest", "chest", "trial", "ally", "talk", "inter", "rush", "fork", "night"]:
+	if name in ["map", "battle", "reward", "shop", "event", "rest", "chest", "trial", "ally", "fair", "talk", "inter", "rush", "fork", "night"]:
 		G.save_run(name, arg)
 	elif name == "result":
 		G.clear_run()
