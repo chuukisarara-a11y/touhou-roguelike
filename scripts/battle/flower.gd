@@ -155,7 +155,7 @@ func _bell(p: Dictionary) -> void:
 		if e.pos.distance_to(p.pos) < r + e.radius:
 			var k: int = p["in"].get(e.id, 0)
 			p["in"][e.id] = k + 1
-			e.hurt(10.5 * p.mul * (1.0 + 0.2 * mini(k, 5) if p.br == 0 else 1.0), b)
+			e.hurt(9.8 * p.mul * (1.0 + 0.2 * mini(k, 5) if p.br == 0 else 1.0), b)
 	if p.br == 1:   # 铃兰之野：毒雾慢慢化掉敌弹
 		var n := 2
 		for bl in b.bullets.list:

@@ -1,5 +1,5 @@
 extends Node
-## 开发用：普通战斗的五种小插曲，成功和失手各走一遍（--raidtest）→ /tmp/raid/*.png
+## 开发用：普通战斗的各种小插曲，成功和失手各走一遍（--raidtest）→ /tmp/raid/*.png
 var bad := 0
 func ok(c: bool, s: String) -> void:
 	if not c:
@@ -60,6 +60,21 @@ func run() -> void:
 				"pages":
 					if good:
 						r.got = 99
+				"buds":
+					if good:
+						for q in r.buds:
+							b.player.position = q[0]
+							r.tick(2.6)
+						ok(r.got == 3 and r.done, "花苞没开")
+						await snap("buds_2")
+				"photo":
+					if good:
+						for k in 4:
+							r._scd = 0.001
+							r.t = 0.0
+							b.player.position = Vector2(G.FIELD_W * 0.5, b.field_h * 0.66)
+							r.tick(0.01)
+						ok(r.got == 4 and r.done, "没拍满 %d" % r.got)
 				"parade":
 					b.kills = 999 if good else 0
 			await wait(0.3)

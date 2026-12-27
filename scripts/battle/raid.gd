@@ -15,7 +15,16 @@ const LIST := {
 		"ok": "钟还没响。省下来的时间，够把符纸重新描一遍。", "no": "钟响了。算了，慢慢走吧。", "col": Color(0.65, 0.85, 1.0)},
 	"pages": {"name": "散落的书页", "say": "书页飘下来了", "desc": "小铃的书散了，书页从天上飘下来。碰到就能接住，接满 10 张", "win": "改造一张符札", "ops": [["mod"]],
 		"ok": "小铃：「一页都没少！背面的咒文，就送给你啦！」", "no": "剩下的几页被风吹走了。小铃蹲在地上数页码。", "col": Color(1.0, 0.95, 0.8)},
+	"buds": {"name": "夜里的花苞", "say": "花苞在等人", "desc": "场上有三朵不肯开的花苞，在每一朵旁边待满 2.5 秒，让它们都开", "win": "回 1 心，25 钱", "ops": [["heal", 1], ["money", 25]],
+		"ok": "三朵都开了。幽香在远处合上阳伞，朝你点了点头。", "no": "还有花苞没有开。它们大概在等下一个人。", "col": Color(1.0, 0.7, 0.85)},
+	"photo": {"name": "天狗的取景框", "say": "请看镜头！", "desc": "文的取景框在场上慢慢移动，快门每 5 秒响一次。响的时候待在框里，拍满 4 张", "win": "1 层护身结界，30 钱", "ops": [["shield", 1], ["money", 30]],
+		"ok": "文：「张张都是头版！这是模特费！」", "no": "文：「全是虚的……下次请跟上镜头！」", "col": Color(1.0, 0.85, 0.5)},
 }
+const BUD_T := 2.5
+const BUD_R := 22.0
+const SHOT_CD := 5.0
+const SHOT_NEED := 4
+const FRAME := Vector2(58, 44)
 const CHANCE := 0.22
 const LAMP_HP := 14
 const LAMP_R := 9.0
@@ -38,6 +47,9 @@ var pages := []         # 书页：[位置, 左右摆的相位]
 var got := 0
 var _pcd := 1.6
 var _flash := 0.0
+var buds := []          # 花苞：[位置, 待了几秒, 开了多久（-1 = 没开）]
+var frame := Vector2.ZERO
+var _scd := SHOT_CD
 
 ## 生成一章的地图之后调用；第一层和有天气的节点不放
 static func roll() -> void:
@@ -57,6 +69,10 @@ func setup(battle, rid: String) -> void:
 	b = battle
 	id = rid
 	lamp = Vector2(G.FIELD_W / 2.0, b.field_h * 0.6)
+	frame = lamp
+	if id == "buds":
+		for q in [Vector2(0.2, 0.62), Vector2(0.8, 0.55), Vector2(0.5, 0.48)]:
+			buds.append([Vector2(G.FIELD_W * q.x, b.field_h * q.y), 0.0, -1.0])
 
 ## 开打之前改编队：夜行队伍整场换成一长队
 func shape(waves: Array) -> Array:
@@ -86,6 +102,9 @@ func tick(dt: float) -> void:
 	if id == "" or b.state != "play":
 		return
 	t += dt
+	for q in buds:
+		if q[2] >= 0.0:
+			q[2] += dt
 	if done:
 		return
 	match id:
@@ -102,6 +121,33 @@ func tick(dt: float) -> void:
 			if hp <= 0:
 				b.fx.burst(lamp, Color(0.6, 0.6, 0.7), 18, 26.0)
 				_end(false)
+		"buds":
+			for q in buds:
+				if q[2] < 0.0 and q[0].distance_to(b.player.position) < BUD_R:
+					q[1] += dt
+					if q[1] >= BUD_T:
+						q[2] = 0.0
+						got += 1
+						b.bullets.clear_near(q[0], 60.0, b.fx)
+						b.fx.burst(q[0], LIST.buds.col, 20, 46.0)
+						b.fx.text(q[0] + Vector2(0, -18), "%d/3" % got, LIST.buds.col)
+						Au.sfx("power", -4.0, 0.0, 0.9 + got * 0.12)
+			if got >= buds.size():
+				_end(true)
+		"photo":
+			frame = Vector2(G.FIELD_W * 0.5 + 58.0 * sin(t * 0.55), b.field_h * 0.66 + b.field_h * 0.13 * sin(t * 0.83))
+			_scd -= dt
+			if _scd <= 0.0:
+				_scd = SHOT_CD
+				_flash = 0.2
+				var off: Vector2 = (b.player.position - frame).abs()
+				var hit: bool = off.x < FRAME.x / 2.0 and off.y < FRAME.y / 2.0
+				Au.sfx("camera", -4.0)
+				if hit:
+					got += 1
+				b.fx.text(frame + Vector2(0, -FRAME.y / 2.0 - 6.0), "%d/%d" % [got, SHOT_NEED] if hit else "没拍到", LIST.photo.col)
+				if got >= SHOT_NEED:
+					_end(true)
 		"pages":
 			_pcd -= dt
 			if _pcd <= 0.0:
@@ -182,6 +228,8 @@ func hud_text() -> String:
 		"thief": return "狸猫 还有 %d 秒" % ceili(maxf(0.0, THIEF_T + 1.5 - t))
 		"lamp": return "灯 %d/%d" % [hp, LAMP_HP]
 		"pages": return "书页 %d/%d" % [got, PAGE_NEED]
+		"buds": return "花苞 %d/3" % got
+		"photo": return "照片 %d/%d" % [got, SHOT_NEED]
 		"swift": return "还有 %d 秒" % ceili(maxf(0.0, limit() - t))
 	return ""
 
@@ -195,7 +243,41 @@ func _draw_pages() -> void:
 			draw_line(Vector2(-2.5, -3.5 + i * 2.2), Vector2(2.8 if i < 3 else 0.5, -3.5 + i * 2.2), Color(0.55, 0.42, 0.4), 0.7)
 	draw_set_transform(Vector2.ZERO)
 
+func _draw_buds() -> void:
+	for q in buds:
+		var p: Vector2 = q[0]
+		var c: Color = LIST.buds.col
+		var al := 0.55 if p.distance_to(b.player.position) < BUD_R else 0.95   # 人站在上面时变淡，不挡住判定点
+		draw_line(p + Vector2(0, 14), p, Color(0.35, 0.7, 0.4, al), 1.6)
+		draw_line(p + Vector2(0, 10), p + Vector2(5, 6), Color(0.35, 0.7, 0.4, al), 1.6)
+		if q[2] < 0.0:
+			var k: float = q[1] / BUD_T
+			draw_circle(p, BUD_R, Color(c, 0.07 + 0.06 * k))
+			draw_arc(p, BUD_R, 0, TAU, 30, Color(c, 0.35), 1.0)
+			draw_arc(p, BUD_R, -PI / 2.0, -PI / 2.0 + TAU * k, 30, Color(c, 0.95), 2.0)
+			draw_colored_polygon(PackedVector2Array([p + Vector2(-3.5 - k, 1), p + Vector2(0, -7 - k * 2.0), p + Vector2(3.5 + k, 1), p + Vector2(0, 3)]), Color(c, al))
+		else:
+			var o := minf(1.0, q[2] * 3.0)
+			for i in 6:
+				draw_circle(p + Vector2.from_angle(TAU * i / 6.0 + q[2] * 0.3) * 5.0 * o, 3.6 * o, Color(c, al * 0.8))
+			draw_circle(p, 2.6, Color(1.0, 0.9, 0.5, al))
+
+func _draw_frame() -> void:
+	var c: Color = LIST.photo.col
+	var r := Rect2(frame - FRAME / 2.0, FRAME)
+	if _flash > 0.0:
+		draw_rect(r, Color(1, 1, 1, _flash * 2.5))
+	draw_rect(r, Color(c, 0.05))
+	for q in [[r.position, Vector2(1, 1)], [r.position + Vector2(FRAME.x, 0), Vector2(-1, 1)], [r.position + Vector2(0, FRAME.y), Vector2(1, -1)], [r.end, Vector2(-1, -1)]]:   # 四个角
+		draw_line(q[0], q[0] + Vector2(q[1].x * 12.0, 0), Color(c, 0.95), 2.0)
+		draw_line(q[0], q[0] + Vector2(0, q[1].y * 10.0), Color(c, 0.95), 2.0)
+	draw_rect(Rect2(r.position.x, r.end.y + 3.0, FRAME.x * clampf(1.0 - _scd / SHOT_CD, 0.0, 1.0), 2.0), Color(1.0, 0.4, 0.35) if _scd < 1.2 else Color(c, 0.7))   # 离快门还有多久
+
 func _draw() -> void:
+	if b != null and id == "buds":
+		_draw_buds()
+	if b != null and id == "photo" and not done:
+		_draw_frame()
 	if b != null and id == "pages" and not done:
 		_draw_pages()
 	if b == null or id != "lamp" or (done and not good):
