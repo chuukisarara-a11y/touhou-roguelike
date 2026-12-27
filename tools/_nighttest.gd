@@ -72,7 +72,7 @@ func run() -> void:
 	await wait(1.4); await snap("map")
 	ok(G.run.chapter == 1 and G.run.way == "temple" and is_equal_approx(G.depth(), 3.45), "第二夜第一章的状态不对 %s %s %s" % [G.run.chapter, G.run.way, G.depth()])
 	ok(G.meta.night.get("reimu", 0) == 21, "没有记下最好成绩 " + str(G.meta.night))
-	ok(is_equal_approx(G.ease_ch("mob"), G.EASE_CH.mob[3] * 1.12), "第二夜的密度不对 %s" % G.ease_ch("mob"))
+	ok(is_equal_approx(G.ease_ch("mob"), G.EASE_NIGHT.mob * 1.12), "第二夜的密度不对 %s" % G.ease_ch("mob"))
 	Bag.open(G.main.screen); await wait(0.6); await snap("bag")
 	for o in get_tree().get_nodes_in_group("overlay"):
 		o.queue_free()
