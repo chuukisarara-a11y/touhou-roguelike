@@ -840,7 +840,7 @@ const BOSSES := {
 	"mystia": {"name": "米斯蒂娅", "tex": "c_mystia", "r": 9.0, "coins": 45, "phases": [
 		{"name": "", "hp": 480.0, "pat": "mys0", "ease": 0.91},
 		{"name": "声符「枭的夜鸣声」", "hp": 800.0, "pat": "mys1", "ease": 0.94},
-		{"name": "夜雀「午夜的合唱指挥」", "hp": 800.0, "pat": "mys2", "ease": 0.62, "alt": 1},
+		{"name": "夜雀「午夜的合唱指挥」", "hp": 800.0, "pat": "mys2", "ease": 0.56, "alt": 1},
 		{"name": "毒符「毒蛾的鳞粉」", "hp": 800.0, "pat": "mys3", "ease": 0.88, "alt": 1}]},
 	"keine": {"name": "上白泽慧音", "tex": "c_keine", "r": 9.0, "coins": 90, "ease": 0.78, "phases": [
 		{"name": "国符「三种神器」", "hp": 1400.0, "pat": "kei1", "ease": 0.9},
@@ -1016,7 +1016,7 @@ const BOSSES := {
 	"wriggle": {"name": "莉格露", "tex": "c_wriggle", "r": 9.0, "coins": 45, "phases": [
 		{"name": "", "hp": 480.0, "pat": "wri0"},
 		{"name": "灯符「萤火现象」", "hp": 800.0, "pat": "wri1", "ease": 1.2},
-		{"name": "蠢符「小虫风暴」", "hp": 800.0, "pat": "wri2", "ease": 0.78, "alt": 1},
+		{"name": "蠢符「小虫风暴」", "hp": 800.0, "pat": "wri2", "ease": 0.72, "alt": 1},
 		{"name": "蠢符「夜虫龙卷」", "hp": 800.0, "pat": "wri3", "alt": 1}]},
 	"hina": {"ease": 1.15, "name": "键山雏", "tex": "c_hina", "r": 9.0, "coins": 50, "phases": [
 		{"name": "", "hp": 480.0, "pat": "hin0", "ease": 1.2},
@@ -1089,7 +1089,7 @@ const BOSSES := {
 	"daiyousei": {"name": "大妖精", "tex": "c_daiyousei", "anim": true, "r": 9.0, "coins": 45, "phases": [
 		{"name": "", "hp": 480.0, "pat": "dai0", "ease": 0.88},
 		{"name": "妖精「绿野之风」", "hp": 800.0, "pat": "dai1", "ease": 1.02},
-		{"name": "妖精「湖上的轮舞」", "hp": 800.0, "pat": "dai2", "alt": 1},
+		{"name": "妖精「湖上的轮舞」", "hp": 800.0, "pat": "dai2", "ease": 0.88, "alt": 1},
 		{"name": "妖精「湖面捉迷藏」", "hp": 800.0, "pat": "dai3", "ease": 0.9, "alt": 1}]},
 	"cirno": {"ease": 0.9, "name": "琪露诺", "tex": "c_cirno", "anim": true, "r": 9.0, "coins": 90, "phases": [
 		{"name": "冰符「冰瀑」", "hp": 1400.0, "pat": "cirno1", "ease": 0.92},
@@ -1097,11 +1097,11 @@ const BOSSES := {
 		{"name": "雪符「钻石风暴」", "hp": 1600.0, "pat": "cirno3", "ease": 0.76},
 		{"name": "雹符「冰雹暴风」", "hp": 1400.0, "pat": "cirno4", "ease": 0.68, "alt": 0},
 		{"name": "冻符「冷冻之神」", "hp": 1500.0, "pat": "cirno5", "alt": 1},
-		{"name": "冰王「冰霜之王」", "hp": 750.0, "pat": "lwcir", "ease": 0.85, "lw": 9}]},
+		{"name": "冰王「冰霜之王」", "hp": 750.0, "pat": "lwcir", "ease": 0.78, "lw": 9}]},
 	"meiling": {"name": "红美铃", "tex": "c_meiling", "r": 9.0, "coins": 50, "phases": [
 		{"name": "", "hp": 480.0, "pat": "mei0", "ease": 0.94},
 		{"name": "华符「芳华绚烂」", "hp": 820.0, "pat": "mei1", "ease": 0.76},
-		{"name": "彩符「极彩台风」", "hp": 820.0, "pat": "mei2", "ease": 0.69, "alt": 1},
+		{"name": "彩符「极彩台风」", "hp": 820.0, "pat": "mei2", "ease": 0.63, "alt": 1},
 		{"name": "虹符「彩虹的风铃」", "hp": 820.0, "pat": "mei3", "alt": 1}]},
 	"patchouli": {"name": "帕秋莉", "tex": "c_patchouli", "r": 9.0, "coins": 50, "phases": [
 		{"name": "", "hp": 480.0, "pat": "pat0", "ease": 1.29},
@@ -1156,7 +1156,7 @@ const BOSSES := {
 		{"name": "金符「对三花猫谈小判」", "hp": 800.0, "pat": "mke2", "ease": 1.12, "alt": 1}]},
 	"momiji_b": {"ease": 0.8, "name": "犬走椛", "tex": "c_momiji", "r": 9.0, "coins": 45, "phases": [
 		{"name": "", "hp": 480.0, "pat": "inu0", "ease": 1},
-		{"name": "狗符「Rabies Bite」", "hp": 800.0, "pat": "inu1", "ease": .58},
+		{"name": "狗符「Rabies Bite」", "hp": 800.0, "pat": "inu1", "ease": 0.53},
 		{"name": "山窝「Expellees' Canaan」", "hp": 800.0, "pat": "inu2", "ease": 2.2, "alt": 1},
 		{"name": "牙符「咀嚼玩味」", "hp": 800.0, "pat": "inu3", "ease": .68, "alt": 1}]},
 	"hatate": {"name": "姬海棠极", "tex": "c_hatate", "r": 9.0, "coins": 45, "phases": [
