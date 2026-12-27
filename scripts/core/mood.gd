@@ -27,6 +27,9 @@ static func of(text: String, id := "") -> String:
 	var who := id.get_slice("_", 0)
 	if who in STILL:
 		return ""
+	var fix = MoodFix.find(text)
+	if fix != null:
+		return fix
 	var t := text.strip_edges().trim_prefix("「")
 	if t.contains("：「"):   # 两三个人一起说的：看第一个人说的话
 		t = t.get_slice("：「", 1)

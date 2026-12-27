@@ -7,6 +7,29 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--show="): show = a.trim_prefix("--show=")
 		if a.begins_with("--n="): n = int(a.trim_prefix("--n="))
+	if "--dump" in OS.get_cmdline_user_args():   # 章末 Boss 和幕间的台词：谁|表情|句子
+		for c in Db.CHARS:
+			for b in Db.BOSSES:
+				var t: Dictionary = {}
+				for src in [Castle.TALKS, Yama.TALKS, Cave.TALKS, Beast.TALKS, Moon.TALKS, Under.TALKS, Temple.TALKS, Back.TALKS]:
+					if src.get(c, {}).has(b):
+						t = src[c][b]
+				if t.is_empty():
+					t = Db.TALKS_BY.get(c, {}).get(b, Db.TALKS.get(b, {}) if c == "reimu" else {})
+				if t.is_empty() or not (Db.BOSSES[b].get("phases", []).size() >= 5):
+					continue
+				print("# %s vs %s" % [c, b])
+				for l in t.lines:
+					var id: String = c if l[0] == "me" or l[0] == "reimu" else Db.BOSSES[b].tex.trim_prefix("c_")
+					print("%s|%s|%s" % ["我" if id == c else "她", Mood.of(l[1], id), l[1]])
+		for c in Db.INTER:
+			for k in Db.INTER[c]:
+				print("# 幕间 %s %d" % [c, k])
+				for l in Db.INTER[c][k].lines:
+					var id: String = c if l[0] == "me" else Db.INTER[c][k].who
+					print("%s|%s|%s" % ["我" if id == c else "她", Mood.of(l[1], id), l[1]])
+		get_tree().quit()
+		return
 	var re := RegEx.create_from_string("\\[\"(me|boss|it|ally|reimu)\", \"([^\"]+)\"")
 	var by := {}
 	for dir in ["res://scripts/core/", "res://scripts/battle/"]:
@@ -14,6 +37,14 @@ func _ready() -> void:
 			if f.ends_with(".gd"):
 				for m in re.search_all(FileAccess.get_file_as_string(dir + f)):
 					by.get_or_add(Mood.of(m.get_string(2)), []).append(m.get_string(2))
+	var all := {}
+	for k in by:
+		for t in by[k]:
+			all[t] = 1
+	for k in MoodFix.BY:
+		for t in MoodFix.BY[k]:
+			if not all.has(t):
+				print("MOODTEST 失败 指定表情的台词对不上了 " + t)
 	for k in Mood.TEMPER:
 		for id in Mood.TEMPER[k]:
 			if not ResourceLoader.exists("res://assets/sprites/p_%s.png" % id):
