@@ -168,4 +168,34 @@ func ui() -> void:
 	for id in Db.SKILLS:
 		if id in ["b_hunt", "b_rise", "m_broom", "m_book", "r_calm", "r_mist", "k_ash", "k_smoke", "h_class", "h_note", "y_prune", "y_swift"]:
 			all.append(id)
+	for ch in W:   # 专属宝具：每人两件，只有本人摇得到
+		var mine: Array = Db.RELICS.keys().filter(func(k): return Db.RELICS[k].get("chars", []) == [ch])
+		ok(mine.size() == 2, "%s 的专属宝具 %d 件" % [ch, mine.size()])
+		G.new_run(ch, 0, 0)
+		var got := {}
+		for i in 1500:
+			got[G.roll_relic()] = true
+		for k in Db.RELICS:
+			if Db.RELICS[k].has("chars"):
+				ok(got.has(k) == mine.has(k), "%s 摇宝具 %s" % [ch, k])
+	var chk := func(id: String, f: Callable, lo: float, hi: float, msg: String):
+		G.run.relics = []
+		var x: float = f.call()
+		G.run.relics = [id]
+		var r: float = f.call() / x
+		ok(r > lo and r < hi, "%s %f" % [msg, r])
+	G.run.money = 0
+	G.battle_t = 20.0
+	G.focus_on = true
+	chk.call("q_box", G.dmg_mult, 1.15, 1.35, "赛钱箱")
+	chk.call("q_late", G.dmg_mult, 1.1, 1.3, "手表")
+	chk.call("q_disc", G.nuke_cd, 0.8, 0.84, "唱片")
+	chk.call("q_grim", G.bomb_dmg, 1.39, 1.41, "魔导书")
+	chk.call("q_tea", G.bomb_dmg, 1.14, 1.16, "热茶")
+	chk.call("q_saya", func(): return G.reso_mult("slash"), 1.24, 1.26, "剑鞘")
+	chk.call("q_hat", func(): return float(G.bomb_max()), 1.4, 1.6, "帽子")
+	G.run.relics = []
+	var mh: int = G.run.max_hearts
+	G.add_relic("q_lunch")
+	ok(G.run.max_hearts == mh + 1, "便当盒没加心")
 	ok(all.size() == 12, "秘符少了 %d" % all.size())

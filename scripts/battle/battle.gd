@@ -170,6 +170,8 @@ func _ready() -> void:
 		G.run.bomb = maxf(G.run.bomb, 1.0)
 	if G.has("bomb_start"):
 		add_bomb(0.5)
+	if G.has("q_tea"):
+		G.run.bomb = minf(G.run.bomb + 0.5, G.bomb_max())
 	if G.has("l_esp"):
 		add_bomb(1.0)
 	if Twins.total("bomb") > 0.0:
@@ -1148,7 +1150,7 @@ func graze_radius() -> float:
 ## 一次擦弹的符卡充能（随连击倍率，最多 ×3；吃剃刀边缘、红茶、余韵等加成）
 func graze_charge() -> float:
 	var mult := 1.0 + 0.08 * mini(graze_combo, 25)
-	return 0.02 * mult * (2.0 if G.wx("tenkiame") else 1.0) * (1.15 if (G.run.char == "reimu" and G.has_fam("amulet")) else 1.0) * (2.0 if G.has("razor") else 1.0) * (1.4 if G.has("tea") else 1.0) * (1.3 if G.has("l_eye") else 1.0) * (2.0 if (G.has("l_fu") and G.run.hearts == 1) else 1.0) * (2.0 if afterglow_t > 0.0 else 1.0) * G.way_graze * (1.0 + Twins.total("charge"))
+	return 0.02 * mult * (2.0 if G.wx("tenkiame") else 1.0) * (1.15 if (G.run.char == "reimu" and G.has_fam("amulet")) else 1.0) * (2.0 if G.has("razor") else 1.0) * (1.4 if G.has("tea") else 1.0) * (1.3 if G.has("l_eye") else 1.0) * (1.0 + 0.2 * clampi(G.run.max_hearts - G.run.hearts, 0, 5) if G.has("q_smoke") else 1.0) * (2.0 if (G.has("l_fu") and G.run.hearts == 1) else 1.0) * (2.0 if afterglow_t > 0.0 else 1.0) * G.way_graze * (1.0 + Twins.total("charge"))
 
 ## 敌人受到的伤害（星图按伤害计数）
 func on_dealt(d: float) -> void:
@@ -1505,7 +1507,7 @@ func _apply_hit(after_window := false) -> void:
 	own.on_hit()
 	shake = 0.3
 	G.buzz(70)
-	player.invuln = 2.0 + (1.0 if G.has("camo") else 0.0) + (1.0 if G.has("l_egret") else 0.0)
+	player.invuln = 2.0 + (1.0 if G.has("camo") else 0.0) + (1.0 if G.has("l_egret") else 0.0) + (1.5 if G.has("q_umb") else 0.0)
 	if G.has("overload"):
 		G.run.bomb = 0.0
 	if G.has("lantern"):

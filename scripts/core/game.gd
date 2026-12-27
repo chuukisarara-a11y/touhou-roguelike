@@ -698,6 +698,8 @@ func night_text(v: int) -> String:
 
 func next_chapter() -> void:
 	run.chapter = 1 if run.chapter >= 4 else run.chapter + 1
+	if has("q_lunch"):
+		heal(1)
 	if has("dango"):
 		heal(2)
 	if run.char == "renko":
@@ -738,7 +740,7 @@ func remove_skill(id: String) -> void:
 		if run.has("mh_lost"):
 			run.max_hearts += run.mh_lost
 		else:   # 旧存档没有记录，按角色重新算
-			run.max_hearts = maxi(1, cdef().hearts - (1 if asc() >= 6 else 0) + (2 if asc() < 0 else 0) + (1 if has("charm") else 0) + (2 if has("peach") else 0) - (2 if has("greed") else 0) + (2 if has("l_scale") else 0) + (1 if has("l_box") else 0) - (1 if has("l_wing") else 0))
+			run.max_hearts = maxi(1, cdef().hearts - (1 if asc() >= 6 else 0) + (2 if asc() < 0 else 0) + (1 if has("charm") else 0) + (1 if has("q_lunch") else 0) + (2 if has("peach") else 0) - (2 if has("greed") else 0) + (2 if has("l_scale") else 0) + (1 if has("l_box") else 0) - (1 if has("l_wing") else 0))
 		run["mh_lost"] = 0
 		cap_hearts()
 
@@ -798,7 +800,7 @@ func reso(f: String) -> int:
 	return 2 if n >= RESO_NEED[1] else (1 if n >= RESO_NEED[0] else 0)
 
 func reso_mult(f: String) -> float:
-	return 1.0 + RESO_DMG[reso(f)]
+	return (1.0 + RESO_DMG[reso(f)]) * (1.25 if f == "slash" and has("q_saya") else 1.0)
 
 ## 正在共鸣的系列（强的在前）；没有攻符的系列不算
 func reso_fams() -> Array:
@@ -959,6 +961,10 @@ func dmg_mult() -> float:
 		m += 0.07 * bk.size()
 	if has("r_calm") and run.hearts >= run.max_hearts:
 		m += 0.2
+	if has("q_box") and run.money < 80:
+		m += 0.25
+	if has("q_late") and battle_t > 10.0:
+		m += 0.2
 	if has("leaf_mark"):
 		m += 0.04 * mini(6, run.get("seen_ev", []).size())
 	if has("sprout"):
@@ -1002,7 +1008,7 @@ var sutra := 0
 
 ## 制御棒：存着的整格符卡越多，攻符打得越快；后户的门把手：放完符卡一阵子更快
 func nuke_cd() -> float:
-	return (1.0 - 0.07 * minf(3.0, floorf(run.bomb)) if has("l_nuke") else 1.0) * (0.7 if knob_t > 0.0 else 1.0) * (1.0 - 0.05 * clampi(run.max_hearts - run.hearts, 0, 6) if has("k_ash") else 1.0) * (1.0 - Twins.total("cd"))
+	return (1.0 - 0.07 * minf(3.0, floorf(run.bomb)) if has("l_nuke") else 1.0) * (0.7 if knob_t > 0.0 else 1.0) * (0.82 if focus_on and has("q_disc") else 1.0) * (1.0 - 0.05 * clampi(run.max_hearts - run.hearts, 0, 6) if has("k_ash") else 1.0) * (1.0 - Twins.total("cd"))
 
 ## 对某个敌人的伤害倍率（银制小刀、绯想之剑）
 func target_mult(e) -> float:
@@ -1013,6 +1019,8 @@ func target_mult(e) -> float:
 		m += 0.5
 	if e.hp > e.max_hp * 0.5 and has("l_sake"):
 		m += 0.3
+	if e.is_boss and has("q_cap"):
+		m += 0.2
 	if e.is_boss and has("l_rod"):
 		m += 0.25
 	if has("l_fan"):
@@ -1052,7 +1060,7 @@ func familiar_dmg() -> float:
 
 ## 符卡槽：以「格」为单位，默认最多存 2 格
 func bomb_max() -> int:
-	return 2 + (1 if has("stock3") else 0) + (2 if has("overload") else 0)
+	return 2 + (1 if has("stock3") else 0) + (1 if has("q_hat") else 0) + (2 if has("overload") else 0)
 
 ## 记下弹幕试炼的最好成绩：键是题目，加难的后面带 +，值 1 铜 2 银 3 金
 func trial_note(id: String, hard: bool, rank: int) -> void:
@@ -1071,7 +1079,7 @@ func trial_note(id: String, hard: bool, rank: int) -> void:
 
 ## 符卡伤害的宝具加成
 func bomb_dmg() -> float:
-	return (1.0 + 0.3 * mini(4, chain_n) if has("n_chain") else 1.0) * (1.4 if has("bomb_big") else 1.0) * (1.5 if has("l_scroll") else 1.0) * (1.0 + Twins.total("spell"))
+	return (1.0 + 0.3 * mini(4, chain_n) if has("n_chain") else 1.0) * (1.4 if has("bomb_big") else 1.0) * (1.5 if has("l_scroll") else 1.0) * (1.4 if has("q_grim") else 1.0) * (1.15 if has("q_tea") else 1.0) * (1.0 + Twins.total("spell"))
 
 func fill_bomb() -> void:
 	run.bomb = float(bomb_max())
@@ -1092,7 +1100,7 @@ func add_relic(id: String) -> void:
 		ach("loot1")
 		if Db.RELICS.keys().filter(func(x): return Db.RELICS[x].rar == 3 and meta.codex.get(x, false)).size() >= 10:
 			ach("loot10")
-	if id == "charm":
+	if id == "charm" or id == "q_lunch":
 		run.max_hearts += 1
 		run.hearts += 1
 		cap_hearts()
@@ -1122,6 +1130,8 @@ func roll_relic(min_rar := 0, max_rar := 2, exclude := []) -> String:
 	for id in Db.RELICS:
 		var r: int = Db.RELICS[id].rar
 		if has(id) or exclude.has(id) or r < min_rar or r > max_rar:
+			continue
+		if not Db.RELICS[id].get("chars", [run.char]).has(run.char):
 			continue
 		if Db.RELICS[id].get("need", "") == "familiar" and familiar_count() == 0:   # 没有使魔时不出使魔宝具
 			continue

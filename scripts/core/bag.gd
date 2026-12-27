@@ -127,6 +127,8 @@ static func detail(parent: Node, kind: String, id: String) -> void:
 		var d2: Dictionary = Db.SKILLS[id] if kind == "skill" else Db.RELICS[id]
 		head = "%s · %s%s" % ["秘符" if kind == "skill" else "宝具", Db.RAR[d2.rar], ("　" + d2.arch + ("系" if d2.has("fam") else "流")) if d2.has("arch") else ""]
 		lines.append(d2.desc)
+		if d2.has("chars"):
+			lines.append("（只有%s遇得到）" % Db.CHARS[d2.chars[0]].short)
 		if d2.rar == 3:
 			lines.append("（%s 留下的东西）" % loot_from(id))
 		if kind == "relic" and Twins.of(id) != "":
