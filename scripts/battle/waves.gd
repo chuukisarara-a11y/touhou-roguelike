@@ -28,6 +28,9 @@ static func build(chapter: int, floor_i: int, kind: String) -> Array:
 	for i in range(tpl.size() - 1, 0, -1):
 		var j := G.rng.randi_range(0, i)
 		var tmp: int = tpl[i]; tpl[i] = tpl[j]; tpl[j] = tmp
+	if G.rookie(1):   # 第一次玩的第一场：只有妖精和毛玉，编队也挑简单的，先学会移动
+		_mobs = ch["mobs"]
+		tpl = [0, 4, 6]
 	var waves := []
 	var used := []
 	# 小怪密度：第 2 章 ×2.4、第 3 章 ×4、第 4 章 ×4.5。多出来的部分用其他编队模板，按批次错开出场

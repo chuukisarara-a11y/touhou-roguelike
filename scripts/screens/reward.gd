@@ -70,7 +70,7 @@ func _ready() -> void:
 	var ac := ACard.drop(info)
 	if ac != "":
 		ACard.gain(ac)
-		if G.field_h() - y < 210.0:   # 上面的话多，再放一整行就挤到按钮了：只写名字
+		if G.field_h() - y < 250.0:   # 上面的话多，再放一整行就挤到按钮了：只写名字
 			UI.label(self, "捡到能力卡「%s」" % ACard.LIST[ac].name, y, 12, UI.RAR_COL[ACard.LIST[ac].rar], 4)
 			y += 18
 		else:

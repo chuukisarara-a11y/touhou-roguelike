@@ -23,6 +23,7 @@ func run() -> void:
 	for k in G.meta.keys():
 		if k != "settings":
 			G.meta.erase(k)
+	G.meta.settings["left"] = false
 	G.meta.merge({"seen": {"reimu": true}, "chars": {"reimu": true}, "dev_char": "reimu", "asc": {}, "ach": {}, "codex": {}, "spells": {}, "kills": 0, "caps": 0, "tut": false, "tips": {}, "dev": false, "runs": 0, "wins": 0})
 	G.main.goto("title")
 	await wait(1.0)

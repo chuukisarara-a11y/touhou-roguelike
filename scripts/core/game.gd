@@ -4,7 +4,7 @@ extends Node
 const FIELD_W := 200.0
 const MAX_WEAPONS := 4
 const TEX_SCALE := 2
-const VER := "v0.94"
+const VER := "v0.95"
 # 难度系数（v0.4：整体压力约 +50%）
 const DIFF_SPEED := 1.25    # 敌弹速度
 const DIFF_RATE := 1.3      # 敌人射击频率
@@ -523,6 +523,10 @@ func ach(id: String) -> void:
 		main.toast("成就达成：" + Db.ACH[id][0])
 		Au.sfx("win", -4.0)
 
+## 第一次玩这个游戏的第一章，头 n 层
+func rookie(n: int) -> bool:
+	return not bot and int(meta.wins) == 0 and int(meta.runs) <= 1 and run.get("chapter", 1) == 1 and int(run.get("floor", 0)) <= n
+
 ## 第一次碰到某件事时提示一次（文字在 Db.TIPS）
 func tip(id: String) -> void:
 	if bot or not practice.is_empty() or meta.tips.has("all") or meta.tips.has(id):
@@ -531,6 +535,8 @@ func tip(id: String) -> void:
 	save_meta()
 	var d = Db.TIPS[id]
 	if d is String:
+		if meta.settings.get("left", false):   # 左手布局，按钮左右对调
+			d = d.replace("右下角", "@").replace("左下角", "右下角").replace("@", "左下角")
 		main.hint(d)
 	else:
 		UI.tip_box(main.screen, d[0], d[1])

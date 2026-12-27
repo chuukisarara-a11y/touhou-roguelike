@@ -47,6 +47,8 @@ static func gain(id: String) -> void:
 static func drop(info: Dictionary) -> String:
 	if info.get("skipped", false) or info.has("encore"):
 		return ""
+	if G.rookie(2):   # 第一次玩的头两场不掉，一次少教一样
+		return ""
 	var p: float = 0.45 if G.run.has("rush") else {"battle": 0.2, "elite": 0.45}.get(info.kind, 0.0)
 	if G.has("cardbook"):
 		p += 0.15
