@@ -212,13 +212,17 @@ func _ready() -> void:
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cl.add_child(_fade)
 	_cl = cl
+	if not G.bot:
+		Blackbox.boot(G.VER)
+		if Blackbox.crashed != "" and OS.has_feature("mobile"):
+			toast("上次好像是意外退出的。图鉴的「战绩」里可以复制出错记录，发给开发者")
 	apply_view()
 	apply_notch()
 	goto("title")
 	get_tree().root.size_changed.connect(_late_notch, CONNECT_DEFERRED)
 	for w in [0.3, 1.5]:
 		get_tree().create_timer(w).timeout.connect(_late_notch)
-	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest", "_perftest", "_logictest", "_dailytest", "_rewardtest", "_wxtest", "_talktest", "_playshots", "_rushtest", "_devshot", "_questtest", "_spellbench", "_tiptest", "_film", "_trialtest", "_intertest", "_ruletest", "_allytest", "_midtest", "_sealtest", "_wayfxtest", "_auratest", "_bolttest", "_flowertest", "_claytest", "_phototest", "_waytest", "_endtest", "_fuzztest", "_nighttest", "_borrowtest", "_dueltest", "_encoretest", "_youmutest", "_sakutest", "_owntest", "_mechtest", "_feattest", "_engrtest", "_acardtest", "_firsttest", "_forgetest", "_followtest", "_tourtest", "_twintest", "_raidtest", "_groundtest", "_fairtest", "_hosttest", "_shoptest", "_rewtest", "_oldtest", "_devtest", "_reachtest", "_shotlook", "_notchtest", "_riddletest", "_duotest", "_againtest", "_outfittest", "_moodtest", "_stucktest", "_talkshot"]:   # 开发用的自动测试脚本
+	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest", "_perftest", "_logictest", "_dailytest", "_rewardtest", "_wxtest", "_talktest", "_playshots", "_rushtest", "_devshot", "_questtest", "_spellbench", "_tiptest", "_film", "_trialtest", "_intertest", "_ruletest", "_allytest", "_midtest", "_sealtest", "_wayfxtest", "_auratest", "_bolttest", "_flowertest", "_claytest", "_phototest", "_waytest", "_endtest", "_fuzztest", "_nighttest", "_borrowtest", "_dueltest", "_encoretest", "_youmutest", "_sakutest", "_owntest", "_mechtest", "_feattest", "_engrtest", "_acardtest", "_firsttest", "_forgetest", "_followtest", "_tourtest", "_twintest", "_raidtest", "_groundtest", "_fairtest", "_hosttest", "_shoptest", "_rewtest", "_oldtest", "_devtest", "_reachtest", "_boxtest", "_shotlook", "_notchtest", "_riddletest", "_duotest", "_againtest", "_outfittest", "_moodtest", "_stucktest", "_talkshot"]:   # 开发用的自动测试脚本
 		if OS.get_cmdline_user_args().has("--" + tn.trim_prefix("_")):
 			G.meta.tips["all"] = true   # 自动测试不弹教学提示
 			add_child(load("res://tools/%s.gd" % tn).new())
@@ -233,6 +237,8 @@ func goto(name: String, arg := {}) -> void:
 	screen = Node2D.new()
 	screen.set_script(load(SCREENS[name]))
 	screen_name = name
+	if not G.bot:
+		Blackbox.at(_where(arg))
 	if name in ["reward", "shop", "event", "chest", "trial", "ally", "fair", "rest"] and not G.bot:   # 记下随机种子：退出重进，出现的东西和第一次一样
 		arg = arg.duplicate()
 		if not arg.has("rs"):
@@ -251,6 +257,16 @@ func goto(name: String, arg := {}) -> void:
 	# 切换界面时的淡入
 	_fade.color.a = 1.0
 	_fade.create_tween().tween_property(_fade, "color:a", 0.0, 0.28).set_trans(Tween.TRANS_SINE)
+
+## 现在在哪，写进出错记录用：「battle boss 第2章第9层 灵梦」
+func _where(arg := {}) -> String:
+	var s := screen_name
+	for k in ["kind", "boss"]:
+		if arg.get(k) is String:
+			s += " " + arg[k]
+	if screen_name != "title" and not G.run.is_empty():
+		s += " 第%d章第%d层 %s" % [G.run.chapter, G.run.floor, G.cdef().short]
+	return s
 
 ## 各界面对应的 BGM 槽位（文件放在 assets/music/ 下，缺文件则静音）
 func _pick_bgm(name: String, arg: Dictionary) -> void:
@@ -636,6 +652,11 @@ func game_over() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED:
 		G.save_meta()
+		if not G.bot:
+			Blackbox.at("")   # 正常离开：之后被系统清掉也不算意外退出
+	elif what == NOTIFICATION_APPLICATION_RESUMED:
+		if not G.bot and screen_name != "":
+			Blackbox.at(_where())
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		var ovs := get_tree().get_nodes_in_group("overlay").filter(func(o): return not o.is_queued_for_deletion())
 		if not ovs.is_empty() and not get_tree().paused:   # 返回键先关最上面的弹出层

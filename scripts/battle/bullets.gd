@@ -339,6 +339,8 @@ class GlowLayer extends Node2D:
 	func _process(_dt: float) -> void:
 		queue_redraw()
 	func _draw() -> void:
+		if G.lite >= 2:
+			return
 		var g := G.tex("glow", true)
 		for b: Bullet in layer.list:
 			var c: Color = layer.COLORS[b.col]

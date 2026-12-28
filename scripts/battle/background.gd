@@ -62,7 +62,7 @@ func _draw() -> void:
 		while y < h:
 			draw_texture(t, Vector2(0, roundf(y)))
 			y += 256.0
-		if AMB.has(mode) and not G.meta.settings.get("eco", false):
+		if AMB.has(mode) and not G.meta.settings.get("eco", false) and G.lite == 0:
 			_ambient()
 		var m := G.tex("mist")
 		for i in (5 if mode == "lake" else (2 if mode == "bamboo" else 0)):

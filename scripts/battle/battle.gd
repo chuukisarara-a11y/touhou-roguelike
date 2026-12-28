@@ -384,6 +384,23 @@ func _count_frame(d: float) -> void:
 		_fs[2] += 1
 	_fs[3] = maxf(_fs[3], d)
 	_peak = maxi(_peak, bullets.list.size())
+	_ease_load(d)
+
+var _slow := [0, 0.0]   # 这两秒里：帧数、秒数
+
+## 连着两秒平均不到 48 帧，就减一档特效（判定和弹幕都不变）；只在手机上，电脑上用 --lite 试
+func _ease_load(d: float) -> void:
+	_slow[0] += 1
+	_slow[1] += d
+	if _slow[1] < 2.0:
+		return
+	var fps: float = _slow[0] / _slow[1]
+	_slow = [0, 0.0]
+	if fps >= 48.0 or G.lite >= 2 or G.bot or not (OS.has_feature("mobile") or "--lite" in OS.get_cmdline_user_args()):
+		return
+	G.lite += 1
+	if G.lite == 1:
+		G.main.toast("手机有点吃力，自动减少了特效")
 
 func _process(real_dt: float) -> void:
 	_count_frame(real_dt)
@@ -567,7 +584,7 @@ func _play_log() -> void:
 	if not _rec.is_empty():
 		s += "\n  " + "，".join(_rec.map(func(r): return "%s %d秒 中%d" % [r[0], int(r[1]), r[2]]))
 	if _fs[1] > 0.0:
-		s += "\n  平均%d帧 卡顿%d帧 最长%d毫秒 最多敌弹%d" % [roundi(_fs[0] / _fs[1]), _fs[2], roundi(_fs[3] * 1000.0), _peak]
+		s += "\n  平均%d帧 卡顿%d帧 最长%d毫秒 最多敌弹%d%s" % [roundi(_fs[0] / _fs[1]), _fs[2], roundi(_fs[3] * 1000.0), _peak, ["", " 减特效1", " 减特效2"][G.lite]]
 	s += "\n  " + "、".join(run.weapons.map(func(w): return "%s%d" % [Db.WEAPONS[w.id].name, w.lv]))
 	var lg: Array = G.meta.get("log", [])
 	lg.push_front(s)

@@ -7,14 +7,14 @@ var rings := []   # [pos, t, max_r, color]
 var texts := []   # [pos, text, life, color]
 
 func spark(pos: Vector2, color := Color(1, 0.9, 0.6)) -> void:
-	if sparks.size() > 160:
+	if sparks.size() > (160 if G.lite == 0 else 50):
 		return
 	sparks.append([pos, Vector2.from_angle(randf() * TAU) * randf_range(20, 70), 0.18, color])
 
 func burst(pos: Vector2, color := Color(0.6, 0.9, 1.0), n := 8, r := 18.0) -> void:
 	rings.append([pos, 0.0, r, color])
-	for i in n:
-		if sparks.size() > 220:
+	for i in (n if G.lite == 0 else ceili(n * 0.5)):
+		if sparks.size() > (220 if G.lite == 0 else 80):
 			break
 		sparks.append([pos, Vector2.from_angle(randf() * TAU) * randf_range(30, 120), randf_range(0.2, 0.45), color])
 

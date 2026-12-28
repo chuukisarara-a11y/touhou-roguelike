@@ -13,6 +13,10 @@ boot_splash/show_image=false
 G="*res://scripts/core/game.gd"
 Au="*res://scripts/core/audio.gd"
 
+[debug]
+
+file_logging/enable_file_logging=true
+
 [display]
 window/size/viewport_width=200
 window/size/viewport_height=356

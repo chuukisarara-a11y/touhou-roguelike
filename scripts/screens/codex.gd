@@ -56,14 +56,28 @@ func _row(sc: UI.Scroll, y: float, title: String, sub: String, done: bool, hh :=
 	b.clip_text = more <= 0.0
 	return hh
 
+## 发给开发者的一整段：手机和版本、出过的错、最近的战斗
+static func play_report() -> String:
+	var win := DisplayServer.window_get_size()
+	var head := "东方夜行符 %s　屏幕高 %d　%s %s　%d×%d %d 赫兹%s　%s" % [G.VER, G.field_h(), OS.get_model_name(), OS.get_version(), win.x, win.y,
+		roundi(DisplayServer.screen_get_refresh_rate()), "　省电" if G.meta.settings.get("eco", false) else "", RenderingServer.get_video_adapter_name()]
+	var errs := Blackbox.report()
+	if errs != "":
+		head += "\n【出错】\n" + errs + "\n【战斗】"
+	return head + "\n" + "\n".join(G.meta.get("log", []))
+
 func _hist(sc: UI.Scroll) -> void:
 	var hist: Array = G.meta.get("hist", [])
 	var l := UI.label(sc.content, "通关 %d 次 / 出发 %d 次　最近 %d 局" % [G.meta.wins, G.meta.runs, hist.size()], 0, 10, Color(0.75, 0.72, 0.95))
 	var y := 16.0
-	if not G.meta.get("log", []).is_empty():   # 每场战斗的详细记录，复制出来方便反馈难度
-		var cb := UI.label(sc.content, "点这里复制最近 %d 场战斗的详细记录" % G.meta.log.size(), y + 4, 10, Color(0.7, 0.95, 1.0), 6, G.FIELD_W - 12)
+	var errs := Blackbox.report()
+	if not G.meta.get("log", []).is_empty() or errs != "":   # 每场战斗的详细记录，复制出来方便反馈难度
+		var what := "最近 %d 场战斗的详细记录" % G.meta.get("log", []).size()
+		if errs != "":
+			what = "战斗记录和 %d 条出错记录" % errs.split("\n").size()
+		var cb := UI.label(sc.content, "点这里复制" + what, y + 4, 10, Color(0.7, 0.95, 1.0) if errs == "" else Color(1.0, 0.8, 0.55), 6, G.FIELD_W - 12)
 		sc.add_tap(Rect2(6, y, G.FIELD_W - 12, 20), func():
-			DisplayServer.clipboard_set("东方夜行符 %s　屏幕高 %d　%s %s　%d×%d %d 赫兹%s\n%s" % [G.VER, G.field_h(), OS.get_model_name(), OS.get_version(), DisplayServer.window_get_size().x, DisplayServer.window_get_size().y, roundi(DisplayServer.screen_get_refresh_rate()), "　省电" if G.meta.settings.get("eco", false) else "", "\n".join(G.meta.log)])
+			DisplayServer.clipboard_set(play_report())
 			UI.put(cb, "已复制，粘贴发给开发者就行"))
 		y += 22.0
 	if hist.is_empty():

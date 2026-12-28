@@ -91,6 +91,7 @@ func field_h() -> float:
 	return get_viewport().get_visible_rect().size.y - notch
 
 ## 刘海、挖孔占掉的高度（逻辑像素，没有就是 0）。整个画面往下挪这么多，见 main.gd 的 apply_notch
+var lite := 0             # 手机跑不动时自动减特效：0 全开、1 关掉飘着的东西和一半火花、2 连子弹的柔光也关。只管这一次运行
 var notch := 0.0
 
 ## 贴图按 2 倍像素密度绘制：加载后把显示尺寸设为一半，逻辑坐标不变。
