@@ -223,3 +223,5 @@
 - 启动预备、启动画面、出错记录、自动减特效、手机体检（详见 DECISIONS.md 的 v0.113 一节）。新测试：`--boxtest --lite`（出错记录和减特效）、`--checkup`（开发者菜单和体检，截图 `/tmp/checkup_*.png`，要画面）、`--leaktest [--rounds=5] [--mix]`（反复进出界面看内存、量每个界面打开多久）。规则检查里有一条依赖本机存档，已修。
 - 符卡、攻符：`GODOT=godot python3 tools/spellbench.py` 全部 601 张一遍约 12 分钟（别的什么都不跑时）；`--dpstest` 58 张攻符四个并行约 2 分钟。
 - 验证：logictest（11243 条）devtest（32 样）boxtest checkup uitest metatest rushtest savetest practest 没有失败；四章各路线、Extra、连战、高异变共 40 局都走到底（调符卡之前跑的）；新旧两版同样 84 局，新版赢 59、旧版赢 58，没有报错、没有打不完。打包 v0.113。
+- 每帧更省、天霸风神脚（详见 DECISIONS.md 的 v0.114 一节）。owntest 里踢弹那条原来把对手刚放的弹也算进去，改成只数撒下去的。
+- 验证：logictest（11237 条）owntest sakutest youmutest claytest flowertest uitest rewardtest practest stucktest 没有失败；旧存档 144 份全能读；叠字检查四个角色的菜单没有发现。改前改后同种子对照两批：59 对 53（84 局），56 对 57（82 局），合计 115 对 110，在误差里；攻符单独量的伤害新旧一样。打包 v0.114。
