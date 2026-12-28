@@ -56,6 +56,7 @@ var counter_cd := 0.0
 var phase_clean := true
 var defeat_line := ""
 var saku: SakuyaFx     # 咲夜的怀表与时停、符卡、专属秘符（sakuya_fx.gd）
+var sana: SanaeFx     # 早苗的信仰与请神、符卡、专属秘符（sanae_fx.gd）
 var youmu: YoumuFx   # 妖梦的半灵、符卡、专属秘符（youmu_fx.gd）
 var own: OwnFx          # 各角色的第二张专属攻符
 var cards: ACardFx    # 能力卡（acardfx.gd）
@@ -235,6 +236,7 @@ func _ready() -> void:
 	wayfx = WayFx.new(); add_child(wayfx); wayfx.setup(self)
 	youmu = YoumuFx.new(); add_child(youmu)
 	saku = SakuyaFx.new(); add_child(saku)
+	sana = SanaeFx.new(); add_child(sana)
 	own = OwnFx.new(); add_child(own)
 	engr = Engrave.new(); add_child(engr); engr.setup(self)
 	cards = ACardFx.new(); add_child(cards); cards.setup(self)
@@ -243,6 +245,7 @@ func _ready() -> void:
 	merry = player.position + Vector2(18, 0)
 	youmu.setup(self)
 	saku.setup(self)
+	sana.setup(self)
 	own.setup(self)
 	bullets = BulletLayer.new(); add_child(bullets)
 	if G.rule("c_dark") and trial == null:
@@ -324,6 +327,7 @@ func _next_wave() -> void:
 	wayfx.on_wave()
 	youmu.on_wave()
 	saku.on_wave()
+	sana.on_wave()
 	own.on_wave()
 
 func _input(ev: InputEvent) -> void:
@@ -454,6 +458,7 @@ func _process(real_dt: float) -> void:
 		wayfx.tick(dt)
 		youmu.tick(dt)
 		saku.tick(dt)
+		sana.tick(dt)
 		own.tick(dt)
 		engr.tick(dt)
 		cards.tick(dt)
@@ -1124,6 +1129,7 @@ func _tick_reimu(dt: float) -> void:
 
 ## 捡到钱
 func on_coin() -> void:
+	sana.on_item("coin")
 	if G.has("b_coin") and state == "play":
 		var tg = shots.nearest(player.position, enemies.list)
 		var dir: Vector2 = Vector2.UP if tg == null else (tg.pos - player.position).normalized()
@@ -1258,6 +1264,7 @@ func on_dealt(d: float) -> void:
 
 ## 吃到 P 点：等于 3 次擦弹的充能
 func on_power() -> void:
+	sana.on_item("power")
 	wayfx.on_power()
 	add_bomb(graze_charge() * 3.0 * (1.8 if G.has("ladle") else 1.0))
 	if G.has("ufo"):
@@ -1290,6 +1297,7 @@ func on_graze(pos: Vector2, real := true) -> void:
 	fams.slash.on_graze()
 	youmu.on_graze()
 	saku.on_graze()
+	sana.on_graze()
 	cards.on_graze()
 	fams.bolt.on_graze()
 	fams.flower.on_graze()
@@ -1340,6 +1348,7 @@ func on_graze(pos: Vector2, real := true) -> void:
 
 ## 灵点：提升本场战斗的灵压等级
 func on_point() -> void:
+	sana.on_item("point")
 	spirit += 1
 	sealfx.on_point()
 	var lv := mini(5, spirit / 40)
@@ -1375,6 +1384,7 @@ func on_enemy_killed(e) -> void:
 	if not G.wx("tenkiame"):
 		add_bomb(0.015 * (2.0 if G.has("burst_cd") else 1.0))
 	weather.on_kill()
+	sana.on_kill()
 	if e.mech == "split" and e.split_lv > 0:
 		for sg in [-1.0, 1.0]:
 			enemies.spawn("m_split", {"type": "drift", "pos": e.pos + Vector2(sg * 6.0, 0), "vel": Vector2(sg * 45.0, -30.0)}, get_meta("hp_mult"), {"split_lv": e.split_lv - 1, "scale": e.scale * 0.68, "hp_k": 0.45 if e.split_lv == 2 else 0.2})
@@ -1452,6 +1462,7 @@ func on_boss_phase(e) -> void:
 	wayfx.on_wave()
 	youmu.on_wave()
 	saku.on_wave()
+	sana.on_wave()
 	own.on_wave()
 	_spell_result(e.phases[e.phase_i - 1])
 	hud.cutin("p_" + e.phases[e.phase_i].get("tex", e.def.tex).trim_prefix("c_"))
@@ -1767,6 +1778,8 @@ func use_bomb() -> void:
 		var nb: int = int([0, 4, 8, 13][k] * (1.5 if G.has("k_flock") else 1.0))
 		for i in nb:
 			birds.append([player.position, Vector2.from_angle(-PI / 2.0 + randf_range(-0.9, 0.9)) * randf_range(230.0, 290.0), 0.02 + i * 0.16, 85.0 * G.dmg_now() * G.bomb_dmg() * db_power, {}, 0.0])
+	elif G.run.char == "sanae":
+		sana.bomb_gale(k, G.dmg_now() * G.bomb_dmg() * db_power)
 	elif G.run.char == "sakuya":
 		saku.bomb_world(k, G.dmg_now() * G.bomb_dmg() * db_power)
 	elif G.run.char == "youmu":

@@ -68,6 +68,8 @@ func _me(t: String) -> String:
 		return t.replace("巫女大人", "魔法使小姐").replace("巫女姐姐", "魔法使姐姐").replace("博丽的巫女", "黑白的魔法使").replace("巫女", "魔法使")
 	if G.run.char == "youmu":
 		return t.replace("巫女大人", "庭师小姐").replace("巫女姐姐", "拿刀的姐姐").replace("博丽的巫女", "白玉楼的庭师").replace("巫女", "庭师")
+	if G.run.char == "sanae":
+		return t.replace("巫女大人", "风祝大人").replace("巫女姐姐", "风祝姐姐").replace("博丽的巫女", "守矢的风祝").replace("巫女", "风祝")
 	if G.run.char == "sakuya":
 		return t.replace("巫女大人", "女仆小姐").replace("巫女姐姐", "女仆姐姐").replace("博丽的巫女", "红魔馆的女仆长").replace("巫女", "女仆")
 	if G.run.char == "renko":

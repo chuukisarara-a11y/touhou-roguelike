@@ -8,7 +8,7 @@ const FORK := {
 }
 
 ## 每个角色对每个对手的战前对话
-const TALKS := {"sakuya": SakuyaTxt.TEMPLE, "youmu": YoumuTxt.TEMPLE, 
+const TALKS := {"sanae": SanaeTxt.TEMPLE, "sakuya": SakuyaTxt.TEMPLE, "youmu": YoumuTxt.TEMPLE, 
 "reimu": {
 	"chimata": {"lines": [["boss", "香客吗？今晚寺门口有夜市，天不亮，就一直不收摊。"], ["me", "你在别人家的寺庙门口摆摊？交场地费了吗？"], ["boss", "集市上的东西，都不属于任何人。地也一样。"], ["me", "那这些钱也不属于任何人，对吧。"]],
 	 "choices": [{"text": "「我要没收所有的钱。」", "op": "bomb", "reply": "哎呀，抢集市的巫女。这可是要被彩虹追着跑的。"}, {"text": "「神社门口也来摆一次。」", "op": "money", "n": 25, "reply": "好主意！这是预付的场地费。"}]},

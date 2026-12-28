@@ -1003,6 +1003,8 @@ func _draw() -> void:
 		lines.append(["流星", st_dist / st_need(), Color(1, 1, 0.6), 0])
 	if G.has_fam("rift"):
 		lines.append(["隙间", rf_hits / float(rf_need()), Color(0.85, 0.6, 1.0), 0])
+	if b.sana.on:
+		lines.append(b.sana.hud_line())
 	if b.saku.on:
 		lines.append(b.saku.hud_line())
 	if G.weapon("knife_phantom") != null:

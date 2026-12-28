@@ -74,6 +74,8 @@ func setup(arg: Dictionary) -> void:
 			G.ach("youmu_win")
 		elif ch == "sakuya":
 			G.ach("sakuya_win")
+		elif ch == "sanae":
+			G.ach("sanae_win")
 		if G.cleared_n() >= 2 and G.unlock_char("mokou"):
 			G.main.toast("新角色解锁：藤原妹红")
 		if true_end and G.unlock_char("renko"):
@@ -82,6 +84,8 @@ func setup(arg: Dictionary) -> void:
 			G.main.toast("新角色解锁：魂魄妖梦")
 		if G.sakuya_ok() and G.unlock_char("sakuya"):
 			G.main.toast("新角色解锁：十六夜咲夜")
+		if G.sanae_ok() and G.unlock_char("sanae"):
+			G.main.toast("新角色解锁：东风谷早苗")
 		if G.asc() >= 1:
 			G.ach("asc1")
 		if G.asc() >= 5:

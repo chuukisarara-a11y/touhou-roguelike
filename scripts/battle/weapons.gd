@@ -30,6 +30,7 @@ static func fire_at(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> flo
 		cd *= 0.6
 	if Db.WEAPONS[w.id].get("fam", "") == "knife":   # 假想时轴
 		cd /= b.saku.rate()
+	cd /= b.sana.rate()   # 乘风者
 	if G.beat_on:
 		cd *= 0.5
 	return cd
@@ -405,6 +406,15 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			return 1.35
 		"own_scope":   # 莲子：天体望远镜，由 own.gd 每帧处理
 			return 1.0
+		"kuji":   # 早苗：九字切
+			var tk = s.nearest(pos, b.enemies.list)
+			if tk == null or tk.pos.y < 0.0:
+				return 0.2
+			b.sana.kuji(tk.pos, 5.2 * m * (1.4 if lv >= 2 else 1.0), lv, br)
+			return 0.95
+		"own_rite":   # 早苗：忘却之祭仪
+			b.sana.rite(13.0 * m * (1.4 if lv >= 2 else 1.0), lv, br)
+			return 3.0
 		"own_square":   # 咲夜：个人空间
 			var tq = s.nearest(pos, b.enemies.list)
 			if tq == null or tq.pos.y < 0.0:

@@ -58,6 +58,8 @@ func start(k: int, m: float) -> void:
 			t = dur
 		"youmu":
 			b.youmu.bomb_clone(k, m)
+		"sanae":
+			b.sana.bomb_nova(k, m)
 		"sakuya":
 			b.saku.bomb_sculpt(k, m)
 		"renko":

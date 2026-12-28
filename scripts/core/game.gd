@@ -141,6 +141,8 @@ func load_meta() -> void:
 		meta.chars["youmu"] = true
 	if sakuya_ok():
 		meta.chars["sakuya"] = true
+	if sanae_ok():
+		meta.chars["sanae"] = true
 
 ## 符卡改过译名：旧名字下的记录并到新名字
 func _rename_spells() -> void:
@@ -309,7 +311,7 @@ func new_run(ch := "reimu", asc_lv := 0, kit := 0) -> void:
 	var hp: int = cd.hearts - (1 if asc_lv >= 6 else 0) + (2 if asc_lv < 0 else 0)
 	run = {
 		"char": ch, "kit": kit, "asc": asc_lv, "hearts": hp, "max_hearts": hp, "money": 0, "bomb": 0.0 if asc_lv >= 10 else 1.0,
-		"weapons": [{"id": st, "lv": 2 if kit == 2 or st == "knife_phantom" else 1, "cd": 0.0}], "relics": [],   # 第三套装备（和咲夜第二套）的攻符单带着偏弱，从 Lv2 开始
+		"weapons": [{"id": st, "lv": 2 if kit == 2 or st in ["knife_phantom", "pillar"] else 1, "cd": 0.0}], "relics": [],   # 第三套装备（和咲夜第二套）的攻符单带着偏弱，从 Lv2 开始
 		"chapter": 1, "floor": 0, "pos": -1, "map": [],
 		"kills": 0, "battles": 0, "revived": false, "tea_kills": 0, "onigiri": 0,
 		"chapter_first": true,
@@ -726,6 +728,14 @@ func sakuya_ok() -> bool:
 			n += int(meta.again[k][0])
 	return n >= 3 or cleared_n() >= 4
 
+## 早苗的解锁条件：打赢过她 3 次，或者五个角色通关过
+func sanae_ok() -> bool:
+	var n := 0
+	for k in meta.get("again", {}):
+		if str(k).get_slice(":", 1) == "sanae":
+			n += int(meta.again[k][0])
+	return n >= 3 or cleared_n() >= 5
+
 func unlock_char(id: String) -> bool:
 	if meta.chars.get(id, false):
 		return false
@@ -898,7 +908,7 @@ func reso(f: String) -> int:
 	return 2 if n >= RESO_NEED[1] else (1 if n >= RESO_NEED[0] else 0)
 
 func reso_mult(f: String) -> float:
-	return (1.0 + RESO_DMG[reso(f)]) * (1.25 if f == "slash" and has("q_saya") or f == "knife" and has("q_silver") else 1.0)
+	return (1.0 + RESO_DMG[reso(f)]) * (1.25 if f == "slash" and has("q_saya") or f == "knife" and has("q_silver") or f == "pillar" and has("sn_snakecard") else 1.0)
 
 ## 正在共鸣的系列（强的在前）；没有攻符的系列不算
 func reso_fams() -> Array:

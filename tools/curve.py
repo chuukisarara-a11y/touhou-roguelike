@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 pos=[a for a in sys.argv[1:] if not a.startswith('--')]; extra=[a for a in sys.argv[1:] if a.startswith('--')]
 n=int(pos[0]) if pos else 10; seed0=int(pos[1]) if len(pos)>1 else 13000
 root=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')
-G=os.environ.get('GODOT','/home/claude/tools/godot'); C=["reimu","marisa","remilia","mokou","renko","youmu","sakuya"]
+G=os.environ.get('GODOT','/home/claude/tools/godot'); C=["reimu","marisa","remilia","mokou","renko","youmu","sakuya","sanae"]
 for a in extra[:]:   # --chars=youmu,renko：只跑这几个
     if a.startswith('--chars='): C=a[8:].split(','); extra.remove(a)
 def run(j):

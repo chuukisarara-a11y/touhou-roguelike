@@ -76,6 +76,7 @@ const TALKS := {
 	 "choices": [{"text": "「我们去让它们动起来！」", "op": "bomb", "reply": "好。那就先从我手里的这些开始吧。"}, {"text": "「梅莉，和我们合一张！」", "op": "heal", "reply": "站近一点。……嗯，这一张，不用等天亮。"}]},
 },
 "sakuya": SakuyaTxt.CAVE,
+"sanae": SanaeTxt.CAVE,
 "youmu": {
 	"takane": {"lines": [["boss", "白玉楼的采购员！今天要点什么？"], ["me", "我是庭师！……虽然也负责买菜。"], ["boss", "那这张「饭菜不会凉」，特价。"], ["me", "……请、请给我三张。"]],
 	 "choices": [{"text": "「不对，我是来过路的！」", "op": "bomb", "reply": "哎呀，差一点就成交了。森林，拦住她！"}, {"text": "「能开发票吗？」", "op": "heal", "reply": "当然可以。抬头写白玉楼对吧。请喝杯茶稍等。"}]},

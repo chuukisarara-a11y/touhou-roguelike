@@ -56,6 +56,7 @@ const WEAPONS := {
 	# —— 斩系（近身流）：砍掉敌弹、砍中敌人都攒「剑意」，满了自动放出六根清净斩
 	"kekka": {"chars": ["youmu"], "name": "结跏趺斩", "fam": "slash", "tag": "斩击", "desc": ["放出一道十字形的斩击，慢慢往前飞：碰到的敌人连续挨刀，沿途最多切碎2发敌弹", "十字变大，伤害+30%，最多切碎3发"], "br": [["业风", "碰到敌人后停在那里转1.3秒，每一下伤害-38%"], ["双十字", "一次放出左右两道，每一下伤害-38%"]]},
 	"misdir": {"chars": ["sakuya"], "name": "误导", "fam": "knife", "tag": "时停", "desc": ["飞刀先朝两边飞出去，消失，再从最近的敌人四周一起扎过来", "飞刀从4把增加到6把"], "br": [["幻惑误导", "扎完以后再消失一次，从另一边扎第二遍（50%伤害）"], ["背后的刀", "多1把，全部从敌人背后扎过来"]]},
+	"kuji": {"chars": ["sanae"], "name": "九字切", "fam": "pillar", "tag": "结界", "desc": ["在最近的敌人身上一横一竖划九道光，划完以后格子里的敌弹全部散掉", "格子变大，伤害+40%"], "br": [["结界", "划完的格子再留1.3秒，一直消掉进来的敌弹"], ["连切", "再找另一个敌人划一遍（60%伤害）"]]},
 	"slash": {"name": "楼观剑", "fam": "slash", "tag": "斩击", "desc": ["向身前挥刀，砍掉刀下的敌弹（一刀最多2发），并飞出一道贯穿的剑气；贴近敌人时刀和剑气一起命中", "伤害+40%，一刀最多砍掉3发"], "br": [["大剑气", "剑气变大，伤害+70%"], ["长刀", "刀的范围+30%，砍掉的敌弹数量×2"]]},
 	"slash_iai": {"name": "白楼剑", "fam": "slash", "tag": "斩击", "desc": ["每2秒拔刀一次：斩过最近敌人所在的整条直线，线上的敌人和敌弹一起斩断", "间隔缩短到1.35秒"], "br": [["十字", "再以那个敌人为中心横斩一刀（60%伤害）"], ["断念", "目标体力低于35%时，伤害×2"]]},
 	"slash_ghost": {"name": "半灵", "fam": "slash", "tag": "斩击", "desc": ["半灵飞到最近的敌人身边转圈挥刀，每刀最多砍掉2发敌弹", "伤害+50%，每刀最多砍掉3发"], "br": [["双灵", "变成2个半灵，各找一个敌人（每个75%伤害）"], ["幽明", "刀的范围+60%，每刀多砍掉2发敌弹"]]},
@@ -71,6 +72,7 @@ const WEAPONS := {
 	"own_scope": {"chars": ["renko"], "name": "天体望远镜", "fam": "star", "tag": "特殊", "desc": ["镜头追着体力最高的敌人，对准1.25秒就引下一颗星，砸伤那里的敌人", "对准只要1.05秒，伤害+45%"], "br": [["两台望远镜", "梅莉也拿一台（每台65%伤害）"], ["广角镜", "伤害+10%；镜头里的敌弹会一颗颗消失"]]},
 	"own_parry": {"chars": ["youmu"], "name": "炯眼剑", "fam": "slash", "tag": "斩击", "desc": ["敌弹贴到身边时自动格挡：斩掉身边最多7发敌弹，再朝最近的敌人反击一刀；没有弹时照常出刀", "伤害+40%，最多斩掉10发"], "br": [["后发先至", "反击的那一刀伤害+60%"], ["残心", "格挡的范围+35%，更快就能再挡一次"]]},
 	"own_square": {"chars": ["sakuya"], "name": "个人空间", "fam": "knife", "tag": "时停", "desc": ["在最近的敌人脚下划出一个方格：里面的敌弹停住，敌人不断挨刀；1.7秒后所有的刀一起落下", "方格变大，伤害+40%"], "br": [["膨胀空间", "方格再大40%，飞进来的敌弹直接消失"], ["完美空间", "方格里的敌人变慢，最后一下伤害+40%"]]},
+	"own_rite": {"chars": ["sanae"], "name": "忘却之祭仪", "fam": "pillar", "tag": "结界", "desc": ["脚下张开一颗大五角星，转着擦掉碰到的敌弹；1.3秒后朝最近的敌人飞出去，边转边磨", "五角星变大，伤害+40%"], "br": [["奇迹的五角", "打中敌人时，五个角变成五颗追踪的星星飞出去"], ["星之仪式", "在身边多留1秒，能擦掉的敌弹翻倍"]]},
 	# —— 花系（养花流）：场上种着花，擦弹给所有花添养分，养满就盛开：撒出追踪花瓣、清掉旁边的敌弹
 	"flower": {"name": "向日葵", "fam": "flower", "tag": "花", "desc": ["每3秒在脚下种一朵向日葵，它会朝敌人吐瓜子。擦弹能养花，养满就盛开：撒出追踪的花瓣，清掉花旁边的敌弹", "伤害+45%"], "br": [["花之火花", "向日葵盛开时，朝正上方射出一道光，重创整列敌人"], ["太阳花田", "一次种2朵（每朵65%伤害），场上能多留2朵花"]]},
 	"flower_bell": {"name": "铃兰", "fam": "flower", "tag": "花", "desc": ["把种子扔到最近的敌人脚下，长出铃兰，毒雾持续伤害周围的敌人。擦弹能养花，养满就盛开", "伤害+45%"], "br": [["剧毒", "敌人在毒雾里待得越久越疼，最多伤害×2"], ["无名之丘", "毒雾范围+45%，并慢慢化掉里面的敌弹"]]},
@@ -84,7 +86,7 @@ const WEAPONS := {
 ## 系列的显示名
 const FAMS := {"amulet": "符札", "yinyang": "阴阳玉", "needle": "封魔针", "laser": "镭射", "star": "星屑", "familiar": "使魔", "pillar": "御柱", "rift": "境界裂隙", "knife": "飞刀", "bat": "蝙蝠", "fire": "火", "ice": "冰", "moon": "月", "slash": "斩", "bolt": "雷", "flower": "花", "clay": "埴轮"}
 
-const WEAPON_ICON := {"kekka": "ic_kekka", "misdir": "ic_misdir", "twin_star": "wi_twin_star", "flame_claw": "wi_flame_claw", "laser": "wi_laser", "pillar": "wi_pillar", "starmap": "wi_starmap", "rift": "wi_rift", "amulet_fan": "wi_amulet_fan", "amulet_seal": "wi_amulet_seal", "yinyang_big": "wi_yy_big", "yinyang_meteor": "wi_yy_meteor", "needle_wide": "wi_needle_wide", "needle_side": "wi_needle_side", "laser_diag": "wi_laser_diag", "laser_sweep": "wi_laser_sweep", "star_tail": "wi_star_tail", "familiar": "wi_familiar", "pillar_side": "wi_pillar_side", "shimenawa": "wi_shimenawa", "rift_gate": "wi_rift_gate", "knife_phantom": "wi_knife_phantom", "bat_vamp": "wi_bat_vamp", "bat_swarm": "wi_bat_swarm", "ice_lance": "wi_ice_lance", "ice_mist": "wi_ice_mist", "fire_bird": "wi_fire_bird", "moon_wave": "wi_moon_wave", "slash": "ic_katana", "slash_iai": "wi_slash_iai", "slash_ghost": "wi_ghost", "bolt": "ic_bolt", "bolt_drum": "ic_drum", "bolt_arrow": "wi_arrow", "clay": "cl_sword", "clay_bow": "cl_bow", "clay_horse": "cl_horse", "flower": "ic_sunfl", "flower_bell": "ic_bellfl", "flower_petal": "ic_petal", "own_ward": "ic_ward", "own_potion": "ic_potion", "own_scarlet": "wi_scarlet", "own_ring": "ic_fring", "own_scope": "ic_scope", "own_parry": "ic_parry", "own_square": "ic_square", "amulet": "wi_amulet", "gungnir": "wi_gungnir", "yinyang": "wi_yinyang", "needle": "wi_needle", "star": "wi_star", "knife": "wi_knife", "bat": "wi_bat", "ice": "wi_ice", "fire": "wi_fire", "moon": "wi_moon"}
+const WEAPON_ICON := {"kekka": "ic_kekka", "misdir": "ic_misdir", "kuji": "ic_kuji", "own_rite": "ic_rite", "twin_star": "wi_twin_star", "flame_claw": "wi_flame_claw", "laser": "wi_laser", "pillar": "wi_pillar", "starmap": "wi_starmap", "rift": "wi_rift", "amulet_fan": "wi_amulet_fan", "amulet_seal": "wi_amulet_seal", "yinyang_big": "wi_yy_big", "yinyang_meteor": "wi_yy_meteor", "needle_wide": "wi_needle_wide", "needle_side": "wi_needle_side", "laser_diag": "wi_laser_diag", "laser_sweep": "wi_laser_sweep", "star_tail": "wi_star_tail", "familiar": "wi_familiar", "pillar_side": "wi_pillar_side", "shimenawa": "wi_shimenawa", "rift_gate": "wi_rift_gate", "knife_phantom": "wi_knife_phantom", "bat_vamp": "wi_bat_vamp", "bat_swarm": "wi_bat_swarm", "ice_lance": "wi_ice_lance", "ice_mist": "wi_ice_mist", "fire_bird": "wi_fire_bird", "moon_wave": "wi_moon_wave", "slash": "ic_katana", "slash_iai": "wi_slash_iai", "slash_ghost": "wi_ghost", "bolt": "ic_bolt", "bolt_drum": "ic_drum", "bolt_arrow": "wi_arrow", "clay": "cl_sword", "clay_bow": "cl_bow", "clay_horse": "cl_horse", "flower": "ic_sunfl", "flower_bell": "ic_bellfl", "flower_petal": "ic_petal", "own_ward": "ic_ward", "own_potion": "ic_potion", "own_scarlet": "wi_scarlet", "own_ring": "ic_fring", "own_scope": "ic_scope", "own_parry": "ic_parry", "own_square": "ic_square", "amulet": "wi_amulet", "gungnir": "wi_gungnir", "yinyang": "wi_yinyang", "needle": "wi_needle", "star": "wi_star", "knife": "wi_knife", "bat": "wi_bat", "ice": "wi_ice", "fire": "wi_fire", "moon": "wi_moon"}
 
 ## 符札改造：装在某一张符札上，每张最多 2 个。shot=true 表示只能装在发射子弹的符札上
 const MODS := {
@@ -220,6 +222,8 @@ const RELICS := {
 	"q_disc": {"chars": ["renko"], "g": "碟", "name": "秘封的唱片", "rar": 1, "desc": "专注状态下，攻符的发射间隔 -18%"},
 	"q_lunch": {"chars": ["youmu"], "g": "餐", "name": "幽幽子的便当盒", "rar": 0, "desc": "心的上限 +1；每进入新的一章，回 1 心"},
 	"q_saya": {"chars": ["youmu"], "g": "鞘", "name": "白楼剑的剑鞘", "rar": 1, "desc": "斩系攻符的伤害 +25%"},
+	"sn_frogcard": {"chars": ["sanae"], "g": "蛙", "name": "平安归来蛙的护身符", "rar": 0, "desc": "请来神明所需的信仰 -20%"},
+	"sn_snakecard": {"chars": ["sanae"], "g": "蜕", "name": "放了蛇蜕的护身符", "rar": 1, "desc": "御柱系攻符和请来的神明，伤害 +25%"},
 	"q_spring": {"chars": ["sakuya"], "g": "簧", "name": "备用的发条", "rar": 0, "desc": "怀表走满所需的格数 -20%"},
 	"q_silver": {"chars": ["sakuya"], "g": "银", "name": "擦银器的布", "rar": 1, "desc": "飞刀系攻符的伤害 +25%"},
 	# ---- 战利品：章末 Boss 自己的东西，只从 Boss 那里拿得到（rar 3）
@@ -393,6 +397,26 @@ const SKILLS := {
 	"sb_tick": {"kit": 1, "chars": ["sakuya"], "g": "红", "name": "铭刻于红魂", "rar": 1, "arch": "符卡", "desc": "符卡每斩碎 4 发敌弹，怀表走 3 格"},
 	"sc_split": {"kit": 2, "chars": ["sakuya"], "g": "杰", "name": "神秘的杰克", "rar": 1, "arch": "符卡", "desc": "跳弹的刀每弹开一次，就分出 3 把追踪飞刀"},
 	"sc_more": {"kit": 2, "chars": ["sakuya"], "g": "穿", "name": "穿隧效应", "rar": 1, "arch": "符卡", "desc": "使用符卡时，多 1 把跳弹的刀"},
+	# —— 早苗专属（v0.116）。手感在 battle/sanae_fx.gd
+	"sn_sell": {"chars": ["sanae"], "g": "商", "name": "守护商业繁荣", "rar": 0, "arch": "信仰", "desc": "每捡一枚钱，信仰多涨一些"},
+	"sn_pray": {"chars": ["sanae"], "g": "拜", "name": "早晚的参拜", "rar": 0, "arch": "专注", "desc": "停留或慢速移动时，信仰每秒多涨 3 点"},
+	"sn_first": {"chars": ["sanae"], "g": "新", "name": "新的信徒", "rar": 0, "arch": "信仰", "desc": "每来一波敌人、Boss 每换一张符卡，信仰涨四成"},
+	"sn_rice": {"chars": ["sanae"], "g": "穰", "name": "五谷丰穰米之浴", "rar": 0, "arch": "信仰", "desc": "请来神明时，掉 2 个 P 和几枚钱"},
+	"sn_ken": {"chars": ["sanae"], "g": "乾", "name": "乾神招来", "rar": 1, "arch": "信仰", "desc": "神奈子来的时候，多砸 3 根御柱"},
+	"sn_kon": {"chars": ["sanae"], "g": "坤", "name": "坤神招来", "rar": 1, "arch": "信仰", "desc": "诹访子来的时候，多 3 只青蛙，青蛙变大"},
+	"sn_wind": {"chars": ["sanae"], "g": "乘", "name": "乘风者", "rar": 1, "arch": "信仰", "desc": "请来神明后的 5 秒里，所有攻符的间隔 -28%"},
+	"sn_sea": {"chars": ["sanae"], "g": "海", "name": "海水分开之日", "rar": 1, "arch": "信仰", "desc": "请来神明时，从你站的地方劈开一条竖直的路，2.6 秒里敌弹进不来"},
+	"sn_fruit": {"chars": ["sanae"], "g": "果", "name": "神秘果", "rar": 1, "desc": "信仰越满，伤害越高，最多 +30%"},
+	"sn_lot": {"chars": ["sanae"], "g": "签", "name": "暴乱神签连掷", "rar": 1, "arch": "信仰", "desc": "每次请来神明，再抽一支签：结界、充能、敌弹变慢，或者几枚钱"},
+	"sn_penta": {"chars": ["sanae"], "g": "两", "name": "奇迹五角星", "rar": 2, "arch": "信仰", "desc": "请神时两位神明一起来（不在你那一侧的，出手轻一些）"},
+	"sn_fall": {"chars": ["sanae"], "g": "落", "name": "空中落物的奇迹", "rar": 2, "arch": "信仰", "desc": "请来神明时，天上掉下 16 件东西砸敌人，也砸掉碰到的敌弹"},
+	"sn_spoil": {"chars": ["sanae"], "g": "掠", "name": "妖力掠夺者", "rar": 2, "arch": "信仰", "desc": "请神时消掉的敌弹，每 2 发变成 1 颗追踪的星星"},
+	"sna_koan": {"kit": 0, "chars": ["sanae"], "g": "安", "name": "弘安的神风", "rar": 1, "arch": "符卡", "desc": "符卡的神风多吹五成的时间"},
+	"sna_master": {"kit": 0, "chars": ["sanae"], "g": "御", "name": "御风者", "rar": 1, "arch": "符卡", "desc": "符卡的神风卷走的敌弹，每 2 发变成 1 颗星星打回去"},
+	"snb_more": {"kit": 1, "chars": ["sanae"], "g": "脉", "name": "一脉单传之弹幕", "rar": 1, "arch": "符卡", "desc": "使用符卡时，落下的客星 +40%"},
+	"snb_kana": {"kit": 1, "chars": ["sanae"], "g": "召", "name": "召请建御名方神", "rar": 1, "arch": "符卡", "desc": "使用符卡时，神奈子也会砸下御柱"},
+	"snc_bind": {"kit": 2, "chars": ["sanae"], "g": "缠", "name": "缠蛇上吧", "rar": 1, "arch": "符卡", "desc": "被符卡的大蛇碰到的敌人会变慢，敌弹也会跟着变慢"},
+	"snc_green": {"kit": 2, "chars": ["sanae"], "g": "绿", "name": "绿蛇上吧", "rar": 1, "arch": "符卡", "desc": "使用符卡时，多来一条小青蛇"},
 	# —— 灵梦专属（v0.26 补到 12 张）
 	"b_hunt": {"chars": ["reimu"], "g": "治", "name": "退治的心得", "rar": 0, "desc": "每打倒一位精英或 Boss，这一局的伤害 +4%（最多 +48%）"},
 	"b_rise": {"chars": ["reimu"], "g": "蹴", "name": "天霸风神脚", "rar": 1, "arch": "高速", "desc": "猛地往上冲一段时，把前面的敌弹踢散，并踢伤前面的敌人（3 秒冷却）"},
@@ -1683,6 +1707,8 @@ const ACH := {
 	"youmu_win": ["斩了就明白了", "用妖梦通关"],
 	"sakuya_win": ["茶还没有凉", "用咲夜通关"],
 	"sakuya25": ["一发都没有浪费", "咲夜停住时间的时候，一次收走 25 发敌弹"],
+	"sanae_win": ["常识已经困不住了", "用早苗通关"],
+	"sanae8": ["神明也会累的", "用早苗在一场战斗里请来 8 次神明"],
 	"boss_sumireko": ["初代会长", "击败宇佐见堇子"],
 	"boss_sanae": ["现代的现人神", "击败东风谷早苗"],
 	"boss_cirno": ["最强？", "击败琪露诺"],
@@ -1990,10 +2016,23 @@ const CHARS := {
 		"intro": SakuyaTxt.INTRO,
 		"end": SakuyaTxt.END,
 		"end_normal": SakuyaTxt.END_NORMAL},
+	"sanae": {"short": "早苗", "name": "东风谷早苗", "title": "受祭拜的风之人", "hearts": 4, "speed": 1.05, "dmg": 1.0, "start": "kuji",
+		"traits": "4 心 · 移动稍快\n信仰：擦弹捡东西就涨\n画满五角星自动请神\n左边青蛙，右边御柱\n初始：九字切（九道光）\n符卡：神之风（卷走弹）", "unlock": "打赢早苗 3 次，或者用五个不同的角色通关",
+		"kit": {"start": "pillar", "traits": "4 心 · 移动稍快\n信仰：擦弹捡东西就涨\n画满五角星自动请神\n左边青蛙，右边御柱\n初始：御柱 Lv2（砸下）\n符卡：客星（落下光柱）",
+			"bombs": ["", "奇迹「白昼的客星」", "奇迹「客星璀璨之夜」", "奇迹「客星辉煌之夜」"]},
+		"kit3": {"start": "amulet", "traits": "4 心 · 移动稍快\n信仰：擦弹捡东西就涨\n画满五角星自动请神\n左边青蛙，右边御柱\n初始：博丽符札 Lv2\n符卡：大蛇（满场游走）",
+			"bombs": ["", "蛙符「操纵蛤蟆」", "蛇符「云泳大蛇」", "蛇符「神代大蛇」"]},
+		"bombs": ["", "准备「呼唤神风的星之仪式」", "奇迹「神之风」", "大奇迹「八坂之神风」"],
+		"route": {
+			1: {"name": "第一章 魔法森林", "bg": "forest", "elites": ["rumia", "daiyousei", "wriggle", "sange"], "boss": "alice", "boss2": "narumi", "mobs": ["fairy", "shroom", "bigshroom", "kedama"], "mobs2": ["potion", "beetle", "owl", "moth"], "mobs3": ["fallstar", "webber", "stump", "broom"]},
+			2: {"name": "第二章 白玉楼", "bg": "hakugyoku", "elites": ["youmu", "chen", "komachi", "prismriver"], "boss": "yuyuko", "boss2": "eiki", "mobs": ["ghost", "flutter", "bigghost", "wisp"], "mobs2": ["sensu", "ghostsword", "toro", "sakura"], "mobs3": ["ricebowl", "chime", "zenrock", "crane"]}},
+		"intro": SanaeTxt.INTRO,
+		"end": SanaeTxt.END,
+		"end_normal": SanaeTxt.END_NORMAL},
 }
 
 ## 其他角色的 Boss 战前对话（没写的沿用灵梦的）。说话人 "me" = 自机
-const TALKS_BY := {"sakuya": SakuyaTxt.TALKS, "youmu": YoumuTxt.TALKS, "marisa": {
+const TALKS_BY := {"sanae": SanaeTxt.TALKS, "sakuya": SakuyaTxt.TALKS, "youmu": YoumuTxt.TALKS, "marisa": {
 	"wriggle": {"lines": [
 		["boss", "又是你！上次用扫帚把我的萤火虫吹散了一地！"],
 		["me", "那是起飞，不是打扫。"],
@@ -2790,6 +2829,13 @@ const TALK_FAM := {
 }
 
 const TALK_EXTRA := [
+	{"char": "sanae", "boss": "alice", "need": "sn_kon", "lines": [["boss", "你身后那排青蛙……是人偶吗？"], ["me", "是诹访子大人的！会自己动哦！"], ["boss", "……自己动。请详细说说。"]]},
+	{"char": "sanae", "boss": "narumi", "need": "sn_pray", "lines": [["boss", "你刚才，对着我拜了两下？"], ["me", "因为您也是神明呀！"], ["boss", "……地藏是佛门的。不过，谢谢。"]]},
+	{"char": "sanae", "boss": "yuyuko", "need": "sn_wind", "lines": [["boss", "走路都带着风呢。"], ["me", "是！神奈子大人说，风祝不可以迟到！"]]},
+	{"char": "sanae", "boss": "eiki", "need": "sn_lot", "lines": [["boss", "神签，抽到「凶」就重抽，是不对的。"], ["me", "您、您怎么知道我抽了四次？！"]]},
+	{"char": "sanae", "boss": "kaguya", "need": "own_rite", "lines": [["boss", "地上那颗星星，是你画的？"], ["me", "一笔画的！中间不可以停！"], ["boss", "哎呀，和今晚正好相反呢。"]]},
+	{"char": "sanae", "boss": "yukari", "need": "sn_sea", "lines": [["boss", "把海水分开的奇迹，是别家神明的吧？"], ["me", "神奈子大人说，好的东西可以引进！"]]},
+	{"char": "sanae", "boss": "kanako", "need": "sn_ken", "lines": [["boss", "哦，你把我的御柱用得挺顺手。"], ["me", "每天擦，擦了好几年了！"]]},
 	{"char": "sakuya", "boss": "sanae", "need": "s_dust", "lines": [["boss", "那张符，是「扫除」吗？我们家的神社也想借用一下！"], ["me", "可以。不过，灰尘和奇迹会一起扫掉。"]]},
 	{"char": "sakuya", "boss": "keine", "need": "s_perfect", "lines": [["boss", "走路没有声音，说话没有破绽。你平时都不会累吗？"], ["me", "会的。只是没有人看见的时候才累。"]]},
 	{"char": "sakuya", "boss": "yukari", "need": "s_slow", "lines": [["boss", "你也学会让今晚变慢了呀。"], ["me", "只有两秒半。您停了一整夜。"]]},
@@ -2859,7 +2905,7 @@ const TALK_EXTRA := [
 ]
 
 ## 其他角色在事件里替换灵梦的台词（按出现顺序）；没列的事件会略过灵梦的那几句
-const EVENT_LINES := {"sakuya": SakuyaTxt.EVENT_LINES, "youmu": YoumuTxt.EVENT_LINES, "marisa": {
+const EVENT_LINES := {"sanae": SanaeTxt.EVENT_LINES, "sakuya": SakuyaTxt.EVENT_LINES, "youmu": YoumuTxt.EVENT_LINES, "marisa": {
 	"铃兰小径": ["毒草啊，正好。这种蘑菇旁边最容易长……咳，咳咳。"],
 	"花田的稻草人": ["向日葵看我干嘛。因为我最亮？眼光不错嘛。"],
 	"挂满短册的竹子": ["「想要魔导书」……这张不会是我以前写的吧？"],
@@ -3008,7 +3054,7 @@ const EVENT_LINES := {"sakuya": SakuyaTxt.EVENT_LINES, "youmu": YoumuTxt.EVENT_L
 	"忘在缝隙里的东西": ["这个吊环是卯酉东海道的。梅莉，我们来过这里？"],
 	"打瞌睡的式神的式神": ["式神还能装式神……是递归呢。"],
 }}
-const EVENT_SKIP := {"sakuya": ["女仆的茶歇", "红魔馆的酒窖", "图书馆的禁书"], "youmu": ["女仆的茶歇", "红魔馆的酒窖", "图书馆的禁书"], "marisa": ["魔法使的箩筐"], "remilia": ["红魔馆的酒窖"], "mokou": ["女仆的茶歇", "红魔馆的酒窖", "图书馆的禁书"], "renko": ["女仆的茶歇", "红魔馆的酒窖", "图书馆的禁书"]}
+const EVENT_SKIP := {"sanae": ["女仆的茶歇", "红魔馆的酒窖", "图书馆的禁书"], "sakuya": ["女仆的茶歇", "红魔馆的酒窖", "图书馆的禁书"], "youmu": ["女仆的茶歇", "红魔馆的酒窖", "图书馆的禁书"], "marisa": ["魔法使的箩筐"], "remilia": ["红魔馆的酒窖"], "mokou": ["女仆的茶歇", "红魔馆的酒窖", "图书馆的禁书"], "renko": ["女仆的茶歇", "红魔馆的酒窖", "图书馆的禁书"]}
 
 ## Boss 战前对话。choices 的 op: bomb 符卡槽充满 / heal 回1心 / money 得 n 钱
 ## 精英 / Boss 被击破时说的一句话
@@ -3019,6 +3065,7 @@ const DEFEAT_BY := {   # 某个角色专用的台词，没写的用 DEFEAT
 	"renko": {"yukari": "好啦好啦，境界拨回去就是了。……梅莉就拜托你了。路上小心。", "okina": "门票我收到了。从这扇门出去，就是你们的早晨。别回头看哦。"},
 	"youmu": YoumuTxt.DEFEAT,
 	"sakuya": SakuyaTxt.DEFEAT,
+	"sanae": SanaeTxt.DEFEAT,
 }
 ## 幕间：打完一章、进入下一章之前的一小段对话。每个角色每章只放一次，之后在「幕间回顾」里看
 const INTER := {
@@ -3089,6 +3136,7 @@ const INTER := {
 	},
 	"youmu": YoumuTxt.INTER,
 	"sakuya": SakuyaTxt.INTER,
+	"sanae": SanaeTxt.INTER,
 }
 
 ## 符卡连战里谁都可能遇到谁：原来的台词是说给某个角色听的，就换成这几句
@@ -3432,6 +3480,7 @@ const EXTRA_END := {
 	"renko": "「梅莉，你看，她真的又站起来了！」「莲子，这时候应该先道歉吧……」妹红笑了一声，送她们走出了竹林。",
 	"youmu": YoumuTxt.EXTRA_END,
 	"sakuya": SakuyaTxt.EXTRA_END,
+	"sanae": SanaeTxt.EXTRA_END,
 }
 ## 第二个 Extra 关：走过月都、又打败过终章的 Boss 之后开放
 const EXTRA2 := [
@@ -3447,6 +3496,7 @@ const EXTRA2_END := {
 	"renko": "「梅莉，我买到纪念品了！」「莲子，那件衣服你打算在哪里穿？」「……社团活动的时候？」",
 	"youmu": YoumuTxt.EXTRA2_END,
 	"sakuya": SakuyaTxt.EXTRA2_END,
+	"sanae": SanaeTxt.EXTRA2_END,
 }
 const EXTRA2_TALKS := {
 	"reimu": {"lines": [
@@ -3493,6 +3543,7 @@ const EXTRA2_TALKS := {
 		{"text": "「我们信。衣服上写着呢。」", "op": "heal", "reply": "……我决定了，这两个孩子我要好好招待。"}]},
 	"youmu": YoumuTxt.EXTRA2.hecatia_ex,
 	"sakuya": SakuyaTxt.EXTRA2.hecatia_ex,
+	"sanae": SanaeTxt.EXTRA2.hecatia_ex,
 }
 ## 第四个 Extra 关：走过旧地狱、又打败过终章的 Boss 之后开放
 const EXTRA4 := [
@@ -3508,6 +3559,7 @@ const EXTRA4_END := {
 	"renko": "「梅莉，我们的论文题目有了：《论圣德太子没有胡子》。」「参考文献写什么？」「写『本人』。」神子在旁边认真地点了点头。",
 	"youmu": YoumuTxt.EXTRA4_END,
 	"sakuya": SakuyaTxt.EXTRA4_END,
+	"sanae": SanaeTxt.EXTRA4_END,
 }
 const EXTRA4_TALKS := {
 	"reimu": {"lines": [
@@ -3558,6 +3610,7 @@ const EXTRA4_TALKS := {
 		{"text": "「可以签在学生证上吗？」", "op": "heal", "reply": "当然。……你同伴的愿望，也是「想要一张」呢。"}]},
 	"youmu": YoumuTxt.EXTRA4.miko_ex,
 	"sakuya": SakuyaTxt.EXTRA4.miko_ex,
+	"sanae": SanaeTxt.EXTRA4.miko_ex,
 }
 ## 第五个 Extra 关：在后户之国打赢过隐岐奈、达成过真结局之后开放
 const EXTRA5 := [
@@ -3573,6 +3626,7 @@ const EXTRA5_END := {
 	"renko": "「梅莉，博物馆里那只跳舞的埴轮，你还记得吗？」「记得，你说它没有在跳舞，是在牵马。」「我刚刚问过本人了。」「所以呢？」「它说，在招手。」",
 	"youmu": YoumuTxt.EXTRA5_END,
 	"sakuya": SakuyaTxt.EXTRA5_END,
+	"sanae": SanaeTxt.EXTRA5_END,
 }
 const EXTRA5_TALKS := {
 	"reimu": {"lines": [
@@ -3623,6 +3677,7 @@ const EXTRA5_TALKS := {
 		{"text": "「能在墙上写『宇佐见到此一游』吗？」", "op": "heal", "reply": "不行。……不过，可以按一个手印。来，手给我。"}]},
 	"youmu": YoumuTxt.EXTRA5.keiki_ex,
 	"sakuya": SakuyaTxt.EXTRA5.keiki_ex,
+	"sanae": SanaeTxt.EXTRA5.keiki_ex,
 }
 ## 第三个 Extra 关：走过命莲寺、又打败过终章的 Boss 之后开放
 const EXTRA3 := [
@@ -3638,6 +3693,7 @@ const EXTRA3_END := {
 	"renko": "「梅莉，我拍到了！清清楚楚！」「莲子，照片里什么都没有。」「所以才是不明飞行物啊！」天上传来一阵得意的笑声。",
 	"youmu": YoumuTxt.EXTRA3_END,
 	"sakuya": SakuyaTxt.EXTRA3_END,
+	"sanae": SanaeTxt.EXTRA3_END,
 }
 const EXTRA3_TALKS := {
 	"reimu": {"lines": [
@@ -3682,6 +3738,7 @@ const EXTRA3_TALKS := {
 		{"text": "「能合影吗？不会洗出来的。」", "op": "money", "n": 60, "reply": "不会洗出来那还照什么！……给你钱，去买卷好点的胶卷。"}]},
 	"youmu": YoumuTxt.EXTRA3.nue_ex,
 	"sakuya": SakuyaTxt.EXTRA3.nue_ex,
+	"sanae": SanaeTxt.EXTRA3.nue_ex,
 }
 ## Extra 关开打前的对话
 const EXTRA_TALKS := {
@@ -3728,6 +3785,7 @@ const EXTRA_TALKS := {
 		{"text": "「请问可以采访一下吗？」", "op": "heal", "reply": "……你们胆子真大。先坐下歇口气吧。"}]},
 	"youmu": YoumuTxt.EXTRA.mokou_ex,
 	"sakuya": SakuyaTxt.EXTRA.mokou_ex,
+	"sanae": SanaeTxt.EXTRA.mokou_ex,
 }
 
 ## 终章对上隐岐奈时的结局
@@ -3739,6 +3797,7 @@ const END_OKINA := {
 	"renko": "推开那扇门，外面是京都的早晨，表针又开始走了。两人回头去看，身后只有一面普通的墙。「呐，梅莉，今晚再来一次？」",
 	"youmu": YoumuTxt.END_OKINA,
 	"sakuya": SakuyaTxt.END_OKINA,
+	"sanae": SanaeTxt.END_OKINA,
 }
 
 const END_EIRIN := {
@@ -3749,6 +3808,7 @@ const END_EIRIN := {
 	"renko": "那位医生替两人量了体温，说「梦还没到醒的时候」。抬头看星星，还是两点三十分。",
 	"youmu": YoumuTxt.END_EIRIN,
 	"sakuya": SakuyaTxt.END_EIRIN,
+	"sanae": SanaeTxt.END_EIRIN,
 }
 
 ## 事件。ops: ["money",n] ["heal",n] ["hurt",n] ["bomb"] ["relic",最低稀有度] ["upgrade"] ["maxhp",n]
@@ -4110,6 +4170,79 @@ const EVENTS := [
 		{"text": "捡起座位上的行李（失去 1 心，获得稀有宝具）", "say": "梅莉：「莲子，行李牌上写的是你的名字。」", "ops": [["hurt", 1], ["relic", 1]]},
 		{"text": "把车次记下来（花 60 钱，秘符栏位 +1）", "cost": 60, "say": "（笔记本多了一页。那一页摸起来是温的。）", "ops": [["slot"]]}]},
 	# 妖梦的专属事件（v0.75）
+	# 早苗（v0.116）的专属事件：每条路一个
+	{"title": "没有充电的手机", "art": "ev_forest", "who": "sanae", "ch": [1],
+	 "talk": [["旁白", "手机震了一下。屏幕上写着：早间参拜，05:30。可是右上角的时间，还是 02:30。"], ["早苗", "它也想响的。……只是响不了。"]],
+	 "choices": [
+		{"text": "给它换上最后一块备用电池（获得一张专属秘符）", "say": "（屏幕亮起来，照出了树上一道你没看见的符。）", "ops": [["skill"]]},
+		{"text": "翻一翻以前的照片（回 2 心）", "say": "（社团的合照，便利店的炸鸡，搬家那天的山。看着看着，就笑了。）", "ops": [["heal", 2]]},
+		{"text": "关掉，省电（获得 40 钱）", "say": "（手机壳里，夹着以前藏的零用钱。）", "ops": [["money", 40]]}]},
+	{"title": "排队的幽灵", "art": "ev_grave", "who": "sanae", "ch": [2],
+	 "talk": [["旁白", "通往冥界的石阶上，幽灵们排成长长一列。时间不走，队伍也不走。"], ["早苗", "大家好！等着也是等着，听一听守矢神社的介绍怎么样？"]],
+	 "choices": [
+		{"text": "从头讲到尾（心的上限 +1，失去 1 心）", "say": "（讲到第四遍，嗓子哑了。最后一排的幽灵，悄悄拍了拍手。）", "ops": [["maxhp", 1], ["hurt", 1]]},
+		{"text": "吹一阵风，让大家凉快一下（符卡槽充满，回 1 心）", "say": "（幽灵们被吹成一团，又笑着散开。）", "ops": [["bomb"], ["heal", 1]]},
+		{"text": "帮走丢的小幽灵找位置（强化一张符札）", "say": "（它把一张捡来的符塞进你手里，钻回了队伍里。）", "ops": [["upgrade"]]}]},
+	{"title": "竹子的角色", "art": "ev_bamboo", "who": "sanae", "ch": [3],
+	 "talk": [["旁白", "一根竹子里透出一点光。和小学的舞台上，用手电筒打出来的光一样。"], ["早苗", "我演竹子的时候，一句台词也没有。……不过，站得可直了。"]],
+	 "choices": [
+		{"text": "轻轻敲一敲（获得稀有宝具，失去 1 心）", "say": "（光跳出来，撞了一下你的额头，变成了一件东西。）", "ops": [["relic", 1], ["hurt", 1]]},
+		{"text": "再站直一次，给月亮看（心的上限 +1）", "say": "（站了很久，风过来的时候，你和竹子一起弯了弯腰。）", "ops": [["maxhp", 1]]},
+		{"text": "把光留在里面（回 3 心）", "say": "（光亮了亮，像是在道谢。）", "ops": [["heal", 3]]}]},
+	{"title": "放学后的教室", "art": "ev_classroom", "who": "sanae", "ch": [4],
+	 "talk": [["旁白", "缝隙后面是一间教室。夕阳停在窗框上，黑板的角落写着值日生的名字：东风谷。"], ["早苗", "……啊。那天，我没有擦黑板就走了。"]],
+	 "choices": [
+		{"text": "把黑板擦干净（秘符栏位 +1，花 60 钱）", "cost": 60, "say": "（粉笔灰落在光里。擦到最后一个字的时候，铃响了一声。）", "ops": [["slot"]]},
+		{"text": "在自己的座位上坐一会儿（回 3 心）", "say": "（桌洞里有一张没写完的纸条：「明天见」。）", "ops": [["heal", 3]]},
+		{"text": "带走窗台上的风铃（获得稀有宝具，失去 1 心）", "say": "（取下来的时候，夕阳晃了一下，眼睛有点疼。）", "ops": [["relic", 1], ["hurt", 1]]}]},
+	{"title": "别人家的功德箱", "art": "ev_templebell", "who": "sanae", "ch": [1], "way": "temple",
+	 "talk": [["旁白", "命莲寺的功德箱，沉甸甸的。早苗蹲下来，敲了敲，又敲了敲自己带来的那只。"], ["早苗", "……声音不一样。"]],
+	 "choices": [
+		{"text": "投一枚进去，学习一下（花 30 钱，心的上限 +1）", "cost": 30, "say": "（硬币落了很久才听见响。原来是底做得深。）", "ops": [["maxhp", 1]]},
+		{"text": "请教抄经的诀窍（获得一张专属秘符）", "say": "一轮：「写错了也不要涂掉，下一张再写好。」", "ops": [["skill"]]},
+		{"text": "帮忙扫院子（回 2 心）", "say": "（扫完以后，有人端来了一碗热的斋面。）", "ops": [["heal", 2]]}]},
+	{"title": "温泉的开发计划", "art": "ev_onsen", "who": "sanae", "ch": [2], "way": "under",
+	 "talk": [["鬼", "这池子，听说是托你家神明的福才热起来的？"], ["早苗", "是的！下一步，我们打算装按摩椅！"]],
+	 "choices": [
+		{"text": "推销守矢神社的联票（获得 65 钱）", "say": "鬼：「泡完还能参拜？行，来十张！」", "ops": [["money", 65]]},
+		{"text": "先自己泡一泡（回 3 心）", "say": "（毛巾顶在头上，和诹访子大人的帽子一个样。）", "ops": [["heal", 3]]},
+		{"text": "检查水温（伤害永久 +10%，失去 1 心）", "say": "（烫！……不过，那股热一直留在了御币上。）", "ops": [["power"], ["hurt", 1]]}]},
+	{"title": "月球上的脚印", "art": "ev_moonbeach", "who": "sanae", "ch": [3], "way": "moon",
+	 "talk": [["旁白", "沙地上有一串很深的脚印，鞋底是一格一格的横纹。再往前，插着一面褪了色的旗。"], ["早苗", "是真的……课本上的照片，是真的！"]],
+	 "choices": [
+		{"text": "把自己的脚印留在旁边（心的上限 +1）", "say": "（小了一大圈。不过，也是一格一格的。）", "ops": [["maxhp", 1]]},
+		{"text": "捡一块石头，送给诹访子大人（获得宝具，回 1 心）", "say": "（灰灰的，一点都不好看。她一定会很高兴。）", "ops": [["relic", 0], ["heal", 1]]},
+		{"text": "敬一个礼（获得一张专属秘符）", "say": "（没有风，那面旗却轻轻动了一下。大概是奇迹。）", "ops": [["skill"]]}]},
+	{"title": "埴轮的参拜", "art": "ev_clay", "who": "sanae", "ch": [3], "way": "beast",
+	 "talk": [["埴轮", "请问。参拜的步骤。是两拜，两拍手，一拜。对吗。"], ["早苗", "对！不过，你们的手……合不起来呢。"]],
+	 "choices": [
+		{"text": "教它们改成举手（强化一张符札，回 1 心）", "say": "（三百只埴轮，一齐举起了左手。场面非常壮观。）", "ops": [["upgrade"], ["heal", 1]]},
+		{"text": "收下供品（获得稀有宝具，失去 1 心）", "say": "（供品是陶做的，比看上去重三倍，砸到了脚。）", "ops": [["relic", 1], ["hurt", 1]]},
+		{"text": "请它们搬一搬石阶（获得 60 钱）", "say": "（剩下的工钱，它们说用不着。）", "ops": [["money", 60]]}]},
+	{"title": "标着「守矢」的门", "art": "ev_doors", "who": "sanae", "ch": [4], "way": "back",
+	 "talk": [["旁白", "一排门里，有两扇挨在一起。一扇的把手是蛇，一扇的把手是蛙。门缝里都透着灯光。"], ["早苗", "啊。……她们都还没睡。"]],
+	 "choices": [
+		{"text": "敲一敲蛇的那扇（伤害永久 +10%）", "say": "（门里传来一声「咳」，接着是一句：「好好打。」）", "ops": [["power"]]},
+		{"text": "敲一敲蛙的那扇（回 3 心）", "say": "（门开了一条缝，递出来一只饭团，又关上了。）", "ops": [["heal", 3]]},
+		{"text": "都不敲，替她们把灯关小一点（秘符栏位 +1，花 60 钱）", "cost": 60, "say": "（走出很远以后回头看，两盏灯又都亮了起来。）", "ops": [["slot"]]}]},
+	{"title": "倒着贴的传单", "art": "ev_bowlroom", "who": "sanae", "ch": [4], "way": "castle",
+	 "talk": [["旁白", "走廊两边整整齐齐地贴满了守矢神社的传单，全是倒着的。小人族们正仰着头读。"], ["小人", "六点……早饭……用碗装的吗？"]],
+	 "choices": [
+		{"text": "「用碗装的！」（心的上限 +1）", "say": "（欢呼声很小，但是很多。）", "ops": [["maxhp", 1]]},
+		{"text": "数一数一共多少张（获得 60 钱）", "say": "（一百二十张。比你印的还多。背面还夹着零钱。）", "ops": [["money", 60]]},
+		{"text": "再贴一张正的（获得一张专属秘符，失去 1 心）", "say": "（踩空了。这里的地板，是天花板。）", "ops": [["skill"], ["hurt", 1]]}]},
+	{"title": "神奈子大人的外套", "art": "ev_tenguroom", "who": "sanae", "ch": [1], "way": "yama",
+	 "talk": [["极", "你看这张！风神大人坐在山顶，打了个喷嚏！独家！"], ["早苗", "……又没有穿外套。"]],
+	 "choices": [
+		{"text": "买下底片（花 30 钱，获得宝具）", "cost": 30, "say": "极：「成交！……其实我洗了两张。」", "ops": [["relic", 0]]},
+		{"text": "跑回家拿外套（回 2 心）", "say": "（诹访子大人已经把它叠好放在门口了，还多放了一个橘子。）", "ops": [["heal", 2]]},
+		{"text": "请她把传单登在第一版（获得一张专属秘符）", "say": "极：「可以啊，用这张符的拍摄权来换！」", "ops": [["skill"]]}]},
+	{"title": "会发光的矿石", "art": "ev_magashop", "who": "sanae", "ch": [2], "way": "cave",
+	 "talk": [["魅须丸", "这块石头，在黑的地方会自己亮。你们那边，也有这样的东西吗？"], ["早苗", "有！贴在天花板上，关了灯就是星空！"]],
+	 "choices": [
+		{"text": "买一包，贴在神社的天花板上（花 40 钱，心的上限 +1）", "cost": 40, "say": "（诹访子大人一定会说「我要贴帽子上」。）", "ops": [["maxhp", 1]]},
+		{"text": "请她镶在御币上（强化一张符札）", "say": "（挥一下，就多出一道小小的流星。）", "ops": [["upgrade"]]},
+		{"text": "关上灯，一起看一会儿（回 3 心）", "say": "魅须丸：「……石头们说，第一次有人为了它们关灯。」", "ops": [["heal", 3]]}]},
 	# 咲夜（v0.109）的专属事件：每条路一个
 	{"title": "买不到的茶叶", "art": "ev_village", "who": "sakuya", "ch": [1],
 	 "talk": [["旁白", "茶叶铺关着门。门板上贴着一张纸：天亮后开始营业。"], ["咲夜", "……架子上的那一罐，正好是大小姐喜欢的。"]],
