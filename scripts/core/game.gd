@@ -146,6 +146,12 @@ func load_meta() -> void:
 
 ## 符卡改过译名：旧名字下的记录并到新名字
 func _rename_spells() -> void:
+	var ws: Dictionary = meta.get("ways", {})   # v0.120 以前：没有岔路可选的章会把上一章的路记进来（"4moon"），并回原路
+	for k in ws.keys():
+		var c := int(k.left(1))
+		if k.length() > 1 and not Db.WAYS.get(c, {}).has(k.substr(1)):
+			ws[str(c)] = int(ws.get(str(c), 0)) + int(ws[k])
+			ws.erase(k)
 	for old in Db.SPELL_OLD:
 		if not meta.spells.has(old):
 			continue
@@ -795,6 +801,8 @@ func night_text(v: int) -> String:
 
 func next_chapter() -> void:
 	run.chapter = 1 if run.chapter >= 4 else run.chapter + 1
+	if run.get("way", "") != "" and not Db.WAYS.get(int(run.chapter), {}).has(run.way):   # 这一章没有岔路可选：别还记着上一章走的路
+		run["way"] = ""
 	if has("q_lunch"):
 		heal(1)
 	if has("dango"):

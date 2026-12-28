@@ -197,6 +197,20 @@ func _run() -> void:
 			var cd: Dictionary = Db.CHAPTERS[n].duplicate()
 			cd.merge(Db.CHARS[c].route.get(n, {}), true)
 			ok(Db.LOOT.has(cd.boss) and (not cd.has("boss2") or Db.LOOT.has(cd.boss2)), "%s 第 %d 章的 Boss 有战利品" % [c, n])
+	G.new_run("reimu")
+	G.run.chapter = 3
+	G.run["way"] = "moon"
+	G.next_chapter()
+	ok(G.run.way == "", "终章没选岔路时不记着月都")
+	G.run.chapter = 1
+	G.run["way"] = "cave"
+	G.next_chapter()
+	ok(G.run.way == "cave", "选好的虹龙洞不会被抹掉")
+	var ways0 = G.meta.get("ways", {})
+	G.meta["ways"] = {"4moon": 2, "4": 1, "4back": 3, "1temple": 1}
+	G._rename_spells()
+	ok(G.meta.ways == {"4": 3, "4back": 3, "1temple": 1}, "记错的路并回去：%s" % [G.meta.ways])
+	G.meta["ways"] = ways0
 	for n in Db.WAYS:
 		for w in Db.WAYS[n]:
 			for k in ["boss", "boss2"]:
