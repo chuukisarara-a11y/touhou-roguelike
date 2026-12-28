@@ -211,7 +211,7 @@ func _orb_specs() -> Array:
 	if w != null:
 		var n: int = [0, 1, 2, 2][w.lv] + (1 if G.br("yinyang") == 0 else 0)
 		for i in n:
-			out.append({"kind": "yy", "r": 9.0 if G.br("yinyang") == 1 else 6.0, "dmg": 11.5, "orbit": 22.0, "spd": 3.5})
+			out.append({"kind": "yy", "r": 9.0 if G.br("yinyang") == 1 else 6.0, "dmg": 14.5, "orbit": 22.0, "spd": 3.5})
 	var wb = G.weapon("yinyang_big")
 	if wb != null:
 		var r: float = 11.0 * (1.4 if G.br("yinyang_big") == 1 else 1.0)
@@ -324,7 +324,7 @@ func _on_orb_clear(pos: Vector2) -> void:
 	b.fx.burst(pos, Color(1, 1, 1), 4, 10.0)
 	Au.sfx("graze", -8.0, 0.0, 1.0 + minf(1.0, yy_cnt / float(yy_need())) * 0.8)   # 越接近门槛音越高
 	if b.state == "play":   # 消掉的弹化成小阴阳弹飞向敌人
-		b.shots.spawn("orb", pos, Vector2.from_angle(-PI / 2.0 + randf_range(-0.8, 0.8)) * 170.0, 14.0 * mult(), {"homing": 9.0, "radius": 3.0, "life": 2.0, "src": "yy_return"})
+		b.shots.spawn("orb", pos, Vector2.from_angle(-PI / 2.0 + randf_range(-0.8, 0.8)) * 170.0, 17.0 * mult(), {"homing": 9.0, "radius": 3.0, "life": 2.0, "src": "yy_return"})
 	if G.has("yy_p") and randf() < 0.06:
 		b.items.drop_power(pos, 1)
 	if G.has("yy_epic") and yy_after > 0.0:

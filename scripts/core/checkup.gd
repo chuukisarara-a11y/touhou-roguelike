@@ -71,7 +71,7 @@ func _process(dt: float) -> void:
 		return
 	var now := Time.get_ticks_usec()
 	_t += dt
-	if _t > WARM and _last > 0:
+	if _t > WARM and _last > 0 and now - _last < 1000000:   # 停下来过（切出去、暂停）的那一帧不算
 		_ms.append((now - _last) / 1000.0)
 	_last = now
 	_peak = maxi(_peak, b.bullets.list.size())

@@ -13,6 +13,14 @@ func _ready() -> void:
 	await get_tree().create_timer(2.0).timeout
 	_shot("done")
 	print("CHECKUP 无敌还原 ", not G.dev_god, " 练习已清 ", G.practice.is_empty(), " 有没有动到存档 ", G.has_save())
+	Checkup.start()   # 做到一半按返回键，选「不做了」
+	await get_tree().create_timer(2.5).timeout
+	G.main.screen.on_back()
+	_shot("pause")
+	var bt: Array = G.main.screen._paused_ov.find_children("*", "Button", true, false)
+	bt[-1].pressed.emit()
+	await get_tree().create_timer(0.5).timeout
+	print("CHECKUP 半路退出 ", G.main.screen_name, " 无敌还原 ", not G.dev_god, " 练习已清 ", G.practice.is_empty(), " 节点还在 ", G.main.has_node("Checkup"))
 	get_tree().quit()
 
 func _shot(n: String) -> void:

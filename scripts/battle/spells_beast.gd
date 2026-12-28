@@ -184,7 +184,7 @@ static func run(e, id: String, dt: float, b) -> void:
 						if bl != null:
 							bl.drag = 0.35
 			if Spells.every(e, "b", 0.95, dt):
-				Spells.ring(b, P, 18, 42.0, _n(e, "k2") * 0.17, 0, [7, 0, 4][_n(e, "k3") % 3])
+				Spells.ring(b, P, 14, 42.0, _n(e, "k2") * 0.17, 0, [7, 0, 4][_n(e, "k3") % 3])
 		"mym0":
 			if Spells.every(e, "a", 1.1, dt):
 				var k := _n(e, "k")

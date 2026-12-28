@@ -370,11 +370,11 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "b", 1.5, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 4, 0.7, 72.0, 6, 0)
 		# ---------------------------------------------------------------- 少名针妙丸
-		"smb1":  # 小弹「小人的道路」：六条细细的小路从天上铺下来，一起往左弯、往右弯；路和路之间刚好走得下一个人
+		"smb1":  # 小弹「小人的道路」：五条细细的小路从天上铺下来（v0.113 前是六条，太窄），一起往左弯、往右弯；路和路之间刚好走得下一个人
 			if Spells.every(e, "a", 0.11, dt):
 				var k := _n(e, "k")
-				for i in 6:
-					var x := (i + 0.5) * W / 6.0 + sin(k * 0.036) * 24.0
+				for i in 5:
+					var x := (i + 0.5) * W / 5.0 + sin(k * 0.036) * 24.0
 					b.bullets.add(Vector2(x, -2.0), Vector2(cos(k * 0.036) * 6.0, 66.0), 0, [0, 7][i % 2] if k % 9 else 6)
 			if Spells.every(e, "b", 1.5, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 1 + _n(e, "k2") % 2 * 2, 0.5, 70.0, 3, 6)

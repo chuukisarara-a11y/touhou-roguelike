@@ -179,7 +179,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			var nf := 5 if lv < 2 else 7
 			for i in nf:
 				var af := -PI / 2.0 + (i - (nf - 1) / 2.0) * 0.15
-				s.spawn("fire", pos + Vector2(0, -6), Vector2.from_angle(af) * 250.0, (5.5 if lv < 2 else 6.6) * m, {"burn": 7.0 * m, "rot": true, "life": 0.72 * (1.6 if br == 0 else 1.0)})
+				s.spawn("fire", pos + Vector2(0, -6), Vector2.from_angle(af) * 250.0, (5.5 if lv < 2 else 6.6) * m, {"burn": 7.0 * m, "rot": true, "life": 0.86 * (1.6 if br == 0 else 1.0)})
 			w["n"] = w.get("n", 0) + 1
 			if w["n"] % 3 == 0:
 				for i in (2 if br == 1 else 1):
@@ -286,7 +286,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 		"moon_wave":
 			var crit2: bool = randf() < 0.1 + 0.08 * b.fams.luck
 			b.fams.on_moon(crit2)
-			var ws2 := s.spawn("moon", pos + Vector2(0, -6), Vector2(0, -200.0), 9.6 * m * (1.4 if lv >= 2 else 1.0) * (1.7 if br == 0 else (1.25 if br == 1 else 1.0)) * (3.0 if crit2 else 1.0), {"wave": 2.6 if br == 0 else 1.8, "crit": crit2, "radius": 6.0 if crit2 else 4.0})
+			var ws2 := s.spawn("moon", pos + Vector2(0, -6), Vector2(0, -200.0), 10.6 * m * (1.4 if lv >= 2 else 1.0) * (1.7 if br == 0 else (1.25 if br == 1 else 1.0)) * (3.0 if crit2 else 1.0), {"wave": 2.6 if br == 0 else 1.8, "crit": crit2, "radius": 6.0 if crit2 else 4.0})
 			if crit2 and br == 1:
 				ws2.split_mod = true
 			return 0.24

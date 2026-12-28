@@ -613,6 +613,15 @@ func pause() -> void:
 		return
 	get_tree().paused = true
 	move_finger = -1
+	if G.practice.has("check"):
+		var cv := UI.Overlay.new("手机体检", 96.0)
+		add_child(cv)
+		_paused_ov = cv
+		cv.add_button("继续", unpause, 28.0)
+		cv.add_button("不做了", func():
+			get_tree().paused = false
+			G.main.goto("title"), 28.0)
+		return
 	if not G.practice.is_empty():
 		var pv := UI.Overlay.new("练习暂停", 166.0 + (28.0 if G.meta.dev else 0.0))
 		add_child(pv)
