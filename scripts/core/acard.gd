@@ -90,6 +90,7 @@ static func trim(parent: Node) -> void:
 	for id in ids:
 		hh += maxf(43.0, 24.0 + UI.text_h(LIST[id].desc, G.FIELD_W - 52.0, 10)) + 4.0
 	var ov := UI.Overlay.new("能力卡最多带 %d 张" % cap(), 56.0 + hh)
+	ov.must = true
 	parent.add_child(ov)
 	var l := ov.add_label("选一张不要的，换 %d 钱。" % SELL)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

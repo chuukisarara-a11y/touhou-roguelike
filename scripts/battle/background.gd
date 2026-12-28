@@ -10,7 +10,7 @@ var mode := "stars"  # stars，或者 assets/sprites/bg_*.png 的名字
 
 ## 飘着的东西：[样子, 几个, 颜色, 速度, 大小]。都很淡，也不用敌弹那种实心的亮圆，不会看成子弹；「省电」时不画
 const AMB := {
-	"lake": [["glint", 14, Color(0.6, 0.8, 1.0, 0.4), Vector2(3, 22), 9.0], ["moon", 1, Color(1.0, 0.96, 0.82, 0.2), Vector2.ZERO, 26.0]],
+	"lake": [["glint", 14, Color(0.6, 0.8, 1.0, 0.4), Vector2(3, 22), 9.0], ["moon", 1, Color(0.8, 0.88, 1.0, 0.2), Vector2.ZERO, 20.0]],
 	"forest": [["spore", 14, Color(0.7, 1.0, 0.75, 0.3), Vector2(4, -7), 1.0], ["mist", 2, Color(0.7, 1.0, 0.8, 0.35), Vector2(6, 26), 1.0]],
 	"garden": [["petal", 13, Color(0.95, 0.35, 0.45, 0.45), Vector2(-9, 30), 2.4], ["fly", 5, Color(1.0, 0.9, 0.6, 0.3), Vector2(0, 14), 5.0]],
 	"village": [["glowy", 5, Color(1.0, 0.7, 0.35, 0.09), Vector2(3, 22), 26.0], ["ember", 8, Color(1.0, 0.75, 0.4, 0.35), Vector2(5, -12), 1.0]],
@@ -124,10 +124,17 @@ func _ambient() -> void:
 				"beam":
 					var bx: float = w * (i + 0.5) / a[1] + sin(t * 0.3 + i * 2.0) * 16.0
 					draw_colored_polygon(PackedVector2Array([Vector2(bx - s * 0.4, 0), Vector2(bx + s * 0.4, 0), Vector2(bx + s * 1.5, h), Vector2(bx - s * 0.3, h)]), Color(c, c.a * (0.8 + 0.2 * sin(t + i))))
-				"moon":   # 湖心的月亮倒影：一道一道晃开
+				"moon":   # 湖心的月亮倒影：上半边还是圆的，往下碎成越来越细、越来越稀的几道波光
 					var q := Vector2(w * 0.5, h * 0.42)
-					for j in 9:
-						var yy := (j - 4) * s / 4.5
-						var hw := sqrt(maxf(0.0, s * s - yy * yy))
-						draw_rect(Rect2(q.x - hw + sin(t * 1.5 + j * 1.3) * (1.0 + j * 0.7), q.y + yy, hw * 2.0, s / 6.5), c)
+					var yy := -s
+					while yy < s * 0.45:
+						var hw := sqrt(maxf(0.0, s * s - (yy + 1.0) * (yy + 1.0)))
+						var dx := sin(t * 1.3 + yy * 0.35) * clampf((yy + s * 0.4) / s, 0.0, 1.0) * 1.6
+						draw_rect(Rect2(q.x - hw + dx, q.y + yy, hw * 2.0, 2.0), c)
+						yy += 2.0
+					for j in 8:
+						yy += 2.0 + j * 0.8
+						var hw2 := s * lerpf(0.92, 0.18, j / 7.0) * (1.0 if j % 2 == 0 else 0.72)
+						draw_rect(Rect2(q.x - hw2 + sin(t * 1.5 + j * 1.3) * (1.5 + j * 0.8), q.y + yy, hw2 * 2.0, 2.0 if j < 4 else 1.0), Color(c, c.a * (0.95 - j * 0.07)))
+						yy += 2.0 if j < 4 else 1.0
 	draw_set_transform(Vector2.ZERO)

@@ -74,9 +74,8 @@ func _ask(who: String) -> void:
 	add_child(ov)
 	ov.add_label(txt, Color(1, 0.9, 0.55))
 	ov.add_label(bye)
-	ov.add_button("谢谢", func():
-		ov.close()
-		G.main.goto("rest"), 24.0)
+	ov.on_back = func(): G.main.goto("rest")   # 不刷新的话，「休息」还亮着，能再歇一次
+	ov.add_button("谢谢", ov.back, 24.0)
 
 ## 求签：每座神社从 50 钱起，每求一次翻倍；全是好签，不占用休息
 func _omikuji_price() -> int:
@@ -121,9 +120,8 @@ func _omikuji() -> void:
 	ov.y += 18
 	ov.add_label("「%s」" % lot[1], Color(1, 0.75, 0.85))
 	ov.add_label(lot[2])
-	ov.add_button("收下", func():
-		ov.close()
-		G.main.goto("rest"), 24.0)
+	ov.on_back = func(): G.main.goto("rest")
+	ov.add_button("收下", ov.back, 24.0)
 
 func _pick_upgrade() -> void:
 	var ups := G.upgradable()

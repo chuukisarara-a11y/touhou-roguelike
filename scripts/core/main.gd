@@ -182,7 +182,7 @@ func _next_hint() -> void:
 		return
 	var text: String = _hints.pop_front()
 	_hint = ColorRect.new()
-	_hint.color = Color(0.08, 0.06, 0.2, 0.5)
+	_hint.color = Color(0.08, 0.06, 0.2, 0.74)   # 小怪正好从这里进场，底色要压得住字
 	_hint.size = Vector2(G.FIELD_W - 20, UI.text_h(text, G.FIELD_W - 36.0, 12) + 8.0)
 	_hint.position = Vector2(10, 62 if screen.boss != null else 24)   # Boss 战里上面是血条和符卡名
 	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -224,7 +224,7 @@ func _ready() -> void:
 	get_tree().root.size_changed.connect(_late_notch, CONNECT_DEFERRED)
 	for w in [0.3, 1.5]:
 		get_tree().create_timer(w).timeout.connect(_late_notch)
-	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest", "_perftest", "_logictest", "_dailytest", "_rewardtest", "_wxtest", "_talktest", "_playshots", "_rushtest", "_devshot", "_questtest", "_spellbench", "_tiptest", "_film", "_trialtest", "_intertest", "_ruletest", "_allytest", "_midtest", "_sealtest", "_wayfxtest", "_auratest", "_bolttest", "_flowertest", "_claytest", "_phototest", "_waytest", "_endtest", "_fuzztest", "_nighttest", "_borrowtest", "_dueltest", "_encoretest", "_youmutest", "_sakutest", "_sanaetest", "_owntest", "_mechtest", "_feattest", "_engrtest", "_acardtest", "_firsttest", "_forgetest", "_followtest", "_tourtest", "_twintest", "_raidtest", "_groundtest", "_fairtest", "_hosttest", "_shoptest", "_rewtest", "_oldtest", "_devtest", "_reachtest", "_boxtest", "_checkup", "_leaktest", "_shotlook", "_notchtest", "_riddletest", "_duotest", "_againtest", "_outfittest", "_moodtest", "_stucktest", "_talltest", "_talkshot"]:   # 开发用的自动测试脚本
+	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest", "_perftest", "_logictest", "_dailytest", "_rewardtest", "_wxtest", "_talktest", "_playshots", "_rushtest", "_devshot", "_questtest", "_spellbench", "_tiptest", "_film", "_trialtest", "_intertest", "_ruletest", "_allytest", "_midtest", "_sealtest", "_wayfxtest", "_auratest", "_bolttest", "_flowertest", "_claytest", "_phototest", "_waytest", "_endtest", "_fuzztest", "_nighttest", "_borrowtest", "_dueltest", "_encoretest", "_youmutest", "_sakutest", "_sanaetest", "_owntest", "_mechtest", "_feattest", "_engrtest", "_acardtest", "_firsttest", "_forgetest", "_followtest", "_tourtest", "_twintest", "_raidtest", "_groundtest", "_fairtest", "_hosttest", "_shoptest", "_rewtest", "_oldtest", "_devtest", "_reachtest", "_boxtest", "_checkup", "_leaktest", "_shotlook", "_notchtest", "_riddletest", "_duotest", "_againtest", "_outfittest", "_moodtest", "_stucktest", "_talltest", "_talkshot", "_backtest"]:   # 开发用的自动测试脚本
 		if OS.get_cmdline_user_args().has("--" + tn.trim_prefix("_")):
 			G.meta.tips["all"] = true   # 自动测试不弹教学提示
 			add_child(load("res://tools/%s.gd" % tn).new())
@@ -547,8 +547,8 @@ func battle_done(info: Dictionary) -> void:
 	if G.has("sprout") and info.get("no_hit", false) and not info.get("skipped", false):   # 竹林的嫩笋
 		run["sprout_n"] = run.get("sprout_n", 0) + 1
 	if G.has("l_lotus"):   # 聚宝的莲灯
-		run.money += 20
-		info.earned += 20
+		run.money += 28
+		info.earned += 28
 	var tc := int(Twins.total("coin"))
 	if tc > 0 and not info.get("skipped", false):
 		run.money += tc
@@ -668,7 +668,7 @@ func _notification(what: int) -> void:
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		var ovs := get_tree().get_nodes_in_group("overlay").filter(func(o): return not o.is_queued_for_deletion())
 		if not ovs.is_empty() and not get_tree().paused:   # 返回键先关最上面的弹出层
-			ovs[-1].queue_free()
+			ovs[-1].back()
 			return
 		if screen != null and screen.has_method("on_back"):
 			screen.on_back()

@@ -617,7 +617,9 @@ func pause() -> void:
 	if get_tree().paused or state != "play" or G.bot:
 		return
 	get_tree().paused = true
-	move_finger = -1
+	move_finger = -1   # 暂停时收不到松手，三根手指都当作已经松开
+	btn_finger = -1
+	card_finger = -1
 	if G.practice.has("check"):
 		var cv := UI.Overlay.new("手机体检", 96.0)
 		add_child(cv)
@@ -1803,7 +1805,7 @@ func use_bomb() -> void:
 		dmg_src = "bomb_shock"
 		for en in enemies.list:
 			if not en.dead:
-				en.hurt(45.0 * k * G.dmg_now(), self)
+				en.hurt(65.0 * k * G.dmg_now(), self)
 	if G.has("bomb_heal") and k >= 3:
 		G.heal(1)
 		fx.text(player.position + Vector2(0, -26), "+1 心", Color(1, 0.5, 0.6))

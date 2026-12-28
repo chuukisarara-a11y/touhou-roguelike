@@ -25,6 +25,8 @@ func run() -> void:
 			G.meta.erase(k)
 	G.meta.settings["left"] = false
 	G.meta.merge({"seen": {"reimu": true}, "chars": {"reimu": true}, "dev_char": "reimu", "asc": {}, "ach": {}, "codex": {}, "spells": {}, "kills": 0, "caps": 0, "tut": false, "tips": {}, "dev": false, "runs": 0, "wins": 0})
+	G.fresh_rules = true   # 从头就按第一次玩来算，截图才是新人真正看到的
+	G.meta["runs"] = 1
 	G.main.goto("title")
 	await wait(1.0)
 	await snap("title")
@@ -44,7 +46,7 @@ func run() -> void:
 	for i in 6:
 		await wait(4.0)
 		await snap("battle")
-	G.main.goto("reward", {"kind": "battle", "no_hit": true, "earned": 14, "shard": false, "loot": "", "feats": ["butterfly"]})
+	G.main.goto("reward", {"kind": "battle", "no_hit": true, "earned": 14, "shard": false, "loot": "", "feats": []})
 	for i in 2:
 		await wait(1.0)
 		await snap("reward")

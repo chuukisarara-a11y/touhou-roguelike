@@ -184,11 +184,17 @@ func _quest_open() -> bool:
 
 ## 攻符升到 Lv3：二选一的分支
 func _branch_check() -> void:
+	if G.bot:
+		return
 	var w = G.pending_branch()
-	if w == null or G.bot:
+	if w == null:
+		w = G.weapon("familiar")   # 选了「复制」却还没选抄哪张（选到一半退出了）
+		if w != null and w.get("br", -1) == 1 and not w.has("copy"):
+			_copy_pick(w)
 		return
 	var d: Dictionary = Db.WEAPONS[w.id]
 	var ov := UI.Overlay.new("%s Lv3：选一个方向" % d.name, 200.0)
+	ov.must = true
 	add_child(ov)
 	for k in 2:
 		var kk := k
@@ -210,6 +216,7 @@ func _copy_pick(w: Dictionary) -> void:
 		_branch_check.call_deferred()
 		return
 	var ov := UI.Overlay.new("使魔要复制哪一张攻符？", 60.0 + ids.size() * 30.0)
+	ov.must = true
 	add_child(ov)
 	for id in ids:
 		var cid: String = id

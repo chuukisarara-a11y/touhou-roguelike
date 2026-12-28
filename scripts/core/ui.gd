@@ -221,7 +221,8 @@ static func _fold(para: String, width: float, fsz: int) -> PackedStringArray:
 				cut = par
 			if cut <= 1 or line.length() - cut >= 8:   # 实在找不到好的断点就硬断
 				cut = line.length()
-			out.append(line.substr(0, cut).strip_edges(false, true))
+			var head := line.substr(0, cut).strip_edges(false, true)
+			out.append(head.trim_suffix(" ·"))   # 换了行就不用再点一下
 			line = line.substr(cut).strip_edges(true, false)
 			lw = _line_w(line, fsz)
 			if c == " " and line == "":
@@ -519,6 +520,8 @@ class Overlay extends CanvasLayer:
 	var panel: Control
 	var y := 0.0
 	var _h := 356.0
+	var must := false          # 必须选一个：返回键关不掉
+	var on_back := Callable()  # 返回键关掉之后要做的事（和点按钮一样往下走）
 	func _init(title: String, height := 220.0) -> void:
 		add_to_group("overlay")
 		layer = 20
@@ -573,6 +576,13 @@ class Overlay extends CanvasLayer:
 	func close() -> void:
 		UI.overlay_closed_ms = Time.get_ticks_msec()
 		queue_free()
+	## 手机返回键
+	func back() -> void:
+		if must:
+			return
+		close()
+		if on_back.is_valid():
+			on_back.call()
 	func _exit_tree() -> void:
 		UI.overlay_closed_ms = Time.get_ticks_msec()
 

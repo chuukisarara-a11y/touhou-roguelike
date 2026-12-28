@@ -106,7 +106,7 @@ func _tick_door(dt: float) -> void:
 			d.at = d.tg.pos + Vector2(0, -26)
 		while d.t > 0.4 + d.n * 0.14 and d.n < 6:
 			d.n += 1
-			b.shots.spawn("knife", d.at, Vector2.DOWN.rotated(randf_range(-0.12, 0.12)) * 230.0, 14.0 * b.fams.mult(), {"rot": true, "homing": 5.0, "life": 1.2, "src": "w_door"})
+			b.shots.spawn("knife", d.at, Vector2.DOWN.rotated(randf_range(-0.12, 0.12)) * 230.0, 19.0 * b.fams.mult(), {"rot": true, "homing": 5.0, "life": 1.2, "src": "w_door"})
 	doors = doors.filter(func(d): return d.t < 1.5)
 
 # ---------------------------------------------------------------- 沉锚：擦弹连击每 20，头顶沉下一只锚
@@ -197,7 +197,7 @@ func _echo() -> void:
 	b.dmg_src = "w_echo"
 	for e in b.enemies.list.duplicate():
 		if not e.dead:
-			e.hurt(100.0 * G.bomb_dmg() * b.fams.mult(), b)
+			e.hurt(150.0 * G.bomb_dmg() * b.fams.mult(), b)
 
 # ---------------------------------------------------------------- 地藏：站定 1.5 秒，前面立一尊，挡 8 发
 func _tick_jizo(dt: float, pp: Vector2) -> void:
