@@ -1336,7 +1336,7 @@ func on_graze(pos: Vector2, real := true) -> void:
 	fx.spark(pos, Color(1, 1, 1))
 	if G.has("counter") and counter_cd <= 0.0:
 		counter_cd = 0.06
-		shots.spawn("amulet", player.position, Vector2.UP.rotated(randf_range(-0.6, 0.6)) * 220.0, 5.0 * G.dmg_now(), {"homing": 12.0, "rot": true})
+		shots.spawn("amulet", player.position, Vector2.UP.rotated(randf_range(-0.6, 0.6)) * 220.0, 8.0 * G.dmg_now(), {"homing": 12.0, "rot": true})
 
 ## 灵点：提升本场战斗的灵压等级
 func on_point() -> void:

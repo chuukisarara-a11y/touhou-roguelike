@@ -27,8 +27,23 @@ func _pats() -> void:
 		for ph in Db.BOSSES[id].phases:
 			ok(at.get(ph.pat, []).size() == 1, "%s 的弹幕 %s 写了 %s 处 %s" % [id, ph.pat, at.get(ph.pat, []).size(), at.get(ph.pat, [])])
 
+## 代码里写到的每个汉字，像素字体里都要有，不然手机会换成自带的字体，大小和粗细都对不上
+func _glyphs(dir: String, seen: Dictionary) -> void:
+	for f in DirAccess.get_files_at(dir):
+		if f.ends_with(".gd"):
+			for l in FileAccess.get_file_as_string(dir + "/" + f).split("\n"):
+				for c in l.split("  #")[0]:
+					seen[c] = f
+	for d in DirAccess.get_directories_at(dir):
+		_glyphs(dir + "/" + d, seen)
+
 func _run() -> void:
 	_pats()
+	var chars := {}
+	_glyphs("res://scripts", chars)
+	for c in chars:
+		if c.unicode_at(0) > 0x2E80:
+			ok(G.font.has_char(c.unicode_at(0)), "字体里没有「%s」（%s）" % [c, chars[c]])
 	# 心上限：剃刀边缘 / 蓬莱人形遗忘后恢复，期间拿到的上限也算
 	G.new_run("reimu", 3)
 	var base: int = G.run.max_hearts

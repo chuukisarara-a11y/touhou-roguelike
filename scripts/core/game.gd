@@ -76,6 +76,7 @@ func _ready() -> void:
 	bot = OS.get_cmdline_user_args().has("--autotest")
 	font = load("res://assets/fonts/fusion12.ttf")
 	font10 = load("res://assets/fonts/fusion10.ttf")
+	font10.fallbacks = [font]   # 小字体缺的字（霁、枭、贽、辔）用大一号的补，不靠手机自带的字体
 	rng.randomize()
 	load_meta()
 

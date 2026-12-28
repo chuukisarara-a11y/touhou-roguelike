@@ -319,7 +319,7 @@ func _sweeps(dt: float) -> void:
 				b.fx.burst(en.pos, Color(0.6, 1.0, 0.95), 14, 34.0)
 				if G.has("cy_wave"):   # 反射卫星斩：斩中的地方飞出剑气
 					for i in 4:
-						b.shots.spawn("petalshot", en.pos, Vector2.from_angle(TAU * i / 4.0 + 0.6) * 150.0, 16.0 * mul, {"homing": 6.0, "life": 2.2, "rot": true, "src": "cy_wave"})
+						b.shots.spawn("petalshot", en.pos, Vector2.from_angle(TAU * i / 4.0 + 0.6) * 150.0, 22.0 * mul, {"homing": 6.0, "life": 2.2, "rot": true, "src": "cy_wave"})
 		for bl in b.bullets.list:
 			if not bl.dead:
 				var ba: float = (bl.pos - o).angle()

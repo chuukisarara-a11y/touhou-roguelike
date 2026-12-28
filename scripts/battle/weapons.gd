@@ -70,7 +70,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			var spread := 0.6 + 0.08 * am_extra
 			for i in n1:
 				var a := -PI / 2.0 - spread / 2.0 + spread * i / (n1 - 1)
-				s.spawn("amulet", pos + Vector2(0, -4), Vector2.from_angle(a) * 240.0, 7.5 * m, {"rot": true, "near_bonus": true, "pierce": 1 if br == 1 else 0, "life": 1.4})
+				s.spawn("amulet", pos + Vector2(0, -4), Vector2.from_angle(a) * 240.0, 8.2 * m, {"rot": true, "near_bonus": true, "pierce": 1 if br == 1 else 0, "life": 1.4})
 			return 0.34
 		"amulet_seal":
 			var d0 := 25.0 * m * (1.4 if lv >= 2 else 1.0)
@@ -266,7 +266,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 				return 0.5
 			var e2 = alive[randi() % alive.size()]
 			var hw := 11.0 if br == 0 else 7.0
-			var d4 := 60.0 * m * (1.8 if br == 0 else 1.0)
+			var d4 := 67.0 * m * (1.8 if br == 0 else 1.0)
 			s.add_zone(e2.pos.x, hw, 0.5, d4, e2.pos.y)
 			if br == 1:   # 分柱
 				for sx in [-24.0, 24.0]:

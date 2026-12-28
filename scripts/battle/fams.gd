@@ -20,7 +20,7 @@ var t := 0.0
 var orbs := []        # 每颗：{pos, r, dmg, cd, hit_cd, kind, state, tgt, rt}
 var orb_ang := 0.0
 var yy_cnt := 0
-var yy_after := 0.0   # 子技能之后的余韵（梦想妙珠 / 阴阳反转）
+var yy_after := -99.0   # 子技能之后的余韵：前 5 秒梦想妙珠，前 10 秒阴阳反转
 var yy_seq := -1.0    # 子技能进行中：从 0 开始计时
 var yy_stage := 0
 # 封魔针
@@ -224,7 +224,7 @@ func _orb_specs() -> Array:
 	var wb = G.weapon("yinyang_big")
 	if wb != null:
 		var r: float = 11.0 * (1.4 if G.br("yinyang_big") == 1 else 1.0)
-		out.append({"kind": "big", "r": r, "dmg": 23.0 * (1.6 if wb.lv >= 2 else 1.0) * (1.3 if G.br("yinyang_big") == 0 else 1.0), "orbit": 28.0, "spd": 2.0})
+		out.append({"kind": "big", "r": r, "dmg": 25.5 * (1.6 if wb.lv >= 2 else 1.0) * (1.3 if G.br("yinyang_big") == 0 else 1.0), "orbit": 28.0, "spd": 2.0})
 	var wm = G.weapon("yinyang_meteor")
 	if wm != null:
 		for i in (2 if G.br("yinyang_meteor") == 0 else 1):
@@ -338,7 +338,7 @@ func _on_orb_clear(pos: Vector2) -> void:
 		b.shots.spawn("orb", pos, Vector2.from_angle(-PI / 2.0 + randf_range(-0.8, 0.8)) * 170.0, 17.0 * mult(), {"homing": 9.0, "radius": 3.0, "life": 2.0, "src": "yy_return"})
 	if G.has("yy_p") and randf() < 0.06:
 		b.items.drop_power(pos, 1)
-	if G.has("yy_epic") and yy_after > 0.0:
+	if G.has("yy_epic") and yy_after > -5.0:
 		b.on_graze(pos)
 	if yy_seq < 0.0:
 		yy_cnt += 1

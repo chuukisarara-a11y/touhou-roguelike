@@ -95,7 +95,7 @@ func spawn(kind: String, pos: Vector2, vel: Vector2, dmg: float, opts := {}) -> 
 		s.tex = lk.t2 if s.twin == 2 and lk.has("t2") else lk.t
 		s.sc = lk.get("sc", 1.7 if s.big and (lk.t == kind or LOOK.has(kind)) else 1.0)
 	if G.nd_full and kind == "needle" and G.has("nd_epic"):
-		s.cut = 2
+		s.cut = 3
 	if kind == "knife" and G.has("kn_back"):
 		s.back = true
 	if not ctx.is_empty():

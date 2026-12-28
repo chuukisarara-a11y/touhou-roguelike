@@ -115,7 +115,7 @@ func echo(dmg: float) -> void:
 	var tg = b.shots.nearest(soul_pos(), b.enemies.list)
 	if tg == null or tg.pos.y < 0.0:
 		return
-	b.fams.slash.swing(tg.pos + Vector2(0, tg.radius), -PI / 2.0, 34.0, PI, dmg * 0.5, 3, "y_two", false, false)
+	b.fams.slash.swing(tg.pos + Vector2(0, tg.radius), -PI / 2.0, 34.0, PI, dmg * 0.7, 3, "y_two", false, false)
 
 ## 半生半死：半灵替你挨这一下
 func guard() -> bool:
