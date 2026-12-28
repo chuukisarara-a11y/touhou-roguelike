@@ -225,3 +225,7 @@
 - 验证：logictest（11243 条）devtest（32 样）boxtest checkup uitest metatest rushtest savetest practest 没有失败；四章各路线、Extra、连战、高异变共 40 局都走到底（调符卡之前跑的）；新旧两版同样 84 局，新版赢 59、旧版赢 58，没有报错、没有打不完。打包 v0.113。
 - 每帧更省、天霸风神脚（详见 DECISIONS.md 的 v0.114 一节）。owntest 里踢弹那条原来把对手刚放的弹也算进去，改成只数撒下去的。
 - 验证：logictest（11237 条）owntest sakutest youmutest claytest flowertest uitest rewardtest practest stucktest 没有失败；旧存档 144 份全能读；叠字检查四个角色的菜单没有发现。改前改后同种子对照两批：59 对 53（84 局），56 对 57（82 局），合计 115 对 110，在误差里；攻符单独量的伤害新旧一样。打包 v0.114。
+
+## 2026-12-28 14:30（第十七次开工）
+- 长屏、偏弱的牌、称呼（详见 DECISIONS.md 的 v0.115 一节）。新测试：`--talltest`（各界面和全部事件的按钮有没有掉出屏幕底，截图 `/tmp/tall_*.png`，长屏加 `--resolution 500x1111`）；logictest 多了一条：代码里写到的每个汉字，像素字体里都要有。`tools/cardstat.py --read=文件` 可以直接读以前跑过的记录。
+- 验证：logictest（13900 条）uitest famtest youmutest moodtest againtest evtest rewardtest hosttest fairtest talltest（长短两种屏）没有失败；七个角色八局都打到底。打包 v0.115。
