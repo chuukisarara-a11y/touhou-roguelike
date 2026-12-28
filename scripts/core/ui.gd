@@ -216,6 +216,9 @@ static func _fold(para: String, width: float, fsz: int) -> PackedStringArray:
 			var dot := line.rfind(" · ")   # 「移动快 · 伤害高」尽量在点后面断
 			if dot > 0 and dot + 3 < cut and cut - dot - 3 <= 3:
 				cut = dot + 3
+			var par := line.rfind("（")   # 括号刚开头就到行尾：整个括号挪到下一行
+			if par > 1 and par < cut and cut - par <= 4 and not line.substr(par).contains("）"):
+				cut = par
 			if cut <= 1 or line.length() - cut >= 8:   # 实在找不到好的断点就硬断
 				cut = line.length()
 			out.append(line.substr(0, cut).strip_edges(false, true))

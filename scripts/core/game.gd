@@ -801,6 +801,8 @@ func next_chapter() -> void:
 		heal(2)
 	if run.char == "renko":
 		run.shield += 1
+	if run.char == "mokou" and run.get("rebirth", 0) < 2:   # 妹红：每过一章，火自己重新烧起来一点
+		run["rebirth"] = run.get("rebirth", 0) + 1
 	if novice() and run.chapter > 1:
 		heal(1)
 		run.shield += 2
