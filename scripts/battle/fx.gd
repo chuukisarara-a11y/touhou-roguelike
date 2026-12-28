@@ -4,7 +4,8 @@ extends Node2D
 
 var sparks := []  # [pos, vel, life, color]
 var rings := []   # [pos, t, max_r, color]
-var texts := []   # [pos, text, life, color]
+var texts := []   # [pos, text, life, color, soft]
+var told := {}    # 这一场里，同一句话在自机旁边冒过几次
 
 func spark(pos: Vector2, color := Color(1, 0.9, 0.6)) -> void:
 	if sparks.size() > (160 if G.lite == 0 else 50):
@@ -36,7 +37,12 @@ func text(pos: Vector2, s: String, color := Color.WHITE) -> void:
 				break
 		if not hit:
 			break
-	texts.append([pos, s, 0.9, color])
+	# 「流星雨」这种一场里冒十几次的：看过三次就认得了，之后淡一点、短一点，不挡自机
+	var soft := false
+	if key != "" and pos.distance_squared_to(get_parent().player.position) < 1600.0:
+		told[key] = told.get(key, 0) + 1
+		soft = told[key] > 3 and not (key.contains("心") or key.contains("结界"))
+	texts.append([pos, s, 0.6 if soft else 0.9, color, soft])
 
 static func _bare(s: String) -> String:
 	return s.rstrip("0123456789%×x+ .")
@@ -65,6 +71,6 @@ func _draw() -> void:
 		draw_arc(r[0], r[2] * k + 2.0, 0, TAU, 20, c, 2.0)
 	for x in texts:
 		var c2: Color = x[3]
-		c2.a = minf(1.0, x[2] * 2.0)
+		c2.a = minf(1.0, x[2] * 2.0) * (0.4 if x[4] else 1.0)
 		var tw := G.font.get_string_size(x[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x   # 长的字不截断，靠边时往里挪
 		draw_string(G.font, Vector2(clampf(x[0].x - tw / 2.0, 2.0, maxf(2.0, G.FIELD_W - tw - 2.0)), x[0].y), x[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, c2)

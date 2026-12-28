@@ -71,6 +71,7 @@ const LOOK := {
 	"k_feather/fire": {"t": "phoenix", "rot": true, "sc": 0.4}}
 const FLAP := {"bat": "bat2", "s_vbat": "s_vbat2"}
 
+var knife_bat := 0      # 蕾米莉亚第三套：飞刀命中了几次
 var calm := 1.0
 var list := []
 var zones := []   # 御柱：[x, half_w, delay, dmg, show_t, 落点y（<0 表示不留墙）]
@@ -269,6 +270,11 @@ func _on_hit(s: Shot, e, battle) -> void:
 		d *= 1.3
 	if s.frost > 0:
 		battle.fams.add_frost(e, s.frost)
+	if s.kind == "knife" and G.run.char == "remilia" and G.run.get("kit", 0) == 2:   # 蕾米莉亚第三套：飞刀带出小蝙蝠
+		knife_bat += 1
+		if knife_bat >= (2 if battle.fams.bat_frenzy > 0.0 else 3):
+			knife_bat = 0
+			spawn("bat", s.pos, Vector2.from_angle(randf() * TAU) * 140.0, 15.0 * G.dmg_now() * G.reso_mult("bat"), {"homing": 8.0, "charge": 0.004, "src": "bat"})
 	if s.kind == "bat" or s.kind == "gungnir" or s.kind == "scarlet":
 		battle.fams.on_bat_hit(d, s.vamp)
 	if s.src == "flower_petal":

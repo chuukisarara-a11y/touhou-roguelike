@@ -144,7 +144,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			for i in n4:
 				var side3 := (i % 2) * 2 - 1
 				var a4 := -PI / 2.0 + side3 * (0.42 + 0.4 * (i / 2))
-				var ks := s.spawn("knife", pos + Vector2(side3 * 4, -4), Vector2.from_angle(a4) * 250.0, 10.0 * m * (1.3 if br == 0 else 1.0), {"bounce": 4 if br == 0 else 2, "rot": true, "life": 4.0, "pierce": 2 if br == 1 else 0})
+				var ks := s.spawn("knife", pos + Vector2(side3 * 4, -4), Vector2.from_angle(a4) * 250.0, 10.0 * m * (1.3 if br == 0 else 1.35 if br == 1 else 1.0), {"bounce": 4 if br == 0 else 2, "rot": true, "life": 4.0, "pierce": 2 if br == 1 else 0})
 				b.fams.knife_crit(ks)
 			return 0.32
 		"knife_phantom":   # 停在自机前方的半圆上，攒够一轮由 FamSys 一起射出
