@@ -16,6 +16,7 @@ func run() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--rounds="):
 			rounds = int(a.substr(9))
+	var keep := G.export_code()   # 会走到结算，做完把本机存档放回去
 	G.dev_god = true
 	var chars := Db.CHARS.keys()
 	for r in rounds:
@@ -51,4 +52,5 @@ func run() -> void:
 		var first: float = o[0]
 		var rest := o.slice(o.size() / 2)
 		print("OPEN %-16s 第一次 %.0f ms  之后平均 %.0f ms  最慢 %.0f ms" % [k, first, rest.reduce(func(a, b): return a + b, 0.0) / rest.size(), o.max()])
+	G.import_code(keep)
 	get_tree().quit()

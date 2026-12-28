@@ -187,6 +187,8 @@ func _run() -> void:
 			for k in ["boss", "boss2"]:
 				ok(n == 4 or Db.LOOT.has(Db.WAYS[n][w][k]), "岔路「%s」的 %s 有战利品" % [w, Db.WAYS[n][w][k]])
 				ok(Db.ACH.has("boss_" + Db.BOSSES[Db.WAYS[n][w][k]].get("ach", Db.WAYS[n][w][k])), "击败 %s 有成就" % Db.WAYS[n][w][k])
+	var won: int = G.meta.wins   # 能选路以后要走后户之国才见得到隐岐奈，这里先当没通关过
+	G.meta.wins = 0
 	var had: bool = G.meta.ach.has("true_end")   # 终章的隐岐奈：没到过真结局时不来，到过以后两位都会遇到
 	for c in Db.CHARS:
 		ok(Db.END_OKINA.has(c) and (Db.TALKS if c == "reimu" else Db.TALKS_BY[c]).has("okina"), c + " 有隐岐奈的对话和结局")
@@ -201,6 +203,7 @@ func _run() -> void:
 				G.roll_alt()
 				met[G.chap(4).boss] = true
 			ok(met.has("yukari") and met.has("okina") == y, "%s 的终章 Boss %s" % [c, str(met)])
+	G.meta.wins = won
 	G.meta.ach.erase("true_end")
 	if had:
 		G.meta.ach["true_end"] = true

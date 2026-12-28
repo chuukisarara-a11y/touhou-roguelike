@@ -651,6 +651,10 @@ func game_over() -> void:
 	goto("result", {"win": false})
 
 ## Android 返回键 / 切到后台：存档已在进入界面时写好，这里只保存设置
+func _exit_tree() -> void:
+	if not G.bot:
+		Blackbox.at("")
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED:
 		G.save_meta()
