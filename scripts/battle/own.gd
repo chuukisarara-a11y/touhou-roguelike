@@ -40,7 +40,7 @@ func setup(battle) -> void:
 	G.own_k = 0.0
 
 func _m(fam: String) -> float:
-	return G.dmg_mult() * G.reso_mult(fam) * (0.5 if G.has("sniper") else 1.0)
+	return G.dmg_now() * G.reso_mult(fam) * (0.5 if G.has("sniper") else 1.0)
 
 func alive() -> Array:
 	return b.enemies.list.filter(func(e): return not e.dead and e.pos.y > -4.0)

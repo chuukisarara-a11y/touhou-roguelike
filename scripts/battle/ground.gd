@@ -200,7 +200,7 @@ func _t_touch(o: Dictionary, dt: float) -> void:
 	o["gone"] = true
 	Au.sfx("power", -5.0)
 	b.fx.burst(o.p, d.col, 12, 26.0)
-	var m := G.dmg_mult()
+	var m := G.dmg_now()
 	match id:
 		"forest":
 			_use(o)
@@ -270,7 +270,7 @@ func _t_shoot(o: Dictionary, dt: float) -> void:
 		"cellar":
 			Au.sfx("card", -4.0)
 			for i in 9:
-				b.shots.spawn("amulet", o.p, Vector2.from_angle(TAU * i / 9.0) * 150.0, 10.0 * G.dmg_mult(), {"homing": 6.0, "rot": true, "src": "ground"})
+				b.shots.spawn("amulet", o.p, Vector2.from_angle(TAU * i / 9.0) * 150.0, 10.0 * G.dmg_now(), {"homing": 6.0, "rot": true, "src": "ground"})
 		"cave":
 			Au.sfx("kill", -2.0)
 			b.items.drop_coins(o.p, 6)
@@ -298,14 +298,14 @@ func _t_shot(o: Dictionary, dt: float) -> void:
 			for e in b.enemies.list:
 				if not e.dead and absf(e.pos.y - o.p.y) < 12.0 + e.radius and absf(absf(e.pos.x - o.p.x) - x) < 10.0:
 					b.dmg_src = "ground"
-					e.hurt(160.0 * dt * G.dmg_mult(), b)
+					e.hurt(160.0 * dt * G.dmg_now(), b)
 			if x > G.FIELD_W:
 				o["gone"] = true
 		"village":
 			lamp_cd -= dt
 			if lamp_cd <= 0.0 and b.enemies.alive() > 0:
 				lamp_cd = 0.32
-				b.shots.spawn("fire", o.p, Vector2(randf_range(-60, 60), -190.0), 9.0 * G.dmg_mult(), {"burn": 5.0 * G.dmg_mult(), "homing": 6.0, "rot": true, "src": "ground"})
+				b.shots.spawn("fire", o.p, Vector2(randf_range(-60, 60), -190.0), 9.0 * G.dmg_now(), {"burn": 5.0 * G.dmg_now(), "homing": 6.0, "rot": true, "src": "ground"})
 			if o.on > 6.0:
 				o["gone"] = true
 		_:
@@ -348,7 +348,7 @@ func _t_vent(o: Dictionary, dt: float) -> void:
 	b.dmg_src = "ground"
 	for e in b.enemies.list:
 		if not e.dead and absf(e.pos.x - o.p.x) < 13.0 + e.radius:
-			e.hurt(70.0 * dt * G.dmg_mult(), b)
+			e.hurt(70.0 * dt * G.dmg_now(), b)
 			if o.k == 0.0:
 				o.k = 1.0
 				_use(o)

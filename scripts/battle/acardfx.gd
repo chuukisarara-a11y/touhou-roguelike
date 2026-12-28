@@ -28,7 +28,7 @@ func setup(battle) -> void:
 
 ## 伤害跟着章节走：卡片不会升级，靠这个才不会越往后越没用
 func power() -> float:
-	return G.dmg_mult() * (1.0 + 0.4 * G.depth())
+	return G.dmg_now() * (1.0 + 0.4 * G.depth())
 
 ## 这场战斗能不能用卡
 func open() -> bool:

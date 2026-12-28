@@ -37,7 +37,7 @@ static func fire_at(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> flo
 static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float:
 	var s: ShotLayer = b.shots
 	var mods: Array = w.get("mods", [])
-	var m: float = mk * G.dmg_mult() * (1.6 if w.get("awake", false) else 1.0) * (0.85 if mods.has("rapid") else 1.0) * (1.45 if mods.has("heavy") else 1.0)
+	var m: float = mk * G.dmg_now() * (1.6 if w.get("awake", false) else 1.0) * (0.85 if mods.has("rapid") else 1.0) * (1.45 if mods.has("heavy") else 1.0)
 	var lv: int = w.lv
 	var br: int = w.get("br", -1) if lv >= 3 else -1
 	var fam: String = Db.WEAPONS[w.id].get("fam", "")

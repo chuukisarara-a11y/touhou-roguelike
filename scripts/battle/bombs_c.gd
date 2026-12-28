@@ -249,7 +249,7 @@ func _volcano(dt: float) -> void:
 			for en in _alive():
 				if en.pos.distance_to(r[0]) < r[4] + en.radius:
 					en.burn_t = 3.0
-					en.burn_dps = maxf(en.burn_dps, 14.0 * G.dmg_mult())
+					en.burn_dps = maxf(en.burn_dps, 14.0 * G.dmg_now())
 					en.hurt([0.0, 42.0, 42.0, 44.0][lv] * mul, b)
 			for bl in b.bullets.list:
 				if not bl.dead and bl.pos.distance_squared_to(r[0]) < r[4] * r[4] * 1.4:

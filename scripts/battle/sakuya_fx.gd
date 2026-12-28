@@ -168,7 +168,7 @@ func _resume() -> void:
 	by_bomb = false
 
 func _m() -> float:
-	return G.dmg_mult() * G.reso_mult("knife") * (0.5 if G.has("sniper") else 1.0)
+	return G.dmg_now() * G.reso_mult("knife") * (0.5 if G.has("sniper") else 1.0)
 
 func _knife(p: Vector2, a: float, dmg: float, src: String) -> void:
 	var s = b.shots.spawn("knife", p, Vector2.from_angle(a) * 260.0, dmg, {"rot": true, "life": 2.4, "homing": 8.0, "src": src})

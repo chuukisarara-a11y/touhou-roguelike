@@ -173,7 +173,7 @@ func _whirl(dt: float) -> void:
 	for en in _alive():
 		if en.pos.distance_to(pos) < r + en.radius:
 			en.burn_t = 3.0
-			en.burn_dps = maxf(en.burn_dps, 14.0 * G.dmg_mult())
+			en.burn_dps = maxf(en.burn_dps, 14.0 * G.dmg_now())
 			en.hurt(dps * dt, b)
 	var pull := r * 1.9
 	for bl in b.bullets.list:
@@ -183,7 +183,7 @@ func _whirl(dt: float) -> void:
 		if d < r * 0.8:
 			_eat(bl)
 			if G.has("kb_feather") and eaten % 6 == 0 and eaten <= 120 and b.shots.list.size() < 160:   # 火羽飞散
-				b.shots.spawn("fire", bl.pos, Vector2.from_angle(randf() * TAU) * 170.0, 16.0 * mul, {"homing": 6.0, "burn": 5.0 * G.dmg_mult(), "life": 2.5, "src": "kb_feather"})
+				b.shots.spawn("fire", bl.pos, Vector2.from_angle(randf() * TAU) * 170.0, 16.0 * mul, {"homing": 6.0, "burn": 5.0 * G.dmg_now(), "life": 2.5, "src": "kb_feather"})
 		elif d < pull:   # 吸过来，边吸边转
 			bl.pos += ((pos - bl.pos) / d * 120.0 + (pos - bl.pos).orthogonal() / d * 70.0) * dt
 	b.shake = maxf(b.shake, 0.04)

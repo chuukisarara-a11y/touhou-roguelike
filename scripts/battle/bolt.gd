@@ -21,7 +21,7 @@ func need() -> int:
 	return 4 if G.has("bo_epic") else NEED
 
 func _mult() -> float:
-	return G.dmg_mult() * G.reso_mult("bolt") * (0.5 if G.has("sniper") else 1.0)
+	return G.dmg_now() * G.reso_mult("bolt") * (0.5 if G.has("sniper") else 1.0)
 
 func alive() -> Array:
 	return b.enemies.list.filter(func(e): return not e.dead and e.pos.y > 0.0)

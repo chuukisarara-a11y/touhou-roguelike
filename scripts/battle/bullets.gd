@@ -237,7 +237,11 @@ func tick(dt: float, battle) -> void:
 			battle.on_graze(b.pos)
 			if G.has("reflect"):
 				b.dead = true
-	list = list.filter(func(b): return not b.dead)
+	var keep := []
+	for b: Bullet in list:
+		if not b.dead:
+			keep.append(b)
+	list = keep
 	_tick_lasers(dt, battle, pp, graze_r, alive)
 	skin = {}
 	_voice()

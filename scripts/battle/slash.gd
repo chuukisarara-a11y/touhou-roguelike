@@ -31,7 +31,7 @@ func on_graze() -> void:
 		sharp = true
 
 func _mult() -> float:
-	return G.dmg_mult() * (0.5 if G.has("sniper") else 1.0)
+	return G.dmg_now() * (0.5 if G.has("sniper") else 1.0)
 
 ## 见切：用掉这一次加成
 func _sharp() -> float:

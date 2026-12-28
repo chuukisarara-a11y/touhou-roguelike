@@ -3,6 +3,8 @@ extends Node2D
 ## 自机弹：统一更新、命中处理与绘制；另含御柱的范围区域与镭射。
 
 class Shot:
+	var tgt = null        # 追踪的目标：0.1 秒左右重新找一次最近的，不用每帧都找
+	var tgt_n := 0
 	var kind := ""
 	var pos: Vector2
 	var vel: Vector2
@@ -104,7 +106,7 @@ func spawn(kind: String, pos: Vector2, vel: Vector2, dmg: float, opts := {}) -> 
 		if ctx.has("split"):
 			s.split_mod = true
 		if ctx.has("burn"):
-			s.burn = maxf(s.burn, 6.0 * G.dmg_mult())
+			s.burn = maxf(s.burn, 6.0 * G.dmg_now())
 		if ctx.has("frost"):
 			s.slow = maxf(s.slow, 1.5)
 		if ctx.has("big"):
@@ -128,13 +130,19 @@ func tick(dt: float, battle) -> void:
 	var enemies: Array = battle.enemies.list
 	var h: float = battle.field_h
 	var w := G.FIELD_W
+	var e_top := 1e9   # 敌人所在的上下范围：范围外的弹不用逐个比，省一大半
+	var e_bot := -1e9
+	for e: EnemyLayer.Enemy in enemies:
+		if not e.dead:
+			e_top = minf(e_top, e.pos.y - e.radius)
+			e_bot = maxf(e_bot, e.pos.y + e.radius)
 	for s: Shot in list:
 		s.age += dt
 		if s.age > s.life:
 			s.dead = true
 			continue
 		if s.homing > 0.0:
-			var target = s.aim if s.aim != null and not s.aim.dead and not s.aim.gone and not s.hit_ids.has(s.aim.id) else _nearest(s.pos, enemies)
+			var target = s.aim if s.aim != null and not s.aim.dead and not s.aim.gone and not s.hit_ids.has(s.aim.id) else _track(s, enemies)
 			if target != null:
 				var diff := wrapf((target.pos - s.pos).angle() - s.vel.angle(), -PI, PI)
 				var turn: float = (s.homing + s.age * 8.0) * dt
@@ -166,6 +174,8 @@ func tick(dt: float, battle) -> void:
 		if s.pos.y < -16 or s.pos.y > h + 16 or s.pos.x < -16 or s.pos.x > w + 16:
 			s.dead = true
 			continue
+		if s.pos.y - s.radius > e_bot or s.pos.y + s.radius < e_top:
+			continue
 		for e: EnemyLayer.Enemy in enemies:
 			var r: float = e.radius + s.radius
 			if s.pos.distance_squared_to(e.pos) < r * r and not e.dead and not s.hit_ids.has(e.id):   # 先比距离：绝大多数都碰不到
@@ -192,7 +202,11 @@ func tick(dt: float, battle) -> void:
 					s.dead = true
 					break
 	_cut_bullets(battle)
-	list = list.filter(func(s): return not s.dead)
+	var keep := []
+	for s: Shot in list:
+		if not s.dead:
+			keep.append(s)
+	list = keep
 	for z in zones:
 		z[2] -= dt
 		if z[2] <= 0.0:
@@ -292,7 +306,7 @@ func _on_hit(s: Shot, e, battle) -> void:
 			battle.dmg_src = "am_stick"
 			for o in battle.enemies.list:
 				if not o.dead and o.pos.distance_to(e.pos) < 40.0 + o.radius:
-					o.hurt(110.0 * G.dmg_mult(), battle)
+					o.hurt(110.0 * G.dmg_now(), battle)
 			battle.bullets.clear_near(e.pos, 44.0, battle.fx)
 			battle.fx.burst(e.pos, Color(1, 0.85, 0.7), 22, 40.0)
 			Au.sfx("smoke", -2.0, 0.0, 0.8)
@@ -317,7 +331,14 @@ func _on_hit(s: Shot, e, battle) -> void:
 		battle.fx.burst(e.pos, Color(1, 1, 1), 12, 30.0)
 		for o in battle.enemies.list:
 			if not o.dead and o.pos.distance_squared_to(e.pos) < 34.0 * 34.0:
-				o.hurt(18.0 * G.dmg_mult(), battle)
+				o.hurt(18.0 * G.dmg_now(), battle)
+
+func _track(s: Shot, enemies: Array):
+	s.tgt_n -= 1
+	if s.tgt_n <= 0 or s.tgt == null or s.tgt.dead or s.tgt.gone:
+		s.tgt_n = 6
+		s.tgt = _nearest(s.pos, enemies)
+	return s.tgt
 
 func _nearest(pos: Vector2, enemies: Array):
 	var best = null

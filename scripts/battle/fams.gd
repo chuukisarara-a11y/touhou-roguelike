@@ -77,7 +77,7 @@ var _gauge_a := 0.85  # 左下角计量文字的浓淡
 
 ## 持续输出的攻符没有「射速」可以减半，一击必杀改为伤害减半（和其他攻符一样净 +20%）
 func mult() -> float:
-	return G.dmg_mult() * (0.5 if G.has("sniper") else 1.0)
+	return G.dmg_now() * (0.5 if G.has("sniper") else 1.0)
 
 ## 由这里每帧处理的攻符，改造（连射、重弹）和觉醒也要生效：pw = 伤害倍率，rate = 频率倍率
 func pw(id: String) -> float:
@@ -95,7 +95,16 @@ func rate(id: String) -> float:
 	return (1.35 if ms.has("rapid") else 1.0) / (1.25 if ms.has("heavy") else 1.0) * gear()
 
 ## 河童的齿轮箱、苍天：影响所有攻符的射速（其他攻符在 Weapons.fire_at 里算）
+var _gear := 1.0
+var _gear_f := -1
 func gear() -> float:
+	var f := Engine.get_process_frames()
+	if f != _gear_f:
+		_gear_f = f
+		_gear = _calc_gear()
+	return _gear
+
+func _calc_gear() -> float:
 	return (2.0 if G.beat_on else 1.0) * (1.0 / 0.88 if G.has("gear") else 1.0) * (1.0 / 0.85 if G.has("l_ring") else 1.0) / G.nuke_cd() / (1.12 if G.wx("souten") else 1.0)
 
 func setup(battle) -> void:
@@ -222,7 +231,9 @@ func _orb_specs() -> Array:
 			out.append({"kind": "met", "r": 6.0, "dmg": 55.0, "orbit": 22.0, "spd": 3.5, "every": 3.0 if wm.lv < 2 else 2.0})
 	return out
 
+var _orb_f := 0
 func _tick_orbs(dt: float, play: bool) -> void:
+	_orb_f += 1
 	var specs := _orb_specs()
 	while orbs.size() < specs.size():
 		orbs.append({"pos": b.player.position, "cd": 0.0, "hit_cd": 0.0, "state": 0, "rt": 1.0 + orbs.size() * 0.7})
@@ -309,7 +320,7 @@ func _tick_orbs(dt: float, play: bool) -> void:
 					o.hit_cd = 0.25 / ort
 		# 消弹
 		o.cd -= dt
-		if o.cd <= 0.0:
+		if o.cd <= 0.0 and (i + _orb_f) % 2 == 0:   # 几颗玉轮流查，隔一帧查一次（敌弹一帧只走一两格，漏不掉）
 			var reach: float = o.r - 1.0 + (6.0 if sp.kind == "big" and G.br("yinyang_big") == 1 else 0.0)
 			for bl in b.bullets.list:
 				if not bl.dead and bl.pos.distance_squared_to(o.pos) < (bl.r + reach) * (bl.r + reach):

@@ -1,7 +1,7 @@
 class_name WayFx
 extends Node2D
 ## v0.70 的「路上学来的」秘符：四条岔路上的人各教一手（后户、沉锚、阿吽的呼吸、梵钟、飞碟、四季流转、回声、地藏、骰子、猫车）。
-## 写法和 seal_fx.gd 一样：带着对应秘符才干活；伤害加成写进 G.way_k，由 G.dmg_mult() 读取。
+## 写法和 seal_fx.gd 一样：带着对应秘符才干活；伤害加成写进 G.way_k，由 G.dmg_now() 读取。
 
 var b
 var t := 0.0

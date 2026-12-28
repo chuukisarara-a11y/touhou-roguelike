@@ -49,7 +49,7 @@ func burst(at: Vector2, k := 1.0, n := SHARDS) -> void:
 	if G.has("cl_epic"):
 		n = int(n * 1.6)
 	var br0: bool = G.br("clay") == 0
-	var opt := {"rot": true, "life": 1.8, "src": "clay_shard", "pierce": 1 if br0 else 0, "homing": 5.0 if G.pair("dollclay") else 1.2, "burn": 6.0 * G.dmg_mult() if G.pair("kilnfire") else 0.0}
+	var opt := {"rot": true, "life": 1.8, "src": "clay_shard", "pierce": 1 if br0 else 0, "homing": 5.0 if G.pair("dollclay") else 1.2, "burn": 6.0 * G.dmg_now() if G.pair("kilnfire") else 0.0}
 	for i in n:
 		var a := -PI / 2.0 + (i - (n - 1) / 2.0) * (2.6 / maxf(1.0, n - 1))
 		b.shots.spawn("clayshot", at, Vector2.from_angle(a) * randf_range(150.0, 200.0), 9.5 * k * b.fams.mult() * G.reso_mult("clay") * loyal() * (1.5 if br0 else 1.0), opt)
@@ -123,7 +123,7 @@ func _volley(f: Dictionary, n: int) -> void:
 		return
 	var a: float = (e.pos - f.pos).angle()
 	var w = G.weapon("clay_bow")
-	var fire := 6.0 * G.dmg_mult() if G.br("clay_bow") == 1 else 0.0
+	var fire := 6.0 * G.dmg_now() if G.br("clay_bow") == 1 else 0.0
 	for i in n:
 		b.shots.spawn("clayarrow", f.pos + Vector2(0, -6), Vector2.from_angle(a + (i - (n - 1) / 2.0) * 0.13) * 290.0, (14.5 if w.lv < 2 else 20.5) * _mult("clay_bow"), {"rot": true, "pierce": 1, "src": "clay_bow", "burn": fire})
 

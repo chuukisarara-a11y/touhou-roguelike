@@ -302,6 +302,7 @@ func off(k: String) -> bool:
 	return later(k) or _off_arg.has(k) or (meta.dev and not bot and meta.get("sys_off", []).has(k))
 
 func new_run(ch := "reimu", asc_lv := 0, kit := 0) -> void:
+	_dm_f = -1
 	var cd: Dictionary = Db.CHARS[ch]
 	var st: String = (cd.kit3 if kit == 2 else cd.kit if kit == 1 else cd).start
 	var hp: int = cd.hearts - (1 if asc_lv >= 6 else 0) + (2 if asc_lv < 0 else 0)
@@ -851,6 +852,7 @@ func add_skill(id: String) -> void:
 	if id == "" or has(id):
 		return
 	run.skills.append(id)
+	_dm_f = -1
 	codex(id)
 	if Db.SKILLS[id].rar == 2:
 		ach("epic")
@@ -974,6 +976,16 @@ func pair_hint(id: String) -> String:
 	var now := pairs_on().filter(func(p): return not had.has(p))
 	run.weapons.pop_back()
 	return "" if now.is_empty() else "搭配「%s」：%s" % [Db.PAIRS[now[0]].name, Db.PAIRS[now[0]].desc]
+
+## 战斗里用的伤害倍率：算一次要查几十样东西，一帧里会用几十次，所以每帧只算一次
+var _dm := 1.0
+var _dm_f := -1
+func dmg_now() -> float:
+	var f := Engine.get_process_frames()
+	if f != _dm_f:
+		_dm_f = f
+		_dm = dmg_mult()
+	return _dm
 
 func dmg_mult() -> float:
 	var m := 1.0
@@ -1216,6 +1228,7 @@ func add_relic(id: String) -> void:
 	if id == "" or has(id):
 		return
 	run.relics.append(id)
+	_dm_f = -1
 	codex(id)
 	if Db.RELICS.has(id) and Db.RELICS[id].rar == 2:
 		ach("epic")

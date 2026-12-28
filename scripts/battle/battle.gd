@@ -487,7 +487,7 @@ func _process(real_dt: float) -> void:
 		missile_cd -= dt
 		if missile_cd <= 0.0 and enemies.alive() > 0:
 			missile_cd = 3.0
-			shots.spawn("orb", player.position, Vector2(0, -320.0), 39.0 * G.dmg_mult(), {"homing": 16.0, "radius": 6.0, "life": 3.0})
+			shots.spawn("orb", player.position, Vector2(0, -320.0), 39.0 * G.dmg_now(), {"homing": 16.0, "radius": 6.0, "life": 3.0})
 	if state == "play":
 		_tick_waves(dt * saku.world())
 		_tick_tips()
@@ -808,7 +808,7 @@ func _tick_spark(dt: float) -> void:
 		if en.pos.y < py and absf(en.pos.x - px) < spark_w / 2.0 + en.radius:
 			en.hurt(spark_dps * dt, self)
 		elif G.has("m_comet") and en.pos.distance_to(player.position) < 20.0:
-			en.hurt(260.0 * G.dmg_mult() * dt, self)
+			en.hurt(260.0 * G.dmg_now() * dt, self)
 	var k := 0
 	for bl in bullets.list:
 		if not bl.dead and bl.pos.y < py and absf(bl.pos.x - px) < spark_w / 2.0:
@@ -891,13 +891,13 @@ func _tick_renko(dt: float) -> void:
 			sight_cd = 4.0
 			shots.src = "h_cross"
 			for o in [pp, merry]:
-				fams.beam(o, (tg.pos - o).angle(), 4.0, 14.0 * G.dmg_mult(), Color(0.85, 0.75, 1.0), false, false, o.distance_to(tg.pos) + 8.0)
+				fams.beam(o, (tg.pos - o).angle(), 4.0, 14.0 * G.dmg_now(), Color(0.85, 0.75, 1.0), false, false, o.distance_to(tg.pos) + 8.0)
 			shots.src = ""
 			dmg_src = "h_cross"
 			var at: Vector2 = tg.pos
 			for en in enemies.list:
 				if not en.dead and en.pos.distance_to(at) < 34.0 + en.radius:
-					en.hurt(45.0 * G.dmg_mult(), self)
+					en.hurt(45.0 * G.dmg_now(), self)
 			bullets.clear_near(at, 40.0, fx)
 			fx.burst(at, Color(0.85, 0.7, 1.0), 20, 40.0)
 			Au.sfx("ice", -10.0, 0.0, 0.7)
@@ -938,7 +938,7 @@ func _take_photo() -> void:
 	dmg_src = "h_photo"
 	for en in enemies.list:
 		if not en.dead and photo.grow(en.radius).has_point(en.pos):
-			en.hurt(60.0 * G.dmg_mult(), self)
+			en.hurt(60.0 * G.dmg_now(), self)
 
 ## 梦醒时分：回到开战时的状态，重新打这一场
 func _wake_up() -> void:
@@ -979,7 +979,7 @@ func _tick_birds(dt: float) -> void:
 					en.hurt(en.burn_dps * 8.0, self)
 					fx.burst(en.pos, Color(1, 0.8, 0.3), 26, 44.0)
 				en.burn_t = 3.0
-				en.burn_dps = maxf(en.burn_dps, 14.0 * G.dmg_mult())
+				en.burn_dps = maxf(en.burn_dps, 14.0 * G.dmg_now())
 				en.hurt(bd[3], self)
 				fx.burst(en.pos, Color(1, 0.5, 0.2), 16, 32.0)
 	birds = birds.filter(func(x): return x[2] > 0.0 or (x[5] < 2.4 and x[0].y > -30.0 and x[0].x > -40.0 and x[0].x < G.FIELD_W + 40.0))
@@ -1000,8 +1000,8 @@ func _tick_mokou(dt: float) -> void:
 		for en in enemies.list:
 			if not en.dead and en.pos.distance_to(pp) < 62.0 + en.radius:
 				en.burn_t = 3.0
-				en.burn_dps = maxf(en.burn_dps, 14.0 * G.dmg_mult())
-				en.hurt(16.0 * G.dmg_mult(), self)
+				en.burn_dps = maxf(en.burn_dps, 14.0 * G.dmg_now())
+				en.hurt(16.0 * G.dmg_now(), self)
 		var near = null
 		var bd := 40.0 * 40.0
 		for bl in bullets.list:
@@ -1016,7 +1016,7 @@ func _tick_mokou(dt: float) -> void:
 func _curse() -> void:
 	if G.has("k_curse"):
 		for i in 24:
-			shots.spawn("fire", player.position, Vector2.from_angle(TAU * i / 24.0) * 190.0, 14.0 * G.dmg_mult(), {"burn": 10.0 * G.dmg_mult(), "rot": true, "pierce": 1, "src": "k_curse"})
+			shots.spawn("fire", player.position, Vector2.from_angle(TAU * i / 24.0) * 190.0, 14.0 * G.dmg_now(), {"burn": 10.0 * G.dmg_now(), "rot": true, "pierce": 1, "src": "k_curse"})
 
 ## 浴火重生（妹红）：清空敌弹、点燃所有敌人；返回是否成功
 func _rebirth() -> bool:
@@ -1037,9 +1037,9 @@ func _rebirth() -> bool:
 	for en in enemies.list:
 		if not en.dead:
 			en.burn_t = 3.0
-			en.burn_dps = maxf(en.burn_dps, 25.0 * G.dmg_mult())
+			en.burn_dps = maxf(en.burn_dps, 25.0 * G.dmg_now())
 	for i in 3:
-		birds.append([player.position, Vector2.from_angle(-PI / 2.0 + (i - 1) * 0.6) * 250.0, 0.05 + i * 0.12, 90.0 * G.dmg_mult(), {}, 0.0])
+		birds.append([player.position, Vector2.from_angle(-PI / 2.0 + (i - 1) * 0.6) * 250.0, 0.05 + i * 0.12, 90.0 * G.dmg_now(), {}, 0.0])
 	fx.burst(player.position, Color(1, 0.5, 0.2), 50, 110.0)
 	banner = "浴火重生"
 	banner_t = 1.4
@@ -1064,7 +1064,7 @@ func _tick_cross(dt: float) -> void:
 			bl.dead = true
 			k += 1
 			if brood and k <= 3 and shots.list.size() < 160:
-				shots.spawn("bat", bl.pos, Vector2.from_angle(randf() * TAU) * 130.0, 9.0 * G.dmg_mult(), {"homing": 8.0, "src": "r_scarlet"})
+				shots.spawn("bat", bl.pos, Vector2.from_angle(randf() * TAU) * 130.0, 9.0 * G.dmg_now(), {"homing": 8.0, "src": "r_scarlet"})
 			elif k % 3 == 0:
 				items.drop_points([bl.pos])
 	player.invuln = maxf(player.invuln, 0.3)
@@ -1081,7 +1081,7 @@ func _tick_reimu(dt: float) -> void:
 		for en in enemies.list:
 			if not en.dead and not bl[1].has(en.id) and en.pos.distance_to(bl[0]) < 17.0 + en.radius:
 				bl[1][en.id] = true
-				en.hurt(110.0 * G.dmg_mult(), self)
+				en.hurt(110.0 * G.dmg_now(), self)
 				fx.burst(en.pos, Color(1, 0.6, 0.6), 16, 30.0)
 				shake = maxf(shake, 0.08)
 		for k in bullets.list:
@@ -1094,7 +1094,7 @@ func _tick_reimu(dt: float) -> void:
 		dmg_src = "b_ward"
 		for en in enemies.list:
 			if not en.dead and en.pos.distance_to(ward_pos) < WARD_R + en.radius:
-				en.hurt(130.0 * G.dmg_mult() * dt, self)
+				en.hurt(130.0 * G.dmg_now() * dt, self)
 		bullets.clear_near(ward_pos, WARD_R, fx)
 	if state != "play":
 		return
@@ -1127,7 +1127,7 @@ func on_coin() -> void:
 	if G.has("b_coin") and state == "play":
 		var tg = shots.nearest(player.position, enemies.list)
 		var dir: Vector2 = Vector2.UP if tg == null else (tg.pos - player.position).normalized()
-		shots.spawn("coin", player.position, dir * 280.0, 24.0 * G.dmg_mult(), {"pierce": 99, "radius": 5.0, "src": "b_coin"})
+		shots.spawn("coin", player.position, dir * 280.0, 24.0 * G.dmg_now(), {"pierce": 99, "radius": 5.0, "src": "b_coin"})
 
 ## 蕾米莉亚的专属秘符：冷却、满月、大卫之星
 func _tick_remilia(dt: float) -> void:
@@ -1154,7 +1154,7 @@ func _tick_remilia(dt: float) -> void:
 			for i in 3:
 				var a: float = david[1] + PI / 3.0 * i
 				var off := Vector2.from_angle(a + PI / 2.0) * 7.0
-				fams.beam(david[0] + off - Vector2.from_angle(a) * 260.0, a, 4.0, 7.0 * G.dmg_mult(), Color(1.0, 0.35, 0.45), false, false, 520.0)
+				fams.beam(david[0] + off - Vector2.from_angle(a) * 260.0, a, 4.0, 7.0 * G.dmg_now(), Color(1.0, 0.35, 0.45), false, false, 520.0)
 			shots.src = ""
 			if david[2] <= 0:
 				david = []
@@ -1167,7 +1167,7 @@ func _remilia_dodge() -> bool:
 		fx.burst(player.position, Color(0.7, 0.1, 0.25), 22, 30.0)
 		fx.text(player.position + Vector2(0, -16), "化作蝙蝠", Color(1, 0.5, 0.6))
 		for i in 4:
-			shots.spawn("bat", player.position, Vector2.from_angle(TAU * i / 4.0) * 140.0, 6.0 * G.dmg_mult(), {"homing": 7.0, "src": "r_walk"})
+			shots.spawn("bat", player.position, Vector2.from_angle(TAU * i / 4.0) * 140.0, 6.0 * G.dmg_now(), {"homing": 7.0, "src": "r_walk"})
 		return true
 	if G.has("r_fate") and not fate_used:
 		fate_used = true
@@ -1187,7 +1187,7 @@ func ram(e) -> bool:
 	cradle_cd = 2.0
 	player.invuln = 0.7
 	dmg_src = "r_cradle"
-	e.hurt(120.0 * G.dmg_mult(), self)
+	e.hurt(120.0 * G.dmg_now(), self)
 	fx.burst(e.pos, Color(1, 0.2, 0.3), 24, 36.0)
 	Au.sfx("drum", -2.0)
 	return true
@@ -1309,15 +1309,15 @@ func on_graze(pos: Vector2, real := true) -> void:
 		G.lens_n = grazes
 		G.run.grazes_ch += 1
 	if G.has("r_lance") and graze_combo % 20 == 0:
-		shots.spawn("gungnir", player.position, Vector2(0, -300.0), 40.0 * G.dmg_mult(), {"homing": 6.0, "pierce": 99, "rot": true, "radius": 6.0, "src": "r_lance"})
+		shots.spawn("gungnir", player.position, Vector2(0, -300.0), 40.0 * G.dmg_now(), {"homing": 6.0, "pierce": 99, "rot": true, "radius": 6.0, "src": "r_lance"})
 	if G.has("h_photo") and graze_combo % 15 == 0:
 		_take_photo()
 	if G.has("k_feather") and graze_combo % 10 == 0:
 		for i in 2:
-			shots.spawn("fire", player.position, Vector2((i * 2 - 1) * 120.0, -150.0), 13.0 * G.dmg_mult(), {"burn": 10.0 * G.dmg_mult(), "homing": 9.0, "rot": true, "src": "k_feather"})
+			shots.spawn("fire", player.position, Vector2((i * 2 - 1) * 120.0, -150.0), 13.0 * G.dmg_now(), {"burn": 10.0 * G.dmg_now(), "homing": 9.0, "rot": true, "src": "k_feather"})
 	if G.has("b_burst") and graze_combo % 15 == 0:
 		for i in 8:
-			shots.spawn("amulet", player.position, Vector2.from_angle(TAU * i / 8.0) * 190.0, 9.0 * G.dmg_mult(), {"homing": 8.0, "rot": true, "src": "b_burst"})
+			shots.spawn("amulet", player.position, Vector2.from_angle(TAU * i / 8.0) * 190.0, 9.0 * G.dmg_now(), {"homing": 8.0, "rot": true, "src": "b_burst"})
 	if G.has("graze_shield") and graze_combo % 30 == 0:
 		bullets.clear_near(player.position, 55.0, fx)
 		fx.burst(player.position, Color(0.8, 1.0, 1.0), 16, 55.0)
@@ -1330,13 +1330,13 @@ func on_graze(pos: Vector2, real := true) -> void:
 	if G.has("reflect"):
 		var tg = shots.nearest(pos, enemies.list)
 		var dir: Vector2 = Vector2.UP if tg == null else (tg.pos - pos).normalized()
-		shots.spawn("amulet", pos, dir * 260.0, 16.0 * G.dmg_mult(), {"homing": 10.0, "rot": true})
+		shots.spawn("amulet", pos, dir * 260.0, 16.0 * G.dmg_now(), {"homing": 10.0, "rot": true})
 	add_bomb(graze_charge() * (2.0 if G.card_t > 0.0 else 1.0))
 	Au.sfx("graze", -4.0, 0.0, 1.0 + 0.02 * mini(graze_combo, 30))
 	fx.spark(pos, Color(1, 1, 1))
 	if G.has("counter") and counter_cd <= 0.0:
 		counter_cd = 0.06
-		shots.spawn("amulet", player.position, Vector2.UP.rotated(randf_range(-0.6, 0.6)) * 220.0, 5.0 * G.dmg_mult(), {"homing": 12.0, "rot": true})
+		shots.spawn("amulet", player.position, Vector2.UP.rotated(randf_range(-0.6, 0.6)) * 220.0, 5.0 * G.dmg_now(), {"homing": 12.0, "rot": true})
 
 ## 灵点：提升本场战斗的灵压等级
 func on_point() -> void:
@@ -1388,7 +1388,7 @@ func on_enemy_killed(e) -> void:
 	Weapons.on_kill(self)
 	if G.has("r_brood"):
 		for i in 2:
-			shots.spawn("bat", e.pos, Vector2.from_angle(randf() * TAU) * 140.0, 8.0 * G.dmg_mult(), {"homing": 7.0, "src": "r_brood"})
+			shots.spawn("bat", e.pos, Vector2.from_angle(randf() * TAU) * 140.0, 8.0 * G.dmg_now(), {"homing": 7.0, "src": "r_brood"})
 	if G.has("m_borrow") and randf() < 0.25:
 		items.drop_coins(e.pos, 1)
 	if e.ice_mark or e.frozen_t > 0.0:   # 冻住的敌人碎裂，消除附近敌弹
@@ -1654,7 +1654,7 @@ func _apply_hit(after_window := false) -> void:
 			for en in enemies.list:
 				if not en.dead:
 					en.burn_t = 3.0
-					en.burn_dps = maxf(en.burn_dps, 20.0 * G.dmg_mult())
+					en.burn_dps = maxf(en.burn_dps, 20.0 * G.dmg_now())
 			fx.burst(player.position, Color(1, 0.5, 0.2), 40, 90.0)
 			fx.text(player.position + Vector2(0, -16), "浴火重生！", Color(1, 0.7, 0.3))
 		elif G.has("elixir") and not G.run.revived:
@@ -1746,31 +1746,31 @@ func use_bomb() -> void:
 		afterglow_t = maxf(afterglow_t, 4.0)
 	var kb: bool = G.run.get("kit", 0) >= 1
 	if G.borrowed() != "":   # 借来的符卡
-		borrow.start(k, G.dmg_mult() * G.bomb_dmg() * db_power, spots)
+		borrow.start(k, G.dmg_now() * G.bomb_dmg() * db_power, spots)
 		G.ach("borrow1")
 	elif kb:   # 第二、三套装备的符卡
-		(bomb_b if G.run.kit == 1 else bomb_c).start(k, G.dmg_mult() * G.bomb_dmg() * db_power)
+		(bomb_b if G.run.kit == 1 else bomb_c).start(k, G.dmg_now() * G.bomb_dmg() * db_power)
 	elif G.run.char == "marisa":
 		var fin := 1.5 if G.has("m_final") else 1.0
 		var plus := G.has("m_spark_plus")
 		spark_t = [0.0, 2.0, 3.0, 4.2][k] * (1.6 if plus else 1.0) * fin
 		spark_w = [0.0, 30.0, 42.0, 58.0][k] * (1.3 if plus else 1.0) * fin
-		spark_dps = [0.0, 150.0, 190.0, 240.0][k] * G.dmg_mult() * G.bomb_dmg() * (3.0 if G.has("m_final") else 1.0) * db_power
+		spark_dps = [0.0, 150.0, 190.0, 240.0][k] * G.dmg_now() * G.bomb_dmg() * (3.0 if G.has("m_final") else 1.0) * db_power
 		player.invuln = maxf(player.invuln, spark_t + 0.5)
 	elif G.run.char == "remilia":
 		var rc := G.has("r_cross")
 		cross_t = [0.0, 1.8, 2.6, 3.6][k] * (1.6 if rc else 1.0)
 		cross_w = [0.0, 26.0, 34.0, 46.0][k] * (1.3 if rc else 1.0)
-		cross_dps = [0.0, 140.0, 180.0, 225.0][k] * G.dmg_mult() * G.bomb_dmg() * db_power
+		cross_dps = [0.0, 140.0, 180.0, 225.0][k] * G.dmg_now() * G.bomb_dmg() * db_power
 		player.invuln = maxf(player.invuln, cross_t + 0.5)
 	elif G.run.char == "mokou":
 		var nb: int = int([0, 4, 8, 13][k] * (1.5 if G.has("k_flock") else 1.0))
 		for i in nb:
-			birds.append([player.position, Vector2.from_angle(-PI / 2.0 + randf_range(-0.9, 0.9)) * randf_range(230.0, 290.0), 0.02 + i * 0.16, 85.0 * G.dmg_mult() * G.bomb_dmg() * db_power, {}, 0.0])
+			birds.append([player.position, Vector2.from_angle(-PI / 2.0 + randf_range(-0.9, 0.9)) * randf_range(230.0, 290.0), 0.02 + i * 0.16, 85.0 * G.dmg_now() * G.bomb_dmg() * db_power, {}, 0.0])
 	elif G.run.char == "sakuya":
-		saku.bomb_world(k, G.dmg_mult() * G.bomb_dmg() * db_power)
+		saku.bomb_world(k, G.dmg_now() * G.bomb_dmg() * db_power)
 	elif G.run.char == "youmu":
-		youmu.bomb_cuts(k, G.dmg_mult() * G.bomb_dmg() * db_power)
+		youmu.bomb_cuts(k, G.dmg_now() * G.bomb_dmg() * db_power)
 	elif G.run.char == "renko":
 		var nt: int = [0, 2, 4, 7][k] + (2 if G.has("h_train") else 0)
 		for i in nt:
@@ -1779,18 +1779,18 @@ func use_bomb() -> void:
 			var alive: Array = enemies.list.filter(func(x): return not x.dead)
 			if not alive.is_empty() and i % 3 != 2:
 				tx = clampf(alive[randi() % alive.size()].pos.x + randf_range(-8, 8), 15.0, G.FIELD_W - 15.0)
-			trains.append([tx, field_h + 10.0 if up else -10.0, 0.05 + i * 0.35, 400.0 * G.dmg_mult() * G.bomb_dmg() * db_power, -430.0 if up else 430.0, {}])
+			trains.append([tx, field_h + 10.0 if up else -10.0, 0.05 + i * 0.35, 400.0 * G.dmg_now() * G.bomb_dmg() * db_power, -430.0 if up else 430.0, {}])
 	if G.run.has("engr"):
-		engr.fire(k, G.dmg_mult() * G.bomb_dmg() * db_power, spots)
+		engr.fire(k, G.dmg_now() * G.bomb_dmg() * db_power, spots)
 	fams.on_bomb(k)
 	var orbs: int = [0, 8, 14, 22][k] if G.run.char == "reimu" and not kb and G.borrowed() == "" else 0
 	G.after_t = 5.0
-	var dmg: float = [0.0, 60.0, 75.0, 90.0][k] * G.dmg_mult() * G.bomb_dmg() * db_power
+	var dmg: float = [0.0, 60.0, 75.0, 90.0][k] * G.dmg_now() * G.bomb_dmg() * db_power
 	if G.has("bomb_shock"):
 		dmg_src = "bomb_shock"
 		for en in enemies.list:
 			if not en.dead:
-				en.hurt(45.0 * k * G.dmg_mult(), self)
+				en.hurt(45.0 * k * G.dmg_now(), self)
 	if G.has("bomb_heal") and k >= 3:
 		G.heal(1)
 		fx.text(player.position + Vector2(0, -26), "+1 心", Color(1, 0.5, 0.6))

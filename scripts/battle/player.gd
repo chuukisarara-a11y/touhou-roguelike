@@ -86,13 +86,13 @@ func tick(dt: float, real_dt: float, battle) -> void:
 	trail_cd -= dt
 	if G.has("m_star_trail") and speed_s > 60.0 and trail_cd <= 0.0 and battle.state == "play":
 		trail_cd = 0.1
-		battle.shots.spawn("star", position + Vector2(0, 6), Vector2(0, 0.01), 7.0 * G.dmg_mult(), {"pierce": 99, "life": 1.0})
+		battle.shots.spawn("star", position + Vector2(0, 6), Vector2(0, 0.01), 7.0 * G.dmg_now(), {"pierce": 99, "life": 1.0})
 	if G.has("m_orbit") and battle.state == "play":
 		sat_cd -= dt
 		if sat_cd <= 0.0:
 			sat_cd = 0.8
 			for i in 4:
-				battle.shots.spawn("star", position + Vector2.from_angle(orb_ang * 0.8 + TAU * i / 4.0) * 20.0, Vector2(0, -240.0), 4.0 * G.dmg_mult())
+				battle.shots.spawn("star", position + Vector2.from_angle(orb_ang * 0.8 + TAU * i / 4.0) * 20.0, Vector2(0, -240.0), 4.0 * G.dmg_now())
 	# 人偶
 	if G.weapon("doll") != null:
 		dolls = [position + Vector2(-17, 5), position + Vector2(17, 5)]

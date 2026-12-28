@@ -75,7 +75,7 @@ func bloom(p: Dictionary) -> void:
 	var c: Vector2 = p.pos
 	var epic: bool = G.has("fl_epic")
 	var n := 14 if epic else 7
-	var burn := 6.0 * G.dmg_mult() if G.pair("firework") else 0.0
+	var burn := 6.0 * G.dmg_now() if G.pair("firework") else 0.0
 	var slow := 1.6 if G.pair("frostflower") else 0.0
 	var opt := {"homing": 5.0, "life": 2.6, "rot": true, "src": "ally" if p.has("ally") else "bloom", "burn": burn, "slow": slow}
 	for i in n:
