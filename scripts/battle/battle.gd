@@ -1647,7 +1647,7 @@ func _apply_hit(after_window := false) -> void:
 		dmg_src = "thorn"
 		for en in enemies.list:
 			if not en.dead:
-				en.hurt(100.0, self)
+				en.hurt(130.0 * pow(1.55, G.depth()), self)   # 敌人体力每章 ×1.55，跟着涨
 	if G.dev_god or (G.bot and (not G.bot_mortal or (G.run.get("night", 1) == 1 and OS.get_cmdline_user_args().has("--night")))):
 		return
 	if G.run.shield > 0:
