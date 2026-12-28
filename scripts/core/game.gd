@@ -14,7 +14,7 @@ const BOSS_HP_CH := [1.45, 1.95, 2.35, 2.4]   # 章末 Boss 血量再乘（第 1
 const HP_FIX := {"yoshika": 1.15, "sumireko": 1.12, "patchouli_b": 1.1, "sanae": 1.18, "satori": 1.12, "suwako": 1.18,
 	"hina": 1.2, "nitori": 1.25, "medicine": 1.2, "ringo": 1.25, "yorihime": 1.22, "sakuya_e": 1.12, "orin": 1.25, "kisume": 1.1, "kutaka": 1.1, "yuugi": 1.1}   # 比同章的人明显短的，再乘
 const ELITE_HP := [1.65, 1.95, 2.4, 2.3]   # 精英血量再乘（第 1～4 章）
-const EASE_CH := {"elite": [0.74, 0.86, 1.56, 2.15], "boss": [0.73, 0.87, 1.5, 2.15], "mob": [0.87, 0.89, 1.38, 1.9]}   # 出弹快慢按章再乘，让难度一章一章往上走
+const EASE_CH := {"elite": [0.74, 0.83, 1.46, 2.15], "boss": [0.73, 0.85, 1.4, 2.15], "mob": [0.87, 0.89, 1.38, 1.9]}   # 出弹快慢按章再乘，让难度一章一章往上走
 const EASE_NIGHT := {"elite": 1.84, "boss": 1.82, "mob": 1.62}   # 「长夜」的起点（v0.110 终章加密以后，长夜不跟着变）
 
 var touch_mode := false  # 手机/平板为 true（决定是否启用松手慢动作）

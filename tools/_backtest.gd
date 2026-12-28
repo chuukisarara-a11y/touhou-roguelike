@@ -105,6 +105,9 @@ func run() -> void:
 	b.move_finger = 2
 	await back()
 	ok(get_tree().paused and b.card_finger == -1 and b.btn_finger == -1 and b.move_finger == -1, "暂停时手指没清掉")
+	Bag.open(ovs()[0])   # 暂停里再开一层：返回键只关上面那层
+	await back()
+	ok(get_tree().paused and ovs().size() == 1, "暂停里开行囊，按返回键直接继续打了")
 	await back()
 	ok(not get_tree().paused and ovs().is_empty(), "返回键没能继续")
 	print("BACKTEST 完成，失败 %d 条" % bad)

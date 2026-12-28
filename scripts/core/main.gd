@@ -676,7 +676,8 @@ func _notification(what: int) -> void:
 			Blackbox.at(_where())
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		var ovs := get_tree().get_nodes_in_group("overlay").filter(func(o): return not o.is_queued_for_deletion())
-		if not ovs.is_empty() and not get_tree().paused:   # 返回键先关最上面的弹出层
+		ovs.sort_custom(func(a, b): return a.layer < b.layer)
+		if ovs.size() > (1 if get_tree().paused else 0):   # 返回键先关最上面的弹出层；暂停时最底下那层是暂停菜单，交给战斗自己收
 			ovs[-1].back()
 			return
 		if screen != null and screen.has_method("on_back"):

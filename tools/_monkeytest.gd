@@ -12,6 +12,7 @@ var acts := 0
 var far := {}
 var last := []
 var die := false
+var menus := false   # --menus：专门逛「其他玩法」、图鉴
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -31,7 +32,13 @@ func _ready() -> void:
 	if sd % 2 == 0:
 		G.meta.runs = 9
 		G.meta.wins = 3
-	if sd % 3 == 0:   # 三成从标题点起，其余直接从某一章开始，好走到后面
+	menus = "--menus" in OS.get_cmdline_user_args()
+	if menus:   # 都开着，好每样点到
+		G.meta.runs = 9
+		G.meta.wins = 3
+		for k in ["true_end", "first_win"]:
+			G.meta.ach[k] = true
+	if sd % 3 == 0 or menus:   # 三成从标题点起，其余直接从某一章开始，好走到后面
 		G.main.goto("title")
 		return
 	G.new_run(Db.CHARS.keys()[r.randi() % Db.CHARS.size()], 0, r.randi() % 3)
@@ -94,7 +101,7 @@ func _process(dt: float) -> void:
 	if G.main.screen_name == "battle" and top.is_empty() and not get_tree().paused:
 		_fight(m)
 		return
-	if r.randf() < 0.06 and G.main.screen_name != "title":
+	if r.randf() < (0.1 if menus else 0.06) and G.main.screen_name != "title":
 		note("返回键")
 		G.main.notification(NOTIFICATION_WM_GO_BACK_REQUEST)
 		return
@@ -111,7 +118,8 @@ func _process(dt: float) -> void:
 			continue
 		if (s.contains("保存并退出") or s.contains("放弃") or s.contains("回标题")) and r.randf() < 0.8:
 			continue
-		for k in (12 if s.contains("继续游戏") or s.contains("出发") else 1):   # 多往前走，少在标题打转
+		var often: bool = s.contains("其他玩法") or s.contains("新游戏") or s.contains("图鉴") if menus else s.contains("继续游戏") or s.contains("出发")
+		for k in (12 if often else 1):   # 多往前走，少在标题打转
 			opt.append([s, func(): b.pressed.emit()])
 	for sc in root.find_children("*", "Control", true, false):
 		if sc is UI.Scroll and sc.is_visible_in_tree() and not sc._blocked():
@@ -138,6 +146,10 @@ func _fight(b) -> void:
 		ev.position = Vector2(100, 250)
 		Input.parse_input_event(ev)
 	G.dev_god = not die
+	if menus and scr_t - left > 6.0 and G.practice.is_empty() and r.randf() < 0.1:   # 不把整局打完，回去继续逛
+		get_tree().paused = false
+		G.main.goto("title")
+		return
 	if r.randf() < 0.15:
 		b.use_bomb()
 	if r.randf() < 0.03:
