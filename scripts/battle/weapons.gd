@@ -410,7 +410,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			var tk = s.nearest(pos, b.enemies.list)
 			if tk == null or tk.pos.y < 0.0:
 				return 0.2
-			b.sana.kuji(tk.pos, 5.2 * m * (1.4 if lv >= 2 else 1.0), lv, br)
+			b.sana.kuji(tk.pos, 5.8 * m * (1.4 if lv >= 2 else 1.0), lv, br)
 			return 0.95
 		"own_rite":   # 早苗：忘却之祭仪
 			b.sana.rite(13.0 * m * (1.4 if lv >= 2 else 1.0), lv, br)

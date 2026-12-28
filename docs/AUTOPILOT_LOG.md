@@ -229,3 +229,7 @@
 ## 2026-12-28 14:30（第十七次开工）
 - 长屏、偏弱的牌、称呼（详见 DECISIONS.md 的 v0.115 一节）。新测试：`--talltest`（各界面和全部事件的按钮有没有掉出屏幕底，截图 `/tmp/tall_*.png`，长屏加 `--resolution 500x1111`）；logictest 多了一条：代码里写到的每个汉字，像素字体里都要有。`tools/cardstat.py --read=文件` 可以直接读以前跑过的记录。
 - 验证：logictest（13900 条）uitest famtest youmutest moodtest againtest evtest rewardtest hosttest fairtest talltest（长短两种屏）没有失败；七个角色八局都打到底。打包 v0.115。
+- 第八位角色早苗（详见 DECISIONS.md 的 v0.116 一节）。新测试 `--sanaetest`（`--part=dmg / skill / ui`，加 `--bombs` 只量符卡，截图 `/tmp/sana/`）。
+- 强弱：`tools/curve.py 18 21000`，早苗三套装备各 18 局赢 14、16、13（共 43/54，约 80%）；灵梦、妖梦、咲夜同样种子共 40/54（74%）。第一套的 Boss 战偏长（中位 120 秒），之后九字切的伤害加了一成、信仰自己涨的速度慢了一点。
+- 验证：logictest（14273 条）sanaetest owntest famtest rushtest againtest hosttest shoptest midtest outfittest endtest followtest allytest twintest devtest stucktest moodtest 没有失败；早苗打通六个 Extra、长夜、异变 10、妖怪之山和后户之国，乱搭 12 场，都没有报错。打包 v0.116。
+- 坑：几个测试同时跑要各用各的 `XDG_DATA_HOME`，不然会互相改存档，报出「对话时读档」这种假失败；量文字高度的测试要有画面（xvfb），无画面时字宽不一样。

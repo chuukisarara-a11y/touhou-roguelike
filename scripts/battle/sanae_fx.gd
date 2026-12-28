@@ -25,7 +25,6 @@ var frogs := []        # {pos, from, to, t, dur, hop, dmg, r, big}
 var kujis := []        # {pos, r, t, n, dmg, br, hold, hit}
 var rites := []        # 忘却之祭仪：{pos, a, r, t, stay, eat, dmg, br, fly, tg, hit}
 var falls := []        # 从天上掉下来的东西 / 客星：{x, y, t, dmg, w, star, hit}
-var burns := []        # 客星落地后还亮着的光柱：[x, w, t, dps]
 var gale_t := 0.0      # 神之风
 var gale_max := 1.0
 var gale_dps := 0.0
@@ -75,7 +74,7 @@ func _tick_faith(dt: float, play: bool) -> void:
 	G.youmu_k = 0.3 * faith / need() if G.has("sn_fruit") else 0.0
 	if not play or b.enemies.alive() == 0:
 		return
-	gain(dt * (1.6 + (3.0 if G.has("sn_pray") and b.player.focus_t > 0.3 else 0.0)))
+	gain(dt * (1.4 + (3.0 if G.has("sn_pray") and b.player.focus_t > 0.3 else 0.0)))
 	if faith >= need():
 		faith = 0.0
 		miracle()
@@ -371,7 +370,9 @@ func _tick_gale(dt: float) -> void:
 func bomb_nova(k: int, m: float) -> void:
 	var n := int([0, 7, 11, 17][k] * (1.4 if G.has("snb_more") else 1.0))
 	for i in n:
-		falls.append({"star": true, "x": 0.0, "wait": 0.15 + i * 0.16, "t": 0.0, "dmg": 84.0 * m, "i": i, "w": 15.0 + 2.0 * k, "set": false})
+		falls.append({"star": true, "x": 0.0, "wait": 0.15 + i * 0.16, "t": 0.0, "dmg": 76.0 * m, "i": i, "w": 15.0 + 2.0 * k, "set": false})
+		for j in 2:   # 旁边再落两束细的，随便落在哪里
+			falls.append({"star": true, "x": 0.0, "wait": 0.2 + i * 0.16 + j * 0.07, "t": 0.0, "dmg": 20.0 * m, "i": i, "w": 5.0 + k, "set": false, "thin": true})
 	b.player.invuln = maxf(b.player.invuln, 1.4 + n * 0.16)
 	if G.has("snb_kana"):   # 召请建御名方神：同时砸下四根御柱
 		_kanako(1.0)
@@ -399,17 +400,6 @@ func _tick_falls(dt: float) -> void:
 				bl.dead = true
 				b.bullets._van(bl)
 	falls = falls.filter(func(f): return not f.has("dead") and (f.has("star") or f.y < b.field_h + 10.0))
-	for x in burns:
-		x[2] -= dt
-		b.dmg_src = "bomb"
-		for e in b.enemies.list:
-			if not e.dead and absf(e.pos.x - x[0]) < x[1] + e.radius:
-				e.hurt(x[3] * dt, b)
-		for bl in b.bullets.list:
-			if not bl.dead and absf(bl.pos.x - x[0]) < x[1] * 0.7:
-				bl.dead = true
-				b.bullets._van(bl)
-	burns = burns.filter(func(x): return x[2] > 0.0)
 
 func _tick_nova(f: Dictionary, dt: float) -> void:
 	f.t += dt
@@ -418,7 +408,7 @@ func _tick_nova(f: Dictionary, dt: float) -> void:
 	if not f.set:
 		f.set = true
 		var es: Array = b.enemies.list.filter(func(e): return not e.dead and e.pos.y > -4.0)
-		f.x = randf_range(14.0, G.FIELD_W - 14.0) if es.is_empty() else clampf(es[f.i % es.size()].pos.x + randf_range(-7.0, 7.0), 6.0, G.FIELD_W - 6.0)
+		f.x = randf_range(10.0, G.FIELD_W - 10.0) if es.is_empty() or f.has("thin") else clampf(es[f.i % es.size()].pos.x + randf_range(-7.0, 7.0), 6.0, G.FIELD_W - 6.0)
 	if f.t >= f.wait + 0.2 and not f.has("hit"):
 		f["hit"] = true
 		b.dmg_src = "bomb"
@@ -429,10 +419,9 @@ func _tick_nova(f: Dictionary, dt: float) -> void:
 			if not bl.dead and absf(bl.pos.x - f.x) < f.w:
 				bl.dead = true
 				b.bullets._van(bl)
-		b.shake = maxf(b.shake, 0.12)
-		Au.sfx("eknife", -2.0, 0.08, 0.8)
-		if G.has("snb_day"):   # 客星落下的地方，光多亮一会儿
-			burns.append([f.x, f.w * 0.6, 1.5, f.dmg * 0.3])
+		if not f.has("thin"):
+			b.shake = maxf(b.shake, 0.12)
+			Au.sfx("eknife", -2.0, 0.08, 0.8)
 	if f.t > f.wait + 0.5:
 		f["dead"] = true
 
@@ -535,8 +524,6 @@ func _draw() -> void:
 			draw_polyline(pl, Color(0.75, 0.95, 1.0, 0.7), 2.0)
 	if gale_t > 0.0:
 		_draw_gale(pp)
-	for x in burns:
-		draw_rect(Rect2(x[0] - x[1], 0, x[1] * 2.0, b.field_h), Color(1, 0.95, 0.7, 0.22 * minf(1.0, x[2] * 2.0)))
 	for f in falls:
 		if f.has("star"):
 			_draw_nova(f)
@@ -617,7 +604,10 @@ func _draw_nova(f: Dictionary) -> void:
 	var w: float = f.w * (0.6 + 0.4 * a)
 	draw_rect(Rect2(f.x - w, 0, w * 2.0, b.field_h), Color(GOLD, 0.30 * a))
 	draw_rect(Rect2(f.x - w * 0.5, 0, w, b.field_h), Color(1, 1, 0.92, 0.6 * a))
-	_solid(Vector2(f.x, 10), 13.0 * a + 3.0, k * 6.0, Color(1, 1, 0.9, a))
+	_solid(Vector2(f.x, 10), (13.0 if not f.has("thin") else 6.0) * a + 3.0, k * 6.0, Color(1, 1, 0.9, a))
+	for i in 5:   # 顺着光柱往下掉的小星
+		var y: float = fposmod(i * 0.21 + k * 1.6, 1.0) * b.field_h
+		_solid(Vector2(f.x + sin(i * 2.4 + k * 9.0) * w * 0.8, y), 2.0 + i % 3, k * 8.0 + i, Color([GOLD, COL, BLUE][i % 3], 0.9 * a))
 
 func _draw_kuji(q: Dictionary) -> void:
 	var out: float = clampf((0.4 + q.hold - q.t) / 0.22, 0.0, 1.0)
