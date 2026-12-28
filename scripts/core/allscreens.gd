@@ -1,0 +1,30 @@
+extends RefCounted
+## 一次把所有界面的脚本编译好。逐个加载时，每个都要把 data.gd 重新读一遍，一次一起读快好几倍。
+
+const ALL := [
+	preload("res://scripts/screens/title.gd"),
+	preload("res://scripts/screens/map.gd"),
+	preload("res://scripts/battle/battle.gd"),
+	preload("res://scripts/screens/reward.gd"),
+	preload("res://scripts/screens/shop.gd"),
+	preload("res://scripts/screens/event.gd"),
+	preload("res://scripts/screens/chest.gd"),
+	preload("res://scripts/screens/trial.gd"),
+	preload("res://scripts/screens/forge.gd"),
+	preload("res://scripts/screens/ally.gd"),
+	preload("res://scripts/screens/fair.gd"),
+	preload("res://scripts/screens/inter.gd"),
+	preload("res://scripts/screens/night.gd"),
+	preload("res://scripts/screens/fork.gd"),
+	preload("res://scripts/screens/rest.gd"),
+	preload("res://scripts/screens/rush.gd"),
+	preload("res://scripts/screens/rules.gd"),
+	preload("res://scripts/screens/riddle.gd"),
+	preload("res://scripts/screens/result.gd"),
+	preload("res://scripts/screens/talk.gd"),
+	preload("res://scripts/screens/gallery.gd"),
+	preload("res://scripts/screens/chars.gd"),
+	preload("res://scripts/screens/codex.gd"),
+	preload("res://scripts/screens/photos.gd"),
+	preload("res://scripts/screens/assets.gd"),
+]

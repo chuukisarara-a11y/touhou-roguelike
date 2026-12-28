@@ -6,8 +6,11 @@ config/quit_on_go_back=false
 config/icon="res://assets/icon.png"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
-boot_splash/bg_color=Color(0.05, 0.04, 0.1, 1)
-boot_splash/show_image=false
+boot_splash/bg_color=Color(0.051, 0.0392, 0.102, 1)
+boot_splash/show_image=true
+boot_splash/image="res://assets/boot.png"
+boot_splash/fullsize=true
+boot_splash/use_filter=false
 
 [autoload]
 G="*res://scripts/core/game.gd"

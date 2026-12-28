@@ -255,5 +255,8 @@ func _run() -> void:
 	tch.call(1, false, Vector2(60, 200))
 	tch.call(2, true, b.hud.bomb_rect.get_center()); drg.call(2, Vector2(5, 0))
 	ok(b.player.touch_delta.x == 3.0, "符卡按钮上的手指不移动")
+	var pre: Array = G.main.ALL.ALL.map(func(r): return r.resource_path)   # 启动时预先编译的界面要齐，漏了的第一次打开会卡一下
+	for k in G.main.SCREENS:
+		ok(G.main.SCREENS[k] in pre, "界面 %s 也写进 allscreens.gd" % k)
 	print("LOGICTEST 共 %d 条，失败 %d 条" % [n, bad])
 	get_tree().quit()
