@@ -96,7 +96,8 @@ func skills() -> void:
 		await get_tree().process_frame
 	await wait(0.05)
 	await snap("b_rise")
-	ok(live(b) < 17, "天霸风神脚没清弹 %d" % live(b))
+	var left: int = b.bullets.list.filter(func(x): return not x.dead and x.tag == "own_t").size()   # 只数撒下去的那 20 颗，对手刚放的不算
+	ok(left < 8, "天霸风神脚没清弹 %d" % left)
 	ok(b.enemies.list[0].hp < hp, "天霸风神脚没伤害")
 
 	b = await start("marisa", [{"id": "own_potion", "lv": 1, "cd": 99.0}], ["m_broom", "m_book"])

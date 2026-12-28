@@ -20,7 +20,6 @@ var parry_t := 0.0   # 炯眼剑：挡下的那一瞬间
 var parry_p := Vector2.ZERO
 # 秘符
 var rise_from := 0.0
-var rise_t := 0.0
 var rise_cd := 0.0
 var kick := []       # 天霸风神脚：[pos, t]
 var broom_cd := 0.0
@@ -229,10 +228,7 @@ func _tick_skills(dt: float, play: bool) -> void:
 	var me: Vector2 = b.player.position
 	# 天霸风神脚：猛地往上冲一段，前面的敌弹被踢散
 	rise_cd -= dt
-	rise_t -= dt
-	if me.y > rise_from or rise_t <= 0.0:
-		rise_from = me.y
-		rise_t = 0.3
+	rise_from = maxf(me.y, move_toward(rise_from, me.y, 60.0 * dt))   # 起跳点慢慢跟上来：以前每 0.3 秒重新算一次，冲到一半正好碰上就不灵
 	if G.has("b_rise") and play and rise_cd <= 0.0 and rise_from - me.y > 30.0:
 		rise_cd = 3.0
 		kick.append([me, 0.35])
