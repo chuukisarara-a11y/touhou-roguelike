@@ -56,11 +56,16 @@ func _row(sc: UI.Scroll, y: float, title: String, sub: String, done: bool, hh :=
 	b.clip_text = more <= 0.0
 	return hh
 
+## 手机和版本，写在发给开发者的文字最前面
+static func head_line() -> String:
+	var win := DisplayServer.window_get_size()
+	var hz := DisplayServer.screen_get_refresh_rate()   # 有的机器问不到，返回 -1
+	return "东方夜行符 %s　屏幕高 %d　%s %s　%d×%d %d 赫兹%s　%s" % [G.VER, G.field_h(), OS.get_model_name(), OS.get_version(), win.x, win.y,
+		roundi(hz) if hz > 1.0 and hz < 1000.0 else 0, "　省电" if G.meta.settings.get("eco", false) else "", RenderingServer.get_video_adapter_name()]
+
 ## 发给开发者的一整段：手机和版本、出过的错、最近的战斗
 static func play_report() -> String:
-	var win := DisplayServer.window_get_size()
-	var head := "东方夜行符 %s　屏幕高 %d　%s %s　%d×%d %d 赫兹%s　%s" % [G.VER, G.field_h(), OS.get_model_name(), OS.get_version(), win.x, win.y,
-		roundi(DisplayServer.screen_get_refresh_rate()), "　省电" if G.meta.settings.get("eco", false) else "", RenderingServer.get_video_adapter_name()]
+	var head := head_line()
 	var errs := Blackbox.report()
 	if errs != "":
 		head += "\n【出错】\n" + errs + "\n【战斗】"

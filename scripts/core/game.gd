@@ -168,7 +168,7 @@ func _write(path: String, v) -> void:
 		DirAccess.rename_absolute(path + ".tmp", path)
 
 func see(id: String) -> void:
-	if not meta.seen.get(id, false):
+	if not meta.seen.get(id, false) and not practice.has("check"):   # 手机体检里露脸的不算见过
 		meta.seen[id] = true
 		save_meta()
 

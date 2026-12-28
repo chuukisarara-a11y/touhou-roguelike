@@ -7,7 +7,9 @@ static func open(parent: Node) -> void:
 	var ov := UI.Overlay.new("开发者菜单", 336.0)
 	parent.add_child(ov)
 	ov.add_close()
-	ov.add_button("新内容一览 ▶", func(): ov.close(); tour(parent))
+	UI.button(ov.panel, "新内容一览 ▶", ov.y, func(): ov.close(); tour(parent), 24.0, false, {}, 8.0, 90.0)
+	UI.button(ov.panel, "手机体检 ▶", ov.y, func(): ov.close(); Checkup.start(), 24.0, false, {}, 102.0, 90.0)
+	ov.y += 28.0
 	ov.add_label("从某章开始（自动给构筑）", Color(0.8, 0.8, 0.95))
 	var row := Control.new()
 	row.position = Vector2(0, ov.y)
