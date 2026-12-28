@@ -13,6 +13,7 @@ func _ready() -> void:
 	G.tip.call_deferred("reward")
 	UI.backdrop(self)
 	UI.status(self)
+	UI.low(self)
 	var y := 26.0
 	UI.label(self, info.title if info.has("title") else "加演成功！" if info.get("encore", "") == "win" else "加演到此为止" if info.has("encore") else "整理装备" if info.get("rush", false) else "战斗胜利" if not info.get("skipped", false) else "卯酉东海道：直接通过", y, 12, Color(1, 0.9, 0.6))
 	y += 18
@@ -72,7 +73,7 @@ func _ready() -> void:
 	var ac := ACard.drop(info)
 	if ac != "":
 		ACard.gain(ac)
-		if G.field_h() - y < 250.0:   # 上面的话多，再放一整行就挤到按钮了：只写名字
+		if UI.room() - y < 250.0:   # 上面的话多，再放一整行就挤到按钮了：只写名字
 			UI.label(self, "捡到能力卡「%s」" % ACard.LIST[ac].name, y, 12, UI.RAR_COL[ACard.LIST[ac].rar], 4)
 			y += 18
 		else:
@@ -84,14 +85,14 @@ func _ready() -> void:
 			G.run.hearts = G.run.max_hearts
 		UI.label(self, "击破 Boss！" + ("回复 2 心" if G.run.has("rush") else "心已回满"), y, 12, Color(1, 0.6, 0.7))
 		y += 20
-	if G.field_h() - y < 160.0:   # 上面的话太多，剩下的地方放不下几张牌：先看完这些，点「继续」再选
+	if UI.room() - y < 160.0:   # 上面的话太多，剩下的地方放不下几张牌：先看完这些，点「继续」再选
 		var head := get_children().slice(first)
 		var next := func():
 			for n in head:
 				n.queue_free()
 			_clear()
 			_pick(top)
-		_nodes.append(UI.button(self, "继续", minf(y + 6.0, G.field_h() - 34.0), next, 28.0))
+		_nodes.append(UI.button(self, "继续", minf(y + 6.0, UI.room() - 34.0), next, 28.0))
 		_choices.append(next)
 		return
 	_pick(y)
@@ -110,7 +111,7 @@ func _clear() -> void:
 
 ## 可以上下拖动的选项列表，占满 y 到底部按钮之间
 func _list(y: float, bottom: float) -> UI.Scroll:
-	var sc := UI.Scroll.new(Vector2(0, y), Vector2(G.FIELD_W, maxf(60.0, G.field_h() - y - bottom)))
+	var sc := UI.Scroll.new(Vector2(0, y), Vector2(G.FIELD_W, maxf(60.0, UI.room() - y - bottom)))
 	add_child(sc)
 	_nodes.append(sc)
 	return sc
@@ -171,7 +172,7 @@ func _offer(y: float, opts: Array, left: int) -> void:
 		cy += rh + 4.0
 	sc.content_h = cy
 	if again:
-		var by := minf(y + 18.0 + cy + 4.0, G.field_h() - 34.0)
+		var by := minf(y + 18.0 + cy + 4.0, UI.room() - 34.0)
 		_nodes.append(UI.button(self, "「再来一张！」", by, _ask_encore, 28.0))
 
 ## 最后一步：她在你的符卡上添一笔（刻印，三选一）。连战和跳过的战斗没有
@@ -256,7 +257,7 @@ func _show_cards(y: float) -> void:
 		_choices.append(cb)
 		cy += rh + 4.0
 	sc.content_h = cy
-	var by := minf(y + 18.0 + cy + 4.0, G.field_h() - 30.0)   # 按钮紧跟在卡片下面，放不下就固定在屏幕底部
+	var by := minf(y + 18.0 + cy + 4.0, UI.room() - 30.0)   # 按钮紧跟在卡片下面，放不下就固定在屏幕底部
 	var skip := func():
 		G.run.money += 8
 		G.main.node_done()

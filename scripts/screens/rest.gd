@@ -11,6 +11,7 @@ func _ready() -> void:
 	G.tip.call_deferred("rest")
 	UI.backdrop(self)
 	UI.status(self)
+	UI.low(self)
 	UI.picture(self, "ev_restbg", 22)
 	var who := Host.who()
 	var hd: Dictionary = Host.LIST[who]

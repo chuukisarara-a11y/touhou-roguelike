@@ -401,6 +401,19 @@ static func backdrop(parent: Node) -> Background:
 	bg.show_behind_parent = true
 	return bg
 
+## 长屏手机上把整屏内容往下挪一些，按钮离大拇指近一点；背景和顶上的状态栏不动。
+## 在 backdrop、status 之后调用；之后「屏幕底」要用 room()，不能再用 G.field_h()。
+static func low(parent: Node2D, on := true) -> void:
+	var k := G.field_h() - room() if on else 0.0
+	parent.position.y = k
+	for c in parent.get_children():
+		if c is Background or c is Status:
+			c.position.y = -k
+
+## 挪过以后，这一屏自己的坐标里还有多高（最短的屏幕就是 356，不挪）
+static func room() -> float:
+	return G.field_h() - floorf(clampf((G.field_h() - 356.0) * 0.5, 0.0, 60.0))
+
 ## 左上角的心、护身结界层数、妹红剩余重生次数。结界和重生多于 2 个时画一个加数字；数量多时自动收窄，不压住中间的文字
 static func draw_life(ci: CanvasItem) -> void:
 	var run: Dictionary = G.run

@@ -84,6 +84,7 @@ func _ready() -> void:
 
 ## 背景上拼出今晚来的三家
 func _scene() -> void:
+	UI.low(self)
 	_nodes.append(UI.picture(self, "ev_fairbg", 22))
 	for i in 3:
 		var s := UI.picture(self, "fr_st_" + pick[i], 46)
@@ -99,7 +100,7 @@ func _ask() -> void:
 		var d: Dictionary = STALLS[id]
 		var sid: String = id
 		y = _opt("%s（%s）\n%s" % [d.name, d.owner, d.short], y, func(): _intro(sid))
-	_opt("不玩了，继续赶路", minf(y, G.field_h() - 32.0), func(): G.main.node_done())
+	_opt("不玩了，继续赶路", minf(y, UI.room() - 32.0), func(): G.main.node_done())
 
 func _opt(txt: String, y: float, cb: Callable) -> float:
 	var b := UI.button(self, txt, y, cb, 28.0)
@@ -128,6 +129,7 @@ func start(id: String) -> void:
 	if game != "":
 		return
 	_clear()
+	UI.low(self, false)   # 玩的时候用满整块屏幕
 	game = id
 	t = 0.0
 	G.save_run("map", {})   # 已经开始玩了：中途退出就当玩过，不能反复重来
@@ -492,7 +494,7 @@ func _result() -> void:
 	y += got.size.y + 10.0
 	game = ""
 	queue_redraw()
-	_opt("继续", minf(y, G.field_h() - 34.0), func(): G.main.node_done())
+	_opt("继续", minf(y, UI.room() - 34.0), func(): G.main.node_done())
 
 func _note(perfect: bool) -> void:
 	if G.bot:

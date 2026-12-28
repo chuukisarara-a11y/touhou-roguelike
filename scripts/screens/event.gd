@@ -87,6 +87,7 @@ func _finish() -> void:
 func _ready() -> void:
 	UI.backdrop(self)
 	UI.status(self)
+	UI.low(self)
 	ev = _pick()
 	UI.picture(self, ev.art, 22)
 	if ev.has("pt"):   # 背景上再站一个人

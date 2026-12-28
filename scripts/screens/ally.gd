@@ -7,13 +7,14 @@ var _gift := {}
 func _ready() -> void:
 	UI.backdrop(self)
 	UI.status(self)
+	UI.low(self)
 	UI.picture(self, "ev_meet", 22)
 	UI.label(self, "偶遇", 90, 12, Color(1, 0.85, 0.5))
 	var had: Dictionary = Allies.cur()
 	UI.label(self, "挑一位同行 %d 场，还有见面礼" % Allies.BATTLES if had.is_empty() else "换人同行的话，%s就先回去了" % Allies.LIST[had.id].name, 106, 12, Color(0.9, 0.9, 1.0), 10)
 	var y := 126.0
 	_picks = Allies.roll()
-	var bot := G.field_h() - 34.0
+	var bot := UI.room() - 34.0
 	var sc := UI.Scroll.new(Vector2(0, y), Vector2(G.FIELD_W, bot - y - 4.0))
 	add_child(sc)
 	var cy := 0.0

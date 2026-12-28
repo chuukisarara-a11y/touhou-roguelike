@@ -19,6 +19,7 @@ var _nodes := []
 func _ready() -> void:
 	UI.backdrop(self)
 	UI.status(self)
+	UI.low(self)
 	UI.picture(self, "ev_chestbg", 22)
 	_nodes.append(UI.label(self, "从隙间里漏出来的箱子", 90, 12, Color(1, 0.85, 0.5)))
 	_nodes.append(UI.label(self, "三个箱子挨在一起。打开一个，另外两个就会掉回隙间里去。", 106, 12, Color(0.9, 0.9, 1.0), 10))
@@ -133,7 +134,7 @@ func _open(ids: Array, note: String) -> void:
 		_choices.append(func(): G.main.node_done())
 		UI.button(self, "收下", y, _choices[0], 28.0)
 		return
-	var sc := UI.Scroll.new(Vector2(0, y), Vector2(G.FIELD_W, G.field_h() - y - 6.0))
+	var sc := UI.Scroll.new(Vector2(0, y), Vector2(G.FIELD_W, UI.room() - y - 6.0))
 	add_child(sc)
 	var cy := 0.0
 	for id in ids:
@@ -181,7 +182,7 @@ func _swap() -> void:
 	_wipe()
 	var old := _old()
 	_nodes.append(UI.label(self, "放哪一件进去？", 90, 12, Color(1, 0.85, 0.5)))
-	var sc := UI.Scroll.new(Vector2(0, 108), Vector2(G.FIELD_W, G.field_h() - 114.0))
+	var sc := UI.Scroll.new(Vector2(0, 108), Vector2(G.FIELD_W, UI.room() - 114.0))
 	add_child(sc)
 	_nodes.append(sc)
 	var cy := 0.0
