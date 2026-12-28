@@ -156,34 +156,72 @@ static func fold(text: String, width: float, size := 12) -> String:
 	var fsz := 10 if size <= 10 else size
 	var out := PackedStringArray()
 	for para in text.split("\n"):
-		var line := ""
-		var lw := 0.0
-		for i in para.length():
-			var c := para[i]
-			var cw := _char_w(c, fsz)
-			if lw + cw > width and line != "":
-				var cut := line.length()
-				var next := c
-				while cut > 1 and line.length() - cut < 8:
-					var prev := line[cut - 1]
-					var glue: bool = NO_HEAD.contains(next) or NO_TAIL.contains(prev) or (_word(prev) and _word(next)) or (next == "%" or (prev == "+" or prev == "-") and _word(next))
-					if not glue:
-						break
-					cut -= 1
-					next = prev
-				if cut <= 1 or line.length() - cut >= 8:   # 实在找不到好的断点就硬断
-					cut = line.length()
-				out.append(line.substr(0, cut).strip_edges(false, true))
-				line = line.substr(cut).strip_edges(true, false)
-				lw = 0.0
-				for ch in line:
-					lw += _char_w(ch, fsz)
-				if c == " " and line == "":
-					continue
-			line += c
-			lw += cw
-		out.append(line)
+		out.append_array(_even(para, width, fsz))
 	return "\n".join(out)
+
+## 最后一行只剩一两个字很难看：行数不变的前提下，把整段折窄一点，匀几个字下来
+static func _even(para: String, width: float, fsz: int) -> PackedStringArray:
+	var out := _fold(para, width, fsz)
+	if out.size() < 2 or _line_w(out[-1], fsz) >= fsz * 2.6:
+		return out
+	for k in range(1, 9):
+		var w := width - fsz * 0.5 * k
+		if w < width * 0.7:
+			break
+		var o2 := _fold(para, w, fsz)
+		if o2.size() != out.size():
+			break
+		if _line_w(o2[-1], fsz) >= fsz * 2.6:
+			return o2
+	return out
+
+static func _line_w(s: String, fsz: int) -> float:
+	var w := 0.0
+	for c in s:
+		w += _char_w(c, fsz)
+	return w
+
+const UNITS := "钱秒格发次颗心张层场倍个件支只波枚"   # 「20 钱」不拆开
+
+static func _fold(para: String, width: float, fsz: int) -> PackedStringArray:
+	var out := PackedStringArray()
+	var line := ""
+	var lw := 0.0
+	for i in para.length():
+		var c := para[i]
+		var cw := _char_w(c, fsz)
+		if lw + cw > width and line != "":
+			var cut := line.length()
+			var next := c
+			var unit := false
+			while cut > 1 and line.length() - cut < 8:
+				var prev := line[cut - 1]
+				var glue: bool = NO_HEAD.contains(next) or NO_TAIL.contains(prev) or (_word(prev) and _word(next)) or (next == "%" or (prev == "+" or prev == "-") and _word(next))
+				if prev == " " and UNITS.contains(next) and _digit(line[cut - 2]):
+					unit = true
+					glue = true
+				elif unit and next == " ":
+					glue = true
+				elif _digit(prev) and UNITS.contains(next):
+					glue = true
+				if not glue:
+					break
+				cut -= 1
+				next = prev
+			if cut <= 1 or line.length() - cut >= 8:   # 实在找不到好的断点就硬断
+				cut = line.length()
+			out.append(line.substr(0, cut).strip_edges(false, true))
+			line = line.substr(cut).strip_edges(true, false)
+			lw = _line_w(line, fsz)
+			if c == " " and line == "":
+				continue
+		line += c
+		lw += cw
+	out.append(line)
+	return out
+
+static func _digit(c: String) -> bool:
+	return c >= "0" and c <= "9"
 
 static func _word(c: String) -> bool:
 	var u := c.unicode_at(0)

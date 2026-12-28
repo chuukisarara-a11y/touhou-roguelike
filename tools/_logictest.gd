@@ -276,5 +276,38 @@ func _run() -> void:
 	var pre: Array = G.main.ALL.ALL.map(func(r): return r.resource_path)   # 启动时预先编译的界面要齐，漏了的第一次打开会卡一下
 	for k in G.main.SCREENS:
 		ok(G.main.SCREENS[k] in pre, "界面 %s 也写进 allscreens.gd" % k)
+	# 双人对话换人换行以后，也要放得进对话框
+	var Tk = load("res://scripts/screens/talk.gd")
+	var tb0 := [Db.TALKS]
+	tb0.append_array(Db.TALKS_BY.values())
+	var duo_n := [0, 0]
+	for tb in tb0:
+		for bo in tb:
+			for l in tb[bo].lines.map(func(x): return x[1]) + tb[bo].get("choices", []).map(func(x): return x.reply + "\n回复 1 心"):
+				var sp: String = Tk.split_names(l)
+				if sp != l:
+					duo_n[0] += 1
+					duo_n[1] += int(UI.text_h(sp, G.FIELD_W - 20.0, 12) > 62.0)
+				ok(UI.text_h(sp, G.FIELD_W - 20.0, 10) <= 62.0, "对话放得下：" + l)
+	print("换人换行的对话 %d 句，其中要用小字的 %d 句" % duo_n)
+	# 折行：不丢字、不拆「20 钱」、最后一行尽量不只剩一两个字
+	var descs := []
+	for tb in [Db.WEAPONS, Db.SKILLS, Db.RELICS]:
+		for id in tb:
+			descs.append_array(tb[id].desc if tb[id].desc is Array else [tb[id].desc])
+	var short := [0, 0]
+	for s in descs:
+		for w in [130.0, 146.0, 184.0]:
+			var fo: String = UI.fold(s, w, 10)
+			ok(fo.replace("\n", "").replace(" ", "") == s.replace("\n", "").replace(" ", ""), "折行不丢字：" + s)
+			for l in fo.split("\n"):
+				ok(UI._line_w(l, 10) <= w + 0.5, "折行不超宽：" + l)
+				ok(not (l.length() > 1 and l[-1] >= "0" and l[-1] <= "9" and s.contains(l.right(4) + " 钱")), "「钱」不单独折下去：" + l)
+			var la: PackedStringArray = UI._fold(s.split("\n")[-1], w, 10)
+			short[0] += int(la.size() > 1 and UI._line_w(la[-1], 10) < 26.0)
+			la = UI._even(s.split("\n")[-1], w, 10)
+			short[1] += int(la.size() > 1 and UI._line_w(la[-1], 10) < 26.0)
+	print("最后一行只剩一两个字：原来 %d 处，匀过以后 %d 处" % short)
+	ok(short[1] * 5 <= short[0], "最后一行只剩一两个字的不到原来的五分之一")
 	print("LOGICTEST 共 %d 条，失败 %d 条" % [n, bad])
 	get_tree().quit()

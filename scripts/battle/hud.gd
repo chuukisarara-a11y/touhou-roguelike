@@ -111,9 +111,18 @@ func _draw() -> void:
 			draw_string(f, Vector2(bx - 13, by - 11), "敌", HORIZONTAL_ALIGNMENT_CENTER, 26, 12, Color(1, 0.6, 0.65, 0.9))
 	elif battle.kind == "battle":
 		var wt := "第 %d/%d 波" % [battle.wave_i + 1, battle.waves.size()]
-		draw_rect(Rect2(G.FIELD_W / 2.0 - 27.0, 4, 54, 14), Color(0.04, 0.02, 0.1, 0.45))   # 敌人从上面进场时也看得清
-		draw_string(f, Vector2(1, 16), wt, HORIZONTAL_ALIGNMENT_CENTER, G.FIELD_W, 12, Color(0, 0, 0, 0.7))
-		draw_string(f, Vector2(0, 15), wt, HORIZONTAL_ALIGNMENT_CENTER, G.FIELD_W, 12, Color(1, 1, 1, 0.85))
+		var ww := f.get_string_size(wt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 4.0
+		var wx := G.FIELD_W / 2.0 - ww / 2.0
+		var lw := UI.life_w() + 2.0
+		if wx < lw:   # 心和护盾太多，正中间放不下：往右挪；挪了还碰到钱就只写数字
+			wx = lw
+			if wx + ww > G.FIELD_W - 64.0:
+				wt = "%d/%d" % [battle.wave_i + 1, battle.waves.size()]
+				ww = f.get_string_size(wt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 4.0
+				wx = maxf(lw, G.FIELD_W / 2.0 - ww / 2.0)
+		draw_rect(Rect2(wx, 4, ww, 14), Color(0.04, 0.02, 0.1, 0.45))   # 敌人从上面进场时也看得清
+		draw_string(f, Vector2(wx + 3, 16), wt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0, 0, 0, 0.7))
+		draw_string(f, Vector2(wx + 2, 15), wt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 1, 1, 0.85))
 	if battle.raid.id != "" and battle.raid.hud_text() != "":
 		draw_string(f, Vector2(4, 30), battle.raid.hud_text(), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, battle.raid.LIST[battle.raid.id].col)
 	if battle.trial != null:   # 试炼：没有符卡按钮，写着现在的成绩

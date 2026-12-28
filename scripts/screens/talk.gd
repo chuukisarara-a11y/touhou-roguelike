@@ -105,6 +105,15 @@ func _ready() -> void:
 		_duo = Duo.offer(boss_id)
 	_advance()
 
+## 一句里有两三个人说话（「舞：「…」里乃：「…」」）：换人就换行，名字不会从中间断开
+static func split_names(text: String) -> String:
+	if _names == null:
+		_names = RegEx.create_from_string("」(?=[^，。！？：「」]{1,4}：「)")
+	var s := _names.sub(text, "」\n", true)
+	return s if UI.text_h(s, G.FIELD_W - 20.0, 10) <= 62.0 else text   # 换行以后放不下就算了
+
+static var _names: RegEx = null
+
 ## mood：不写就按字句猜
 func _say(who: String, text: String, mood = null) -> void:
 	var is_me := who == "reimu" or who == "me" or who == "ally"   # 同行者站在自己这边
@@ -114,7 +123,7 @@ func _say(who: String, text: String, mood = null) -> void:
 		_left.texture = G.tex(ln)
 		_lf.wear(ln)
 	(_lf if is_me else _rf).show_mood(Mood.of(text, _ally if who == "ally" else _me() if is_me else _duo if _duo_on else _right_id()) if mood == null else str(mood))
-	UI.put(_text, text)
+	UI.put(_text, split_names(text))
 	UI.fit(_text, 62.0)
 	_text.visible_ratio = 0.0
 	_text.create_tween().tween_property(_text, "visible_ratio", 1.0, minf(0.6, text.length() * 0.025))
