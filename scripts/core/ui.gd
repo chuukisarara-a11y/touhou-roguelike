@@ -162,7 +162,8 @@ static func fold(text: String, width: float, size := 12) -> String:
 ## 最后一行只剩一两个字很难看：行数不变的前提下，把整段折窄一点，匀几个字下来
 static func _even(para: String, width: float, fsz: int) -> PackedStringArray:
 	var out := _fold(para, width, fsz)
-	if out.size() < 2 or _line_w(out[-1], fsz) >= fsz * 2.6:
+	var least := minf(fsz * 2.6, width * 0.4)   # 图鉴里那种一行四个字的名字，两个字就算够了
+	if out.size() < 2 or _tail_w(out[-1], fsz) >= least:
 		return out
 	for k in range(1, 9):
 		var w := width - fsz * 0.5 * k
@@ -171,9 +172,13 @@ static func _even(para: String, width: float, fsz: int) -> PackedStringArray:
 		var o2 := _fold(para, w, fsz)
 		if o2.size() != out.size():
 			break
-		if _line_w(o2[-1], fsz) >= fsz * 2.6:
+		if _tail_w(o2[-1], fsz) >= least:
 			return o2
 	return out
+
+## 最后一行有多宽，末尾的标点不算
+static func _tail_w(s: String, fsz: int) -> float:
+	return _line_w(s.rstrip("，。、；：！？）」』〕》”…"), fsz)
 
 static func _line_w(s: String, fsz: int) -> float:
 	var w := 0.0
@@ -208,6 +213,9 @@ static func _fold(para: String, width: float, fsz: int) -> PackedStringArray:
 					break
 				cut -= 1
 				next = prev
+			var dot := line.rfind(" · ")   # 「移动快 · 伤害高」尽量在点后面断
+			if dot > 0 and dot + 3 < cut and cut - dot - 3 <= 3:
+				cut = dot + 3
 			if cut <= 1 or line.length() - cut >= 8:   # 实在找不到好的断点就硬断
 				cut = line.length()
 			out.append(line.substr(0, cut).strip_edges(false, true))
