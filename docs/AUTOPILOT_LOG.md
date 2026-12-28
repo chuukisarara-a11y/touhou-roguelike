@@ -233,3 +233,5 @@
 - 强弱：`tools/curve.py 18 21000`，早苗三套装备各 18 局赢 14、16、13（共 43/54，约 80%）；灵梦、妖梦、咲夜同样种子共 40/54（74%）。第一套的 Boss 战偏长（中位 120 秒），之后九字切的伤害加了一成、信仰自己涨的速度慢了一点。
 - 验证：logictest（14273 条）sanaetest owntest famtest rushtest againtest hosttest shoptest midtest outfittest endtest followtest allytest twintest devtest stucktest moodtest 没有失败；早苗打通六个 Extra、长夜、异变 10、妖怪之山和后户之国，乱搭 12 场，都没有报错。打包 v0.116。
 - 坑：几个测试同时跑要各用各的 `XDG_DATA_HOME`，不然会互相改存档，报出「对话时读档」这种假失败；量文字高度的测试要有画面（xvfb），无画面时字宽不一样。
+- 早苗收弱（详见 DECISIONS.md 的 v0.117 一节）。用 `tools/curve.py 18 21000 --chars=sanae --kit` 一套一套量；比强弱时对照组也要量同一套装备，只拿别人的第一套来比会看错。
+- 通读台词：八条路、妖梦、咲夜、重逢、路人，没有要改的。验证：logictest sanaetest owntest 没有失败。打包 v0.117。

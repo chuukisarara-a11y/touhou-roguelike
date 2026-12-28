@@ -8,7 +8,7 @@ extends Node2D
 const COL := Color(0.55, 1.0, 0.72)
 const BLUE := Color(0.55, 0.78, 1.0)
 const GOLD := Color(1.0, 0.93, 0.6)
-const NEED := 50.0
+const NEED := 74.0
 
 var b
 var on := false        # 自机是早苗（弹幕试炼里不算）
@@ -39,7 +39,7 @@ func setup(battle) -> void:
 	frog_tex = G.tex("sn_frog")
 	if on:
 		G.youmu_k = 0.0
-		faith = need() * 0.4
+		faith = need() * 0.2
 
 func need() -> float:
 	return NEED * (0.8 if G.has("sn_frogcard") else 1.0)
@@ -135,7 +135,7 @@ func _lot() -> void:
 func _suwako(k: float) -> void:
 	var n := 5 + (3 if G.has("sn_kon") else 0)
 	for i in n:
-		_frog(b.player.position, 3, 20.0 * (1.35 if G.has("sn_kon") else 1.0), 34.0 * _m() * k, i * 0.05, i, n)
+		_frog(b.player.position, 2, 20.0 * (1.35 if G.has("sn_kon") else 1.0), 27.0 * _m() * k, i * 0.05, i, n)
 
 func _frog(p: Vector2, hops: int, r: float, dmg: float, wait := 0.0, i := 0, n := 5, atk := false) -> void:
 	frogs.append({"pos": p, "from": p, "to": p, "t": -wait, "dur": 0.0, "hop": hops, "dmg": dmg, "r": r, "i": i, "n": n, "atk": atk})
@@ -178,7 +178,7 @@ func _tick_frogs(dt: float) -> void:
 		f.hop -= 1
 		f.dur = 0.0
 		var last: bool = f.hop <= 0
-		_eat(f.pos, f.r * (1.5 if last else 1.0))
+		_eat(f.pos, f.r * (1.35 if last else 0.9))
 		b.dmg_src = "miracle"
 		for e in b.enemies.list:
 			if not e.dead and e.pos.distance_to(f.pos) < f.r + e.radius + (8.0 if last else 0.0):
@@ -209,7 +209,7 @@ func _star(p: Vector2, dmg: float, src: String, a := INF) -> void:
 ## 乾神招来：御柱朝敌人砸下来，留在原地挡弹
 func _kanako(k: float) -> void:
 	var es: Array = b.enemies.list.filter(func(e): return not e.dead and e.pos.y > 0.0)
-	var n := 4 + (3 if G.has("sn_ken") else 0)
+	var n := 3 + (3 if G.has("sn_ken") else 0)
 	for i in n:
 		var x := randf_range(16.0, G.FIELD_W - 16.0)
 		var y := randf_range(40.0, 130.0)
@@ -217,7 +217,7 @@ func _kanako(k: float) -> void:
 			var e = es[i % es.size()]
 			x = clampf(e.pos.x + (0.0 if i < es.size() else randf_range(-10.0, 10.0)), 8.0, G.FIELD_W - 8.0)
 			y = e.pos.y
-		b.shots.add_zone(x, 8.0, 0.35 + i * 0.12, 62.0 * _m() * k, y)
+		b.shots.add_zone(x, 8.0, 0.35 + i * 0.12, 50.0 * _m() * k, y)
 
 ## 海水分开之日：以刚才站的地方为中心，劈开一条竖直的路
 func _tick_sea(dt: float) -> void:
@@ -251,7 +251,7 @@ func rate() -> float:
 
 # ---------------------------------------------------------------- 九字切：横竖九道光
 func kuji(pos: Vector2, dmg: float, lv: int, br: int, again := true) -> void:
-	kujis.append({"pos": pos, "r": 27.0 if lv < 2 else 33.0, "t": 0.0, "n": 0, "dmg": dmg, "br": br, "hold": 1.3 if br == 0 else 0.12, "again": again and br == 1, "lv": lv})
+	kujis.append({"pos": pos, "r": 27.0 if lv < 2 else 33.0, "t": 0.0, "n": 0, "dmg": dmg, "br": br, "hold": 1.3 if br == 0 else 0.12, "again": again and br == 1, "lv": lv, "eat": (6 if lv < 2 else 9) + (6 if br == 0 else 0)})
 
 func _tick_kujis(dt: float) -> void:
 	for q in kujis:
@@ -277,9 +277,12 @@ func _tick_kujis(dt: float) -> void:
 					var p2: Vector2 = q.pos if es.is_empty() else es[randi() % es.size()].pos
 					_later.append([p2, q.dmg * 0.6, q.lv])
 				b.fx.burst(q.pos, COL, 8, q.r)
-		if q.n >= 9:   # 划完以后，格子里的敌弹都散掉
+		if q.n >= 9 and q.eat > 0:   # 划完以后，格子里的敌弹散掉几发
 			for bl in b.bullets.list:
+				if q.eat <= 0:
+					break
 				if not bl.dead and absf(bl.pos.x - q.pos.x) < q.r and absf(bl.pos.y - q.pos.y) < q.r and bl.delay <= 0.0:
+					q.eat -= 1
 					bl.dead = true
 					b.bullets._van(bl)
 	kujis = kujis.filter(func(q): return q.t < 0.4 + q.hold)
@@ -370,10 +373,10 @@ func _tick_gale(dt: float) -> void:
 func bomb_nova(k: int, m: float) -> void:
 	var n := int([0, 7, 11, 17][k] * (1.4 if G.has("snb_more") else 1.0))
 	for i in n:
-		falls.append({"star": true, "x": 0.0, "wait": 0.15 + i * 0.16, "t": 0.0, "dmg": 76.0 * m, "i": i, "w": 15.0 + 2.0 * k, "set": false})
+		falls.append({"star": true, "x": 0.0, "wait": 0.15 + i * 0.16, "t": 0.0, "dmg": 62.0 * m, "i": i, "w": 15.0 + 2.0 * k, "set": false})
 		for j in 2:   # 旁边再落两束细的，随便落在哪里
 			falls.append({"star": true, "x": 0.0, "wait": 0.2 + i * 0.16 + j * 0.07, "t": 0.0, "dmg": 20.0 * m, "i": i, "w": 5.0 + k, "set": false, "thin": true})
-	b.player.invuln = maxf(b.player.invuln, 1.4 + n * 0.16)
+	b.player.invuln = maxf(b.player.invuln, 1.2 + n * 0.12)
 	if G.has("snb_kana"):   # 召请建御名方神：同时砸下四根御柱
 		_kanako(1.0)
 
@@ -415,7 +418,7 @@ func _tick_nova(f: Dictionary, dt: float) -> void:
 		for e in b.enemies.list:
 			if not e.dead and absf(e.pos.x - f.x) < f.w + e.radius:
 				e.hurt(f.dmg, b)
-		for bl in b.bullets.list:
+		for bl in b.bullets.list if not f.has("thin") else []:   # 细的只伤敌人，不消弹
 			if not bl.dead and absf(bl.pos.x - f.x) < f.w:
 				bl.dead = true
 				b.bullets._van(bl)
