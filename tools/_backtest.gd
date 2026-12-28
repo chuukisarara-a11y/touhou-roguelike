@@ -79,6 +79,22 @@ func run() -> void:
 			if G.main.screen_name != "title":   # 标题再按就退出游戏了
 				await back()
 		ok(not get_tree().paused, s + " 按完返回键还停着")
+	# 连点两下：第二下不会落到刚打开的地图上；过一会儿再点就能进
+	fresh()
+	G.run.floor = 0
+	G.run.pos = -1
+	for late in [false, true]:
+		G.main.goto("map")
+		await wait(0.6 if late else 0.05)
+		var m = G.main.screen
+		var at: Vector2 = m.node_pos(G.run.map[m.reachable()[0]])
+		for down in [true, false]:
+			var ev := InputEventScreenTouch.new()
+			ev.pressed = down
+			ev.position = get_viewport().get_final_transform() * at
+			Input.parse_input_event(ev)
+			await wait(0.05)
+		ok((G.main.screen_name != "map") == late, "连点两下误进了房间" if not late else "地图上点房间没反应")
 	# 战斗：按着能力卡时暂停，回来手指要清掉
 	fresh()
 	G.main.goto("battle", {"kind": "battle"})

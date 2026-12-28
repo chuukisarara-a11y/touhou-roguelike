@@ -34,6 +34,7 @@ const SCREENS := {
 var screen: Node
 var screen_name := ""
 var _fade: ColorRect
+var _shield: Tween
 var _cl: CanvasLayer
 var _toasts: Array[String] = []   # 顶上的小提示：一次一条，后面的排队
 var _toast: ColorRect
@@ -224,7 +225,7 @@ func _ready() -> void:
 	get_tree().root.size_changed.connect(_late_notch, CONNECT_DEFERRED)
 	for w in [0.3, 1.5]:
 		get_tree().create_timer(w).timeout.connect(_late_notch)
-	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest", "_perftest", "_logictest", "_dailytest", "_rewardtest", "_wxtest", "_talktest", "_playshots", "_rushtest", "_devshot", "_questtest", "_spellbench", "_tiptest", "_film", "_trialtest", "_intertest", "_ruletest", "_allytest", "_midtest", "_sealtest", "_wayfxtest", "_auratest", "_bolttest", "_flowertest", "_claytest", "_phototest", "_waytest", "_endtest", "_fuzztest", "_nighttest", "_borrowtest", "_dueltest", "_encoretest", "_youmutest", "_sakutest", "_sanaetest", "_owntest", "_mechtest", "_feattest", "_engrtest", "_acardtest", "_firsttest", "_forgetest", "_followtest", "_tourtest", "_twintest", "_raidtest", "_groundtest", "_fairtest", "_hosttest", "_shoptest", "_rewtest", "_oldtest", "_devtest", "_reachtest", "_boxtest", "_checkup", "_leaktest", "_shotlook", "_notchtest", "_riddletest", "_duotest", "_againtest", "_outfittest", "_moodtest", "_stucktest", "_talltest", "_talkshot", "_backtest"]:   # 开发用的自动测试脚本
+	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest", "_perftest", "_logictest", "_dailytest", "_rewardtest", "_wxtest", "_talktest", "_playshots", "_rushtest", "_devshot", "_questtest", "_spellbench", "_tiptest", "_film", "_trialtest", "_intertest", "_ruletest", "_allytest", "_midtest", "_sealtest", "_wayfxtest", "_auratest", "_bolttest", "_flowertest", "_claytest", "_phototest", "_waytest", "_endtest", "_fuzztest", "_nighttest", "_borrowtest", "_dueltest", "_encoretest", "_youmutest", "_sakutest", "_sanaetest", "_owntest", "_mechtest", "_feattest", "_engrtest", "_acardtest", "_firsttest", "_forgetest", "_followtest", "_tourtest", "_twintest", "_raidtest", "_groundtest", "_fairtest", "_hosttest", "_shoptest", "_rewtest", "_oldtest", "_devtest", "_reachtest", "_boxtest", "_checkup", "_leaktest", "_shotlook", "_notchtest", "_riddletest", "_duotest", "_againtest", "_outfittest", "_moodtest", "_stucktest", "_talltest", "_talkshot", "_backtest", "_monkeytest"]:   # 开发用的自动测试脚本
 		if OS.get_cmdline_user_args().has("--" + tn.trim_prefix("_")):
 			G.meta.tips["all"] = true   # 自动测试不弹教学提示
 			add_child(load("res://tools/%s.gd" % tn).new())
@@ -259,6 +260,14 @@ func goto(name: String, arg := {}) -> void:
 	# 切换界面时的淡入
 	_fade.color.a = 1.0
 	_fade.create_tween().tween_property(_fade, "color:a", 0.0, 0.28).set_trans(Tween.TRANS_SINE)
+	if not G.bot:   # 刚换界面的 0.3 秒里不收点击：连点两下「离开」，第二下不会落到地图的房间上（战斗用 _input，不受影响）
+		UI.overlay_closed_ms = Time.get_ticks_msec()
+		_fade.mouse_filter = Control.MOUSE_FILTER_STOP
+		if _shield != null:
+			_shield.kill()
+		_shield = _fade.create_tween()
+		_shield.tween_interval(0.3)
+		_shield.tween_callback(func(): _fade.mouse_filter = Control.MOUSE_FILTER_IGNORE)
 
 ## 现在在哪，写进出错记录用：「battle boss 第2章第9层 灵梦」
 func _where(arg := {}) -> String:

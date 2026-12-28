@@ -797,7 +797,7 @@ class Scroll extends Control:
 				_vel = 0.0
 			elif not ev.pressed and _press:
 				_press = false
-				if _moved < 8.0:
+				if _moved < 8.0 and not ev.canceled:   # 系统收走的触摸（下拉通知栏之类）不算点
 					_tap(ev.position)
 		elif ev is InputEventScreenDrag and _press:
 			_moved += ev.relative.length()
