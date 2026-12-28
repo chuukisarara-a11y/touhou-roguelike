@@ -113,7 +113,7 @@ func _finish() -> void:
 	G.practice = {}
 	G.lite = 0
 	G.main.goto("title")
-	var ov := UI.Overlay.new("体检结果", 260.0)
+	var ov := UI.Overlay.new("体检结果", 286.0)
 	G.main.screen.add_child(ov)
 	ov.add_label(v, Color(1, 0.9, 0.6))
 	ov.add_label("每秒帧数（平均 / 最慢）\n" + "\n".join(_out.map(func(o): return "%s　%d / %d" % [o[0], roundi(o[1]), roundi(o[2])])))
