@@ -238,3 +238,6 @@
 - 每套装备的强弱、折行、飘字（详见 DECISIONS.md 的 v0.118 一节）。logictest 多了三类检查：折行不丢字、不超宽、不把「钱」单独折下去；最后一行只剩一两个字的不到原来的五分之一；双人对话换行以后放得进对话框。
 - 量数值要很久时：把仓库复制一份到 `/tmp`，一边量一边在另一份里改，互不影响。
 - 验证：logictest（22226 条）rushtest savetest owntest rewardtest uitest moodtest 没有失败，叠字检查全部菜单没有发现。打包 v0.118。
+- 弱分支、太松和太凶的 Boss（详见 DECISIONS.md 的 v0.119 一节）。从 `/tmp/runs/` 的记录按 Boss 汇总「平均中几次、打多久、倒了几局」很有用，比逐张量符卡更接近真实。
+- `--claytest` 的「剑气」一条偶尔失败，是靶子走开了，改成最多等 3 秒。
+- 验证：logictest claytest sanaetest 没有失败；八个角色混跑 40 局赢 25，没有报错。打包 v0.119。

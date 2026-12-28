@@ -66,7 +66,10 @@ func run() -> void:
 	ok(b.shots._new.filter(func(s): return s.kind == "clayshot").size() == 7, "碎片数不对")
 	cl.tick(5.1, false)
 	ok(f.wait <= 0.0 and f.hp == 2, "没有重新捏好")
-	await wait(1.0)
+	for i in 6:   # 靶子会走动，最多等 3 秒
+		await wait(0.5)
+		if es.any(func(e): return e.hp < 9000.0):
+			break
 	ok(es.any(func(e): return e.hp < 9000.0), "剑气没打到人")
 	# 分支和秘符
 	G.run.weapons = [{"id": "clay", "lv": 3, "br": 1, "cd": 0.0}, {"id": "clay_bow", "lv": 3, "br": 0, "cd": 0.0}]

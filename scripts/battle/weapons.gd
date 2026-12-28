@@ -71,10 +71,10 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			var spread := 0.6 + 0.08 * am_extra
 			for i in n1:
 				var a := -PI / 2.0 - spread / 2.0 + spread * i / (n1 - 1)
-				s.spawn("amulet", pos + Vector2(0, -4), Vector2.from_angle(a) * 240.0, 8.2 * m, {"rot": true, "near_bonus": true, "pierce": 1 if br == 1 else 0, "life": 1.4})
+				s.spawn("amulet", pos + Vector2(0, -4), Vector2.from_angle(a) * 240.0, 10.0 * m, {"rot": true, "near_bonus": true, "pierce": 1 if br == 1 else 0, "life": 1.4})
 			return 0.34
 		"amulet_seal":
-			var d0 := 25.0 * m * (1.4 if lv >= 2 else 1.0)
+			var d0 := 25.0 * m * (1.4 if lv >= 2 else 1.0) * (1.25 if br >= 0 else 1.0)
 			s.spawn("amulet", pos + Vector2(0, -6), Vector2(0, -130.0), d0, {"rot": true, "big": true, "homing": 1.2, "radius": 7.0, "stun": 0.8 + (0.5 if lv >= 2 else 0.0), "seal": br == 0, "clear_r": 32.0 if br == 1 else 0.0})
 			return 0.9
 		"needle":
@@ -413,7 +413,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			b.sana.kuji(tk.pos, 6.4 * m * (1.4 if lv >= 2 else 1.0), lv, br)
 			return 0.95
 		"own_rite":   # 早苗：忘却之祭仪
-			b.sana.rite(13.0 * m * (1.4 if lv >= 2 else 1.0), lv, br)
+			b.sana.rite(13.0 * m * (1.4 if lv >= 2 else 1.0) * (1.3 if br == 1 else 1.0), lv, br)
 			return 3.0
 		"own_square":   # 咲夜：个人空间
 			var tq = s.nearest(pos, b.enemies.list)

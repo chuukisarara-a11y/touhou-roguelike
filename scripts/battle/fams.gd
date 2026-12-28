@@ -220,7 +220,7 @@ func _orb_specs() -> Array:
 	if w != null:
 		var n: int = [0, 1, 2, 2][w.lv] + (1 if G.br("yinyang") == 0 else 0)
 		for i in n:
-			out.append({"kind": "yy", "r": 9.0 if G.br("yinyang") == 1 else 6.0, "dmg": 14.5, "orbit": 22.0, "spd": 3.5})
+			out.append({"kind": "yy", "r": 9.0 if G.br("yinyang") == 1 else 6.0, "dmg": 26.0 if G.br("yinyang") == 1 else 16.0, "orbit": 22.0, "spd": 3.5})
 	var wb = G.weapon("yinyang_big")
 	if wb != null:
 		var r: float = 11.0 * (1.4 if G.br("yinyang_big") == 1 else 1.0)
@@ -636,7 +636,7 @@ func _tick_walls(dt: float, play: bool) -> void:
 				var r := Rect2(clampf(e.pos.x - hl, 0, G.FIELD_W - hl * 2), e.pos.y + 18.0, hl * 2.0, 10.0)
 				for en in b.enemies.list:
 					if not en.dead and r.grow(26.0).has_point(en.pos):   # 柱子横在目标下方 18 处，判定要够到目标本身
-						en.hurt(48.0 * m * pw("pillar_side") * (1.6 if ws.lv >= 2 else 1.0), b)
+						en.hurt(48.0 * m * pw("pillar_side") * (1.6 if ws.lv >= 2 else 1.0) * (1.4 if G.br("pillar_side") == 1 else 1.0), b)
 				add_wall(r, "beam")
 				b.shake = maxf(b.shake, 0.1)
 				Au.sfx("drum", -8.0, 0.0, 0.8)

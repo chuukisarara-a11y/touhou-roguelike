@@ -306,19 +306,19 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "b", 1.2, dt):
 				SpellsKikei._arrow(e, b, P, Spells.aim(b, P), 104.0, 4, 6)
 		"skb5":  # 「Follow Me, Unafraid」：她在前面开路，路两边全是弹。跟着她跑过的地方走
-			var x0 := W * (0.5 + 0.33 * sin(t * 0.8))
+			var x0 := W * (0.5 + 0.31 * sin(t * 0.8))
 			if Spells.every(e, "a", 0.13, dt):
 				var k := _n(e, "k")
 				for i in 3:
 					var x := W * fposmod(k * 0.618 + i * 0.333, 1.0)
-					if absf(x - x0) < 21.0:
+					if absf(x - x0) < 26.0:
 						continue
 					b.bullets.add(Vector2(x, -4.0), Vector2(0, 64.0), [2, 4, 0][i], [0, 7, 4][i])
 			if Spells.every(e, "b", 0.16, dt):   # 路的两边：两排星星
 				for s in [-1.0, 1.0]:
-					b.bullets.add(Vector2(x0 + s * 21.0, -4.0), Vector2(0, 64.0), 0, 6)
+					b.bullets.add(Vector2(x0 + s * 26.0, -4.0), Vector2(0, 64.0), 0, 6)
 			if Spells.every(e, "_c", 2.4, dt):
-				Spells.fan(b, P, Spells.aim(b, P), 3, 0.36, 84.0, 1, 0)
+				Spells.fan(b, P, Spells.aim(b, P), 2, 0.4, 84.0, 1, 0)   # 两发从两边夹过来，站在路上不乱动就没事
 		"lwskb":  # 「鬼形的乌合之众」：狼、马、鹰、獭，什么都有，乱糟糟地一起冲过来
 			var hv := 0 if e.hp > e.max_hp * 0.5 else 1
 			if Spells.every(e, "a", 0.9 - hv * 0.15, dt):
