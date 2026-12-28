@@ -218,3 +218,8 @@
 - 验证：logictest（11214 条）stucktest uitest shoptest talktest rewardtest rushtest youmutest mobtest devtest（32 样）没有失败；乱配 2 场没有脚本错误；叠字检查带菜单走了一局（198 个画面）没有发现；长跑 345 场终章普通战都能打完。打包 v0.111。
 - 长夜重调、五位对手微调（详见 DECISIONS.md 的 v0.112 一节）。量长夜：`--autotest --fast --runs=1 --char= --human --night --ch4 --mortal`（第一夜不会倒，之后才算；一局三到五分钟）。
 - 验证：logictest（11218 条）nighttest uitest metatest 没有失败；乱配 2 场没有脚本错误；四章各路线、Extra、连战、异变 10～20 共 40 局都走到底。打包 v0.112。
+
+## 2026-12-28 09:20（第十六次开工）
+- 启动预备、启动画面、出错记录、自动减特效、手机体检（详见 DECISIONS.md 的 v0.113 一节）。新测试：`--boxtest --lite`（出错记录和减特效）、`--checkup`（开发者菜单和体检，截图 `/tmp/checkup_*.png`，要画面）、`--leaktest [--rounds=5] [--mix]`（反复进出界面看内存、量每个界面打开多久）。规则检查里有一条依赖本机存档，已修。
+- 符卡、攻符：`GODOT=godot python3 tools/spellbench.py` 全部 601 张一遍约 12 分钟（别的什么都不跑时）；`--dpstest` 58 张攻符四个并行约 2 分钟。
+- 验证：logictest（11243 条）devtest（32 样）boxtest checkup uitest metatest rushtest savetest practest 没有失败；四章各路线、Extra、连战、高异变共 40 局都走到底（调符卡之前跑的）；新旧两版同样 84 局，新版赢 59、旧版赢 58，没有报错、没有打不完。打包 v0.113。
