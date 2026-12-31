@@ -256,3 +256,9 @@
 ## 2027-01-01 01:10（第十九次开工）
 - 标题画面的一句话、异变后半段放缓、两位对手略松（详见 DECISIONS.md 的 v0.122 一节）。
 - 验证：logictest（22338 条，改数值前跑的）没有失败，改完再跑了 logictest、uitest；异变 5、10 共 144 局没有报错；monkeytest 2 个新种子没有卡死。打包 v0.122。
+
+## 2027-01-01 06:20（第二十次开工）
+- 三十一张符卡改得更花，其中十五张的弹排成小画（详见 DECISIONS.md 的 v0.123 一节）。找偏稀的符卡用 `--spelltest --dense`；改完用 `tools/spellbench.py --only=` 和改之前的副本各量一遍再比。
+- 新加的弹要用 `b.bullets.add()` 的返回值，不要去取 `list[-1]`：新弹下一帧才进列表。
+- `tools/curve.py` 的第一个数字是「每个角色几局」，不是总数。logictest 要用 xvfb 跑，无画面时会报几百条假失败。
+- 验证：logictest（22356 条）uitest practest rushtest phototest devtest fuzztest 没有失败；六个 Extra 关 72 局赢 36，符卡连战 12 局赢 4；八个角色 120 局赢 81（67%），没有报错。打包 v0.123。
