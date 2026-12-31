@@ -116,8 +116,10 @@ func _stock_util() -> void:
 	var run: Dictionary = G.run
 	# 道具
 	_add(2, ["util", "心"], "团子", "回复 1 心", int(30 * disc), func(): G.heal(1), true)
-	_add(2, ["util", "偶"], "替身人偶", "心归零时复活一次并回 2 心（可叠加）", int(120 * disc), func(): run.dolls += 1, true)
-	_add(2, ["util", "盾"], "护身结界", "抵挡接下来 2 次被弹", int(100 * disc), func(): run.shield += 2, true)
+	var n: Dictionary = run.get("shop_n", {})   # 这一局买过几次：保命的东西越买越贵，免得后面攒的钱全换成一长串结界
+	for x in [["偶", "替身人偶", "心归零时复活一次并回 2 心（可叠加，越买越贵）", 120, 60, func(): run.dolls += 1], ["盾", "护身结界", "抵挡接下来 2 次被弹（越买越贵）", 100, 40, func(): run.shield += 2]]:
+		var it := _add(2, ["util", x[0]], x[1], x[2], int((x[3] + x[4] * n.get(x[0], 0)) * disc), x[5], true)
+		it["step"] = x[4] * disc
 	_add(2, ["util", "符"], "灵符补充", "符卡槽充满", int(60 * disc), func(): G.fill_bomb(), true)
 	for i in (0 if G.off("acard") else 4 if who == "chimata" else 2):   # 能力卡：一次进两张
 		var ac := ACard.roll(items.map(func(it): return it.card[1]))
@@ -149,6 +151,8 @@ func _reprice(lo: int, hi: int) -> void:
 		elif who == "kosuzu" and it.card[0] == "skill":
 			k = 0.7
 		it.price = int(it.price * k)
+		if it.has("step"):
+			it.step *= k
 
 func _why_not(it: Dictionary) -> String:
 	if it.sold:
@@ -256,6 +260,10 @@ func _pay(it: Dictionary) -> void:
 	Au.sfx("buy")
 	if it.name == "灵力结晶":
 		it.price += 50
+	elif it.has("step"):
+		it.price += int(it.step)
+		var n: Dictionary = G.run.get_or_add("shop_n", {})
+		n[it.card[1]] = n.get(it.card[1], 0) + 1
 	elif not it.repeat:
 		it.sold = true
 	_show()

@@ -187,6 +187,7 @@ static func _line_w(s: String, fsz: int) -> float:
 	return w
 
 const UNITS := "钱秒格发次颗心张层场倍个件支只波枚"   # 「20 钱」不拆开
+const PAIR := ["伤害", "敌弹", "敌人", "攻符", "秘符", "宝具", "符卡", "符札", "射速", "体力", "结界", "灵力", "流星", "使魔", "擦弹", "被弹", "减速", "范围", "追踪", "战斗", "精英", "消除", "额外", "时间", "半径"]   # 说明里最常见的词，不从中间断开
 
 static func _fold(para: String, width: float, fsz: int) -> PackedStringArray:
 	var out := PackedStringArray()
@@ -207,7 +208,7 @@ static func _fold(para: String, width: float, fsz: int) -> PackedStringArray:
 					glue = true
 				elif unit and next == " ":
 					glue = true
-				elif _digit(prev) and UNITS.contains(next):
+				elif _digit(prev) and UNITS.contains(next) or PAIR.has(prev + next):
 					glue = true
 				if not glue:
 					break
