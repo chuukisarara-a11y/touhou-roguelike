@@ -134,8 +134,10 @@ static func run(e, id: String, dt: float, b) -> void:
 					var bl = Spells.shot(b, P, PI / 2.0 + (i - 3) * 0.33 + sin(k * 0.8) * 0.25, 58.0, 6, RAINBOW[i])
 					if bl != null:
 						bl.w = 0.12 if k % 2 else -0.12
-			if Spells.every(e, "b", 1.9, dt):
-				Spells.ring(b, P, 21, 44.0, randf() * TAU, 0, 6)
+			if Spells.every(e, "b", 1.9, dt):   # 一圈虹：七种颜色各占一段
+				var o := randf() * TAU
+				for i in 35:
+					Spells.shot(b, P, o + TAU * i / 35.0, 44.0, 0, RAINBOW[i / 5])
 		"chm1":  # 「献给无主的供物」：弹飞到半路停下来，颜色褪掉，谁的都不是；过一会儿换了颜色再出发
 			if Spells.every(e, "_a", 1.05, dt):
 				var k := _n(e, "k")

@@ -42,7 +42,9 @@ static func run(e, id: String, dt: float, b) -> void:
 		# ---------------------------------------------------------------- 琪斯美
 		"kis0":  # 热身：井水一圈圈荡开，隔一会儿朝你泼一瓢
 			if Spells.every(e, "a", 0.95, dt):
-				Spells.ring(b, P, 18, 46.0, _n(e, "k") * 0.17, 0, 5)
+				var o := _n(e, "k") * 0.17
+				for i in 32:   # 水纹：一起一伏的八瓣
+					Spells.shot(b, P, o + TAU * i / 32.0, 44.0 + 5.0 * cos(TAU * i / 4.0), 0, 5 if i % 4 else 1)
 			if Spells.every(e, "b", 1.7, dt):
 				for bl in Spells.jitter(Spells.fan(b, P, Spells.aim(b, P), 6, 0.5, 78.0, 2, 1), 0.08, 0.22):
 					pass
@@ -304,6 +306,12 @@ static func run(e, id: String, dt: float, b) -> void:
 					bl.maxs = 70.0
 			if Spells.every(e, "c", 1.8, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 5, 1.0, 70.0, 0, 0)
+			if Spells.every(e, "w", 1.7, dt):   # 一团旋风：三条弯弯的风尾，整团横着吹过去
+				var c := Vector2(24.0 if wind > 0.0 else W - 24.0, randf_range(H * 0.2, H * 0.45))
+				for arm in 3:
+					for j in 6:
+						b.bullets.add(c + Vector2.from_angle(TAU * arm / 3.0 + j * 0.42 * wind) * (4.0 + j * 4.0), Vector2(wind * 46.0, 20.0), 0, 5)
+						Spells.hold(b.bullets.list[-1], 0.6)
 		"yug5":  # 鬼声「毁灭之咆哮」：大吼一声，一层层弧形的声浪推下来，每层的缺口错开
 			if Spells.every(e, "_a", 2.3, dt):
 				b.shake = maxf(b.shake, 0.1)

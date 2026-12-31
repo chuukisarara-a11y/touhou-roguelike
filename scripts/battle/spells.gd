@@ -266,15 +266,28 @@ static func run(e, id: String, dt: float, b) -> void:
 					bl.split_n = 7 if G.run.chapter > 1 else 5
 					bl.split_spread = TAU * (bl.split_n - 1.0) / bl.split_n
 		"pat0":
-			if every(e, "a", 0.85, dt):
+			if every(e, "a", 0.8, dt):   # 火水木金土，每样一个形状
 				var k2: int = e.tm.get("el", 0)
+				var o := randf() * TAU
 				e.tm["el"] = (k2 + 1) % 5
 				match k2:
-					0: fan(b, P, aim(b, P), 11, 1.3, 78.0, 2, 0)
-					1: ring(b, P, 12, 36.0, randf() * TAU, 1, 1)
-					2: ring(b, P, 34, 55.0, randf() * TAU, 0, 2)
-					3: ring(b, P, 16, 60.0, randf() * TAU, 4, 6)
-					4: ring(b, P, 24, 46.0, randf() * TAU, 6, 4)
+					0:   # 火：一把火舌，中间长两边短
+						for i in 11:
+							for j in 2:
+								shot(b, P, aim(b, P) + (i - 5) * 0.15, 84.0 - absf(i - 5) * 4.0 - j * 11.0, 2, 0)
+					1:   # 水：每颗大水珠旁边跟着两滴小的
+						ring(b, P, 12, 40.0, o, 1, 1)
+						ring(b, P, 12, 44.0, o + 0.17, 0, 5)
+						ring(b, P, 12, 44.0, o - 0.17, 0, 5)
+					2:   # 木：两层叶子，一层往左卷一层往右卷
+						for s in [-1.0, 1.0]:
+							for bl in ring(b, P, 20, 54.0, o, 2, 2):
+								bl.w = s * 0.24
+					3:   # 金：八个尖的星芒
+						for i in 32:
+							shot(b, P, o + TAU * i / 32.0, [66.0, 58.0, 53.0, 58.0][i % 4], 4, 6)
+					4:   # 土：一块方砖
+						square(b, P, 7, 44.0, o, 6, 7)
 		"pat1":  # 火水符「燃素之雨」：漫天火雨 + 缓缓膨胀上浮的水泡
 			if every(e, "a", 0.04, dt):
 				var bl = b.bullets.add(Vector2(randf_range(0, G.FIELD_W), -4), Vector2(randf_range(-12, 12), randf_range(55, 95)), 2, 0)

@@ -310,8 +310,12 @@ static func run(e, id: String, dt: float, b) -> void:
 					w2.w = s * 0.1
 			if Spells.every(e, "r", 1.6, dt):
 				Spells.ring(b, P, 22, 48.0, randf() * TAU, 0, 7)
-			if Spells.every(e, "b", 2.8, dt):
-				Spells.fan(b, P, Spells.aim(b, P), 3, 0.5, 66.0, 1, 2)
+			if Spells.every(e, "b", 2.8, dt):   # 三团虫子：中间一只大的，八只小的围着
+				for k in 3:
+					var v := Vector2.from_angle(Spells.aim(b, P) + (k - 1) * 0.55) * 62.0
+					b.bullets.add(P, v, 1, 2)
+					for i in 8:
+						b.bullets.add(P + Vector2.from_angle(TAU * i / 8.0) * 10.0, v, 0, 7)
 		"hin0":
 			if Spells.every(e, "a", 0.2, dt):
 				for k in 5:

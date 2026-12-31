@@ -117,13 +117,14 @@ static func run(e, id: String, dt: float, b) -> void:
 				var th: float = sin(t * (1.0 + i * 0.13) + i * 2.1) * (0.5 if i == 1 else 0.3)
 				var len: float = H * [0.3, 0.42, 0.3][i]
 				var c: Vector2 = Vector2(W * [0.2, 0.5, 0.8][i], -10.0) + Vector2(sin(th), cos(th)) * maxf(24.0, len * minf(1.0, t * 0.8))
-				if _carry(e, b, "p%d" % i, DIA, c, -th, 0, 1, dt) and t > 1.2 and Spells.every(e, "d%d" % i, 0.62, dt):
+				if _carry(e, b, "p%d" % i, DIA, c, -th, 0, 1, dt) and t > 1.2 and Spells.every(e, "d%d" % i, 0.42, dt):
 					for s in [-1.0, 1.0]:
 						var bl = b.bullets.add(c + Vector2(0, 10), Vector2(s * 16.0 + cos(th) * th * 20.0, 34.0), 0, 5 if s < 0.0 else 6)
 						bl.acc = Vector2(0, 12.0)
 						bl.maxs = 64.0
-			if Spells.every(e, "b", 1.5, dt):
-				Spells.ring(b, P, 11, 48.0, t * 0.5, 2, 4)
+			if Spells.every(e, "b", 1.5, dt):   # 探测的波纹：一圈菱形
+				for i in 24:
+					Spells.shot(b, P, t * 0.5 + TAU * i / 24.0, [54.0, 48.0, 44.0, 48.0][i % 4], 2, 4)
 		# ---------------------------------------------------------------- 云居一轮 & 云山
 		"ich0":  # 热身：金轮左右各转一圈
 			if Spells.every(e, "a", 0.42, dt):

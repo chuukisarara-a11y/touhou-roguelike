@@ -140,7 +140,7 @@ static func run(e, id: String, dt: float, b) -> void:
 					f.vel = (P - f.pos).normalized() * 62.0
 			if Spells.every(e, "b", 1.3, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 4, 0.8, 72.0, 1, 0)
-			if Spells.every(e, "c", 0.16, dt):
+			if Spells.every(e, "c", 0.11, dt):
 				Spells.shot(b, P, t * 2.3, 54.0, 0, 3)
 				Spells.shot(b, P, -t * 1.7, 46.0, 0, 6)
 		"saku5":  # 幻在「钟表的残骸」：十二个钟点上各浮着一把刀，指针扫到哪个，哪个就飞出来
@@ -219,6 +219,12 @@ static func run(e, id: String, dt: float, b) -> void:
 					bl.w = randf_range(-0.1, 0.1)
 			if Spells.every(e, "c", 1.9, dt):
 				Spells.ring(b, P, 22, 42.0, randf() * TAU, 0, 4)
+			if Spells.every(e, "coin", 2.3, dt):   # 渡钱：外圆内方的一枚
+				var v := Vector2.from_angle(Spells.aim(b, P) + randf_range(-0.7, 0.7)) * 46.0
+				for i in 14:
+					b.bullets.add(P + Vector2.from_angle(TAU * i / 14.0) * 14.0, v, 0, 7)
+				for q in [Vector2(-4, -4), Vector2(4, -4), Vector2(-4, 4), Vector2(4, 4)]:
+					b.bullets.add(P + q, v, 0, 7)
 		"aya3":  # 岐符「天之八衢」：八条路笔直伸出去，走到岔口一齐拐弯；从路口中间穿过去
 			if Spells.every(e, "_a", 1.2, dt):
 				var k: int = _n(e, "k")

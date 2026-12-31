@@ -263,7 +263,7 @@ static func run(e, id: String, dt: float, b) -> void:
 				for s in [-1.0, 1.0]:
 					b.bullets.add(Vector2(cx + s * 34.0, -4.0), Vector2(0, 70.0), 0, 2)
 				var k := _n(e, "k")
-				if k % 3 == 0:   # 管子外面也不清静
+				if k % 2 == 0:   # 管子外面也不清静
 					for s in [-1.0, 1.0]:
 						var x: float = cx + s * (50.0 + 26.0 * fposmod(k * 0.21, 3.0))
 						if x > 2.0 and x < W - 2.0:

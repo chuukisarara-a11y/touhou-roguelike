@@ -194,6 +194,13 @@ static func run(e, id: String, dt: float, b) -> void:
 				var up: bool = e.tm.get("up", false)
 				var bl = b.bullets.add(Vector2(randf_range(4.0, W - 4.0), H + 4.0 if up else -4.0), Vector2(randf_range(-7.0, 7.0), -52.0 if up else 58.0), 2, 0 if up else 1, "sja")
 				bl.r = 2.0
+			if Spells.every(e, "arrow", 0.9, dt):   # 雨里夹着箭头：倒过来以后，箭头就倒着走
+				var up: bool = e.tm.get("up", false)
+				var c := Vector2(randf_range(20.0, W - 20.0), H + 14.0 if up else -14.0)
+				var s := -1.0 if up else 1.0
+				for p in [Vector2(0, 10), Vector2(-6, 4), Vector2(6, 4), Vector2(-12, -2), Vector2(12, -2), Vector2(0, 2), Vector2(0, -6), Vector2(0, -14)]:
+					var bl = b.bullets.add(c + p * s, Vector2(0, 50.0 * s), 0, 7, "sja")
+					bl.r = 2.0
 			if Spells.every(e, "_b", 3.2, dt) and t > 1.0:
 				var up: bool = not e.tm.get("up", false)
 				e.tm["up"] = up
