@@ -247,3 +247,8 @@
 - 返回键漏洞、乱点测试、偏弱的牌、前三章放松、莲子的隙间（详见 DECISIONS.md 的 v0.120 一节）。新测试：`--backtest`；`--headless --fixed-fps 60 --path . -- --monkeytest --seed=1 --secs=600 [--menus]`（像人一样乱点，查卡死和报错）。
 - 按角色看每 100 秒中弹几次，比看通关率更早看出谁缺保命手段。
 - 验证：logictest（22215 条）backtest uitest savetest rushtest metatest rewardtest owntest 没有失败；monkeytest 17 个种子没有卡死；八个角色 96 局赢 61，没有报错。打包 v0.120。
+
+## 2026-12-31 23:30（接第十八次开工）
+- 再来一局、魔理沙补强、商店涨价、提示不挡弹幕、折行不拆词（详见 DECISIONS.md 的 v0.121 一节）。新测试：`tools/curve.py … --weak [--asc=-1]`（手生的机器人，看难度对不熟练的人合不合适）。
+- talltest 偶尔报「三张一包的卡」：三张能力卡说明都很长时，「继续」会掉出短屏。改成放不下就换小字，连跑三次没有问题。
+- 验证：logictest uitest savetest backtest shoptest talltest 没有失败；monkeytest 4 个新种子没有卡死；八个角色 96 局赢 61（64%），没有报错。打包 v0.121。
