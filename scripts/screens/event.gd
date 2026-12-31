@@ -175,7 +175,8 @@ func _choose(ch: Dictionary) -> void:
 		b.queue_free()
 	_buttons.clear()
 	var l := UI.label(self, "\n".join(lines), _res_y, 12, Color(1, 0.95, 0.7), 10)
-	UI.button(self, "继续", _res_y + 10 + l.size.y, _finish, 26.0)
+	UI.fit(l, G.field_h() - _res_y - 42.0)   # 三张能力卡的说明很长：放不下就换小字，「继续」不能掉出屏幕
+	UI.button(self, "继续", _res_y + 10 + UI.text_h(l.get_meta("raw", l.text), l.size.x, l.get_theme_font_size("font_size")), _finish, 26.0)
 
 func bot_step() -> void:
 	if _next_btn != null:
