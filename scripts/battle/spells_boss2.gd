@@ -41,6 +41,13 @@ static func run(e, id: String, dt: float, b) -> void:
 					var bl = b.bullets.add(o + q, Vector2(s * 58.0, 8.0), 2, [1, 5, 6][k % 3])
 					if bl != null:
 						bl.w = s * tw
+			if Spells.every(e, "fish", 1.9, dt):   # 游得慢的大鱼：头、身子、尾巴都看得清
+				var s := 1.0 if _n(e, "f") % 2 else -1.0
+				var c := Vector2(18.0 if s > 0 else W - 18.0, randf_range(H * 0.16, H * 0.46))
+				var fv := Vector2(s * 40.0, 17.0)
+				for q in [Vector2(16, 0), Vector2(11, -6), Vector2(11, 6), Vector2(4, -9), Vector2(4, 9), Vector2(-3, -7), Vector2(-3, 7), Vector2(-9, 0), Vector2(-15, -7), Vector2(-15, 7), Vector2(-15, 0)]:
+					Spells.hold(b.bullets.add(c + Vector2(q.x * s, q.y), fv, 0, 1), 0.6)
+				Spells.hold(b.bullets.add(c + Vector2(9.0 * s, -1.0), fv, 0, 6), 0.6)
 			if Spells.every(e, "b", 1.0, dt):
 				Spells.ring(b, P, 24, 46.0, randf() * TAU, 12, 5)
 			if Spells.every(e, "c", 2.0, dt):

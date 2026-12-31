@@ -58,6 +58,19 @@ static func run(e, id: String, dt: float, b) -> void:
 				var bl = b.bullets.add(Vector2(randf_range(4.0, W - 4.0), -4.0), Vector2(s * 26.0, 46.0), 2, [0, 7, 0, 3][_n(e, "k") % 4])
 				bl.w = s * 0.55
 				_sway(e, bl, s)
+			if Spells.every(e, "leaf", 2.2, dt):   # 一整片大叶子，叶脉在中间，跟着一起左右飘
+				var s := 1.0 if _n(e, "lf") % 2 else -1.0
+				var c := Vector2(randf_range(26.0, W - 26.0), 20.0)
+				for i in 17:
+					var u := i / 16.0 * TAU
+					var q := Vector2(sin(u) * 12.0 * (0.55 + 0.45 * absf(sin(u * 0.5))), -cos(u) * 17.0)
+					var bl = b.bullets.add(c + q.rotated(s * 0.35), Vector2(s * 22.0, 40.0), 0, 0)
+					bl.w = s * 0.55
+					_sway(e, bl, s)
+				for j in 4:
+					var bl = b.bullets.add(c + Vector2(0, -8.0 + j * 10.0).rotated(s * 0.35), Vector2(s * 22.0, 40.0), 0, 7)
+					bl.w = s * 0.55
+					_sway(e, bl, s)
 			if Spells.every(e, "b", 1.5, dt):
 				for bl in Spells.ring(b, P, 20, 48.0, randf() * TAU, 8, 7):
 					bl.w = 0.4 if _n(e, "r") % 2 else -0.4

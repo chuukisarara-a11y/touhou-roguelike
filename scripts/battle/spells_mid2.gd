@@ -65,14 +65,18 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "_a", 1.25, dt):
 				var k := _n(e, "k")
 				Au.sfx("bell", -16.0, 0.0, 1.8)
-				for bl in Spells.ring(b, P, 26, 88.0, k * 0.12, 2, [2, 5][k % 2]):
+				var wave := []
+				for i in 40:   # 声波：一圈起伏的五瓣，弹回来的时候形状不变
+					wave.append(Spells.shot(b, P, k * 0.12 + TAU * i / 40.0, 86.0 + 11.0 * cos(TAU * i / 8.0), 2, [2, 5][k % 2]))
+				for bl in wave:
 					_later(e, 1.15, func():
 						if not bl.dead:
 							var v: Vector2 = bl.vel
 							bl.col = 7
 							bl.vel = Vector2.ZERO
 							if bl.pos.distance_to(pp) > 24.0:   # 回音的回音：原地落下一颗小的
-								b.bullets.add(bl.pos, Vector2(randf_range(-10.0, 10.0), 46.0), 0, 6)
+								if randf() < 0.6:
+									b.bullets.add(bl.pos, Vector2(randf_range(-10.0, 10.0), 46.0), 0, 6)
 							_later(e, 0.35, func(): if not bl.dead: bl.vel = -v * 0.62))
 			if Spells.every(e, "c", 1.7, dt):
 				for i in 3:

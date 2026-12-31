@@ -18,6 +18,14 @@ static func run(e, id: String, dt: float, b) -> void:
 				hl.bounce = 3
 			if Spells.every(e, "c", 1.7, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 5, 0.8, 76.0, 4, 5)
+			if Spells.every(e, "flake", 1.9, dt):   # 六角的大雪花
+				var fv := Vector2.from_angle(Spells.aim(b, P) + randf_range(-0.9, 0.9)) * 48.0
+				var fo := randf() * TAU
+				b.bullets.add(P, fv, 0, 6)
+				for i in 6:
+					var fu := Vector2.from_angle(fo + TAU * i / 6.0)
+					for q in [fu * 8.0, fu * 16.0, fu * 25.0, fu * 17.0 + fu.rotated(1.05) * 8.0, fu * 17.0 + fu.rotated(-1.05) * 8.0]:
+						b.bullets.add(P + q, fv, 0, 5)
 			if Spells.every(e, "z1", 1.1, dt):   # 跟着风转的冰晶
 				Spells.ring(b, P, 18, 42.0, -t * 0.7, 10, 5)
 		"alice4":  # 苍符「博爱的法兰西人偶」：人偶弹散开后一分为三，再一分为三，像三色旗一样铺开
@@ -1165,6 +1173,13 @@ static func run(e, id: String, dt: float, b) -> void:
 			e.tm["m"] = ms.filter(func(m): return m[2] < 1.45)
 			if Spells.every(e, "b", 0.3, dt):
 				Spells.jitter([Spells.shot(b, P, Spells.aim(b, P) + randf_range(-0.5, 0.5), 66.0, 2, 0)])
+			if Spells.every(e, "moon", 2.6, dt):   # 真正的那一轮：一弯月牙整个飘下来
+				var mv := Vector2.from_angle(Spells.aim(b, P) + randf_range(-0.8, 0.8)) * 44.0
+				for i in 13:
+					var ma := PI * 0.5 + PI * i / 12.0
+					b.bullets.add(P + Vector2.from_angle(ma) * 19.0, mv, 0, 7)
+					if i > 0 and i < 12:
+						b.bullets.add(P + Vector2(cos(ma) * 10.0, sin(ma) * 19.0), mv, 0, 7)
 		"koa2":  # 魔符「恶作剧的代价」：扔出去的大玉在墙上弹来弹去，一路洒下小弹
 			if Spells.every(e, "a", 1.35, dt):
 				for s in [-1.0, 1.0]:

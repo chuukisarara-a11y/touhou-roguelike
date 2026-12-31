@@ -1246,7 +1246,7 @@ const BOSSES := {
 		{"name": "", "hp": 480.0, "pat": "naz0", "ease": 1.7},
 		{"name": "棒符「忙碌探宝棒」", "hp": 800.0, "pat": "naz1"},
 		{"name": "搜符「黄金探测器」", "hp": 800.0, "pat": "naz2", "ease": 1.2, "alt": 1},
-		{"name": "视符「娜兹玲灵摆」", "hp": 800.0, "pat": "naz3", "ease": 1.25, "alt": 1}]},
+		{"name": "视符「娜兹玲灵摆」", "hp": 800.0, "pat": "naz3", "ease": 1.12, "alt": 1}]},
 	"ichirin": {"name": "云居一轮", "tex": "c_ichirin", "r": 9.0, "coins": 45, "phases": [
 		{"name": "", "hp": 480.0, "pat": "ich0", "ease": 1.5},
 		{"name": "铁拳「问答无用妖怪拳」", "hp": 800.0, "pat": "ich1", "ease": 0.64},

@@ -56,8 +56,8 @@ static func run(e, id: String, dt: float, b) -> void:
 		"wri3":  # 蠢符「夜虫龙卷」：虫群绕着她卷成龙卷风，越转越散；风眼左右晃
 			if Spells.every(e, "a", 0.12, dt):
 				var a := t * 2.4
-				for i in 4:
-					var bl = Spells.shot(b, P + Vector2.from_angle(a + TAU * i / 4.0) * 12.0, a + TAU * i / 4.0 + 0.7, 56.0, 0 if i else 2, 2 if i % 2 else 5)
+				for i in 6:   # 六股风，萤火一明一暗
+					var bl = Spells.shot(b, P + Vector2.from_angle(a + TAU * i / 6.0) * 12.0, a + TAU * i / 6.0 + 0.7, 56.0, 0 if i % 2 else 2, 7 if i % 2 else 2)
 					bl.w = -0.38
 			if Spells.every(e, "b", 1.6, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 3, 0.7, 62.0, 5, 2)
