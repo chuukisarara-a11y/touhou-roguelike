@@ -185,6 +185,8 @@ static func run(e, id: String, dt: float, b) -> void:
 					var a := Spells.aim(b, P) + (i - 3) * 0.16
 					b.bullets.add(P + Vector2.from_angle(a) * 12.0, Vector2.from_angle(Spells.aim(b, P)) * 54.0, 1, 0)
 		"inu1":  # 狗符「Rabies Bite」：你头顶脚下各亮出一排獠牙，停一停，咔嚓合上，碎牙往天上崩
+			if Spells.every(e, "bone", 2.6, dt):   # 丢过来一根大骨头
+				Spells.stamp(b, P + Vector2(randf_range(-30.0, 30.0), 10.0), ["66.....66", "666666666", "66.....66"], Vector2.from_angle(Spells.aim(b, P) + randf_range(-0.5, 0.5)) * 48.0, 6.0, 0.4)
 			if Spells.every(e, "_a", 2.6, dt):
 				var c := Vector2(clampf(pp.x, 30.0, W - 30.0), clampf(pp.y, H * 0.42, H - 34.0))
 				for s in [-1.0, 1.0]:
@@ -290,6 +292,8 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "z1", 0.9, dt):   # 洗出来的照片
 				Spells.ring(b, P, 18, 44.0, t * 0.7, 6, 3 if fmod(t, 1.8) < 0.9 else 6)
 		"hat3":  # 写真「全景拍照」：手机从左到右慢慢转一圈，扫过的地方一格一格显影，连成一长条，再整条往下掉
+			if Spells.every(e, "cam", 2.6, dt):   # 一台老式照相机
+				Spells.stamp(b, P + Vector2(randf_range(-30.0, 30.0), 10.0), [".44....", "4444444", "4466644", "4465644", "4466644", "4444444"], Vector2(randf_range(-10.0, 10.0), 40.0), 6.0, 0.4)
 			if Spells.every(e, "_a", 1.9, dt):
 				var k := _n(e, "k")
 				var s := 1.0 if k % 2 else -1.0

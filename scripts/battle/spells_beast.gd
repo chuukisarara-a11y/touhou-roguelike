@@ -136,6 +136,8 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "b", 1.5, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 4, 0.6, 72.0, 1, 6)
 		"uru3":  # 鬼符「Demon Siege」：一圈鬼火把你围住，慢慢收紧；总留着一个口子
+			if Spells.every(e, "cow", 2.7, dt):   # 长着弯角的牛脸
+				Spells.stamp(b, P + Vector2(randf_range(-30.0, 30.0), 10.0), ["7.....7", "7.666.7", ".66666.", ".60606.", ".66666.", "..333..", "..333.."], Vector2.from_angle(Spells.aim(b, P) + randf_range(-0.5, 0.5)) * 44.0, 6.0, 0.4)
 			if Spells.every(e, "_a", 2.3, dt):
 				var k := _n(e, "k")
 				var c := pp

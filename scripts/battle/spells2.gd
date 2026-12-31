@@ -637,6 +637,8 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "a", 0.75, dt):
 				Spells.ring(b, P, 16, 48.0, -t * 0.9, 2, 4)
 		"sek3":  # 飞头「倍增之头」：四颗头排成一圈，每一颗都会开火；先打掉几颗再说
+			if Spells.every(e, "hd", 2.6, dt):   # 第五颗头自己飞出来，头上扎着蝴蝶结
+				Spells.stamp(b, Vector2(P.x, P.y + 10.0), ["11...11", ".11111.", ".00000.", "0066600", "0616160", "0.666.0"], Vector2.from_angle(Spells.aim(b, P) + randf_range(-0.6, 0.6)) * 46.0, 6.0, 0.4)
 			Spells._dolls(b, e, 4, 42.0, dt, "a_head")
 			if Spells.every(e, "a", 1.05, dt):
 				for lay in 2:

@@ -105,6 +105,8 @@ static func run(e, id: String, dt: float, b) -> void:
 			if every(e, "b", 1.5, dt):
 				fan(b, P, aim(b, P), 7, 0.9, 80.0, 0, 0)
 		"rumia1":  # 夜符「夜雀之歌」：左右交替扫出的弧形米弹，像鸟群展翅
+			if every(e, "bird", 2.7, dt):   # 一只张开翅膀的夜雀
+				stamp(b, P + Vector2(randf_range(-30.0, 30.0), 8.0), ["1.....1", "11...11", "1117111", ".11111.", "..111..", "...1..."], Vector2.from_angle(aim(b, P) + randf_range(-0.5, 0.5)) * 48.0, 6.0, 0.4)
 			if every(e, "a", 0.08, dt):   # 弹量是原来的一半；弯得更缓、飞得更远，能到达屏幕下半
 				var ph := fmod(t * 0.8, 1.0)
 				var side := 1.0 if int(t * 0.8) % 2 == 0 else -1.0

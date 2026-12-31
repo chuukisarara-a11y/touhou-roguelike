@@ -230,6 +230,8 @@ static func run(e, id: String, dt: float, b) -> void:
 				Spells.shot(b, P, t * 1.9, 48.0, 0, 6)
 				Spells.shot(b, P, -t * 1.9, 48.0, 0, 6)
 		"nue6":  # 真相不明「忠义的绿色UFO袭来」：绿飞碟撒星星，星星碰到两边会弹回来
+			if Spells.every(e, "uf", 2.6, dt):   # 小弹排成的绿飞碟
+				Spells.stamp(b, P + Vector2(randf_range(-30.0, 30.0), 10.0), ["...6...", "..666..", ".22222.", "2727272", ".22222."], Vector2.from_angle(Spells.aim(b, P) + randf_range(-0.6, 0.6)) * 50.0, 6.0, 0.4)
 			if Spells.every(e, "_a", 2.1, dt):
 				_ufo(e, b, "a_ufo_g", H * randf_range(0.14, 0.36), 34.0)
 			_ufos(e, dt, b)

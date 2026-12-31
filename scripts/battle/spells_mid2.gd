@@ -47,6 +47,8 @@ static func run(e, id: String, dt: float, b) -> void:
 				Spells.fan(b, P, Spells.aim(b, P), 3, 0.5, 70.0, 6, 0)
 		# ---------------------------------------------------------------- 秋穰子
 		"min3":  # 秋符「五谷丰穰波」：一排排稻浪滚下来，浪头有高有低；每排都留着一条田埂
+			if Spells.every(e, "grape", 2.8, dt):   # 头上那串葡萄也掉下来了
+				Spells.stamp(b, Vector2(randf_range(36.0, W - 36.0), P.y + 4.0), ["..22.", "...2.", "44444", "44444", ".444.", ".444.", "..4.."], Vector2(randf_range(-6.0, 6.0), 40.0), 6.0, 0.4)
 			if Spells.every(e, "_a", 1.05, dt):
 				var k := _n(e, "k")
 				var gx: float = clampf(e.tm.get("gx", W * 0.5) + randf_range(-46.0, 46.0), 28.0, W - 28.0)
@@ -275,6 +277,8 @@ static func run(e, id: String, dt: float, b) -> void:
 				zb.w = 0.0
 		# ---------------------------------------------------------------- 豪德寺三花
 		"mke1":  # 招符「弹幕万来」：左手招一招，左边的弹幕过来；右手招一招，右边的也过来
+			if Spells.every(e, "neko", 2.6, dt):   # 一只招财猫，举着左手
+				Spells.stamp(b, P + Vector2(randf_range(-30.0, 30.0), 10.0), ["6.6..6.", "666..66", "6666.66", "06060.6", "666666.", "007006.", "66666.."], Vector2.from_angle(Spells.aim(b, P) + randf_range(-0.5, 0.5)) * 44.0, 6.0, 0.4)
 			if Spells.every(e, "_a", 0.95, dt):
 				var k := _n(e, "k")
 				var s := 1.0 if k % 2 else -1.0

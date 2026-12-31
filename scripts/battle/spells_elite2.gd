@@ -64,6 +64,8 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "c", 2.4, dt):
 				Spells.ring(b, P, 10, 36.0, randf() * TAU, 1, 0)
 		"mys3":  # 毒符「毒蛾的鳞粉」：毒蛾一只只横着飞过去，一路抖下鳞粉；鳞粉落得很慢，看准空档换位置
+			if Spells.every(e, "big", 2.8, dt):   # 一只大毒蛾，扇着翅膀往下飘
+				Spells.stamp(b, Vector2(randf_range(40.0, W - 40.0), P.y + 6.0), ["44...44", "4744474", ".44644.", "..464..", ".44644.", ".4.6.4."], Vector2(randf_range(-12.0, 12.0), 38.0), 6.0, 0.4)
 			if Spells.every(e, "_a", 1.25, dt):
 				var k: int = _n(e, "k")
 				var s := 1.0 if k % 2 else -1.0
