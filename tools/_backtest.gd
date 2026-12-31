@@ -5,6 +5,9 @@ func _ready() -> void:
 	run.call_deferred()
 func wait(s: float) -> void:
 	await get_tree().create_timer(s).timeout
+func snap(n: String) -> void:
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("/tmp/bk_%s.png" % n)
 func ovs() -> Array:
 	return get_tree().get_nodes_in_group("overlay").filter(func(o): return not o.is_queued_for_deletion())
 func back() -> void:
@@ -110,5 +113,31 @@ func run() -> void:
 	ok(get_tree().paused and ovs().size() == 1, "暂停里开行囊，按返回键直接继续打了")
 	await back()
 	ok(not get_tree().paused and ovs().is_empty(), "返回键没能继续")
+	# 结算画面「再来一局」：每种玩法都照刚才那局重新开始
+	for mode in ["easy", "daily", "riddle", "rush", "extra3", "plain"]:
+		G.meta.wins = 0 if mode == "easy" else 3
+		G.meta.runs = 5
+		match mode:
+			"easy": G.new_run("sanae", 0, 1)
+			"daily": G.new_daily(G.daily_info(G.today()))
+			"riddle": Riddles.start(Riddles.LIST[0][0], "marisa", 0)
+			"rush": G.main.start_rush("youmu", 1)
+			"extra3": G.main.start_rush("reimu", 0, "extra3")
+			"plain": G.new_run("mokou", 3, 2)
+		await wait(0.4)
+		var was := [G.run.char, G.run.kit, G.asc(), G.run.get("daily", {}).get("rules", []), G.run.get("rush", {}).get("key", ""), G.run.has("rush")]
+		G.run.kills = 99
+		G.main.goto("result", {"win": false})
+		await wait(0.6)
+		await snap("again_" + mode)
+		G.main.screen._again()
+		await wait(0.6)
+		if mode == "easy":
+			ok(ovs().size() == 1, "没赢过的人没有问要不要换轻松")
+			await snap("again_ask")
+			G.main.again(-1)
+			was[2] = -1
+			await wait(0.6)
+		ok(G.main.screen_name != "result" and G.run.kills == 0 and was == [G.run.char, G.run.kit, G.asc(), G.run.get("daily", {}).get("rules", []), G.run.get("rush", {}).get("key", ""), G.run.has("rush")], "再来一局不对：" + mode)
 	print("BACKTEST 完成，失败 %d 条" % bad)
 	get_tree().quit()

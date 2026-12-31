@@ -190,8 +190,8 @@ func _ready() -> void:
 	if G.has("h_dream") and not G.run.get("dreamed", false):
 		dream_snap = G.run.duplicate(true)
 	slow_budget = slow_max()
-	if G.run.char == "marisa" and not G.rule("r_nobomb"):   # 八卦炉：每场战斗开始时符卡至少有 1 格
-		G.run.bomb = maxf(G.run.bomb, 1.0)
+	if G.run.char == "marisa" and not G.rule("r_nobomb"):   # 八卦炉：每场战斗开始时，符卡 +1 格
+		G.run.bomb = minf(G.run.bomb + 1.0, G.bomb_max())
 	if G.has("bomb_start"):
 		add_bomb(0.5)
 	if G.has("q_tea") and not G.rule("r_nobomb"):
@@ -1879,17 +1879,18 @@ func _bot_sweep_x(tx: float, y: float) -> float:
 	return best
 
 var _human: bool = OS.get_cmdline_user_args().has("--human")
+var _weak: bool = OS.get_cmdline_user_args().has("--weak")   # 手生的人：反应慢、看得少、划不准（配 --human）
 var _seen := []   # 前几次看到的子弹：[[时刻, near], …]
 
 ## --human：像真人一样看弹。0.2 秒前看到的才来得及反应（中间的按直线估），一次只顾得上最近的十来颗，位置看得也不太准
 func _human_eyes(near: Array, pp: Vector2) -> Array:
 	_seen.append([_bt, near])
-	while _seen.size() > 1 and _seen[1][0] <= _bt - 0.2:
+	while _seen.size() > 1 and _seen[1][0] <= _bt - (0.35 if _weak else 0.2):
 		_seen.pop_front()
 	var lag: float = _bt - _seen[0][0]
-	var out: Array = _seen[0][1].map(func(x): return [x[0] + x[1] * lag + Vector2(randf_range(-1.5, 1.5), randf_range(-1.5, 1.5)), x[1], x[2]])
+	var out: Array = _seen[0][1].map(func(x): return [x[0] + x[1] * lag + Vector2(randf_range(-1.5, 1.5), randf_range(-1.5, 1.5)) * (2.0 if _weak else 1.0), x[1], x[2]])
 	out.sort_custom(func(a, c): return a[0].distance_squared_to(pp) < c[0].distance_squared_to(pp))
-	return out.slice(0, 12)
+	return out.slice(0, 7 if _weak else 12)
 
 ## 机器人走位：每 0.1 秒从 9 个方向里挑一个最不容易撞弹的，同时尽量待在敌人正下方（模拟普通玩家，会失误）
 func _bot_move(dt: float) -> void:
@@ -1898,7 +1899,7 @@ func _bot_move(dt: float) -> void:
 		return
 	_bot_cd -= dt
 	if _bot_cd <= 0.0:
-		_bot_cd = 0.17 if _human else 0.1
+		_bot_cd = 0.26 if _weak else 0.17 if _human else 0.1
 		var pp := player.position
 		var near := []   # [位置, 速度, 半径]
 		for bl in bullets.list:
@@ -1977,5 +1978,5 @@ func _bot_move(dt: float) -> void:
 				best = c
 				_bot_v = v
 		if _human:   # 手指划得不准：方向偏一点，快慢也不匀
-			_bot_v = _bot_v.rotated(randf_range(-0.3, 0.3)) * randf_range(0.7, 1.25)
+			_bot_v = _bot_v.rotated(randf_range(-0.3, 0.3) * (1.6 if _weak else 1.0)) * randf_range(0.7, 1.25)
 	player.touch_delta += _bot_v * dt / maxf(G.speed_mult(), 0.1)

@@ -342,6 +342,21 @@ func start_rush(ch: String, kit := 0, extra := "") -> void:
 	G.save_meta()
 	rush_next()
 
+## 结算画面的「再来一局」：照刚才那局的打法重新开始。lv：换成别的难度（-1 是「轻松」）
+func again(lv := 99) -> void:
+	var r: Dictionary = G.run
+	var kit: int = r.get("kit", 0)
+	if r.has("rush"):
+		start_rush(r.char, kit, r.rush.key if r.rush.get("ex", false) else "")
+	elif G.is_custom():   # 自选规则、难题
+		start_run(r.char, G.asc(), r.daily.duplicate(true))
+	elif r.has("daily"):   # 过了零点就是新的一天的题目
+		start_daily()
+	else:
+		if lv != 99:   # 选人画面也记住这个难度
+			G.meta.get_or_add("asc_pick", {})[r.char] = lv
+		start_run(r.char, G.asc() if lv == 99 else lv, {}, kit)
+
 ## 连战里做完一步，接着做下一步
 func rush_next() -> void:
 	var step: String = G.run.rush.todo.pop_front()

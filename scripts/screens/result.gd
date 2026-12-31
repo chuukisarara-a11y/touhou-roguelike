@@ -202,8 +202,22 @@ func _ready() -> void:
 		var half := (G.FIELD_W - 20.0) / 2.0
 		UI.button(self, "回到标题", h - 34, func(): G.main.goto("title"), 28.0, false, {}, 8.0, half)
 		UI.button(self, "走进长夜", h - 34, G.main.next_night, 28.0, false, {}, 12.0 + half, half)
-	else:
-		UI.button(self, "回到标题", h - 34, func(): G.main.goto("title"), 28.0)
+	else:   # 右手边直接再来：不用回标题、重新选人
+		var half := (G.FIELD_W - 20.0) / 2.0
+		UI.button(self, "回到标题", h - 34, func(): G.main.goto("title"), 28.0, false, {}, 8.0, half)
+		UI.button(self, "再来一局", h - 34, _again, 28.0, false, {}, 12.0 + half, half)
+
+## 同一个角色、同一套装备、同一个难度再来一局。打了几局还没赢过的人，顺便问一句要不要换成「轻松」
+func _again() -> void:
+	if win or not G.run.get("daily", {}).is_empty() or G.run.has("rush") or G.asc() != 0 or int(G.meta.wins) > 0 or int(G.meta.runs) < 3:
+		G.main.again()
+		return
+	var ov := UI.Overlay.new("再来一局", 176.0)
+	add_child(ov)
+	ov.add_label("用哪个难度？")
+	ov.add_button("普通", func(): G.main.again(), 26.0)
+	ov.add_button("轻松（心 +2，敌弹更慢更少）", func(): G.main.again(-1), 26.0)
+	ov.add_button("算了", func(): ov.close())
 
 ## 倒在谁的哪张符卡面前
 func _by(who: String) -> String:
