@@ -319,8 +319,7 @@ static func run(e, id: String, dt: float, b) -> void:
 				var c := Vector2(24.0 if wind > 0.0 else W - 24.0, randf_range(H * 0.2, H * 0.45))
 				for arm in 3:
 					for j in 6:
-						b.bullets.add(c + Vector2.from_angle(TAU * arm / 3.0 + j * 0.42 * wind) * (4.0 + j * 4.0), Vector2(wind * 46.0, 20.0), 0, 5)
-						Spells.hold(b.bullets.list[-1], 0.6)
+						Spells.hold(b.bullets.add(c + Vector2.from_angle(TAU * arm / 3.0 + j * 0.42 * wind) * (4.0 + j * 4.0), Vector2(wind * 46.0, 20.0), 0, 5), 0.6)
 		"yug5":  # 鬼声「毁灭之咆哮」：大吼一声，一层层弧形的声浪推下来，每层的缺口错开
 			if Spells.every(e, "_a", 2.3, dt):
 				b.shake = maxf(b.shake, 0.1)
