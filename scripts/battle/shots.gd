@@ -421,6 +421,23 @@ func _draw() -> void:
 			draw_rect(Rect2(rl[0] + 10, 0, 1, battle.field_h), Color(0.75, 0.65, 1.0, 0.6 * ra))
 		var mt := G.tex("c_merry")
 		draw_texture(mt, battle.merry + Vector2(0, sin(battle.t_now * 3.0)) - mt.get_size() / 2.0, Color(1, 1, 1, 0.9))
+		if battle.gap[1] > 0.0:   # 梅莉开的隙间：一只张开又合上的眼睛
+			var gk: float = sin(PI * battle.gap[1] / 0.5)
+			var up := PackedVector2Array()
+			var dn := PackedVector2Array()
+			for k in 13:
+				var gx := -20.0 + k * 40.0 / 12.0
+				var gy := 9.0 * gk * (1.0 - gx * gx / 400.0)
+				up.append(battle.gap[0] + Vector2(gx, -gy))
+				dn.append(battle.gap[0] + Vector2(gx, gy))
+			if gk > 0.05:
+				var eye := up.duplicate()
+				for k in range(11, 0, -1):
+					eye.append(dn[k])
+				draw_colored_polygon(eye, Color(0.16, 0.05, 0.24, 0.85))
+				draw_circle(battle.gap[0], 4.0 * gk, Color(0.85, 0.35, 0.6, 0.9))
+			draw_polyline(up, Color(0.85, 0.7, 1.0, 0.95), 1.0)
+			draw_polyline(dn, Color(0.85, 0.7, 1.0, 0.95), 1.0)
 		if G.has("h_eye"):
 			draw_arc(battle.merry, 38.0, 0, TAU, 32, Color(0.8, 0.6, 1.0, 0.4), 1.0)
 		for tr in battle.trains:

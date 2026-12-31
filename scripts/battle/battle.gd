@@ -104,6 +104,10 @@ var birds := []         # 妹红的符卡火鸟：[位置, 速度, 延迟, 伤�
 var t_now := 0.0
 var trial: Trial = null  # 弹幕试炼（只躲不打）
 var merry := Vector2(100, 200)   # 梅莉的位置（莲子）
+const GAP_CD := 7.0       # 梅莉的隙间：隔多久能开一次
+const GAP_R := 40.0       # 身边多大一圈里数弹
+var gap_cd := 3.0
+var gap := [Vector2.ZERO, 0.0]   # 正开着的隙间：位置、还剩多久（只用来画）
 var trains := []        # 列车：[x, 车头 y, 延迟, 每秒伤害, 速度, 已掉钱的敌人]
 var rails := []         # 星之轨道：[x, 剩余秒数]
 var photo := Rect2()
@@ -871,8 +875,10 @@ func _tick_renko(dt: float) -> void:
 				bl.dead = true
 				bullets._van(bl)
 	rails = rails.filter(func(x): return x[1] > 0.0)
+	gap[1] = maxf(0.0, gap[1] - dt)
 	if state != "play":
 		return
+	_merry_gap(dt)
 	if G.has("h_eye"):
 		for bl in bullets.list:
 			if bl.dead:
@@ -915,6 +921,27 @@ func _tick_renko(dt: float) -> void:
 			bullet_slow_t = maxf(bullet_slow_t, 1.5)
 			fams.meteor(5)
 			fx.text(pp + Vector2(0, -22), "2 点 30 分", Color(1, 1, 0.7))
+
+## 梅莉看得见境界：弹密的时候，在你身边开一道隙间，吞掉离你最近的几颗
+func _merry_gap(dt: float) -> void:
+	gap_cd -= dt
+	if gap_cd > 0.0:
+		return
+	var pp := player.position
+	var near: Array = bullets.list.filter(func(b): return not b.dead and b.pos.distance_squared_to(pp) < GAP_R * GAP_R)
+	if near.size() < 4:
+		gap_cd = 0.1   # 还不用开，过一会儿再看
+		return
+	near.sort_custom(func(a, b): return a.pos.distance_squared_to(pp) < b.pos.distance_squared_to(pp))
+	var mid := Vector2.ZERO
+	var n := mini(8, near.size())
+	for i in n:
+		mid += near[i].pos / n
+		near[i].dead = true
+		bullets._van(near[i])
+	gap_cd = GAP_CD
+	gap = [mid, 0.5]
+	Au.sfx("smoke", -14.0, 0.0, 1.5)
 
 ## 梦违：和梅莉交换位置，抵消一次被弹
 func _renko_dodge() -> bool:
