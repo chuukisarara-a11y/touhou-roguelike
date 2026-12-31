@@ -252,3 +252,7 @@
 - 再来一局、魔理沙补强、商店涨价、提示不挡弹幕、折行不拆词（详见 DECISIONS.md 的 v0.121 一节）。新测试：`tools/curve.py … --weak [--asc=-1]`（手生的机器人，看难度对不熟练的人合不合适）。
 - talltest 偶尔报「三张一包的卡」：三张能力卡说明都很长时，「继续」会掉出短屏。改成放不下就换小字，连跑三次没有问题。
 - 验证：logictest uitest savetest backtest shoptest talltest 没有失败；monkeytest 4 个新种子没有卡死；八个角色 96 局赢 61（64%），没有报错。打包 v0.121。
+
+## 2027-01-01 01:10（第十九次开工）
+- 标题画面的一句话、异变后半段放缓、两位对手略松（详见 DECISIONS.md 的 v0.122 一节）。
+- 验证：logictest（22338 条，改数值前跑的）没有失败，改完再跑了 logictest、uitest；异变 5、10 共 144 局没有报错；monkeytest 2 个新种子没有卡死。打包 v0.122。

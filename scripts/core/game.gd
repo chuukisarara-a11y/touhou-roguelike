@@ -4,7 +4,7 @@ extends Node
 const FIELD_W := 200.0
 const MAX_WEAPONS := 4
 const TEX_SCALE := 2
-const VER := "v0.121"
+const VER := "v0.122"
 # 难度系数（v0.4：整体压力约 +50%）
 const DIFF_SPEED := 1.25    # 敌弹速度
 const DIFF_RATE := 1.3      # 敌人射击频率
@@ -559,7 +559,7 @@ func wx_dmg() -> float:
 	return 1.0
 
 func asc_speed() -> float:
-	return {"kaisei": 1.08, "hyou": 0.85, "fuuu": 1.1, "hisouten": 1.1}.get(weather, 1.0) * (0.92 if has("l_ice") else 1.0) * (1.0 - Mids.gift("slow")) * (0.85 if asc() < 0 else 1.0) * (1.0 + ((0.05 if asc() >= 1 else 0.0) + (0.07 if asc() >= 9 else 0.0)) * asc_k()) * (1.15 if rule("d_fast") else 1.0)
+	return {"kaisei": 1.08, "hyou": 0.85, "fuuu": 1.1, "hisouten": 1.1}.get(weather, 1.0) * (0.92 if has("l_ice") else 1.0) * (1.0 - Mids.gift("slow")) * (0.85 if asc() < 0 else 1.0) * (1.0 + ((0.05 if asc() >= 1 else 0.0) + (0.05 if asc() >= 9 else 0.0)) * asc_k()) * (1.15 if rule("d_fast") else 1.0)
 
 func asc_name(n: int) -> String:
 	return "轻松" if n < 0 else ("异变%d" % n if n > 0 else "")
