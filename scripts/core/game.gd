@@ -998,6 +998,21 @@ func pair_hint(id: String) -> String:
 	run.weapons.pop_back()
 	return "" if now.is_empty() else "搭配「%s」：%s" % [Db.PAIRS[now[0]].name, Db.PAIRS[now[0]].desc]
 
+## 新凑成的共鸣和搭配：回到地图时说一声，每样只说一次（不在战斗里说，免得挡住弹幕）
+func tell_combos() -> void:
+	var said: Dictionary = run.get_or_add("reso", {})
+	for f in reso_fams():
+		var rl := reso(f)
+		if rl > said.get(f, 0):
+			said[f] = rl
+			main.toast("%s：伤害 +%d%%" % [reso_name(f, rl), int(RESO_DMG[rl] * 100)])
+		if rl >= 2:
+			ach("reso2")
+	for pk in pairs_on():
+		if not said.has("p_" + pk):
+			said["p_" + pk] = 1
+			main.toast("搭配「%s」：%s" % [Db.PAIRS[pk].name, Db.PAIRS[pk].desc])
+
 ## 战斗里用的伤害倍率：算一次要查几十样东西，一帧里会用几十次，所以每帧只算一次
 var _dm := 1.0
 var _dm_f := -1

@@ -154,14 +154,15 @@ func _next_toast() -> void:
 	var bg := ColorRect.new()
 	_toast = bg
 	bg.set_meta("text", text)
-	bg.color = Color(0.2, 0.14, 0.34, 0.95)
+	var fight: bool = screen_name == "battle" and screen.state == "play"   # 正在打：底色透一点，别把弹挡死
+	bg.color = Color(0.2, 0.14, 0.34, 0.6 if fight else 0.95)
 	bg.size = Vector2(G.FIELD_W - 20, UI.text_h(text, G.FIELD_W - 32.0, 12) + 6.0)
 	bg.position = Vector2(10, -bg.size.y - 4.0)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cl.add_child(bg)
 	UI.label(bg, text, 3, 12, Color(1, 0.9, 0.6), 6, G.FIELD_W - 32.0)
 	var tw := bg.create_tween()
-	tw.tween_property(bg, "position:y", 24.0, 0.2).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_property(bg, "position:y", 62.0 if fight and screen.boss != null else 24.0, 0.2).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	tw.tween_interval(1.3 if not _toasts.is_empty() else 2.2)   # 后面还有就快一点
 	tw.tween_property(bg, "modulate:a", 0.0, 0.25)
 	tw.tween_callback(func():

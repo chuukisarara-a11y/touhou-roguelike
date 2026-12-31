@@ -26,6 +26,7 @@ func _ready() -> void:
 	UI.backdrop(self)
 	UI.status(self)
 	_arrive.call_deferred()
+	G.tell_combos()
 	ACard.trim.call_deferred(self)
 	if G.run.money >= 500:
 		G.ach("rich")

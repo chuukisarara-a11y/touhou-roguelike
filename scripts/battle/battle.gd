@@ -293,19 +293,6 @@ func _ready() -> void:
 	if G.weather != "":
 		banner = "天气「%s」" % Db.WEATHER[G.weather][0]
 		banner_t = 2.4
-	if G.practice.is_empty() and trial == null:   # 系列共鸣：新达成、或者变强了才提示
-		var said: Dictionary = G.run.get_or_add("reso", {})
-		for f in G.reso_fams():
-			var rl := G.reso(f)
-			if rl > said.get(f, 0):
-				said[f] = rl
-				G.main.toast("%s：伤害 +%d%%" % [G.reso_name(f, rl), int(G.RESO_DMG[rl] * 100)])
-			if rl >= 2:
-				G.ach("reso2")
-		for pk in G.pairs_on():   # 搭配：每一种只提示一次
-			if not said.has("p_" + pk):
-				said["p_" + pk] = 1
-				G.main.toast("搭配「%s」：%s" % [Db.PAIRS[pk].name, Db.PAIRS[pk].desc])
 	G.tip("move")
 	_next_wave()
 
