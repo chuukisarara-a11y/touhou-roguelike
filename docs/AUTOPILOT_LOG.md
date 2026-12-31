@@ -241,3 +241,9 @@
 - 弱分支、太松和太凶的 Boss（详见 DECISIONS.md 的 v0.119 一节）。从 `/tmp/runs/` 的记录按 Boss 汇总「平均中几次、打多久、倒了几局」很有用，比逐张量符卡更接近真实。
 - `--claytest` 的「剑气」一条偶尔失败，是靶子走开了，改成最多等 3 秒。
 - 验证：logictest claytest sanaetest 没有失败；八个角色混跑 40 局赢 25，没有报错。打包 v0.119。
+
+## 2026-12-28 19:40（第十八次开工）
+- 12/28 20:02 因为服务出错断掉，一直到 12/31 23:02 才接上，中间排好的 14 次开工没有跑。断掉前的改动都已推送，没有丢东西。
+- 返回键漏洞、乱点测试、偏弱的牌、前三章放松、莲子的隙间（详见 DECISIONS.md 的 v0.120 一节）。新测试：`--backtest`；`--headless --fixed-fps 60 --path . -- --monkeytest --seed=1 --secs=600 [--menus]`（像人一样乱点，查卡死和报错）。
+- 按角色看每 100 秒中弹几次，比看通关率更早看出谁缺保命手段。
+- 验证：logictest（22215 条）backtest uitest savetest rushtest metatest rewardtest owntest 没有失败；monkeytest 17 个种子没有卡死；八个角色 96 局赢 61，没有报错。打包 v0.120。
