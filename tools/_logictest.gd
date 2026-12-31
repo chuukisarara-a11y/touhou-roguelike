@@ -41,6 +41,11 @@ func _run() -> void:
 	_pats()
 	var chars := {}
 	_glyphs("res://scripts", chars)
+	for c in Db.CHARS:   # 标题画面的一句话：每人都有，一行放得下
+		ok(Greet.LIST.has(c) and Greet.LIST[c].size() == 6, "标题画面没有台词：" + c)
+		for g in Greet.LIST[c]:
+			for x in g:
+				ok(UI._line_w(x, 12) <= G.FIELD_W - 4.0, "标题画面的话太长：" + x)
 	for c in chars:
 		if c.unicode_at(0) > 0x2E80:
 			ok(G.font.has_char(c.unicode_at(0)), "字体里没有「%s」（%s）" % [c, chars[c]])

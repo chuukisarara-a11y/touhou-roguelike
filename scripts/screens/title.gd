@@ -28,6 +28,7 @@ func _ready() -> void:
 	for it in items:
 		UI.button(self, it[0], y, it[1], 23.0)
 		y += 26
+	_greet(top + 214.0, y - items.size() * 26.0)
 	var hw := (G.FIELD_W - 20) / 2.0   # 两列的小按钮
 	UI.button(self, "图鉴·成就", y, func(): G.main.goto("codex"), 23.0, false, {}, 8.0, hw)
 	UI.button(self, "立绘鉴赏", y, func(): G.main.goto("gallery"), 23.0, false, {}, 12.0 + hw, hw)
@@ -47,6 +48,26 @@ func _ready() -> void:
 		nl.text = G.VER + " ⓘ"
 		News.open(self))
 	add_child(nb)
+
+## 上次用的角色说一句话（core/greet.gd）；立绘和按钮之间放不下就不说。点她换一句
+func _greet(y: float, to: float) -> void:
+	if int(G.meta.runs) == 0 or to - y < 17.0:
+		return
+	var l: Array = Greet.lines(G.meta.get("last_char", "reimu"))
+	var i := [0]
+	var lb := UI.label(self, l[0], y + (to - y - 14.0) / 2.0, 12, Color(0.92, 0.88, 1.0), 2)
+	var b := Button.new()
+	b.flat = true
+	b.position = Vector2(60, top + 100)
+	b.size = Vector2(80, 110)
+	b.focus_mode = Control.FOCUS_NONE
+	b.pressed.connect(func():
+		i[0] += 1
+		UI.put(lb, l[i[0] % l.size()])
+		lb.modulate.a = 0.0
+		lb.create_tween().tween_property(lb, "modulate:a", 1.0, 0.2)
+		Au.sfx("click", -6.0))
+	add_child(b)
 
 func _new_game() -> void:
 	if G.has_save():

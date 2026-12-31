@@ -1366,7 +1366,7 @@ const BOSSES := {
 		{"name": "石符「Heavy Stone Baby」", "hp": 820.0, "pat": "uru1"},
 		{"name": "溺符「三途的沦溺」", "hp": 820.0, "pat": "uru2", "ease": 0.94, "alt": 1},
 		{"name": "鬼符「Demon Siege」", "hp": 820.0, "pat": "uru3", "ease": 0.85, "alt": 1}]},
-	"enoko": {"name": "三头慧之子", "tex": "c_enoko", "r": 9.0, "coins": 55, "ease": 0.94, "phases": [
+	"enoko": {"name": "三头慧之子", "tex": "c_enoko", "r": 9.0, "coins": 55, "ease": 0.87, "phases": [
 		{"name": "", "hp": 560.0, "pat": "eno0", "ease": 0.88},
 		{"name": "三头「Cerberus Fire」", "hp": 1150.0, "pat": "eno1", "ease": 0.72}]},
 	"mayumi": {"name": "杖刀偶磨弓", "tex": "c_mayumi", "r": 9.0, "coins": 55, "ease": 0.94, "phases": [
@@ -1374,7 +1374,7 @@ const BOSSES := {
 		{"name": "埴轮「熟练弓兵埴轮」", "hp": 820.0, "pat": "mym1", "ease": 0.92},
 		{"name": "埴轮「熟练剑士埴轮」", "hp": 820.0, "pat": "mym2", "ease": 0.88, "alt": 1},
 		{"name": "埴轮「熟练骑马兵埴轮」", "hp": 820.0, "pat": "mym3", "ease": 0.93, "alt": 1}]},
-	"yachie": {"name": "吉吊八千慧", "tex": "c_yachie", "r": 9.0, "coins": 110, "phases": [
+	"yachie": {"name": "吉吊八千慧", "tex": "c_yachie", "r": 9.0, "coins": 110, "ease": 0.94, "phases": [
 		{"name": "龟符「龟甲地狱」", "hp": 1400.0, "pat": "yac1", "ease": 0.95},
 		{"name": "鬼符「邪道之畜生」", "hp": 1500.0, "pat": "yac2", "ease": 1.12},
 		{"name": "龙符「龙纹弹」", "hp": 1600.0, "pat": "yac3", "ease": 0.95},

@@ -353,7 +353,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			for i in gs.ghosts.size():
 				var tg1 = gs.ghost_target(i)
 				if tg1 != null and gs.ghosts[i].distance_to(tg1.pos) < tg1.radius + 34.0:
-					gs.swing(gs.ghosts[i], 0.0, 26.0 * (1.6 if br == 1 else 1.0), PI, (12.0 if lv < 2 else 16.5) * m * (0.75 if br == 0 else 1.0), (2 if lv < 2 else 3) + (2 if br == 1 else 0), "slash_ghost")
+					gs.swing(gs.ghosts[i], 0.0, 26.0 * (1.6 if br == 1 else 1.0), PI, (14.0 if lv < 2 else 19.0) * m * (0.75 if br == 0 else 1.0), (2 if lv < 2 else 3) + (2 if br == 1 else 0), "slash_ghost")
 			return 0.55
 		"bolt":   # 入鹿之雷
 			var d11 := 13.0 * m * (1.3 if lv >= 2 else 1.0) * (1.5 if br == 1 else 1.0)
