@@ -782,7 +782,6 @@ const NIGHT_HEARTS := 10
 func night_trim() -> void:
 	if run.get("night", 1) > 1:
 		run.shield = mini(run.shield, NIGHT_SHIELD)
-		run.erase("shop_n")   # 每一夜，保命道具的价钱从头算
 		run.dolls = mini(run.dolls, NIGHT_DOLL)
 		run.max_hearts = mini(run.max_hearts, NIGHT_HEARTS)
 		run.hearts = mini(run.hearts, run.max_hearts)

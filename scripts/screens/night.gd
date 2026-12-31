@@ -121,6 +121,7 @@ static func begin(good: String, bad: String) -> void:
 		"money":
 			run.money += 400
 	G.night_trim()
+	G.run.erase("shop_n")   # 每一夜，保命道具的价钱从头算
 	run["seen_ev"] = []
 	run.erase("fell")
 	if G.bot:
