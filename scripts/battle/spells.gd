@@ -28,6 +28,17 @@ static func fan(b, pos: Vector2, base: float, n: int, spread: float, spd: float,
 		out.append(shot(b, pos, a, spd, shape, col))
 	return out
 
+## 照字画弹：rows 每个数字是一颗小弹的颜色，点是空的；整块一起按 vel 飘走
+static func stamp(b, c: Vector2, rows: Array, vel: Vector2, step := 6.5, wait := 0.0) -> void:
+	for y in rows.size():
+		var r: String = rows[y]
+		for x in r.length():
+			if r[x] == ".":
+				continue
+			var bl = b.bullets.add(c + Vector2(x - (r.length() - 1) / 2.0, y - (rows.size() - 1) / 2.0) * step, vel, 0, int(r[x]))
+			if wait > 0.0:
+				hold(bl, wait)
+
 static func aim(b, from: Vector2) -> float:
 	return (b.player.position - from).angle()
 
@@ -627,6 +638,8 @@ static func run(e, id: String, dt: float, b) -> void:
 			if every(e, "c", 0.95, dt):   # 伞面转起来甩出去的水珠
 				for bl in ring(b, P, 20, 40.0, t * 0.8, 2, 5):
 					bl.w = 0.22
+			if every(e, "um", 2.4, dt):   # 茄子色的大伞撑开来飘下去
+				stamp(b, Vector2(randf_range(34.0, G.FIELD_W - 34.0), P.y + 4.0), ["...4...", ".44444.", "4444444", "4.4.4.4", "...6...", "...6...", ".0.6...", ".00...."], Vector2(randf_range(-9.0, 9.0), 40.0), 6.5, 0.4)
 		"kom0":
 			if every(e, "a", 1.0, dt):   # 撒钱：三排钱币一样的圆弹，快慢不同
 				var kb := aim(b, P)

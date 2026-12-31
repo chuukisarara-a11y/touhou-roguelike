@@ -361,6 +361,8 @@ static func run(e, id: String, dt: float, b) -> void:
 				Spells.shot(b, P, PI / 2.0 + sin(t * 1.4) * 1.1, 62.0, 2, 3)
 				Spells.shot(b, P, PI / 2.0 - sin(t * 1.4) * 1.1, 62.0, 2, 6)
 		"med1":  # 毒符「神经之毒」：毒雾先灌满半边，过几秒换另外半边；看着雾的边走
+			if Spells.every(e, "bell", 2.4, dt):   # 一朵铃兰，从没有毒雾的那边慢慢落下
+				Spells.stamp(b, Vector2(W / 2.0 - e.tm.get("d", 1.0) * randf_range(20.0, 70.0), P.y + 4.0), [".22..", "...2.", "..666", ".6666", ".6666", "66666", "6.6.6"], Vector2(randf_range(-5.0, 5.0), 36.0), 6.0, 0.4)
 			if Spells.every(e, "sw", 3.4, dt):
 				e.tm["d"] = -e.tm.get("d", 1.0)
 			var md: float = e.tm.get("d", 1.0)

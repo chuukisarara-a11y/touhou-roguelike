@@ -269,6 +269,8 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "c", 1.7, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 4, 0.8, 72.0, 1, 5)
 		"hin3":  # 创符「流放人偶」：人偶一只接一只顺着弯弯的河漂下来，袖子里往两边洒厄运
+			if Spells.every(e, "dl", 2.6, dt):   # 穿和服的纸人偶，端端正正地漂下来
+				Spells.stamp(b, Vector2(randf_range(40.0, W - 40.0), P.y + 6.0), ["..6..", ".666.", "..6..", "00000", ".000.", ".000.", "00000"], Vector2(randf_range(-10.0, 10.0), 38.0), 6.0, 0.4)
 			if Spells.every(e, "_a", 0.7, dt):
 				var k: int = _n(e, "k")
 				var f = b.bullets.add(Vector2(W * (0.28 if k % 2 else 0.72), 8.0), Vector2(0, 44.0), 1, 0 if k % 2 else 4)

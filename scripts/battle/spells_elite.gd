@@ -112,6 +112,8 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "c", 1.7, dt):
 				Spells.ring(b, P, 14, 54.0, randf() * TAU, 2, 3)
 		"tewi3":  # 借符「大穴牟迟大人的药」：蒲公英似的蒲穗从两边飘进来，飘到半路散成绒毛；帝在后面撒药丸
+			if Spells.every(e, "car", 2.5, dt):   # 顺手丢几根胡萝卜
+				Spells.stamp(b, P + Vector2(randf_range(-30.0, 30.0), 8.0), [".2.2.", "..2..", ".777.", ".777.", ".777.", "..7..", "..7.."], Vector2.from_angle(Spells.aim(b, P) + randf_range(-0.6, 0.6)) * 50.0, 6.0, 0.35)
 			if Spells.every(e, "_a", 0.8, dt):
 				var k: int = _n(e, "k")
 				var s := 1.0 if k % 2 else -1.0

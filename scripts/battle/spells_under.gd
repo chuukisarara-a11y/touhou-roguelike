@@ -185,7 +185,16 @@ static func run(e, id: String, dt: float, b) -> void:
 					bl.w = -0.28 if k % 2 else 0.28
 			if Spells.every(e, "b", 1.5, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 3, 0.3, 80.0, 2, 6)
+			if Spells.every(e, "cat", 2.6, dt):   # 竖着耳朵的猫脸，朝你慢慢飘
+				Spells.stamp(b, P + Vector2(0, 14), ["0.....0", "00...00", "0000000", "0.0.0.0", "0000000", ".00300.", "..000.."], Vector2.from_angle(Spells.aim(b, P) + randf_range(-0.6, 0.6)) * 46.0, 6.0, 0.35)
 		"ori2":  # 咒精「僵尸妖精」：妖精慢慢飘下来，过一会儿「死」掉，炸开；再过一会儿又站起来，补一枪
+			if Spells.every(e, "wh", 2.8, dt):   # 火车的车轮从一边滚到另一边
+				var ws := 1.0 if _n(e, "wh") % 2 else -1.0
+				var wc := Vector2(26.0 if ws > 0 else W - 26.0, H * randf_range(0.2, 0.36))
+				for i in 16:
+					Spells.hold(b.bullets.add(wc + Vector2.from_angle(TAU * i / 16.0) * 17.0, Vector2(ws * 38.0, 22.0), 0, 0 if i % 2 else 7), 0.5)
+				for i in 6:
+					Spells.hold(b.bullets.add(wc + Vector2.from_angle(TAU * i / 6.0) * 8.0, Vector2(ws * 38.0, 22.0), 0, 7), 0.5)
 			if Spells.every(e, "_a", 1.5, dt):
 				var k := _n(e, "k")
 				var q := Vector2(randf_range(24.0, W - 24.0), 20.0)
