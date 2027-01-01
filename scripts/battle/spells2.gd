@@ -518,6 +518,8 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "f", 2.3, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 3, 0.5, 72.0, 1, 6)
 		"nar1":  # 魔符「顷刻菩提」：叶子一瞬间铺满半空，静一下，再慢慢张开
+			if Spells.every(e, "jizo", 2.9, dt):   # 戴斗笠的小地藏
+				Spells.stamp(b, Vector2(randf_range(38.0, W - 38.0), P.y + 4.0), ["..7..", ".777.", "77777", ".666.", ".666.", "00000", "66666", "66666"], Vector2(randf_range(-9.0, 9.0), 40.0), 6.0, 0.4)
 			if Spells.every(e, "r", 1.9, dt):
 				var nk: int = e.tm.get("nk", 0)
 				e.tm["nk"] = nk + 1
@@ -583,6 +585,8 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "a", 1.3, dt):
 				Spells.ring(b, P, 14, 54.0, t, 0, 2)
 		"yuu2":  # 幻想「花鸟风月、啸风弄月」：两朵大花一左一右地转，花瓣铺满整个画面
+			if Spells.every(e, "sun", 2.9, dt):   # 一朵大向日葵
+				Spells.stamp(b, Vector2(randf_range(38.0, W - 38.0), P.y + 4.0), ["..777..", ".77777.", "7700077", "7700077", "7700077", ".77777.", "..777..", "...2...", "..22..."], Vector2(randf_range(-9.0, 9.0), 40.0), 6.0, 0.4)
 			if Spells.every(e, "a", 0.2, dt):
 				for s in [-1.0, 1.0]:
 					var fc: Vector2 = P + Vector2(s * 34.0, 6.0)
@@ -676,6 +680,8 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "b", 2.6, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 3, 0.7, 60.0, 1, 2)
 		"yos3":  # 欲灵「贪分欲吞噬者」：白色的欲灵从下面慢慢飘上来，她一张嘴就往下喷毒雾
+			if Spells.every(e, "fuda", 2.9, dt):   # 额头上那张符
+				Spells.stamp(b, Vector2(randf_range(38.0, W - 38.0), P.y + 4.0), ["77777", "7.0.7", "70007", "7.0.7", "7.0.7", "70.07", "77777"], Vector2(randf_range(-9.0, 9.0), 40.0), 6.0, 0.4)
 			if Spells.every(e, "g", 0.8, dt):
 				var ux := randf_range(8, W - 8)
 				if absf(ux - b.player.position.x) > 28.0:   # 不从脚底下冒出来
@@ -904,6 +910,8 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "c", 2.4, dt):
 				Spells.jitter(Spells.fan(b, P, Spells.aim(b, P), 7, 0.9, 72.0, 1, 4))
 		"sat4":  # 心花「害怕相机的蔷薇」：蔷薇一朵朵打开，花瓣停住发抖，再散落
+			if Spells.every(e, "rose", 2.9, dt):   # 一颗大大的心
+				Spells.stamp(b, P + Vector2(randf_range(-30.0, 30.0), 10.0), [".33.33.", "3333333", "3333333", ".33333.", "..333..", "...3..."], Vector2.from_angle(Spells.aim(b, P) + randf_range(-0.55, 0.55)) * 44.0, 6.0, 0.4)
 			if Spells.every(e, "r", 1.5, dt):
 				var rk: int = e.tm.get("rk", 0)
 				e.tm["rk"] = rk + 1
@@ -1267,6 +1275,8 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "z4", 1.2, dt):   # 滚了一地的钱
 				Spells.ring(b, P, 16, 46.0, t * 0.6, 12, 7)
 		"aya2":  # 疾风「风神少女」：左右飞快地来回，身后留下一道道风刃
+			if Spells.every(e, "crow", 2.8, dt):   # 一只大乌鸦跟着她
+				Spells.stamp(b, P + Vector2(randf_range(-30.0, 30.0), 10.0), ["4.....4", "44.4.44", "4444444", ".44744.", "..444..", "...0..."], Vector2.from_angle(Spells.aim(b, P) + randf_range(-0.55, 0.55)) * 52.0, 6.0, 0.4)
 			var ax := W / 2.0 + 74.0 * sin(t * 1.5)
 			e.pos = Vector2(move_toward(P.x, ax, 220.0 * dt), 58.0 + 12.0 * sin(t * 3.0))
 			e.target = e.pos

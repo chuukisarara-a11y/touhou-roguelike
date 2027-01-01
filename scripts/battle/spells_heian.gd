@@ -142,6 +142,8 @@ static func run(e, id: String, dt: float, b) -> void:
 				for m in 3:
 					Spells.shot(b, P, t * 0.8 + TAU * m / 3.0, 50.0, 0, 6)
 		"mam4":  # 貉符「满月下的腹鼓舞」：天上一轮满月，砰、砰、砰——每敲一下，月光一圈圈荡开，缺口跟着换边
+			if Spells.every(e, "leaf", 2.9, dt):   # 狸猫头上顶着的那片叶子
+				Spells.stamp(b, Vector2(randf_range(38.0, W - 38.0), P.y + 4.0), ["...2...", "..222..", ".22222.", "2222222", ".22222.", "...2...", "...2..."], Vector2(randf_range(-9.0, 9.0), 40.0), 6.0, 0.4)
 			var c := Vector2(W / 2.0, H * 0.27)
 			e.target = Vector2(W / 2.0, H * 0.27)
 			if not e.tm.has("moon"):

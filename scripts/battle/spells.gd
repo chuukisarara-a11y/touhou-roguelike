@@ -227,6 +227,8 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "z1", 1.3, dt):   # 站在后面的人偶
 				Spells.ring(b, P, 18, 42.0, t * 0.7, 7, 3)
 		"alice3":  # 诅咒「魔彩光的上海人偶」：五个人偶各自射出缓缓转动的彩色激光
+			if every(e, "dol", 2.8, dt):   # 戴着蝴蝶结的人偶
+				stamp(b, P + Vector2(randf_range(-30.0, 30.0), 10.0), ["0.0.0", ".777.", "76667", ".666.", ".111.", "11111", "1.1.1"], Vector2.from_angle(aim(b, P) + randf_range(-0.55, 0.55)) * 44.0, 6.0, 0.4)
 			_dolls(b, e, 5, 42.0, dt)
 			if not e.tm.has("_las"):
 				e.tm["_las"] = 1.0
@@ -664,6 +666,8 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "z1", 1.2, dt):   # 船上带着的灵魂
 				Spells.ring(b, P, 18, 42.0, t * 0.6, 13, 6 if fmod(t, 2.4) < 1.2 else 1)
 		"smi1":  # 枪符「3D打印枪」：一把把枪打印出来，瞄准后连射；中间夹着彩色的弹环
+			if every(e, "pis", 2.9, dt):   # 刚打印好的手枪
+				stamp(b, P + Vector2(randf_range(-30.0, 30.0), 10.0), ["66666666", "66666666", ".665.6..", ".66.....", ".66....."], Vector2.from_angle(aim(b, P) + randf_range(-0.55, 0.55)) * 50.0, 6.0, 0.4)
 			if every(e, "gun", 1.9, dt):
 				for s9 in [-1.0, 0.0, 1.0]:
 					var gp: Vector2 = P + Vector2(s9 * 55.0, 16.0 + randf_range(-8, 8))

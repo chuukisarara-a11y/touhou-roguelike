@@ -44,6 +44,8 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "c", 2.6, dt):
 				Spells.fan(b, ben, Spells.aim(b, ben), 5, 0.8, 72.0, 2, 4)
 		"ttk2":  # 琴符「诸行无常的琴声」：九根弦从一边刮到另一边，音符顺着弦滑下来；每一趟有两根弦不响
+			if Spells.every(e, "note", 2.8, dt):   # 一个大大的音符
+				Spells.stamp(b, Vector2(randf_range(38.0, W - 38.0), P.y + 4.0), ["..555555", "..5....5", "..5....5", "..5....5", "555..555", "555..555"], Vector2(randf_range(-9.0, 9.0), 42.0), 6.0, 0.4)
 			if Spells.every(e, "_a", 0.17, dt):
 				var k := _n(e, "k")
 				var step := k % (STR + 3)

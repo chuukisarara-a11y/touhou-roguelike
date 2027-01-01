@@ -150,6 +150,8 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "c", 0.2, dt):
 				Spells.shot(b, P, PI / 2.0 + sin(t * 1.4) * 1.3, 58.0, 2, 4)
 		"kag3":  # 咆哮「满月的远吠」：一声声远吠，圆圆的声浪往外推，每一圈缺一块；缺口每次只挪一点，跟着挪
+			if Spells.every(e, "wolf", 2.8, dt):   # 一张狼脸
+				Spells.stamp(b, P + Vector2(randf_range(-30.0, 30.0), 10.0), ["6.....6", "66...66", "6666666", "6066606", ".66666.", "..606..", "...6..."], Vector2.from_angle(Spells.aim(b, P) + randf_range(-0.55, 0.55)) * 48.0, 6.0, 0.4)
 			var gx: float = e.tm.get("gap", PI / 2.0)
 			if Spells.every(e, "_a", 0.62, dt):
 				var k: int = _n(e, "k")

@@ -63,6 +63,8 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "c", 1.9, dt):
 				Spells.shot(b, P, Spells.aim(b, P), 70.0, 1, 4)
 		"dor3":  # 超特急「梦幻快车」：先亮一条轨道，再有一列车横着开过去；车与车之间错开高度
+			if Spells.every(e, "sheep", 2.8, dt):   # 排队数着的羊
+				Spells.stamp(b, P + Vector2(randf_range(-30.0, 30.0), 10.0), [".66666..", "66666644", "66666646", "66666644", ".66666..", ".4..4..."], Vector2.from_angle(Spells.aim(b, P) + randf_range(-0.55, 0.55)) * 44.0, 6.0, 0.4)
 			if Spells.every(e, "_a", 1.25, dt):
 				var k: int = _n(e, "k")
 				var s := 1.0 if k % 2 else -1.0

@@ -99,6 +99,8 @@ static func run(e, id: String, dt: float, b) -> void:
 				var k2 := _n(e, "k2")
 				Spells.fan(b, P, Spells.aim(b, P) + (0.2 if k2 % 2 else -0.2), 5, 1.0, 68.0, 3, 6)
 		"mym3":  # 埴轮「骑马兵埴轮」：骑兵一列一列斜着冲过去，马蹄后面扬起沙子
+			if Spells.every(e, "hani", 3.0, dt):   # 圆眼睛圆嘴的埴轮
+				Spells.stamp(b, Vector2(randf_range(38.0, W - 38.0), P.y + 4.0), ["..7..", ".777.", "7.7.7", "77777", "77.77", ".777.", ".777.", "77777"], Vector2(randf_range(-9.0, 9.0), 42.0), 6.0, 0.4)
 			if Spells.every(e, "_a", 1.35, dt):
 				var k := _n(e, "k")
 				var s := 1.0 if k % 2 else -1.0

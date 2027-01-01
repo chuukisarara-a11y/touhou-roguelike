@@ -254,6 +254,8 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "c", 1.7, dt) and t > 2.5:
 				Spells.fan(b, P, Spells.aim(b, P), 2, 0.34, 56.0, 0, 0)
 		"shm2":  # 小槌「变大吧」：撒一把针尖大的小弹，小槌一敲，全部变大
+			if Spells.every(e, "mal", 2.9, dt):   # 打出来的小槌
+				Spells.stamp(b, P + Vector2(randf_range(-30.0, 30.0), 10.0), ["77777", "70007", "77777", "..7..", "..7..", "..7.."], Vector2.from_angle(Spells.aim(b, P) + randf_range(-0.55, 0.55)) * 46.0, 6.0, 0.4)
 			if Spells.every(e, "a", 0.5, dt):
 				var k := _n(e, "k")
 				for bl in Spells.ring(b, P, 16, 56.0, k * 0.21, 0, [0, 7, 3][k % 3]):

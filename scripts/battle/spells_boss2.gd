@@ -162,6 +162,8 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "c", 2.4, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 2, 0.4, 60.0, 1, 0)
 		"rem5":  # 冥符「红色冥界」：红雾从左右两边漫过来，中间她一圈圈地放弹；雾里有缝，看准了再动
+			if Spells.every(e, "bat", 2.8, dt):   # 一只大蝙蝠
+				Spells.stamp(b, P + Vector2(randf_range(-30.0, 30.0), 10.0), ["0..0.0..0", "00.000.00", "000707000", ".0000000.", "..0.0.0.."], Vector2.from_angle(Spells.aim(b, P) + randf_range(-0.55, 0.55)) * 50.0, 6.0, 0.4)
 			if Spells.every(e, "a", 0.2, dt):
 				var k: int = _n(e, "k")
 				for s in [-1.0, 1.0]:

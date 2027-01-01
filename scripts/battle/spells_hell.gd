@@ -45,6 +45,8 @@ static func run(e, id: String, dt: float, b) -> void:
 				var k2: int = _n(e, "k2")
 				Spells.ring(b, P, 15, 52.0, k2 * 0.2, 4, 0 if k2 % 2 else 1)
 		"cex3":  # 「阿波罗捏造说」：摄影棚里挂着的月亮，灯一打，影子就从布景后面一排排压过来
+			if Spells.every(e, "rkt", 2.9, dt):   # 去月球的火箭
+				Spells.stamp(b, Vector2(randf_range(38.0, W - 38.0), P.y + 4.0), ["6...6", "66066", ".666.", ".616.", ".666.", ".666.", "..0.."], Vector2(randf_range(-9.0, 9.0), 46.0), 6.0, 0.4)
 			if Spells.every(e, "_a", 2.7, dt):
 				var c := Vector2(randf_range(50.0, W - 50.0), H * 0.24)
 				for i in 5:   # 五盏灯，照出五道光柱

@@ -140,6 +140,8 @@ static func run(e, id: String, dt: float, b) -> void:
 				Spells.ring(b, P, 12, 46.0, t * 0.9, 2, 3)
 		# ---------------------------------------------------------------- 黑谷山女
 		"yam1":  # 罠符「捕捉之网」：一张八角形的网越张越大，网眼跟着变大；一张正着、一张斜着
+			if Spells.every(e, "spi", 2.9, dt):   # 一只吊着线的大蜘蛛
+				Spells.stamp(b, Vector2(randf_range(38.0, W - 38.0), P.y + 4.0), ["...6...", "...6...", "4.444.4", ".44444.", "4440444", ".44444.", "4.444.4"], Vector2(randf_range(-9.0, 9.0), 38.0), 6.0, 0.4)
 			if Spells.every(e, "a", 1.15, dt):
 				var k := _n(e, "k")
 				var off := k * PI / 8.0
