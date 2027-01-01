@@ -776,7 +776,12 @@ class Scroll extends Control:
 		_bar.draw_rect(Rect2(size.x - 2, y, 1.5, h), Color(0.75, 0.7, 1.0, 0.55))
 		if -content.position.y < m - 4.0:
 			var c := Vector2(size.x / 2.0, size.y - 2.0)
-			_bar.draw_rect(Rect2(c.x - 11, c.y - 7, 22, 9), Color(0.08, 0.06, 0.18, 0.85))
+			var c0 := Color(0.06, 0.04, 0.14, 0.0)   # 底边一条渐暗，半截字淡下去，箭头不再压在字上
+			var c1 := Color(0.06, 0.04, 0.14, 0.95)
+			var y0 := size.y - 20.0
+			var y1 := size.y - 8.0
+			_bar.draw_polygon([Vector2(0, y0), Vector2(size.x - 3, y0), Vector2(size.x - 3, y1), Vector2(0, y1)], [c0, c0, c1, c1])
+			_bar.draw_rect(Rect2(0, y1, size.x - 3, 8.0), c1)
 			_bar.draw_colored_polygon([c + Vector2(-5, -5), c + Vector2(5, -5), c], Color(1, 0.9, 0.6, 0.9))
 	func add_tap(r: Rect2, cb: Callable) -> void:
 		taps.append([r, cb])

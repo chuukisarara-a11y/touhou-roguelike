@@ -162,13 +162,21 @@ func _next_toast() -> void:
 	_cl.add_child(bg)
 	UI.label(bg, text, 3, 12, Color(1, 0.9, 0.6), 6, G.FIELD_W - 32.0)
 	var tw := bg.create_tween()
-	tw.tween_property(bg, "position:y", 62.0 if fight and screen.boss != null else 24.0, 0.2).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_method(func(k: float): bg.position.y = lerpf(-bg.size.y - 4.0, _toast_y(bg.size.y), k), 0.0, 1.0, 0.2).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	tw.tween_interval(1.3 if not _toasts.is_empty() else 2.2)   # 后面还有就快一点
 	tw.tween_property(bg, "modulate:a", 0.0, 0.25)
 	tw.tween_callback(func():
 		_toast = null
 		bg.queue_free()
 		_next_toast())
+
+## 提示放哪：平时在上面；Boss 战让开血条；地图上，要选的那几格在上面时改到下面去
+func _toast_y(h: float) -> float:
+	if screen_name == "battle":
+		return 62.0 if screen.state == "play" and screen.boss != null else 24.0
+	if screen_name == "map" and screen.has_method("top_y") and screen.top_y() < 24.0 + h + 14.0:
+		return G.field_h() - 62.0 - h
+	return 24.0
 
 ## 战斗里的教学提示：屏幕上方的小字，一次只出一条，后面的排队
 var _hints := []
@@ -226,7 +234,7 @@ func _ready() -> void:
 	get_tree().root.size_changed.connect(_late_notch, CONNECT_DEFERRED)
 	for w in [0.3, 1.5]:
 		get_tree().create_timer(w).timeout.connect(_late_notch)
-	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest", "_perftest", "_logictest", "_dailytest", "_rewardtest", "_wxtest", "_talktest", "_playshots", "_rushtest", "_devshot", "_questtest", "_spellbench", "_tiptest", "_film", "_trialtest", "_intertest", "_ruletest", "_allytest", "_midtest", "_sealtest", "_wayfxtest", "_auratest", "_bolttest", "_flowertest", "_claytest", "_phototest", "_waytest", "_endtest", "_fuzztest", "_nighttest", "_borrowtest", "_dueltest", "_encoretest", "_youmutest", "_sakutest", "_sanaetest", "_owntest", "_mechtest", "_feattest", "_engrtest", "_acardtest", "_firsttest", "_forgetest", "_followtest", "_tourtest", "_twintest", "_raidtest", "_groundtest", "_fairtest", "_hosttest", "_shoptest", "_rewtest", "_oldtest", "_devtest", "_reachtest", "_boxtest", "_checkup", "_leaktest", "_shotlook", "_notchtest", "_riddletest", "_duotest", "_againtest", "_outfittest", "_moodtest", "_stucktest", "_talltest", "_talkshot", "_backtest", "_monkeytest"]:   # 开发用的自动测试脚本
+	for tn in ["uitest", "_scrolltest", "_spelltest", "_mobtest", "_bagtest", "_chartest", "_metatest", "_dbtest", "_famtest", "_dpstest", "_alltest", "_evtest", "_savetest", "_practest", "_cardtest", "_perftest", "_logictest", "_dailytest", "_rewardtest", "_wxtest", "_talktest", "_playshots", "_rushtest", "_devshot", "_questtest", "_spellbench", "_tiptest", "_film", "_trialtest", "_intertest", "_ruletest", "_allytest", "_midtest", "_sealtest", "_wayfxtest", "_auratest", "_bolttest", "_flowertest", "_claytest", "_phototest", "_waytest", "_endtest", "_fuzztest", "_nighttest", "_borrowtest", "_dueltest", "_encoretest", "_youmutest", "_sakutest", "_sanaetest", "_owntest", "_mechtest", "_feattest", "_engrtest", "_acardtest", "_firsttest", "_forgetest", "_followtest", "_tourtest", "_twintest", "_raidtest", "_groundtest", "_fairtest", "_hosttest", "_shoptest", "_rewtest", "_oldtest", "_devtest", "_reachtest", "_boxtest", "_checkup", "_leaktest", "_shotlook", "_notchtest", "_riddletest", "_duotest", "_againtest", "_outfittest", "_moodtest", "_stucktest", "_talltest", "_talkshot", "_backtest", "_monkeytest", "_toastshot"]:   # 开发用的自动测试脚本
 		if OS.get_cmdline_user_args().has("--" + tn.trim_prefix("_")):
 			G.meta.tips["all"] = true   # 自动测试不弹教学提示
 			add_child(load("res://tools/%s.gd" % tn).new())
@@ -258,6 +266,8 @@ func goto(name: String, arg := {}) -> void:
 	if screen.has_method("setup"):
 		screen.setup(arg)
 	add_child(screen)
+	if _toast != null and _toast.position.y > 0.0:
+		_toast.position.y = _toast_y(_toast.size.y)
 	# 切换界面时的淡入
 	_fade.color.a = 1.0
 	_fade.create_tween().tween_property(_fade, "color:a", 0.0, 0.28).set_trans(Tween.TRANS_SINE)

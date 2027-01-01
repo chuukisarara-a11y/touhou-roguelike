@@ -254,6 +254,13 @@ func reachable() -> Array:
 		return out
 	return m[G.run.pos].next
 
+## 现在能选的格子里最高的那个（提示条要让开它）
+func top_y() -> float:
+	var y := INF
+	for i in reachable():
+		y = minf(y, node_pos(G.run.map[i]).y)
+	return y
+
 ## 前面还能遇到的妖气（不重复）
 func auras() -> Array:
 	var out := []
