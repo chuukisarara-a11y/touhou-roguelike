@@ -112,7 +112,20 @@ func run() -> void:
 	await back()
 	ok(get_tree().paused and ovs().size() == 1, "暂停里开行囊，按返回键直接继续打了")
 	await back()
-	ok(not get_tree().paused and ovs().is_empty(), "返回键没能继续")
+	ok(get_tree().paused and ovs().is_empty(), "继续以后应该先停着等手指")
+	await wait(0.4); await snap("ready_up")
+	var t0: float = G.battle_t
+	var was_p: Vector2 = b.player.position
+	var ev := InputEventScreenTouch.new()
+	ev.index = 0; ev.pressed = true
+	ev.position = get_viewport().get_final_transform() * Vector2(60, 250)
+	Input.parse_input_event(ev)
+	await wait(0.1)
+	ok(not get_tree().paused and b.move_finger == 0, "手指按下来没有继续 %s %s" % [get_tree().paused, b.move_finger])
+	ok(b.player.position.distance_to(was_p) < 30.0 and G.battle_t >= t0, "按下来时人物跳走了")
+	await wait(0.3)
+	ok(b.find_children("*", "Control", true, false).filter(func(q): return q.has_method("_input") and q.get("battle") == b).is_empty(), "提示没收掉")
+	b.move_finger = -1
 	# 结算画面「再来一局」：每种玩法都照刚才那局重新开始
 	for mode in ["easy", "daily", "riddle", "rush", "extra3", "plain"]:
 		G.meta.wins = 0 if mode == "easy" else 3

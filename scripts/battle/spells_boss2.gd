@@ -261,7 +261,7 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "c", 2.0, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 3, 0.4, 72.0, 4, 1)
 		"suw5":  # 土著神「宝永四年的赤蛙」：红蛙一蹦一蹦地跳下来，每落一次地就溅起一圈泥点
-			if Spells.every(e, "_a", 1.4, dt):
+			if Spells.every(e, "_a", 1.2, dt):
 				var k: int = _n(e, "k")
 				var f = b.bullets.add(Vector2(clampf(P.x + randf_range(-50.0, 50.0), 16.0, W - 16.0), P.y), Vector2((1.0 if k % 2 else -1.0) * randf_range(24.0, 46.0), -20.0), 1, 0)
 				if f != null:
@@ -275,7 +275,7 @@ static func run(e, id: String, dt: float, b) -> void:
 					f.go_spread += 0.95
 					f.vel.y = -34.0
 					if f.pos.y < H * 0.62 and f.pos.distance_to(pp) > 34.0:
-						Spells.ring(b, f.pos, 7, 38.0, randf() * TAU, 0, 3)
+						Spells.ring(b, f.pos, 10, 38.0, randf() * TAU, 0, 3)
 			if Spells.every(e, "b", 1.0, dt):
 				Spells.ring(b, P, 14, 48.0, t * 0.7, 2, 2)
 			if Spells.every(e, "c", 2.2, dt):

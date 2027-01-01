@@ -214,7 +214,7 @@ static func run(e, id: String, dt: float, b) -> void:
 				Spells.shot(b, P, t * 1.6, 56.0, 2, 2)
 				Spells.shot(b, P, t * 1.6 + PI, 56.0, 2, 2)
 		"suw2":  # 神具「洩矢的铁轮」：一只只铁轮滚出来，撞到墙会弹回来；从轮子之间穿过去
-			if Spells.every(e, "w", 0.95, dt):
+			if Spells.every(e, "w", 0.8, dt):
 				var wk: int = e.tm.get("wk", 0)
 				e.tm["wk"] = wk + 1
 				var wa := PI / 2.0 + (1.0 if wk % 2 else -1.0) * randf_range(0.35, 1.05)

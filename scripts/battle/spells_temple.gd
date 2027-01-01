@@ -234,6 +234,8 @@ static func run(e, id: String, dt: float, b) -> void:
 				if d.length() < 11.0:
 					bl.dead = true
 			e.tm["va"] = va.filter(func(bl): return not bl.dead)
+			if Spells.every(e, "bub", 1.7, dt):   # 水泡冒上来，朝你漂
+				Spells.fan(b, P, Spells.aim(b, P), 3, 0.7, 56.0, 1, 5)
 			if Spells.every(e, "b", 1.3, dt):
 				for i in 3:
 					var bl = b.bullets.add(vc + Vector2(randf_range(-10.0, 10.0), 0), Vector2(randf_range(-22.0, 22.0), -30.0), 1, 6)

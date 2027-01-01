@@ -372,9 +372,9 @@ static func run(e, id: String, dt: float, b) -> void:
 						for i in 22:
 							b.bullets.add(c, Vector2.from_angle(off + TAU * (i + r * 0.33) / 22.0) * (36.0 + r * 13.0), 1 if r == 1 else 0, [7, 0, 3][r]))
 			if Spells.every(e, "b", 0.85, dt):
-				Spells.ring(b, P, 13, 48.0, -t * 0.6, 2, 2)
+				Spells.ring(b, P, 18, 48.0, -t * 0.6, 2, 2)
 			if Spells.every(e, "c", 1.9, dt):
-				Spells.shot(b, P, Spells.aim(b, P), 66.0, 1, 1)
+				Spells.fan(b, P, Spells.aim(b, P), 3, 0.5, 66.0, 1, 1)
 		"uts2":  # 爆符「百万耀斑」：制御棒对准你，先亮一条细线，再轰出一道粗光；光走过的地方往两边冒火
 			if Spells.every(e, "rad", 3.0, dt):   # 核能标志
 				Spells.stamp(b, Vector2(randf_range(38.0, W - 38.0), P.y + 4.0), ["77...77", "777.777", ".7...7.", "...0...", ".......", "..777..", ".77777."], Vector2(randf_range(-9.0, 9.0), 42.0), 6.0, 0.4)

@@ -867,7 +867,7 @@ const BOSSES := {
 		{"name": "夜雀「午夜的合唱指挥」", "hp": 800.0, "pat": "mys2", "ease": 0.56, "alt": 1},
 		{"name": "毒符「毒蛾的鳞粉」", "hp": 800.0, "pat": "mys3", "ease": 0.88, "alt": 1}]},
 	"keine": {"name": "上白泽慧音", "tex": "c_keine", "r": 9.0, "coins": 90, "ease": 0.78, "phases": [
-		{"name": "国符「三种神器」", "hp": 1400.0, "pat": "kei1", "ease": 0.9},
+		{"name": "国符「三种神器」", "hp": 1400.0, "pat": "kei1", "ease": 1.0},
 		{"name": "旧史「旧秘境史」", "hp": 1500.0, "pat": "kei2"},
 		{"name": "虚史「幻想乡传说」", "hp": 1600.0, "pat": "kei3"},
 		{"name": "产灵「最初的金字塔」", "hp": 1500.0, "pat": "kei4", "ease": 1.3, "alt": 1},
@@ -968,7 +968,7 @@ const BOSSES := {
 		{"name": "脑符「脑指纹」", "hp": 1200.0, "pat": "lwsat", "lw": 6}]},
 	"suwako": {"name": "洩矢诹访子", "tex": "c_suwako", "r": 9.0, "coins": 110, "ease": 0.8, "phases": [
 		{"name": "开宴「二拜二拍一拜」", "hp": 1400.0, "pat": "suw1", "ease": 0.82},
-		{"name": "神具「洩矢的铁轮」", "hp": 1500.0, "pat": "suw2", "ease": 0.93},
+		{"name": "神具「洩矢的铁轮」", "hp": 1500.0, "pat": "suw2", "ease": 1.0},
 		{"name": "土著神「小小青蛙不输风雨」", "hp": 1600.0, "pat": "suw3", "ease": 0.56},
 		{"name": "源符「厌川的翡翠」", "hp": 1500.0, "pat": "suw4", "ease": 0.93, "alt": 1},
 		{"name": "土著神「宝永四年的赤蛙」", "hp": 1600.0, "pat": "suw5", "ease": 0.86, "alt": 2},
@@ -1153,7 +1153,7 @@ const BOSSES := {
 	"doremy": {"name": "哆来咪", "tex": "c_doremy", "r": 9.0, "coins": 55, "ease": 1.08, "phases": [
 		{"name": "", "hp": 480.0, "pat": "dor0", "ease": 1.2},
 		{"name": "梦符「绯红色的噩梦」", "hp": 820.0, "pat": "dor1", "ease": 0.9},
-		{"name": "梦符「捕梦网」", "hp": 820.0, "pat": "dor2", "ease": 1.2, "alt": 1},
+		{"name": "梦符「捕梦网」", "hp": 820.0, "pat": "dor2", "ease": 1.35, "alt": 1},
 		{"name": "超特急「梦幻快车」", "hp": 820.0, "pat": "dor3", "alt": 1}]},
 	"ringo": {"name": "铃瑚", "tex": "c_ringo", "r": 9.0, "coins": 55, "ease": 1.34, "phases": [
 		{"name": "", "hp": 480.0, "pat": "rin0", "ease": 1.3},
@@ -1219,7 +1219,7 @@ const BOSSES := {
 		{"name": "三鼓「午夜零时的三振」", "hp": 1200.0, "pat": "rkb1", "ease": .86},
 		{"name": "死鼓「Land Percuss」", "hp": 1200.0, "pat": "rkb2", "ease": 1.9, "alt": 1},
 		{"name": "七鼓「高速和太鼓火箭」", "hp": 1200.0, "pat": "rkb3", "alt": 1},
-		{"name": "「Pristine Beat」", "hp": 1200.0, "pat": "rkb4", "ease": 0.72, "alt": 1}]},
+		{"name": "「Pristine Beat」", "hp": 1200.0, "pat": "rkb4", "ease": 0.8, "alt": 1}]},
 	"tenshi_b": {"name": "比那名居天子", "tex": "c_tenshi", "r": 9.0, "coins": 60, "phases": [
 		{"name": "", "hp": 700.0, "pat": "tnb0"},
 		{"name": "天符「天道是非之剑」", "hp": 1200.0, "pat": "tnb1", "ease": 1.15},

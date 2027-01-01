@@ -144,7 +144,7 @@ static func run(e, id: String, dt: float, b) -> void:
 				for layer in 3:
 					for bl in ring(b, P, 20 + layer * 6, 34.0 + layer * 14.0, off + layer * 0.1, 0 if layer < 2 else 4, [2, 6, 2][layer]):
 						hold(bl, 0.35 + layer * 0.12)
-			if every(e, "leaf", 0.09, dt):
+			if every(e, "leaf", 0.065, dt):
 				var bl2 = b.bullets.add(Vector2(randf_range(0, G.FIELD_W), -4), Vector2(randf_range(-20, 20), 52.0), 2, 2)
 				bl2.w = randf_range(-0.8, 0.8)
 		"cirno1":  # 冰符「冰瀑」：两侧冰柱往外甩出再向中间折回，正前方留一条缝
@@ -749,7 +749,7 @@ static func run(e, id: String, dt: float, b) -> void:
 					bl.split_n = 6
 					bl.split_spread = 2.4
 		"san1":  # 秘术「灰色奇术」：一颗颗五芒星画好后，五条边各自飞散
-			if every(e, "star", 1.55, dt):
+			if every(e, "star", 1.3, dt):
 				var ctr2: Vector2 = P + Vector2(randf_range(-46, 46), randf_range(-6, 40))
 				var rt2 := randf() * TAU
 				for k in 5:
@@ -761,6 +761,8 @@ static func run(e, id: String, dt: float, b) -> void:
 						hold(b.bullets.add(psn, dirk * 40.0 + (psn - ctr2) * 0.55, 2, [0, 1, 2, 6, 3][k]), 0.35 + k * 0.09 + i * 0.008)
 			if every(e, "a", 1.0, dt):
 				ring(b, P, 18, 44.0, t * 0.6, 0, 2)
+			if every(e, "fan", 1.9, dt):   # 御币一挥，几张符朝你飞来
+				fan(b, P, aim(b, P), 5, 0.75, 66.0, 6, 6)
 		"san2":  # 奇迹「白昼的客星」：客星在高处亮起，光束洒向四方，星屑从天而降
 			if every(e, "sun", 3.4, dt):
 				var su := Vector2(randf_range(40, 160), 34.0)

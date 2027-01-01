@@ -615,7 +615,7 @@ func pause() -> void:
 		var cv := UI.Overlay.new("手机体检", 96.0)
 		add_child(cv)
 		_paused_ov = cv
-		cv.add_button("继续", unpause, 28.0)
+		cv.add_button("继续", ready_up, 28.0)
 		cv.add_button("不做了", func():
 			get_tree().paused = false
 			G.main.goto("title"), 28.0)
@@ -624,7 +624,7 @@ func pause() -> void:
 		var pv := UI.Overlay.new("练习暂停", 166.0 + (28.0 if G.meta.dev else 0.0))
 		add_child(pv)
 		_paused_ov = pv
-		pv.add_button("继续", unpause, 28.0)
+		pv.add_button("继续", ready_up, 28.0)
 		pv.add_button("重新开始", func():
 			get_tree().paused = false
 			if G.practice.has("photo"):
@@ -654,7 +654,7 @@ func pause() -> void:
 	var ov := UI.Overlay.new("暂停", 178.0 + (28.0 if G.meta.dev else 0.0) + (UI.text_h(qt, G.FIELD_W - 24.0) + 6.0 if qt != "" else 0.0) + (UI.text_h(wt, G.FIELD_W - 24.0) + 6.0 if wid != "" else 0.0))
 	add_child(ov)
 	_paused_ov = ov
-	ov.add_button("继续", unpause, 28.0)
+	ov.add_button("继续", ready_up, 28.0)
 	ov.add_button("查看行囊", func(): Bag.open(ov))
 	ov.add_button("设置", func(): UI.open_settings(ov))
 	if G.meta.dev:
@@ -668,7 +668,50 @@ func pause() -> void:
 		ov.add_label(qt, Quest.COL)
 	ov.add_label("※ 下次从这场战斗的开头继续", Color(0.65, 0.65, 0.8))
 
+## 点了「继续」：画面先停着，等手指按下来再动（不然弹已经在飞，手还没放好）
+var _ready_up: Control
+func ready_up() -> void:
+	if _paused_ov != null:
+		_paused_ov.queue_free()
+		_paused_ov = null
+	_ready_up = ReadyUp.new()
+	_ready_up.battle = self
+	hud.add_child(_ready_up)
+
+class ReadyUp extends Control:
+	var battle
+	var _t := 0.0
+	func _init() -> void:
+		process_mode = Node.PROCESS_MODE_ALWAYS
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		z_index = 60
+	func _ready() -> void:
+		var at: float = clampf(battle.player.position.y - 52.0, 70.0, G.field_h() - 90.0)
+		var bg := ColorRect.new()
+		bg.color = Color(0.08, 0.06, 0.2, 0.74)
+		bg.position = Vector2(G.FIELD_W / 2.0 - 54, at - 5)
+		bg.size = Vector2(108, 23)
+		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(bg)
+		UI.label(self, "按住屏幕，接着打", at, 12, Color(1, 0.95, 0.75))
+	func _process(dt: float) -> void:
+		_t += dt
+		modulate.a = 0.75 + 0.25 * sin(_t * 5.0)
+		queue_redraw()
+	func _draw() -> void:   # 圈出自机在哪
+		draw_arc(battle.player.position, 17.0 + 2.0 * sin(_t * 5.0), 0.0, TAU, 28, Color(1, 0.95, 0.6, 0.9), 1.0)
+	func _input(ev: InputEvent) -> void:
+		if _t < 0.12 or not ((ev is InputEventScreenTouch and ev.pressed) or ev is InputEventScreenDrag or (ev is InputEventKey and ev.pressed and not ev.echo)):
+			return
+		battle.unpause()
+		if not ev is InputEventKey:   # 这一下照样算数：拖动、放符卡都行
+			battle._input(ev)
+		get_viewport().set_input_as_handled()
+
 func unpause() -> void:
+	if is_instance_valid(_ready_up):
+		_ready_up.queue_free()
+	_ready_up = null
 	if _paused_ov != null:
 		_paused_ov.queue_free()
 		_paused_ov = null
@@ -676,7 +719,10 @@ func unpause() -> void:
 
 func on_back() -> void:
 	if get_tree().paused:
-		unpause()
+		if _paused_ov != null:
+			ready_up()
+		else:
+			unpause()
 	else:
 		pause()
 

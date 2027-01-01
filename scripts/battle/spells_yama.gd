@@ -377,14 +377,14 @@ static func run(e, id: String, dt: float, b) -> void:
 				Spells.ring(b, P, 12, 44.0, t * 0.4, 1, 1)
 				Spells.ring(b, P, 24, 36.0, -t * 0.3, 0, 5)
 		"kan4":  # 贽符「御射山御狩神事」：两边的射手拉开弓，箭搭成一个扇面，数到三，一排一排地放出来
-			if Spells.every(e, "_a", 1.8, dt):
+			if Spells.every(e, "_a", 1.5, dt):
 				var k := _n(e, "k")
 				var s := 1.0 if k % 2 else -1.0
 				var o := Vector2(W * 0.5 + s * (W * 0.5 - 12.0), H * (0.14 + 0.07 * (k % 3)))
 				b.fx.burst(o, Color(1.0, 0.85, 0.5), 6, 16.0)
 				for r in 3:
-					for i in 7:
-						var a := (pp - o).angle() + (i - 3) * 0.17
+					for i in 9:
+						var a := (pp - o).angle() + (i - 4) * 0.16
 						var bl = b.bullets.add(o + Vector2.from_angle(a) * (12.0 + r * 5.0), Vector2.from_angle(a) * (76.0 - r * 8.0), 3, [6, 7, 0][r])
 						bl.face = a
 						Spells.hold(bl, 0.75 + r * 0.22)
@@ -483,7 +483,7 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "b", 1.25, dt):
 				Spells.ring(b, P, 12, 44.0, t * 0.7, 0, 4)
 		"kas4":  # 虎符「两门的彭祖」：左边开一扇门，右边开一扇门，老虎从哪边出来，哪边就有三道爪痕
-			if Spells.every(e, "_a", 1.35, dt):
+			if Spells.every(e, "_a", 1.1, dt):
 				var k := _n(e, "k")
 				var s := 1.0 if [0, 1, 1, 0, 1, 0][k % 6] else -1.0
 				var o := Vector2(W * 0.5 - s * (W * 0.5 - 8.0), H * (0.18 + 0.05 * (k % 4)))
@@ -496,7 +496,7 @@ static func run(e, id: String, dt: float, b) -> void:
 						Spells.hold(bl, 0.45 + u * 0.25 + r * 0.05)
 						bl.face = (Vector2(s, 0.4)).angle()
 			if Spells.every(e, "b", 1.6, dt):
-				Spells.fan(b, P, Spells.aim(b, P), 5, 0.9, 62.0, 1, 7)
+				Spells.fan(b, P, Spells.aim(b, P), 7, 1.1, 62.0, 1, 7)
 		"kas5":  # 包符「假肢变形」：绷带从右手里一圈圈松开，甩成一条长长的带子，再散成一段段
 			if Spells.every(e, "_a", 2.8, dt):
 				var k := _n(e, "k")
