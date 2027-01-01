@@ -83,7 +83,7 @@ const TOUR := [
 	["Extra·竹林深处", "", "extra:extra"], ["Extra·地狱", "", "extra:extra2"], ["Extra·夜空", "", "extra:extra3"],
 	["Extra·仙界", "", "extra:extra4"], ["Extra·灵长园", "", "extra:extra5"], ["Extra·虚构都市", "", "extra:extra6"],
 	["文花帖", "拍下 130 张符卡。", "open:photos"],
-	["符卡工房", "自己写一张符卡。", "open:forge"],
+	["符卡工房", "自己写一张符卡，还能画一幅小画当弹幕。", "open:forge"],
 	["难题", "八个人出的题，加辉夜的五道。", "open:riddle"],
 	["自选规则", "", "open:rules"],
 ]

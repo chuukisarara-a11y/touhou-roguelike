@@ -54,6 +54,18 @@ func code() -> void:
 		ok(Forge.decode(s).is_empty(), "乱码应该读不出 " + s)
 	ok(Forge.daily("2026-12-27") == Forge.daily("2026-12-27") and Forge.daily("2026-12-27") != Forge.daily("2026-12-28"), "每日符卡")
 	print("FORGETEST 例子 ", Forge.encode(Forge.daily("2026-12-27")))
+	for q in Forge.PICS:   # 小画：八行八列，写进符卡码再读出来要一样
+		var pp: String = q[1].replace("|", "")
+		ok(pp.length() == 64, "小画不是 8×8 " + q[0])
+		var pc := {"name": "画", "who": "reimu", "layers": [[Forge.PIC, 0, 8, 2, 2, 2, 0]], "pic": pp}
+		ok(Forge.decode(Forge.encode(pc)) == pc, "小画来回转换不一样 " + Forge.encode(pc))
+	for i in 200:
+		var pr := ""
+		for j in 64:
+			pr += "." if r.randf() < 0.1 * (i % 11) else str(r.randi() % 8)
+		ok(Forge.unpack(Forge.pack(pr)) == (pr if pr.count(".") < 64 else ""), "乱画的转换不一样 " + pr)
+	ok(Forge.unpack("zz") == "" and Forge.unpack("9") == "" and Forge.unpack("") == "", "坏的小画应该读不出")
+	print("FORGETEST 小画例子 ", Forge.encode({"name": "画", "who": "reimu", "layers": [[Forge.PIC, 0, 8, 2, 2, 2, 0]], "pic": Forge.PICS[1][1].replace("|", "")}))
 	# 弹量估算和实际每秒出弹
 	for e in Forge.EM.size():
 		var out := []
@@ -75,6 +87,18 @@ func ui() -> void:
 	for m in range(1, Forge.MV.size()):
 		s.card = {"name": Forge.MV[m], "who": "yuyuko", "layers": [[0, 2, m % 8, 2, 2, 1, m]]}
 		s._show(); await wait(3.5); await snap("mv%d" % m)
+	s.card = {"name": "画", "who": "cirno", "layers": [[Forge.PIC, 0, 8, 3, 2, 1, 0], [0, 2, 1, 1, 2, 1, 0]], "pic": Forge.PICS[1][1].replace("|", "")}
+	s._show(); await wait(4.0); await snap("pic")
+	s._paint(); await wait(0.5)
+	var pad = get_tree().get_nodes_in_group("overlay")[-1].panel.get_children().filter(func(q): return q.has_method("dab"))[0]
+	pad.ink = "0"
+	for d in 8:
+		pad.dab(Vector2(d * 18.0 + 5.0, d * 18.0 + 5.0))
+	await wait(0.1); await snap("paint")
+	get_tree().get_nodes_in_group("overlay")[-1].back(); await wait(0.1)
+	ok(s.card.pic[9] == "0", "画的没存上")
+	s._dice(); ok(s.card.get("pic", "x")[9] == "0", "随便来把画弄丢了")
+	s.card = {"name": "x", "who": "reimu", "layers": [[0, 2, 3, 2, 2, 2, 0]]}; s.layer = 0; s._show()
 	s.change(0, -1); ok(s.card.layers[0][0] == Forge.EM.size() - 1, "往回翻")
 	s._tab(1); ok(s.card.layers.size() == 2 and s.layer == 1, "加一层")
 	s._save(); s._save(); ok(G.meta.forge.size() == 1, "存一张")

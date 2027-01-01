@@ -11,6 +11,7 @@ var _name: Label
 var _dense: Label
 var _bar: ColorRect
 var _rows := []
+var _pen: Button      # 用到「画一幅」时才出来
 var _tabs := []
 var _rng := RandomNumberGenerator.new()
 
@@ -33,6 +34,7 @@ func _ready() -> void:
 	stage.size = Vector2(G.FIELD_W, h) * PV
 	stage.card = card
 	add_child(stage)
+	_pen = UI.button(self, "改图", 28.0 + h * PV - 22.0, _paint, 20.0, false, {}, 58, 44)
 	var x := 108.0
 	for i in Forge.MAX_LAYERS:
 		var k: int = i
@@ -100,8 +102,12 @@ func _show() -> void:
 		_tabs[i].modulate = Color(1.0, 0.9, 0.55) if i == layer else Color(0.8, 0.8, 1.0)
 	for i in _rows.size():
 		var v: int = card.layers[layer][i]
-		UI.put(_rows[i], (Forge.ROWS[i][0] + "·" if i in [3, 4, 5] else "") + Forge.ROWS[i][1][v])
+		var s: String = (Forge.ROWS[i][0] + "·" if i in [3, 4, 5] else "") + Forge.ROWS[i][1][v]
+		if card.layers[layer][0] == Forge.PIC:   # 画一幅：没有「颗数」，改成大小；七色就是照画上的颜色
+			s = "大小·" + Forge.PIC_SIZE[v] if i == 3 else "原来的色" if i == 2 and v == 8 else s
+		UI.put(_rows[i], s)
 		_rows[i].add_theme_color_override("font_color", BulletLayer.COLORS[v].lerp(Color.WHITE, 0.25) if i == 2 and v < 8 else Color(0.96, 0.94, 1.0))
+	_pen.visible = card.layers.any(func(l): return l[0] == Forge.PIC)
 	var d := Forge.dense(card)
 	_bar.size.x = minf(100.0, d)
 	_bar.color = Color(1, 0.4, 0.45) if d > Forge.MAX_DENSE else Color(1, 0.8, 0.4) if d > 65 else Color(0.5, 0.95, 0.7)
@@ -111,7 +117,44 @@ func _show() -> void:
 func change(row: int, dir: int) -> void:
 	var l: Array = card.layers[layer]
 	l[row] = posmod(l[row] + dir, Forge.ROWS[row][1].size())
+	if row == 0 and l[0] == Forge.PIC:
+		l[2] = 8
 	_show()
+
+## 画板：8×8 格，点或拖着涂
+func _paint() -> void:
+	var ov := UI.Overlay.new("画一幅小画", 262.0)
+	add_child(ov)
+	var pad := Pad.new()
+	pad.position = Vector2(28, ov.y)
+	pad.pic = Forge.pic(card)
+	ov.panel.add_child(pad)
+	ov.y += 150.0
+	var inks := Inks.new()
+	inks.position = Vector2(10, ov.y)
+	inks.pad = pad
+	ov.panel.add_child(inks)
+	ov.y += 26.0
+	var n := [0]
+	UI.button(ov.panel, "换个样子", ov.y, func():
+		n[0] = (n[0] + 1) % Forge.PICS.size()
+		pad.pic = Forge.PICS[n[0]][1].replace("|", "")
+		pad.queue_redraw(), 24.0, false, {}, 8, 90)
+	UI.button(ov.panel, "全部擦掉", ov.y, func():
+		pad.pic = ".".repeat(64)
+		pad.queue_redraw(), 24.0, false, {}, 102, 90)
+	ov.y += 28.0
+	var done := func():
+		if pad.pic.count(".") < 64:
+			card["pic"] = pad.pic
+			for l in card.layers:   # 画了颜色就照画上的来
+				if l[0] == Forge.PIC:
+					l[2] = 8
+		_show()
+	ov.on_back = done
+	ov.add_button("画好了", func():
+		ov.close()
+		done.call())
 
 func _tab(i: int) -> void:
 	if i == card.layers.size():   # 加一层
@@ -127,7 +170,10 @@ func _tab(i: int) -> void:
 	_show()
 
 func _dice() -> void:
+	var old: String = card.get("pic", "")
 	card = Forge.random_card(_rng, card.who)
+	if old != "":   # 画过的小画留着，换回「画一幅」还在
+		card["pic"] = old
 	layer = 0
 	_show()
 
@@ -287,6 +333,56 @@ func _result() -> void:
 		ov.close()
 		if daily:
 			on_back())
+
+# ---------------------------------------------------------------- 画板
+class Pad extends Control:
+	const C := 18.0
+	var pic := ""
+	var ink := "3"     # "." 是橡皮
+	func _init() -> void:
+		size = Vector2(C * 8, C * 8)
+	func _gui_input(ev: InputEvent) -> void:
+		if (ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT) or (ev is InputEventMouseMotion and ev.button_mask & MOUSE_BUTTON_MASK_LEFT):
+			dab(ev.position)
+			accept_event()
+	func dab(p: Vector2) -> void:
+		var x := int(floorf(p.x / C))
+		var y := int(floorf(p.y / C))
+		if x < 0 or x > 7 or y < 0 or y > 7 or pic[y * 8 + x] == ink:
+			return
+		pic[y * 8 + x] = ink
+		queue_redraw()
+	func _draw() -> void:
+		for i in 64:
+			var r := Rect2(i % 8 * C, i / 8 * C, C - 1.0, C - 1.0)
+			draw_rect(r, Color(0.05, 0.03, 0.13))
+			if pic[i] != ".":
+				draw_circle(r.get_center(), 7.5, BulletLayer.COLORS[int(pic[i])])
+				draw_circle(r.get_center(), 4.5, Color(1, 1, 1, 0.9))
+
+## 八种颜色和橡皮
+class Inks extends Control:
+	const C := 20.0
+	var pad: Pad
+	func _init() -> void:
+		size = Vector2(C * 9, 22)
+	func _gui_input(ev: InputEvent) -> void:
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			var i := clampi(int(ev.position.x / C), 0, 8)
+			pad.ink = "." if i == 8 else str(i)
+			Au.sfx("click")
+			queue_redraw()
+	func _draw() -> void:
+		for i in 9:
+			var c := Vector2(C * (i + 0.5), 11)
+			if pad.ink == ("." if i == 8 else str(i)):
+				draw_rect(Rect2(C * i + 1.0, 1, C - 2.0, 20), Color(1, 0.9, 0.6), false, 1.0)
+			if i < 8:
+				draw_circle(c, 7.0, BulletLayer.COLORS[i])
+			else:   # 橡皮：打叉的空格
+				draw_rect(Rect2(c - Vector2(6, 6), Vector2(12, 12)), Color(0.6, 0.58, 0.8), false, 1.0)
+				draw_line(c - Vector2(4, 4), c + Vector2(4, 4), Color(1, 0.6, 0.65), 1.5)
+				draw_line(c + Vector2(4, -4), c + Vector2(-4, 4), Color(1, 0.6, 0.65), 1.5)
 
 # ---------------------------------------------------------------- 预览
 ## 半张大小的小舞台：没有自机、不会被弹，过 14 秒从头放

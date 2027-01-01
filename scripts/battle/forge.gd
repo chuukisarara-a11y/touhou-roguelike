@@ -2,7 +2,7 @@ class_name Forge
 ## 「符卡工房」（v0.76）：玩家自己拼的符卡。一张符卡 = 名字 + 谁来放 + 1～3 层弹幕，每层 7 个选项（都是小整数）。
 ## 界面在 screens/forge.gd，试着躲一次在 forgetrial.gd。符卡码是一行能直接发给朋友的文字。
 
-const EM := ["圆环", "朝你撒", "螺旋", "花瓣", "方阵", "天上掉", "两侧来", "万花筒", "布阵", "飞轮"]
+const EM := ["圆环", "朝你撒", "螺旋", "花瓣", "方阵", "天上掉", "两侧来", "万花筒", "布阵", "飞轮", "画一幅"]
 const SH := ["小圆弹", "大圆弹", "米粒弹", "小刀", "星弹", "蝶弹", "札弹", "人偶弹", "花瓣弹", "火焰弹", "冰晶弹", "音符弹", "鳞弹", "灵弹", "心弹"]
 const CO := ["红", "蓝", "绿", "粉", "紫", "青", "白", "黄", "七色"]
 const LV := ["很少", "少", "适中", "多", "很多"]
@@ -10,6 +10,20 @@ const SP := ["很慢", "慢", "适中", "快", "很快"]
 const GA := ["很稀", "稀", "适中", "密", "很密"]
 const MV := ["直着飞", "往左拐", "往右拐", "左右交错", "越飞越快", "越飞越慢", "停一下再飞", "停住再瞄你", "碰边弹回", "半路炸开"]
 const ROWS := [["怎么放", EM], ["弹种", SH], ["颜色", CO], ["颗数", LV], ["速度", SP], ["密度", GA], ["怎么飞", MV]]
+const PIC := 10          # EM 里「画一幅」排第几：照 card.pic 的 8×8 小画摆弹，整幅一起飞
+const PIC_SIZE := ["很小", "小", "适中", "大", "很大"]   # 「画一幅」时，颗数那一行改成大小
+const _STEP := [5.0, 6.0, 7.0, 8.5, 10.0]
+## 现成的小画：每个数字是一颗弹的颜色（0红 1蓝 2绿 3粉 4紫 5青 6白 7黄），点是空的
+const PICS := [
+	["心", "........|.33..33.|33333333|33633333|.333333.|..3333..|...33...|........"],
+	["猫", "6......6|66....66|66666666|60666066|66666666|66633666|.666666.|........"],
+	["星", "...77...|...77...|77777777|.777777.|..7777..|.777777.|.77..77.|........"],
+	["蝴蝶", "44....44|44466444|44766744|.446644.|..4664..|.446644.|.44..44.|........"],
+	["花", "..3333..|.337733.|33777733|33777733|.337733.|..3333..|...2....|..22...."],
+	["阴阳玉", "..6666..|.666600.|66066000|66660000|66600000|66000600|.600000.|..0000.."],
+	["鱼", "........|..555..5|.5555.55|56555555|55555555|.5555.55|..555..5|........"],
+	["伞", "...4....|..4444..|.444444.|44444444|4..6..4.|...6....|...6.0..|...000.."],
+]
 const MAX_LAYERS := 3
 const MAX_DENSE := 100   # 超过就不能试躲
 const KEEP := 12         # 最多存几张
@@ -57,7 +71,7 @@ static func random_card(r: RandomNumberGenerator, who := "") -> Dictionary:
 	for i in 30:
 		c.layers = []
 		for k in n:
-			c.layers.append([r.randi() % EM.size(), r.randi() % SH.size(), r.randi() % CO.size(), r.randi_range(1, 4), r.randi_range(0, 3), r.randi_range(1, 4), r.randi() % MV.size()])
+			c.layers.append([r.randi() % PIC, r.randi() % SH.size(), r.randi() % CO.size(), r.randi_range(1, 4), r.randi_range(0, 3), r.randi_range(1, 4), r.randi() % MV.size()])
 		var d := dense(c)
 		if d >= 45 and d <= 85:   # 太空的没意思，太满的躲不过
 			break
@@ -77,7 +91,7 @@ static func daily(date: String) -> Dictionary:
 	return random_card(r, all[r.randi() % all.size()])
 
 ## 每秒出多少颗，折成 0～100 多的数
-static func layer_dense(l: Array) -> float:
+static func layer_dense(l: Array, cells := 36) -> float:
 	var n: float = _COUNT[l[3]]
 	var g: float = _GAP[l[5]]
 	var per := n / g
@@ -90,13 +104,51 @@ static func layer_dense(l: Array) -> float:
 		7: per = 2.0 * (1.0 + int(l[3]) / 2) / (g * 0.12)
 		8: per = 5.0 * ceilf(n / 6.0) / (g * 1.5)
 		9: per = n / (g * 1.4)
+		PIC: per = cells / (g * 1.6)
 	return per * (2.4 if int(l[6]) == 9 else 1.3 if int(l[6]) in [5, 8] else 1.0) * (1.25 if int(l[1]) == 1 else 1.0)
 
 static func dense(c: Dictionary) -> int:
 	var s := 0.0
 	for l in c.layers:
-		s += layer_dense(l)
+		s += layer_dense(l, cells(c))
 	return int(round(s / 1.3))
+
+## 这张符卡的小画（64 个字，一行 8 个）；没画过就用一颗心
+static func pic(c: Dictionary) -> String:
+	return c.get("pic", PICS[0][1].replace("|", ""))
+
+static func cells(c: Dictionary) -> int:
+	return 64 - pic(c).count(".")
+
+## 小画写进符卡码：连着的空格缩成一个字母（a=1 个，z=26 个）
+static func pack(p: String) -> String:
+	var out := ""
+	var run := 0
+	for i in p.length() + 1:
+		if i < p.length() and p[i] == "." and run < 26:
+			run += 1
+			continue
+		if run > 0:
+			out += char(96 + run)
+			run = 0
+		if i < p.length():
+			if p[i] == ".":
+				run = 1
+			else:
+				out += p[i]
+	return out
+
+## 读不懂就返回空字
+static func unpack(s: String) -> String:
+	var out := ""
+	for ch in s:
+		if ch >= "0" and ch <= "7":
+			out += ch
+		elif ch >= "a" and ch <= "z":
+			out += ".".repeat(ch.unicode_at(0) - 96)
+		else:
+			return ""
+	return out if out.length() == 64 and out.count(".") < 64 else ""
 
 const _D := "0123456789abcdefghijklmnopqrstuvwxyz"
 static func _sum(s: String) -> String:
@@ -108,6 +160,8 @@ static func encode(c: Dictionary) -> String:
 	for l in c.layers:
 		for v in l:
 			body += _D[int(v)]
+	if c.has("pic"):
+		body += "~" + pack(c.pic)
 	return "【夜行符卡】%s#%s#%s#%s" % [c.name, c.who, body, _sum(c.name + c.who + body)]
 
 ## 读不懂就返回空的
@@ -118,12 +172,17 @@ static func decode(s: String) -> Dictionary:
 	var p := s.substr(i + 6).strip_edges().split("#")
 	if p.size() < 4 or p[0].length() < 1 or p[0].length() > 24:
 		return {}
-	var body: String = p[2]
-	if body.length() == 0 or body.length() % ROWS.size() != 0 or body.length() / ROWS.size() > MAX_LAYERS or p[3].left(1) != _sum(p[0] + p[1] + body):
+	var full: String = p[2]
+	var body := full.get_slice("~", 0)
+	if body.length() == 0 or body.length() % ROWS.size() != 0 or body.length() / ROWS.size() > MAX_LAYERS or p[3].left(1) != _sum(p[0] + p[1] + full):
 		return {}
 	if not p[1].is_valid_identifier() or not ResourceLoader.exists("res://assets/sprites/%s.png" % tex(p[1])):
 		return {}
 	var c := {"name": p[0], "who": p[1], "layers": []}
+	if "~" in full:
+		c["pic"] = unpack(full.get_slice("~", 1))
+		if c.pic == "":
+			return {}
 	for k in body.length():
 		if k % ROWS.size() == 0:
 			c.layers.append([])
@@ -149,6 +208,7 @@ static func trial_def(c: Dictionary) -> Dictionary:
 		"win": "作者本人，果然不一样。", "ok": "自己写的都会被打到啊。", "bad": "下次写之前，先想想躲的人。"}
 
 static func step(c: Dictionary, st: Dictionary, t: float, dt: float, b, at: Vector2) -> void:
+	st["pic"] = pic(c)
 	for i in c.layers.size():
 		_layer(c.layers[i], i, st, t, dt, b, at)
 	var l: Array = st.get("turn", [])
@@ -176,7 +236,7 @@ static func _tick(st: Dictionary, key: String, iv: float, dt: float) -> bool:
 
 static func _layer(l: Array, i: int, st: Dictionary, t: float, dt: float, b, at: Vector2) -> void:
 	var g: float = _GAP[l[5]]
-	var iv: float = g * [1.0, 0.7, 0.16, 1.3, 1.1, 1.0, 1.0, 0.12, 1.5, 1.4][l[0]]
+	var iv: float = g * [1.0, 0.7, 0.16, 1.3, 1.1, 1.0, 1.0, 0.12, 1.5, 1.4, 1.6][l[0]]
 	var key := "k%d" % i
 	if l[0] in [5, 6]:   # 一颗一颗来的
 		iv = g / (_COUNT[l[3]] * 0.5)
@@ -238,8 +298,15 @@ static func _fire(l: Array, i: int, k: int, st: Dictionary, t: float, b, at: Vec
 				var a9 := TAU * j / n + off
 				_put(l, k, j, st, b, at + Vector2.from_angle(a9) * 26.0, Vector2.from_angle(a9 + 1.15 * (1.0 if k % 2 == 0 else -1.0)) * sp)
 
-static func _put(l: Array, k: int, j: int, st: Dictionary, b, pos: Vector2, vel: Vector2):
-	var col: int = l[2] if l[2] < 8 else (k + j) % 8
+		PIC:   # 先在身边摆好，停一下，再整幅飞过来；朝你、偏左、偏右轮着来
+			var ps: String = st.pic
+			var dv := Vector2.from_angle((pp - at).angle() + [0.0, 0.5, -0.5][k % 3] + randf_range(-0.12, 0.12)) * sp * 0.85
+			for j in 64:
+				if ps[j] != ".":
+					Spells.hold(_put(l, k, j, st, b, at + Vector2(j % 8 - 3.5, j / 8 - 3.5) * _STEP[l[3]], dv, int(ps[j])), 0.45)
+
+static func _put(l: Array, k: int, j: int, st: Dictionary, b, pos: Vector2, vel: Vector2, own := -1):
+	var col: int = l[2] if l[2] < 8 else own if own >= 0 else (k + j) % 8
 	var mv: int = l[6]
 	if mv == 5:
 		vel *= 1.7
