@@ -85,6 +85,14 @@ static func random_card(r: RandomNumberGenerator, who := "") -> Dictionary:
 			break
 	while dense(c) > MAX_DENSE:
 		c.layers.pop_back()
+	if r.randf() < 0.3:   # 三成机会：第一层换成一幅现成的小画，其余的留一层陪衬
+		c["pic"] = PICS[r.randi() % PICS.size()][1].replace("|", "")
+		c.layers = [[PIC, 0, 8, r.randi_range(1, 3), r.randi_range(1, 3), r.randi_range(2, 3), 0 if r.randf() < 0.7 else r.randi() % MV.size()], c.layers[-1]]
+		if dense(c) > MAX_DENSE:
+			c.layers.pop_back()
+		if dense(c) > MAX_DENSE:
+			c.layers[0][6] = 0
+			c.layers[0][5] = 2
 	return c
 
 ## 今天的符卡：同一天所有人都一样。出题人从固定的名单里挑，和图鉴看过多少无关

@@ -172,7 +172,7 @@ func _tab(i: int) -> void:
 func _dice() -> void:
 	var old: String = card.get("pic", "")
 	card = Forge.random_card(_rng, card.who)
-	if old != "":   # 画过的小画留着，换回「画一幅」还在
+	if old != "" and not card.has("pic"):   # 画过的小画留着，换回「画一幅」还在
 		card["pic"] = old
 	layer = 0
 	_show()

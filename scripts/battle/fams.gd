@@ -220,7 +220,7 @@ func _orb_specs() -> Array:
 	if w != null:
 		var n: int = [0, 1, 2, 2][w.lv] + (1 if G.br("yinyang") == 0 else 0)
 		for i in n:
-			out.append({"kind": "yy", "r": 9.0 if G.br("yinyang") == 1 else 6.0, "dmg": 26.0 if G.br("yinyang") == 1 else 16.0, "orbit": 22.0, "spd": 3.5})
+			out.append({"kind": "yy", "r": 9.0 if G.br("yinyang") == 1 else 6.0, "dmg": 31.0 if G.br("yinyang") == 1 else 19.5, "orbit": 22.0, "spd": 3.5})
 	var wb = G.weapon("yinyang_big")
 	if wb != null:
 		var r: float = 11.0 * (1.4 if G.br("yinyang_big") == 1 else 1.0)
@@ -767,7 +767,7 @@ func on_bat_hit(d: float, vamp: bool) -> void:
 				b.player.guard_bat = true
 	if vamp and not vamp_used:
 		vamp_acc += d
-		var need := 350.0 * pow(1.55, G.depth()) * (0.6 if G.br("bat_vamp") == 0 else 1.0)
+		var need := 290.0 * pow(1.55, G.depth()) * (0.6 if G.br("bat_vamp") == 0 else 1.0)
 		if vamp_acc >= need:
 			vamp_used = true
 			G.heal(1)

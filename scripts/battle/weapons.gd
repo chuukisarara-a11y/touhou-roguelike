@@ -206,7 +206,7 @@ static func _fire(w: Dictionary, p: Player, b, pos: Vector2, mk: float) -> float
 			return 0.3
 		"bat_vamp":
 			for i in (2 if b.fams.bat_frenzy > 0.0 else 1) * ooz:
-				s.spawn("bat", pos + Vector2(i * 8 - 4, -4), Vector2.from_angle(-PI / 2.0 + randf_range(-0.6, 0.6)) * 110.0, 15.0 * m * (1.5 if lv >= 2 else 1.0) * (1.25 if br >= 0 else 1.0), {"homing": 4.0, "big": true, "radius": 6.0, "vamp": true, "burn": 6.0 * m if br == 1 else 0.0})
+				s.spawn("bat", pos + Vector2(i * 8 - 4, -4), Vector2.from_angle(-PI / 2.0 + randf_range(-0.6, 0.6)) * 110.0, 17.0 * m * (1.5 if lv >= 2 else 1.0) * (1.25 if br >= 0 else 1.0), {"homing": 4.0, "big": true, "radius": 6.0, "vamp": true, "burn": 6.0 * m if br == 1 else 0.0})
 			return 0.8
 		"bat_swarm":
 			var n9 := int(5 * (1.5 if lv >= 2 else 1.0) * (1.5 if br == 0 else 1.0)) * (2 if b.fams.bat_frenzy > 0.0 else 1) * ooz

@@ -1025,6 +1025,8 @@ func dmg_now() -> float:
 
 func dmg_mult() -> float:
 	var m := 1.0
+	if has("l_egret"):
+		m += 0.1
 	if has("hakkero"):
 		m += 0.15
 	if has("laevatein") and run.hearts >= run.max_hearts:

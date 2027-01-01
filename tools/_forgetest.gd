@@ -97,7 +97,7 @@ func ui() -> void:
 	await wait(0.1); await snap("paint")
 	get_tree().get_nodes_in_group("overlay")[-1].back(); await wait(0.1)
 	ok(s.card.pic[9] == "0", "画的没存上")
-	s._dice(); ok(s.card.get("pic", "x")[9] == "0", "随便来把画弄丢了")
+	s._dice(); ok(s.card.has("pic"), "随便来把画弄丢了")
 	s.card = {"name": "x", "who": "reimu", "layers": [[0, 2, 3, 2, 2, 2, 0]]}; s.layer = 0; s._show()
 	s.change(0, -1); ok(s.card.layers[0][0] == Forge.EM.size() - 1, "往回翻")
 	s._tab(1); ok(s.card.layers.size() == 2 and s.layer == 1, "加一层")
