@@ -36,6 +36,8 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "b", 1.7, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 4, 0.75, 68.0, 1, 2)
 		"let3":  # 冬符「花之凋零」：冰花一层层开满，停一下，花瓣一片一片往下掉
+			if Spells.every(e, "sno", 3.1, dt):   # 堆好的雪人
+				Spells.stamp(b, Vector2(randf_range(38.0, W - 38.0), P.y + 4.0), ["..44..", "..44..", ".6666.", ".6116.", ".6776.", "666666", "666666", ".6666."], Vector2(randf_range(-9.0, 9.0), 38.0), 6.0, 0.4)
 			if Spells.every(e, "_a", 2.7, dt):
 				var k: int = _n(e, "k")
 				var off := randf() * TAU

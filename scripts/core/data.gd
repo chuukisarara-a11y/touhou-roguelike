@@ -993,8 +993,8 @@ const BOSSES := {
 	"yukari": {"name": "八云紫", "tex": "c_yukari", "r": 9.0, "coins": 150, "phases": [
 		{"name": "境符「四重结界」", "hp": 1500.0, "pat": "yuk1", "ease": 1.15},
 		{"name": "结界「光与暗的网目」", "hp": 1600.0, "pat": "yuk2", "ease": 1.03},
-		{"name": "「弹幕结界」", "hp": 1800.0, "pat": "yuk3"},
-		{"name": "幻巢「飞光虫之巢」", "hp": 1600.0, "pat": "yuk4", "ease": 0.72, "alt": 1},
+		{"name": "「弹幕结界」", "hp": 1800.0, "pat": "yuk3", "ease": 0.95},
+		{"name": "幻巢「飞光虫之巢」", "hp": 1600.0, "pat": "yuk4", "ease": 0.68, "alt": 1},
 		{"name": "罔两「八云紫的神隐」", "hp": 1800.0, "pat": "yuk5", "alt": 2},
 		{"name": "「深弹幕结界 -梦幻泡影-」", "hp": 1500.0, "pat": "lwyuk", "lw": 3}]},
 	"okina": {"name": "摩多罗隐岐奈", "tex": "c_okina", "r": 9.0, "coins": 150, "phases": [
@@ -1013,7 +1013,7 @@ const BOSSES := {
 		{"name": "", "hp": 700.0, "pat": "nem0", "ease": 1.47},
 		{"name": "雨符「被囚禁的秋雨」", "hp": 1200.0, "pat": "nem1", "ease": 1.18},
 		{"name": "刃符「山姥的菜刀研磨」", "hp": 1200.0, "pat": "nem2", "ease": 1.18, "alt": 1},
-		{"name": "尽符「深山谋杀」", "hp": 1200.0, "pat": "nem3", "ease": 1.18, "alt": 1}]},
+		{"name": "尽符「深山谋杀」", "hp": 1200.0, "pat": "nem3", "ease": 1.04, "alt": 1}]},
 	"aunn": {"name": "高丽野阿吽", "tex": "c_aunn", "r": 9.0, "coins": 60, "phases": [
 		{"name": "", "hp": 700.0, "pat": "aun0"},
 		{"name": "犬符「野犬的散步」", "hp": 1200.0, "pat": "aun1"},
@@ -1170,8 +1170,8 @@ const BOSSES := {
 	"aki": {"name": "秋静叶 & 秋穰子", "tex": "c_aki", "r": 10.0, "coins": 45, "phases": [
 		{"name": "", "hp": 480.0, "pat": "aki0", "ease": 1.3},
 		{"name": "秋符「Autumn Sky」", "hp": 800.0, "pat": "aki1", "ease": 1.5},
-		{"name": "丰符「Otoshi Harvester」", "hp": 800.0, "pat": "aki2", "ease": .88, "alt": 1},
-		{"name": "实符「Warm Color Harvest」", "hp": 800.0, "pat": "aki3", "ease": 1.75, "alt": 1},
+		{"name": "丰符「Otoshi Harvester」", "hp": 800.0, "pat": "aki2", "ease": 0.79, "alt": 1},
+		{"name": "实符「Warm Color Harvest」", "hp": 800.0, "pat": "aki3", "ease": 1.45, "alt": 1},
 		{"name": "烧芋「Sweet Potato Room」", "hp": 800.0, "pat": "aki4", "alt": 1}]},
 	"mike_b": {"name": "豪德寺三花", "tex": "c_mike", "r": 9.0, "coins": 45, "phases": [
 		{"name": "", "hp": 480.0, "pat": "mkb0", "ease": 1.57},
@@ -1367,18 +1367,18 @@ const BOSSES := {
 		{"name": "溺符「三途的沦溺」", "hp": 820.0, "pat": "uru2", "ease": 0.94, "alt": 1},
 		{"name": "鬼符「Demon Siege」", "hp": 820.0, "pat": "uru3", "ease": 0.85, "alt": 1}]},
 	"enoko": {"name": "三头慧之子", "tex": "c_enoko", "r": 9.0, "coins": 55, "ease": 0.87, "phases": [
-		{"name": "", "hp": 560.0, "pat": "eno0", "ease": 0.88},
+		{"name": "", "hp": 560.0, "pat": "eno0", "ease": 0.78},
 		{"name": "三头「Cerberus Fire」", "hp": 1150.0, "pat": "eno1", "ease": 0.72}]},
 	"mayumi": {"name": "杖刀偶磨弓", "tex": "c_mayumi", "r": 9.0, "coins": 55, "ease": 0.94, "phases": [
 		{"name": "", "hp": 480.0, "pat": "mym0"},
 		{"name": "埴轮「熟练弓兵埴轮」", "hp": 820.0, "pat": "mym1", "ease": 0.92},
-		{"name": "埴轮「熟练剑士埴轮」", "hp": 820.0, "pat": "mym2", "ease": 0.88, "alt": 1},
+		{"name": "埴轮「熟练剑士埴轮」", "hp": 820.0, "pat": "mym2", "ease": 0.8, "alt": 1},
 		{"name": "埴轮「熟练骑马兵埴轮」", "hp": 820.0, "pat": "mym3", "ease": 0.93, "alt": 1}]},
 	"yachie": {"name": "吉吊八千慧", "tex": "c_yachie", "r": 9.0, "coins": 110, "ease": 0.94, "phases": [
 		{"name": "龟符「龟甲地狱」", "hp": 1400.0, "pat": "yac1", "ease": 0.95},
 		{"name": "鬼符「邪道之畜生」", "hp": 1500.0, "pat": "yac2", "ease": 1.12},
 		{"name": "龙符「龙纹弹」", "hp": 1600.0, "pat": "yac3", "ease": 0.95},
-		{"name": "鬼符「邪道之鬼畜生」", "hp": 1500.0, "pat": "yac4", "ease": 0.88, "alt": 1},
+		{"name": "鬼符「邪道之鬼畜生」", "hp": 1500.0, "pat": "yac4", "ease": 0.82, "alt": 1},
 		{"name": "龟符「吉吊大结界」", "hp": 1350.0, "pat": "lwyac", "ease": 0.95, "lw": 3}]},
 	"saki_b": {"name": "骊驹早鬼", "ach": "saki", "tex": "c_saki", "r": 9.0, "coins": 110, "ease": 0.94, "phases": [
 		{"name": "劲疾技「Thrilling Shot」", "hp": 1400.0, "pat": "skb1"},
@@ -1549,7 +1549,7 @@ const BOSSES := {
 		{"name": "招符「弹幕万来」", "hp": 620.0, "pat": "mke1", "ease": 0.85, "time": 30.0},
 		{"name": "金符「对三花猫谈小判」", "hp": 620.0, "pat": "mke2", "ease": 1.0, "time": 30.0, "alt": 0}]},
 	"saki": {"name": "骊驹早鬼", "tex": "c_saki", "r": 9.0, "coins": 20, "mid": true, "phases": [
-		{"name": "劲疾技「三角追击」", "hp": 620.0, "pat": "sky1", "ease": 0.85, "time": 30.0},
+		{"name": "劲疾技「三角追击」", "hp": 620.0, "pat": "sky1", "ease": 0.76, "time": 30.0},
 		{"name": "劲疾技「黑色天马流星弹」", "hp": 620.0, "pat": "sky2", "ease": 0.88, "time": 30.0, "alt": 0}]},
 	"megumu": {"name": "饭纲丸龙", "tex": "c_megumu", "r": 9.0, "coins": 20, "mid": true, "phases": [
 		{"name": "祸星「星火燎原之舞」", "hp": 620.0, "pat": "mgm1", "ease": 1.25, "time": 30.0},

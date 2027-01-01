@@ -140,6 +140,8 @@ static func run(e, id: String, dt: float, b) -> void:
 				var k := _n(e, "k")
 				Spells.ring(b, P, 15, 46.0, k * 0.31, 8 if k % 2 else 0, 2 if k % 2 else 7)
 		"kut3":  # 鬼符「鬼渡的试练」：两岸各站一排鬼火，左边的往右渡，右边的往左渡，河中央错身而过
+			if Spells.every(e, "hen", 3.0, dt):   # 一只大公鸡
+				Spells.stamp(b, P + Vector2(randf_range(-30.0, 30.0), 10.0), ["..0....", ".66...6", "766..66", ".666666", "..6666.", "...66..", "..7.7.."], Vector2.from_angle(Spells.aim(b, P) + randf_range(-0.55, 0.55)) * 46.0, 6.0, 0.4)
 			if Spells.every(e, "_a", 2.2, dt):
 				var k := _n(e, "k")
 				var gap := randi_range(2, 7)
@@ -374,6 +376,8 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "c", 1.9, dt):
 				Spells.shot(b, P, Spells.aim(b, P), 66.0, 1, 1)
 		"uts2":  # 爆符「百万耀斑」：制御棒对准你，先亮一条细线，再轰出一道粗光；光走过的地方往两边冒火
+			if Spells.every(e, "rad", 3.0, dt):   # 核能标志
+				Spells.stamp(b, Vector2(randf_range(38.0, W - 38.0), P.y + 4.0), ["77...77", "777.777", ".7...7.", "...0...", ".......", "..777..", ".77777."], Vector2(randf_range(-9.0, 9.0), 42.0), 6.0, 0.4)
 			if Spells.every(e, "_a", 3.2, dt):
 				var a := Spells.aim(b, P)
 				b.bullets.laser(P, a, 520.0, 24.0, 1.1, 0.9, 7)

@@ -250,6 +250,8 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "a", 1.15, dt):
 				Spells.ring(b, P, 16, 44.0, randf() * TAU, 4, 6)
 		"suw4":  # 源符「厌川的翡翠」：两条翡翠色的河从两边流进来，河面起伏，河与河之间是浅滩
+			if Spells.every(e, "frog", 3.0, dt):   # 一只大青蛙
+				Spells.stamp(b, P + Vector2(randf_range(-30.0, 30.0), 10.0), ["22...22", "2622262", "2222222", "2222222", "2000002", ".22222.", "22...22"], Vector2.from_angle(Spells.aim(b, P) + randf_range(-0.55, 0.55)) * 46.0, 6.0, 0.4)
 			if Spells.every(e, "a", 0.085, dt):
 				for s in [-1.0, 1.0]:
 					var ry: float = b.field_h * (0.36 if s < 0 else 0.66) + 34.0 * sin(t * 0.9 + (0.0 if s < 0 else 2.0))
@@ -482,11 +484,11 @@ static func run(e, id: String, dt: float, b) -> void:
 				Spells.ring(b, P, 14, 36.0, -t * 0.5, 0, 1)
 		"wak2":  # 鳞符「鳞之波」：一排排鳞片像波浪一样起伏着落下来，浪谷就是路
 			if Spells.every(e, "a", 0.62, dt):
-				var ph := t * 0.75
+				var ph := t * 0.62
 				for i in 18:
 					var x := 6.0 + i * 11.0
 					var dg := absf(wrapf(x / W - (0.5 + 0.31 * sin(ph)), -0.5, 0.5))
-					if dg < 0.145:
+					if dg < 0.165:
 						continue
 					b.bullets.add(Vector2(x, 16.0 + 14.0 * sin(i * 0.7 + t * 2.0)), Vector2(0, 58.0), 2, 5 if i % 2 else 2)
 			if Spells.every(e, "b", 1.8, dt):
@@ -1126,6 +1128,8 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "c", 1.8, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 5, 0.7, 74.0, 2, 5)
 		"mei2":  # 彩符「极彩台风」：七色的雨点先被卷起来，再斜着刮下来
+			if Spells.every(e, "hat", 3.0, dt):   # 帽子上那颗星
+				Spells.stamp(b, P + Vector2(randf_range(-30.0, 30.0), 10.0), ["...7...", "..777..", "7777777", ".77777.", ".77777.", "77...77"], Vector2.from_angle(Spells.aim(b, P) + randf_range(-0.55, 0.55)) * 46.0, 6.0, 0.4)
 			if Spells.every(e, "a", 0.065, dt):
 				var ca := t * 4.2
 				var cr := 16.0 + 10.0 * sin(t * 1.1)

@@ -274,6 +274,8 @@ static func run(e, id: String, dt: float, b) -> void:
 				Spells.fan(b, P, PI / 2.0 + sin(t * 0.8) * 0.6, 5, 2.2, 52.0, 0, 0)
 		# ---------------------------------------------------------------- 寅丸星
 		"sho1":  # 宝塔「闪亮财宝」：宝塔里射出六道光，慢慢转；五颜六色的宝石从光里滚出来
+			if Spells.every(e, "tow", 3.0, dt):   # 毗沙门天的宝塔
+				Spells.stamp(b, Vector2(randf_range(38.0, W - 38.0), P.y + 4.0), ["...7...", "..777..", ".77777.", "..666..", "7777777", "..666..", "7777777"], Vector2(randf_range(-9.0, 9.0), 42.0), 6.0, 0.4)
 			if Spells.every(e, "_l", 4.4, dt):
 				var s := 1.0 if _n(e, "k") % 2 else -1.0
 				var off := Spells.aim(b, P) + PI / 6.0
@@ -435,6 +437,8 @@ static func run(e, id: String, dt: float, b) -> void:
 				for i in 4:
 					b.bullets.laser(P, off + TAU * i / 4.0, 460.0, 5.0, 1.1, 1.8, 4, 0.16, e)
 		"bya4":  # 飞钵「传说的飞空圆盘」：三只飞碟横着飞来飞去，停下来就往下照一束光
+			if Spells.every(e, "lot", 3.0, dt):   # 一朵莲花
+				Spells.stamp(b, Vector2(randf_range(38.0, W - 38.0), P.y + 4.0), ["...3...", ".3.3.3.", "3333333", "3366633", ".33333.", "2222222"], Vector2(randf_range(-9.0, 9.0), 40.0), 6.0, 0.4)
 			var UFO := [Vector2(-13, 0), Vector2(-7, 3), Vector2(0, 4), Vector2(7, 3), Vector2(13, 0), Vector2(-6, -4), Vector2(0, -7), Vector2(6, -4)]
 			for i in 3:
 				var ph := t * 0.62 + i * 2.1

@@ -107,6 +107,8 @@ static func run(e, id: String, dt: float, b) -> void:
 				Spells.shot(b, P, Spells.aim(b, P), 70.0, 1, 0)
 		# ---------------------------------------------------------------- 水桥帕露西
 		"par3":  # 剪舌麻雀「大葛笼与小葛笼」：左右各一只笼子，大的里面全是妖怪，小的只有几枚金币；隔一会儿互换。别贪心
+			if Spells.every(e, "spa", 3.0, dt):   # 舌头被剪掉的小麻雀
+				Spells.stamp(b, P + Vector2(randf_range(-30.0, 30.0), 10.0), ["..00...", ".0070..", "70000.0", ".000000", "..0000.", "...7.7."], Vector2.from_angle(Spells.aim(b, P) + randf_range(-0.55, 0.55)) * 46.0, 6.0, 0.4)
 			var big := int(t / 4.0) % 2
 			for m in 2:
 				var o := Vector2(W * (0.2 if m == 0 else 0.8), H * 0.2)
