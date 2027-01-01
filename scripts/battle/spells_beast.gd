@@ -62,6 +62,10 @@ static func run(e, id: String, dt: float, b) -> void:
 	match id:
 		# ---------------------------------------------------------------- 戎璎花
 		"eka0":
+			if Spells.every(e, "flw", 2.6, dt):   # 小石子围成的花，里外两层
+				var fo := randf() * TAU
+				Spells.flower(b, P, 5, 35, 48.0, fo, 0, 6)
+				Spells.flower(b, P, 5, 17, 33.0, fo + PI / 5.0, 0, 3)
 			if Spells.every(e, "a", 0.9, dt):
 				Spells.ring(b, P, 16, 50.0, _n(e, "k") * 0.2, 0, 3)
 			if Spells.every(e, "b", 1.5, dt):
@@ -99,6 +103,10 @@ static func run(e, id: String, dt: float, b) -> void:
 					Spells.shot(b, P, k2 * 0.23 + TAU * m / 3.0, 50.0, 0, 3)
 		# ---------------------------------------------------------------- 牛崎润美
 		"uru0":
+			if Spells.every(e, "flw", 2.6, dt):   # 四瓣的彼岸花，里外两层
+				var fo := randf() * TAU
+				Spells.flower(b, P, 4, 32, 52.0, fo, 2, 6)
+				Spells.flower(b, P, 4, 16, 35.0, fo + PI / 4.0, 0, 0)
 			if Spells.every(e, "a", 1.0, dt):
 				var k := _n(e, "k")
 				Spells.fan(b, P, Spells.aim(b, P), 3, 0.7, 60.0, 1, 0)

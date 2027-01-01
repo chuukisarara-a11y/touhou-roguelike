@@ -100,6 +100,10 @@ static func run(e, id: String, dt: float, b) -> void:
 				Spells.ring(b, P, 16, 43.0, t * 0.9, 2, 1)
 		# ---------------------------------------------------------------- 庭渡久侘歌
 		"kut0":  # 热身：羽毛扇着往两边落
+			if Spells.every(e, "flw", 2.6, dt):   # 八瓣金菊，里外两层
+				var fo := randf() * TAU
+				Spells.flower(b, P, 8, 40, 50.0, fo, 2, 7)
+				Spells.flower(b, P, 8, 20, 34.0, fo + PI / 8.0, 0, 0)
 			if Spells.every(e, "a", 0.5, dt):
 				var k := _n(e, "k")
 				for i in 7:

@@ -28,6 +28,12 @@ static func fan(b, pos: Vector2, base: float, n: int, spread: float, spd: float,
 		out.append(shot(b, pos, a, spd, shape, col))
 	return out
 
+## 一朵整圈张开的花：petals 瓣，花尖快、花谷慢，越飞越大越清楚
+static func flower(b, pos: Vector2, petals: int, n: int, spd: float, off: float, shape: int, col: int, deep := 0.45) -> void:
+	for i in n:
+		var a := TAU * i / n
+		shot(b, pos, a + off, spd * (1.0 - deep + deep * absf(cos(a * petals / 2.0))), shape, col)
+
 ## 照字画弹：rows 每个数字是一颗小弹的颜色，点是空的；整块一起按 vel 飘走
 static func stamp(b, c: Vector2, rows: Array, vel: Vector2, step := 6.5, wait := 0.0) -> void:
 	for y in rows.size():
@@ -467,6 +473,10 @@ static func run(e, id: String, dt: float, b) -> void:
 				ring(b, P, 26, 50.0, t, 5, 0)
 		# ---------------------------------------------------------------- 妹红线
 		"mys0":
+			if every(e, "flw", 2.5, dt):   # 夜里开的花，里外两层
+				var fo := randf() * TAU
+				flower(b, P, 6, 36, 50.0, fo, 2, 4)
+				flower(b, P, 6, 18, 34.0, fo + PI / 6.0, 0, 5)
 			if every(e, "a", 0.55, dt):
 				e.tm["z"] = -e.tm.get("z", 1.0)
 				for bl in fan(b, P, PI / 2.0 + 0.35 * e.tm["z"], 11, 2.0, 62.0, 2, 3):
@@ -537,6 +547,10 @@ static func run(e, id: String, dt: float, b) -> void:
 			if every(e, "_l", 7.5, dt):
 				sweep_lasers(b, e, 1.0 if randf() < 0.5 else -1.0, 2, 0.75, 0.3, 2, 1.6, 4.0)
 		"chen0":
+			if every(e, "flw", 2.4, dt):   # 四瓣的梅花爪印，里外两层
+				var fo := randf() * TAU
+				flower(b, P, 4, 32, 54.0, fo, 2, 2)
+				flower(b, P, 4, 16, 37.0, fo + PI / 4.0, 0, 0)
 			if every(e, "tp", 2.2, dt):   # 四处乱窜，落点甩出一圈
 				b.fx.burst(P, Color(1, 0.6, 0.3), 16, 26.0)
 				e.target = Vector2(randf_range(35, 165), randf_range(45, 100))
@@ -708,6 +722,10 @@ static func run(e, id: String, dt: float, b) -> void:
 			if every(e, "c", 2.2, dt):
 				fan(b, P, aim(b, P), 3, 0.5, 70.0, 1, 1)
 		"aya0":
+			if every(e, "flw", 2.4, dt):   # 三片风刃，里外两层
+				var fo := randf() * TAU
+				flower(b, P, 3, 33, 58.0, fo, 2, 2)
+				flower(b, P, 3, 16, 39.0, fo + PI / 3.0, 0, 6)
 			if every(e, "tp", 1.9, dt):   # 高速横移，沿途甩下弹幕
 				e.target = Vector2(170.0 if P.x < 100.0 else 30.0, randf_range(45, 95))
 			if every(e, "a", 0.18, dt):
@@ -727,6 +745,10 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "z1", 1.3, dt):   # 卷起来的叶子
 				Spells.ring(b, P, 20, 42.0, t * 0.6, 8, 2)
 		"nit0":
+			if every(e, "flw", 2.6, dt):   # 水花，里外两层
+				var fo := randf() * TAU
+				flower(b, P, 8, 40, 48.0, fo, 0, 5)
+				flower(b, P, 8, 20, 33.0, fo + PI / 8.0, 0, 1)
 			if every(e, "a", 0.14, dt):   # 两股水流左右摆动
 				for s2 in [-1.0, 1.0]:
 					shot(b, P + Vector2(s2 * 14.0, 6), PI / 2.0 + s2 * 0.35 + sin(t * 2.2) * 0.6, 72.0, 0, 1 if s2 > 0 else 5)

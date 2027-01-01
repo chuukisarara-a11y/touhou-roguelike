@@ -67,6 +67,10 @@ static func run(e, id: String, dt: float, b) -> void:
 	match id:
 		# ---------------------------------------------------------------- 娜兹玲
 		"naz0":  # 热身：小老鼠成群结队地窜出来，左边一队右边一队
+			if Spells.every(e, "flw", 2.5, dt):   # 亮晶晶的花，里外两层
+				var fo := randf() * TAU
+				Spells.flower(b, P, 5, 35, 50.0, fo, 2, 7)
+				Spells.flower(b, P, 5, 17, 34.0, fo + PI / 5.0, 0, 6)
 			if Spells.every(e, "a", 1.15, dt):
 				var s := 1.0 if _n(e, "k") % 2 else -1.0
 				for i in 7:
@@ -127,6 +131,10 @@ static func run(e, id: String, dt: float, b) -> void:
 					Spells.shot(b, P, t * 0.5 + TAU * i / 24.0, [54.0, 48.0, 44.0, 48.0][i % 4], 2, 4)
 		# ---------------------------------------------------------------- 云居一轮 & 云山
 		"ich0":  # 热身：金轮左右各转一圈
+			if Spells.every(e, "flw", 2.5, dt):   # 一朵云，里外两层
+				var fo := randf() * TAU
+				Spells.flower(b, P, 5, 35, 50.0, fo, 0, 3)
+				Spells.flower(b, P, 5, 17, 34.0, fo + PI / 5.0, 0, 6)
 			if Spells.every(e, "a", 0.42, dt):
 				var k := _n(e, "k")
 				for s in [-1.0, 1.0]:
@@ -184,6 +192,10 @@ static func run(e, id: String, dt: float, b) -> void:
 				Spells.ring(b, P, 14, 38.0, -t * 0.5, 9, 0)
 		# ---------------------------------------------------------------- 村纱水蜜
 		"mur0":  # 热身：一勺一勺地往船里舀水
+			if Spells.every(e, "flw", 2.4, dt):   # 浪花，里外两层
+				var fo := randf() * TAU
+				Spells.flower(b, P, 6, 36, 52.0, fo, 2, 1)
+				Spells.flower(b, P, 6, 18, 35.0, fo + PI / 6.0, 0, 5)
 			if Spells.every(e, "a", 0.9, dt):
 				var s := 1.0 if _n(e, "k") % 2 else -1.0
 				for i in 8:

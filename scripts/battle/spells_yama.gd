@@ -36,6 +36,10 @@ static func run(e, id: String, dt: float, b) -> void:
 	match id:
 		# ---------------------------------------------------------------- 秋静叶 & 秋穰子
 		"aki0":  # 热身：姐姐那边飘红叶，妹妹那边撒谷子，一左一右轮着来
+			if Spells.every(e, "flw", 2.4, dt):   # 一片五个尖的红叶，里外两层
+				var fo := randf() * TAU
+				Spells.flower(b, P, 5, 40, 52.0, fo, 2, 0)
+				Spells.flower(b, P, 5, 20, 35.0, fo + PI / 5.0, 0, 7)
 			if Spells.every(e, "a", 0.34, dt):
 				var k := _n(e, "k")
 				var s := -1.0 if k % 8 < 4 else 1.0
@@ -173,6 +177,10 @@ static func run(e, id: String, dt: float, b) -> void:
 				Spells.ring(b, P, 20, 46.0, t * 0.7, 4, 7)
 		# ---------------------------------------------------------------- 犬走椛
 		"inu0":  # 热身：盾挡在前面，刀从旁边斜着砍出来
+			if Spells.every(e, "flw", 2.4, dt):   # 六角的雪白毛球，里外两层
+				var fo := randf() * TAU
+				Spells.flower(b, P, 6, 36, 54.0, fo, 2, 6)
+				Spells.flower(b, P, 6, 18, 37.0, fo + PI / 6.0, 0, 0)
 			if Spells.every(e, "a", 1.1, dt):
 				var k := _n(e, "k")
 				var s := 1.0 if k % 2 else -1.0

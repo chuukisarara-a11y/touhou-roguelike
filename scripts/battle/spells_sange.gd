@@ -20,6 +20,10 @@ static func run(e, id: String, dt: float, b) -> void:
 	SpellsMid._tick_later(e, dt)
 	match id:
 		"sge0":  # 热身：三个人排着队，一人放一下
+			if Spells.every(e, "flw", 2.5, dt):   # 一圈星星花，里外两层
+				var fo := randf() * TAU
+				Spells.flower(b, P, 6, 36, 50.0, fo, 4, 3)
+				Spells.flower(b, P, 6, 18, 34.0, fo + PI / 6.0, 0, 5)
 			if Spells.every(e, "a", 0.4, dt):
 				match _n(e, "k") % 3:
 					0: Spells.fan(b, sunny, Spells.aim(b, sunny), 7, 1.2, 66.0, 2, 0)

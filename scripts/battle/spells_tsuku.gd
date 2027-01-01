@@ -19,6 +19,10 @@ static func run(e, id: String, dt: float, b) -> void:
 	SpellsMid._tick_later(e, dt)
 	match id:
 		"ttk0":  # 热身：琵琶一拨四根弦，古筝从一头刮到另一头
+			if Spells.every(e, "flw", 2.5, dt):   # 弦上弹出来的花，里外两层
+				var fo := randf() * TAU
+				Spells.flower(b, P, 5, 35, 52.0, fo, 2, 5)
+				Spells.flower(b, P, 5, 17, 35.0, fo + PI / 5.0, 0, 3)
 			if Spells.every(e, "a", 1.1, dt):
 				var a := Spells.aim(b, ben)
 				for i in 4:
