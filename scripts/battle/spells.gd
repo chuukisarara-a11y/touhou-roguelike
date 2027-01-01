@@ -722,7 +722,7 @@ static func run(e, id: String, dt: float, b) -> void:
 			if every(e, "c", 2.2, dt):
 				fan(b, P, aim(b, P), 3, 0.5, 70.0, 1, 1)
 		"aya0":
-			if every(e, "flw", 2.4, dt):   # 三片风刃，里外两层
+			if every(e, "flw", 3.2, dt):   # 三片风刃，里外两层
 				var fo := randf() * TAU
 				flower(b, P, 3, 33, 58.0, fo, 2, 2)
 				flower(b, P, 3, 16, 39.0, fo + PI / 3.0, 0, 6)
