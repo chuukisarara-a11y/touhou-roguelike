@@ -343,6 +343,9 @@ func _input(ev: InputEvent) -> void:
 				_card_at = ev.position
 			elif move_finger == -1:
 				move_finger = ev.index
+			elif G.meta.settings.get("tap2", false):   # 设置里的「双指放符」：一根手指在移动，另一根点哪里都放符卡
+				btn_finger = ev.index
+				use_bomb()
 		elif ev.index == move_finger:
 			move_finger = -1
 		elif ev.index == btn_finger:
@@ -696,7 +699,7 @@ class ReadyUp extends Control:
 		UI.label(self, "按住屏幕，接着打", at, 12, Color(1, 0.95, 0.75))
 	func _process(dt: float) -> void:
 		_t += dt
-		modulate.a = 0.75 + 0.25 * sin(_t * 5.0)
+		modulate.a = 0.88 + 0.12 * sin(_t * 5.0)
 		queue_redraw()
 	func _draw() -> void:   # 圈出自机在哪
 		draw_arc(battle.player.position, 17.0 + 2.0 * sin(_t * 5.0), 0.0, TAU, 28, Color(1, 0.95, 0.6, 0.9), 1.0)

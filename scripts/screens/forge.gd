@@ -343,6 +343,9 @@ class Pad extends Control:
 		size = Vector2(C * 8, C * 8)
 	func _gui_input(ev: InputEvent) -> void:
 		if (ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT) or (ev is InputEventMouseMotion and ev.button_mask & MOUSE_BUTTON_MASK_LEFT):
+			if ev is InputEventMouseMotion:   # 划得快时一次跳好几格：中间的也涂上
+				for i in 8:
+					dab(ev.position - ev.relative * (i / 8.0))
 			dab(ev.position)
 			accept_event()
 	func dab(p: Vector2) -> void:

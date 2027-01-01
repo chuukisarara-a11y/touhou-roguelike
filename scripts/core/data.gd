@@ -1219,7 +1219,7 @@ const BOSSES := {
 		{"name": "三鼓「午夜零时的三振」", "hp": 1200.0, "pat": "rkb1", "ease": .86},
 		{"name": "死鼓「Land Percuss」", "hp": 1200.0, "pat": "rkb2", "ease": 1.9, "alt": 1},
 		{"name": "七鼓「高速和太鼓火箭」", "hp": 1200.0, "pat": "rkb3", "alt": 1},
-		{"name": "「Pristine Beat」", "hp": 1200.0, "pat": "rkb4", "ease": 0.8, "alt": 1}]},
+		{"name": "「Pristine Beat」", "hp": 1200.0, "pat": "rkb4", "ease": 0.72, "alt": 1}]},
 	"tenshi_b": {"name": "比那名居天子", "tex": "c_tenshi", "r": 9.0, "coins": 60, "phases": [
 		{"name": "", "hp": 700.0, "pat": "tnb0"},
 		{"name": "天符「天道是非之剑」", "hp": 1200.0, "pat": "tnb1", "ease": 1.15},

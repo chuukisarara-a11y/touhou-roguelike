@@ -275,7 +275,7 @@ static func run(e, id: String, dt: float, b) -> void:
 					f.go_spread += 0.95
 					f.vel.y = -34.0
 					if f.pos.y < H * 0.62 and f.pos.distance_to(pp) > 34.0:
-						Spells.ring(b, f.pos, 10, 38.0, randf() * TAU, 0, 3)
+						Spells.ring(b, f.pos, 7, 38.0, randf() * TAU, 0, 3)
 			if Spells.every(e, "b", 1.0, dt):
 				Spells.ring(b, P, 14, 48.0, t * 0.7, 2, 2)
 			if Spells.every(e, "c", 2.2, dt):

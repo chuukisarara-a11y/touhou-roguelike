@@ -125,6 +125,18 @@ func run() -> void:
 	ok(b.player.position.distance_to(was_p) < 30.0 and G.battle_t >= t0, "按下来时人物跳走了")
 	await wait(0.3)
 	ok(b.find_children("*", "Control", true, false).filter(func(q): return q.has_method("_input") and q.get("battle") == b).is_empty(), "提示没收掉")
+	for on in [false, true]:   # 双指放符
+		G.meta.settings["tap2"] = on
+		G.run.bomb = 2.0
+		ev = InputEventScreenTouch.new()
+		ev.index = 1; ev.pressed = true
+		ev.position = get_viewport().get_final_transform() * Vector2(150, 120)
+		Input.parse_input_event(ev)
+		await wait(0.15)
+		ok((G.run.bomb < 1.9) == on, "双指放符 %s 符卡槽 %s" % [on, G.run.bomb])
+	G.meta.settings["tap2"] = false
+	var so := UI.open_settings(G.main.screen)
+	await wait(0.4); await snap("settings"); so.close()
 	b.move_finger = -1
 	# 结算画面「再来一局」：每种玩法都照刚才那局重新开始
 	for mode in ["easy", "daily", "riddle", "rush", "extra3", "plain"]:

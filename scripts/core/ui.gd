@@ -652,7 +652,7 @@ static func stepper(ov: Overlay, label: String, get_v: Callable, set_v: Callable
 ## 设置界面（标题、暂停菜单共用）
 static func open_settings(parent: Node) -> Overlay:
 	var notched: bool = G.main.screen_name == "title" and G.main.notch_size() > 0.0   # 有刘海的手机才多这一行，只能在标题画面改
-	var ov := Overlay.new("设置", 373.0 if notched else 346.0)
+	var ov := Overlay.new("设置", 352.0)
 	parent.add_child(ov)
 	var st: Dictionary = G.meta.settings
 	stepper(ov, "音乐音量", func(): return st.bgm, func(v):
@@ -680,6 +680,10 @@ static func open_settings(parent: Node) -> Overlay:
 		[func(): return "显示帧率：" + ("开" if st.get("fps", false) else "关"), func():
 			st["fps"] = not st.get("fps", false)
 			G.main.apply_view()],
+		[func(): return "双指放符：" + ("开" if st.get("tap2", false) else "关"), func():
+			st["tap2"] = not st.get("tap2", false)
+			if st.tap2:
+				G.main.toast("一根手指移动时，另一根点一下屏幕就放符卡")],
 		[func(): return "敌弹声音：" + onoff.call("eshot"), func(): st["eshot"] = not st.get("eshot", true)],
 		[func(): return "残血心跳：" + onoff.call("beat"), func(): st["beat"] = not st.get("beat", true)]]
 	if notched:
@@ -696,9 +700,9 @@ static func open_settings(parent: Node) -> Overlay:
 			UI.set_text(bx[0], o[0].call()), 24.0, false, {}, 8.0 + (i % 2) * (hw + 4.0), hw))
 		if i % 2 == 1 or i == opts.size() - 1:
 			ov.y += 27.0
-	UI.button(ov.panel, "导出存档码", ov.y, func(): _export_save(ov), 24.0, false, {}, 8.0, hw)
-	UI.button(ov.panel, "导入存档码", ov.y, func(): _import_save(ov), 24.0, false, {}, 12.0 + hw, hw)
-	ov.y += 28.0
+	UI.button(ov.panel, "导出存档码", ov.y, func(): _export_save(ov), 22.0, false, {}, 8.0, hw)
+	UI.button(ov.panel, "导入存档码", ov.y, func(): _import_save(ov), 22.0, false, {}, 12.0 + hw, hw)
+	ov.y += 25.0
 	ov.add_button("返回", func():
 		G.save_meta(); ov.close())
 	return ov
