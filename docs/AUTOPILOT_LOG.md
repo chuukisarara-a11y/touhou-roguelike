@@ -272,3 +272,7 @@
 ## 2027-01-01 16:40（第二十二次开工）
 - 暂停后等手指、双指放符、太松的符卡加料、画板（详见 DECISIONS.md 的 v0.125 一节）。新测试：`--picshot`（工房现成的小画排成一张图）；backtest 多了暂停再继续、双指放符两段。
 - 验证：logictest backtest uitest talltest notchtest（要 `--resolution 500x1100`）practest devtest trialtest phototest checkup forgetest oldtest 没有失败；monkeytest 1 个新种子没有卡死；八个角色 96 局赢 73（76%），没有报错。打包 v0.125。
+
+## 2027-01-01 21:50（第二十三次开工）
+- 精英开场的花、三样补强、每日符卡画画（详见 DECISIONS.md 的 v0.126 一节）。十二个地方一次看完：`--playshots --char=reimu --ch=章 [--way=路]` 各跑一遍再拼图。
+- 验证：logictest（22353 条）uitest dbtest rushtest fuzztest forgetest（code）没有失败；monkeytest 1 个新种子没有卡死；八个角色 96 局赢 70（73%），没有报错。打包 v0.126。
