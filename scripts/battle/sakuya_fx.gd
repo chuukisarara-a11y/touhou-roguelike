@@ -92,7 +92,7 @@ func _tick_clock(dt: float, play: bool) -> void:
 	if clock < need() or b.player.invuln > 0.0:
 		return
 	var pp: Vector2 = b.player.position
-	for bl in b.bullets.list:
+	for bl: BulletLayer.Bullet in b.bullets.list:
 		if not bl.dead and bl.delay <= 0.0 and bl.pos.distance_squared_to(pp) < NEAR * NEAR:
 			stop(1.5 + (0.8 if G.has("s_long") else 0.0))
 			return
@@ -115,7 +115,7 @@ func stop(sec: float, bomb := false) -> void:
 
 func _collect(r: float) -> void:
 	var pp: Vector2 = b.player.position
-	for bl in b.bullets.list:
+	for bl: BulletLayer.Bullet in b.bullets.list:
 		if not bl.dead and bl.pos.distance_squared_to(pp) < r * r:
 			bl.dead = true
 			picked += 1
@@ -251,7 +251,7 @@ func _tick_squares(dt: float, play: bool) -> void:
 		q.t += dt
 		if not play:
 			continue
-		for bl in b.bullets.list:
+		for bl: BulletLayer.Bullet in b.bullets.list:
 			if not bl.dead and bl.delay <= 0.0 and bl.tag == "" and _in(q, bl.pos):
 				if q.br == 0:
 					bl.dead = true
@@ -264,13 +264,13 @@ func _tick_squares(dt: float, play: bool) -> void:
 		q.cd -= dt
 		if q.cd <= 0.0:
 			q.cd = 0.2
-			for e in b.enemies.list:
+			for e: EnemyLayer.Enemy in b.enemies.list:
 				if not e.dead and _in(q, e.pos, e.radius):
 					e.hurt(q.dmg * 0.09, b)
 					if q.br == 1:
 						e.slow_t = maxf(e.slow_t, 0.5)
 		if q.t >= q.dur:   # 时间到：方格里的一切同时挨刀
-			for e in b.enemies.list:
+			for e: EnemyLayer.Enemy in b.enemies.list:
 				if not e.dead and _in(q, e.pos, e.radius):
 					e.hurt(q.dmg * (1.4 if q.br == 1 else 1.0), b)
 			for i in 6:
@@ -325,14 +325,14 @@ func _tick_sculpt(dt: float) -> void:
 		arcs.append([pp + Vector2(randf_range(-30, 30), randf_range(-84, -14)), randf() * TAU, randf_range(40, 78), 0.0])
 		arcs.append([Vector2(pp.x + randf_range(-34, 34), randf_range(6.0, maxf(7.0, pp.y - 90.0))), randf_range(-0.6, 0.6) + (PI / 2.0 if i == 2 else 0.0), randf_range(26, 48), 0.0])
 	b.dmg_src = "bomb"
-	for e in b.enemies.list:
+	for e: EnemyLayer.Enemy in b.enemies.list:
 		if e.dead:
 			continue
 		if e.pos.distance_to(top) < 82.0 + e.radius:
 			e.hurt(sculpt_dmg, b)
 		elif absf(e.pos.x - pp.x) < 44.0 + e.radius and e.pos.y < pp.y:   # 刀风一直刮到画面顶上，远处轻一些
 			e.hurt(sculpt_dmg * (1.0 if far else 0.75), b)
-	for bl in b.bullets.list:
+	for bl: BulletLayer.Bullet in b.bullets.list:
 		if not bl.dead and (bl.pos.distance_squared_to(top) < 84.0 * 84.0 or absf(bl.pos.x - pp.x) < 44.0):
 			bl.dead = true
 			b.bullets._van(bl)
@@ -382,12 +382,12 @@ func _bounce_step(q: Dictionary, dt: float) -> void:
 			for i in 3:
 				b.shots.spawn("knife", q.pos, Vector2.from_angle(randf() * TAU) * 230.0, bounce_dmg * 0.22, {"rot": true, "life": 1.6, "homing": 9.0, "src": "sc_split"})
 	b.dmg_src = "bomb"
-	for e in b.enemies.list:
+	for e: EnemyLayer.Enemy in b.enemies.list:
 		if not e.dead and e.pos.distance_squared_to(q.pos) < pow(12.0 + e.radius, 2) and b.t_now >= q.hit.get(e.id, 0.0):
 			q.hit[e.id] = b.t_now + 0.16
 			e.hurt(bounce_dmg, b)
 			b.fx.burst(e.pos, COL, 8, 22.0)
-	for bl in b.bullets.list:
+	for bl: BulletLayer.Bullet in b.bullets.list:
 		if not bl.dead and bl.pos.distance_squared_to(q.pos) < 16.0 * 16.0:
 			bl.dead = true
 			b.bullets._van(bl)

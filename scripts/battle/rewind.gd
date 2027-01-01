@@ -36,7 +36,7 @@ func snap(battle) -> void:
 	for l in battle.bullets.lasers:
 		ls.append([l.o, l.o + Vector2.from_angle(l.a) * l.length, l.cur_w(), l.col])
 	var es := []
-	for e in battle.enemies.list:
+	for e: EnemyLayer.Enemy in battle.enemies.list:
 		if e.dead:
 			continue
 		var tn: String = e.tex if not e.is_boss else e.phases[e.phase_i].get("tex", e.def.tex)

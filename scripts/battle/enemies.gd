@@ -198,20 +198,20 @@ func tick(dt: float, battle) -> void:
 	_h = h
 	var pp: Vector2 = battle.player.position
 	# 护盾（数使魔）与护卫（附近敌人减伤）
-	for e in list:
+	for e: Enemy in list:
 		e.armor = false
 		e.shield_n = 0
-	for e in list:
+	for e: Enemy in list:
 		if e.dead:
 			continue
 		if e.owner != null and not e.owner.dead:
 			e.owner.shield_n += 1
 		if e.mech == "guard":
-			for o in list:
+			for o: Enemy in list:
 				if o != e and not o.dead and not o.is_boss and o.pos.distance_squared_to(e.pos) < 56.0 * 56.0:
 					o.armor = true
 	_spread(dt, h)
-	for e in list:
+	for e: Enemy in list:
 		if e.dead:
 			continue
 		e.flash -= dt
@@ -253,10 +253,10 @@ func tick(dt: float, battle) -> void:
 				battle.player_hit(e.kind)
 	battle.bullets.by = ""
 	# 钻进隙间的敌人：从 list 拿出来，预警结束后从屏幕下方冲出
-	for e in list:
+	for e: Enemy in list:
 		if e.mphase == 3 and not e.dead and not e.gone:
 			diving.append(e)
-	for e in list:
+	for e: Enemy in list:
 		if e.gone and not e.dead and e.move.type not in ["orbit", "fly", "raid"]:   # 放跑的
 			battle.feat["fled"] = battle.feat.get("fled", 0) + 1
 	list = list.filter(func(e): return not e.dead and not e.gone and e.mphase != 3)
@@ -458,7 +458,7 @@ func _draw_dive_warn(h: float) -> void:
 
 func _draw() -> void:
 	_draw_dive_warn(_h)
-	for e in list:
+	for e: Enemy in list:
 		var tn: String = e.tex if not e.is_boss else e.phases[e.phase_i].get("tex", e.def.tex)
 		if (e.anim if not e.is_boss else e.def.get("anim", false)):
 			tn += "_%d" % (int(e.t * 5.0) % 2)

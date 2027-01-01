@@ -24,7 +24,7 @@ static func tick(e, dt: float, battle) -> void:
 		"heal":
 			if e.tm.c <= 0.0:
 				var some := false
-				for o in battle.enemies.list:
+				for o: EnemyLayer.Enemy in battle.enemies.list:
 					if o != e and not o.dead and not o.is_boss and o.hp < o.max_hp and o.pos.distance_to(e.pos) < HEAL_R:
 						o.hp = minf(o.max_hp, o.hp + o.max_hp * 0.2)
 						battle.fx.text(o.pos + Vector2(0, -10), "+", Color(0.5, 1.0, 0.6))
@@ -35,7 +35,7 @@ static func tick(e, dt: float, battle) -> void:
 		"twin":
 			var m = e.tm.get("mate")
 			if m == null:
-				for o in battle.enemies.list:
+				for o: EnemyLayer.Enemy in battle.enemies.list:
 					if o != e and o.mech == "twin" and not o.dead and o.tm.get("mate") == null and not o.tm.has("mourn"):
 						e.tm["mate"] = o
 						o.tm["mate"] = e
@@ -71,7 +71,7 @@ static func tick(e, dt: float, battle) -> void:
 				e.tm.c = 3.0
 				e.tm.pulse = 0.5
 				Au.sfx("drum", -9.0, 0.0, 1.2)
-				for o in battle.enemies.list:
+				for o: EnemyLayer.Enemy in battle.enemies.list:
 					if o != e and not o.dead and not o.is_boss and o.def.atk != "":
 						o.atk_t = minf(o.atk_t, 0.12)
 		"shell":

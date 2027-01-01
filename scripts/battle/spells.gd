@@ -34,6 +34,12 @@ static func flower(b, pos: Vector2, petals: int, n: int, spd: float, off: float,
 		var a := TAU * i / n
 		shot(b, pos, a + off, spd * (1.0 - deep + deep * absf(cos(a * petals / 2.0))), shape, col)
 
+## 一圈摆成正多边形的弹，越飞越大形状不变：sides 条边、一共 n 颗
+static func poly(b, pos: Vector2, sides: int, n: int, spd: float, off: float, shape: int, col: int) -> void:
+	for i in n:
+		var a := TAU * i / n
+		shot(b, pos, a + off, spd * cos(PI / sides) / cos(fmod(a, TAU / sides) - PI / sides), shape, col)
+
 ## 照字画弹：rows 每个数字是一颗小弹的颜色，点是空的；整块一起按 vel 飘走
 static func stamp(b, c: Vector2, rows: Array, vel: Vector2, step := 6.5, wait := 0.0) -> void:
 	for y in rows.size():
@@ -81,7 +87,7 @@ static func hold(bl, d: float) -> void:
 ## 爱丽丝的人偶：保持 n 个；被打掉的每 6 秒复活一个
 static func _dolls(b, e, n: int, radius: float, dt: float, who := "a_doll") -> void:
 	var alive := 0
-	for en in b.enemies.list:
+	for en: EnemyLayer.Enemy in b.enemies.list:
 		if en.owner == e and not en.dead and not en.gone:
 			alive += 1
 	if not e.tm.has("dolls"):
@@ -173,7 +179,7 @@ static func run(e, id: String, dt: float, b) -> void:
 					e.tm["frozen"] = true
 					b.shake = 0.15
 					b.fx.burst(P, Color(0.9, 1, 1), 30, 120.0)
-					for bl in b.bullets.list:
+					for bl: BulletLayer.Bullet in b.bullets.list:
 						if bl.tag == "pf":
 							bl.vel = Vector2.ZERO
 							bl.col = 6
@@ -183,7 +189,7 @@ static func run(e, id: String, dt: float, b) -> void:
 					fan(b, P, aim(b, P), 7, 0.8, 92.0, 2, 1)
 			elif e.tm.get("frozen", false):
 				e.tm["frozen"] = false
-				for bl in b.bullets.list:
+				for bl: BulletLayer.Bullet in b.bullets.list:
 					if bl.tag == "pf":
 						bl.vel = Vector2.from_angle(randf() * TAU) * 6.0
 						bl.acc = bl.vel.normalized() * randf_range(20, 45)
@@ -200,11 +206,20 @@ static func run(e, id: String, dt: float, b) -> void:
 				ring(b, P, 14, 44.0, t * 0.6, 4, 5)
 		# ---------------------------------------------------------------- 第二章
 		"saku0":
-			if every(e, "a", 0.5, dt):
+			if every(e, "a", 0.66, dt):
 				e.tm["z"] = -e.tm.get("z", 1.0)
 				fan(b, P, aim(b, P) + 0.12 * e.tm["z"], 5, 0.7, 90.0, 3, 1)
-			if every(e, "b", 2.2, dt):
-				ring(b, P, 20, 55.0, randf() * TAU, 3, 6)
+			if every(e, "b", 2.5, dt):   # 一只越走越大的钟：十二个刻度，一长一短两根针
+				var ck: int = e.tm.get("ck", 0)
+				e.tm["ck"] = ck + 1
+				for i in 12:
+					shot(b, P, TAU * i / 12.0, 55.0, 3, 6)
+					if i % 3 == 0:
+						shot(b, P, TAU * i / 12.0, 50.0, 3, 7)
+				for i in 5:
+					shot(b, P, -PI / 2.0 + ck * 1.9, 14.0 + i * 7.5, 2, 7)
+				for i in 3:
+					shot(b, P, -PI / 2.0 + ck * 0.52, 14.0 + i * 7.5, 2, 0)
 		"alice1":  # 咒符「上海人偶」：人偶绕着爱丽丝转并各自开火（打掉后 6 秒复活）；爱丽丝抛出会炸开的人偶弹
 			_dolls(b, e, 4, 36.0, dt)
 			if every(e, "a", 1.5, dt):
@@ -240,7 +255,7 @@ static func run(e, id: String, dt: float, b) -> void:
 				e.tm["_las"] = 1.0
 			if every(e, "_las", 4.2, dt):
 				var ci := 0
-				for en in b.enemies.list:
+				for en: EnemyLayer.Enemy in b.enemies.list:
 					if en.owner == e and not en.dead:
 						b.bullets.laser(en.pos, (en.pos - P).angle(), 320.0, 4.5, 1.2, 1.8, ci % 7, 0.22, en)
 						ci += 1
@@ -343,7 +358,7 @@ static func run(e, id: String, dt: float, b) -> void:
 				b.banner = "幻世「The World」"
 				b.banner_t = 1.2
 				Au.sfx("stop")
-				for bl in b.bullets.list:
+				for bl: BulletLayer.Bullet in b.bullets.list:
 					if bl.tag == "tw":
 						bl.vel = Vector2.ZERO
 						bl.col = 1
@@ -362,7 +377,7 @@ static func run(e, id: String, dt: float, b) -> void:
 						b.bullets.add(b.player.position + Vector2.from_angle(a3) * rad, Vector2.from_angle(a3 + PI) * 0.01, 3, 5, "tw")
 			elif e.tm.get("stopped", false):
 				e.tm["stopped"] = false
-				for bl in b.bullets.list:
+				for bl: BulletLayer.Bullet in b.bullets.list:
 					if bl.tag == "tw":
 						bl.vel = (b.player.position - bl.pos).normalized().rotated(randf_range(-0.12, 0.12)) * 62.0 * G.DIFF_SPEED
 						bl.tag = ""
@@ -437,7 +452,7 @@ static func run(e, id: String, dt: float, b) -> void:
 		"fla2":  # 禁忌「四重存在」：三个分身和本体一起转圈，各放一种弹幕（打掉的分身 6 秒后回来）
 			_dolls(b, e, 3, 46.0, dt, "a_flan")
 			var idx := 0
-			for en in b.enemies.list:
+			for en: EnemyLayer.Enemy in b.enemies.list:
 				if en.owner == e and not en.dead and not en.gone:
 					idx += 1
 					var ek: String = "c%d" % en.id

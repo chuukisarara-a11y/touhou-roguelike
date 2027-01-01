@@ -201,7 +201,7 @@ func _draw() -> void:
 			var q := Vector2.from_angle(a0) * 6.0
 			draw_polyline(PackedVector2Array([d.pos + q, d.pos + q * 1.6 + Vector2(randf_range(-3, 3), randf_range(-3, 3)), d.pos + q * 2.4]), Color(COL, 0.8), 1.0)
 		draw_texture_rect(tx, Rect2(d.pos - tx.get_size(), tx.get_size() * 2.0), false, Color(1, 1, 1, 0.9))
-	for e in b.enemies.list:   # 身上的静电：头顶一排小点
+	for e: EnemyLayer.Enemy in b.enemies.list:   # 身上的静电：头顶一排小点
 		if e.elec > 0 and not e.dead:
 			for i in e.elec:
 				draw_rect(Rect2(e.pos + Vector2((i - e.elec / 2.0) * 3.0, -e.radius - 7.0), Vector2(2, 2)), COL)

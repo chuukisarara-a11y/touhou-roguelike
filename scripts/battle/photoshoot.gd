@@ -123,7 +123,7 @@ func shutter() -> void:
 	G.buzz(20)
 	var n := 0
 	var near := 99.0
-	for bl in battle.bullets.list:
+	for bl: BulletLayer.Bullet in battle.bullets.list:
 		if bl.dead:
 			continue
 		near = minf(near, bl.pos.distance_to(battle.player.position))

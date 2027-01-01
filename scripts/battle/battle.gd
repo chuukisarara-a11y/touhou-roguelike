@@ -849,7 +849,7 @@ func _tick_spark(dt: float) -> void:
 	var px: float = player.position.x
 	var py: float = player.position.y
 	dmg_src = "bomb"
-	for en in enemies.list:
+	for en: EnemyLayer.Enemy in enemies.list:
 		if en.dead:
 			continue
 		if en.pos.y < py and absf(en.pos.x - px) < spark_w / 2.0 + en.radius:
@@ -857,7 +857,7 @@ func _tick_spark(dt: float) -> void:
 		elif G.has("m_comet") and en.pos.distance_to(player.position) < 20.0:
 			en.hurt(260.0 * G.dmg_now() * dt, self)
 	var k := 0
-	for bl in bullets.list:
+	for bl: BulletLayer.Bullet in bullets.list:
 		if not bl.dead and bl.pos.y < py and absf(bl.pos.x - px) < spark_w / 2.0:
 			bl.dead = true
 			k += 1
@@ -887,12 +887,12 @@ func _tick_renko(dt: float) -> void:
 		tr[1] += tr[4] * dt
 		var y0: float = tr[1] if tr[4] < 0.0 else tr[1] - cars_len
 		var body := Rect2(tr[0] - 15.0, y0, 30.0, cars_len)
-		for bl in bullets.list:
+		for bl: BulletLayer.Bullet in bullets.list:
 			if not bl.dead and body.has_point(bl.pos):
 				bl.dead = true
 				bullets._van(bl)
 		dmg_src = "bomb"
-		for en in enemies.list:
+		for en: EnemyLayer.Enemy in enemies.list:
 			if not en.dead and body.grow(en.radius).has_point(en.pos):
 				en.hurt(tr[3] * dt, self)
 				if G.has("h_ticket") and not tr[5].has(en.id):
@@ -906,7 +906,7 @@ func _tick_renko(dt: float) -> void:
 		player.invuln = maxf(player.invuln, 0.3)
 	for rl in rails:
 		rl[1] -= dt
-		for bl in bullets.list:
+		for bl: BulletLayer.Bullet in bullets.list:
 			if not bl.dead and absf(bl.pos.x - rl[0]) < 11.0:
 				bl.dead = true
 				bullets._van(bl)
@@ -916,7 +916,7 @@ func _tick_renko(dt: float) -> void:
 		return
 	_merry_gap(dt)
 	if G.has("h_eye"):
-		for bl in bullets.list:
+		for bl: BulletLayer.Bullet in bullets.list:
 			if bl.dead:
 				continue
 			var dd: float = bl.pos.distance_squared_to(merry)
@@ -944,7 +944,7 @@ func _tick_renko(dt: float) -> void:
 			shots.src = ""
 			dmg_src = "h_cross"
 			var at: Vector2 = tg.pos
-			for en in enemies.list:
+			for en: EnemyLayer.Enemy in enemies.list:
 				if not en.dead and en.pos.distance_to(at) < 34.0 + en.radius:
 					en.hurt(45.0 * G.dmg_now(), self)
 			bullets.clear_near(at, 40.0, fx)
@@ -1001,12 +1001,12 @@ func _take_photo() -> void:
 	photo = Rect2(player.position + Vector2(-42, -118), Vector2(84, 104))
 	photo_t = 0.5
 	Au.sfx("camera")
-	for bl in bullets.list:
+	for bl: BulletLayer.Bullet in bullets.list:
 		if not bl.dead and photo.has_point(bl.pos):
 			bl.dead = true
 			bullets._van(bl)
 	dmg_src = "h_photo"
-	for en in enemies.list:
+	for en: EnemyLayer.Enemy in enemies.list:
 		if not en.dead and photo.grow(en.radius).has_point(en.pos):
 			en.hurt(60.0 * G.dmg_now(), self)
 
@@ -1031,7 +1031,7 @@ func _tick_birds(dt: float) -> void:
 		bd[5] += dt
 		var tg = null
 		var best := 1e12
-		for en in enemies.list:
+		for en: EnemyLayer.Enemy in enemies.list:
 			if not en.dead and not bd[4].has(en.id) and en.pos.distance_squared_to(bd[0]) < best:
 				best = en.pos.distance_squared_to(bd[0])
 				tg = en
@@ -1041,7 +1041,7 @@ func _tick_birds(dt: float) -> void:
 		bd[0] += bd[1] * dt
 		fams.add_patch(bd[0]) if int(bd[5] * 60.0) % 5 == 0 else null
 		bullets.clear_near(bd[0], 24.0, fx)
-		for en in enemies.list:
+		for en: EnemyLayer.Enemy in enemies.list:
 			if not en.dead and not bd[4].has(en.id) and en.pos.distance_to(bd[0]) < 22.0 + en.radius:
 				bd[4][en.id] = true
 				dmg_src = "bomb"
@@ -1067,14 +1067,14 @@ func _tick_mokou(dt: float) -> void:
 		ring_cd = 0.5
 		var pp := player.position
 		dmg_src = "k_ring"
-		for en in enemies.list:
+		for en: EnemyLayer.Enemy in enemies.list:
 			if not en.dead and en.pos.distance_to(pp) < 62.0 + en.radius:
 				en.burn_t = 3.0
 				en.burn_dps = maxf(en.burn_dps, 14.0 * G.dmg_now())
 				en.hurt(16.0 * G.dmg_now(), self)
 		var near = null
 		var bd := 40.0 * 40.0
-		for bl in bullets.list:
+		for bl: BulletLayer.Bullet in bullets.list:
 			if not bl.dead and bl.pos.distance_squared_to(pp) < bd:
 				bd = bl.pos.distance_squared_to(pp)
 				near = bl
@@ -1104,7 +1104,7 @@ func _rebirth() -> bool:
 	G.run.hearts = G.run.max_hearts if G.has("k_rebirth") else mini(2, G.run.max_hearts)
 	player.invuln = maxf(player.invuln, 3.0)
 	_clear_to_points()
-	for en in enemies.list:
+	for en: EnemyLayer.Enemy in enemies.list:
 		if not en.dead:
 			en.burn_t = 3.0
 			en.burn_dps = maxf(en.burn_dps, 25.0 * G.dmg_now())
@@ -1123,13 +1123,13 @@ func _tick_cross(dt: float) -> void:
 	var pc: Vector2 = player.position
 	var hw := cross_w / 2.0
 	dmg_src = "bomb"
-	for en in enemies.list:
+	for en: EnemyLayer.Enemy in enemies.list:
 		if not en.dead:
 			var inside: bool = absf(en.pos.x - pc.x) < hw + en.radius or absf(en.pos.y - pc.y) < hw + en.radius
 			en.hurt(cross_dps * (1.0 if inside else 0.35) * dt, self)
 	var k := 0
 	var brood := G.has("r_scarlet")
-	for bl in bullets.list:
+	for bl: BulletLayer.Bullet in bullets.list:
 		if not bl.dead and (absf(bl.pos.x - pc.x) < hw or absf(bl.pos.y - pc.y) < hw):
 			bl.dead = true
 			k += 1
@@ -1148,13 +1148,13 @@ func _tick_reimu(dt: float) -> void:
 		bl[2] += dt
 		bl[0] += Vector2(0, -150.0) * dt
 		dmg_src = "b_kick"
-		for en in enemies.list:
+		for en: EnemyLayer.Enemy in enemies.list:
 			if not en.dead and not bl[1].has(en.id) and en.pos.distance_to(bl[0]) < 17.0 + en.radius:
 				bl[1][en.id] = true
 				en.hurt(110.0 * G.dmg_now(), self)
 				fx.burst(en.pos, Color(1, 0.6, 0.6), 16, 30.0)
 				shake = maxf(shake, 0.08)
-		for k in bullets.list:
+		for k: BulletLayer.Bullet in bullets.list:
 			if not k.dead and k.pos.distance_squared_to(bl[0]) < 19.0 * 19.0:
 				k.dead = true
 				bullets._van(k)
@@ -1162,7 +1162,7 @@ func _tick_reimu(dt: float) -> void:
 	if ward_t > 0.0:
 		ward_t -= dt
 		dmg_src = "b_ward"
-		for en in enemies.list:
+		for en: EnemyLayer.Enemy in enemies.list:
 			if not en.dead and en.pos.distance_to(ward_pos) < WARD_R + en.radius:
 				en.hurt(130.0 * G.dmg_now() * dt, self)
 		bullets.clear_near(ward_pos, WARD_R, fx)
@@ -1184,7 +1184,7 @@ func _tick_reimu(dt: float) -> void:
 		Au.sfx("shield", -6.0, 0.0, 0.8)
 	sense_cd -= dt
 	if G.has("b_sense") and sense_cd <= 0.0 and player.invuln <= 0.0:
-		for k in bullets.list:
+		for k: BulletLayer.Bullet in bullets.list:
 			if not k.dead and k.pos.distance_squared_to(pp) < 12.0 * 12.0 and (pp - k.pos).dot(k.vel) > 0.0:
 				sense_cd = 9.0
 				bullet_slow_t = maxf(bullet_slow_t, 1.2)
@@ -1532,7 +1532,7 @@ func on_boss_phase(e) -> void:
 	_spell_result(e.phases[e.phase_i - 1])
 	hud.cutin("p_" + e.phases[e.phase_i].get("tex", e.def.tex).trim_prefix("c_"))
 	Au.sfx("phase")
-	for en in enemies.list:   # Boss 召唤的人偶随符卡一起退场
+	for en: EnemyLayer.Enemy in enemies.list:   # Boss 召唤的人偶随符卡一起退场
 		if en.owner == e:
 			en.gone = true
 	_clear_to_points()
@@ -1708,7 +1708,7 @@ func _apply_hit(after_window := false) -> void:
 	G.tip("hit")
 	if G.has("thorn"):
 		dmg_src = "thorn"
-		for en in enemies.list:
+		for en: EnemyLayer.Enemy in enemies.list:
 			if not en.dead:
 				en.hurt(130.0 * pow(1.55, G.depth()), self)   # 敌人体力每章 ×1.55，跟着涨
 	if G.dev_god or (G.bot and (not G.bot_mortal or (G.run.get("night", 1) == 1 and OS.get_cmdline_user_args().has("--night")))):
@@ -1727,7 +1727,7 @@ func _apply_hit(after_window := false) -> void:
 			G.run.hearts = 1
 			player.invuln = maxf(player.invuln, 2.5)
 			bullets.clear_all(fx)
-			for en in enemies.list:
+			for en: EnemyLayer.Enemy in enemies.list:
 				if not en.dead:
 					en.burn_t = 3.0
 					en.burn_dps = maxf(en.burn_dps, 20.0 * G.dmg_now())
@@ -1866,7 +1866,7 @@ func use_bomb() -> void:
 	var dmg: float = [0.0, 60.0, 75.0, 90.0][k] * G.dmg_now() * G.bomb_dmg() * db_power
 	if G.has("bomb_shock"):
 		dmg_src = "bomb_shock"
-		for en in enemies.list:
+		for en: EnemyLayer.Enemy in enemies.list:
 			if not en.dead:
 				en.hurt(65.0 * k * G.dmg_now(), self)
 	if G.has("bomb_heal") and k >= 3:
@@ -1878,7 +1878,7 @@ func use_bomb() -> void:
 	var top = null
 	if G.has("b_gather"):   # 梦想封印·集：盯住体力最高的敌人
 		dmg *= 1.4
-		for en in enemies.list:
+		for en: EnemyLayer.Enemy in enemies.list:
 			if not en.dead and (top == null or en.hp > top.hp):
 				top = en
 	for i in orbs:
@@ -1951,7 +1951,7 @@ func _bot_move(dt: float) -> void:
 		_bot_cd = 0.26 if _weak else 0.17 if _human else 0.1
 		var pp := player.position
 		var near := []   # [位置, 速度, 半径]
-		for bl in bullets.list:
+		for bl: BulletLayer.Bullet in bullets.list:
 			if not bl.dead and bl.pos.distance_squared_to(pp) < 4200.0:
 				near.append([bl.pos, bl.vel, bl.r])
 		if _human:
@@ -2018,7 +2018,7 @@ func _bot_move(dt: float) -> void:
 					var rel: Vector2 = q - l.o
 					if rel.dot(dir) > 0.0 and absf(rel.cross(dir)) < l.width * 0.5 + 8.0:
 						c += 60.0 if l.active() else 20.0
-				for en in enemies.list:
+				for en: EnemyLayer.Enemy in enemies.list:
 					if en.pos.distance_to(q) < en.radius + 14.0:
 						c += 60.0
 			var fin := pp + v * 0.3

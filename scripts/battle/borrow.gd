@@ -198,7 +198,7 @@ func tick(dt: float) -> void:
 					if not e.dead and e.pos.distance_squared_to(x.p) < pow(9.0 + e.radius, 2) and b.t_now >= x.hit.get(e.id, 0.0):
 						x.hit[e.id] = b.t_now + 0.45
 						e.hurt(36.0 * mul, b)
-				for bl in b.bullets.list:
+				for bl: BulletLayer.Bullet in b.bullets.list:
 					if not bl.dead and bl.pos.distance_squared_to(x.p) < 196.0:
 						_eat(bl)
 			its = its.filter(func(x): return x.t < 3.6)
@@ -214,7 +214,7 @@ func tick(dt: float) -> void:
 					e.burn_dps = maxf(e.burn_dps, 10.0 * mul)
 					e.hurt([0.0, 230.0, 260.0, 330.0][lv] * mul, b)
 					b.fx.burst(e.pos, Color(1, 0.6, 0.25), 10, 24.0)
-			for bl in b.bullets.list:
+			for bl: BulletLayer.Bullet in b.bullets.list:
 				if not bl.dead and absf(wrapf((bl.pos - pp).angle() - ang, -PI, PI)) < 0.3 and bl.pos.distance_to(pp) < _len():
 					_eat(bl)
 			if randf() < dt * 40.0:
@@ -226,7 +226,7 @@ func tick(dt: float) -> void:
 				acc = 0.0
 			for i in 5:
 				var p := _stone(i)
-				for bl in b.bullets.list:
+				for bl: BulletLayer.Bullet in b.bullets.list:
 					if not bl.dead and bl.pos.distance_squared_to(p) < 169.0:
 						_eat(bl)
 				if fire:
@@ -249,7 +249,7 @@ func tick(dt: float) -> void:
 					e.hurt([0.0, 330.0, 440.0, 560.0][lv] * mul * dt, b)
 				else:   # 离得远也会被烤到
 					e.hurt([0.0, 170.0, 250.0, 340.0][lv] * mul * dt, b)
-			for bl in b.bullets.list:
+			for bl: BulletLayer.Bullet in b.bullets.list:
 				if not bl.dead and bl.pos.distance_to(x.p) < r + 8.0:
 					_eat(bl)
 			b.shake = maxf(b.shake, 0.05)
@@ -265,7 +265,7 @@ func tick(dt: float) -> void:
 					for e in _alive():
 						if e.pos.distance_to(pp) < r + e.radius or i == 2:
 							e.hurt([70.0, 140.0, 400.0][i] * [0.0, 1.0, 2.0, 3.4][lv] * mul, b)
-					for bl in b.bullets.list:
+					for bl: BulletLayer.Bullet in b.bullets.list:
 						if not bl.dead and bl.pos.distance_to(pp) < r:
 							_eat(bl)
 					b.fx.text(pp + Vector2(0, -24), ["一步", "两步", "三步必杀！"][i], Color(1, 0.8, 0.45))
@@ -287,7 +287,7 @@ func tick(dt: float) -> void:
 					if off.dot(u) > 0.0 and absf(off.cross(u)) < 7.0 + e.radius:
 						e.hurt([0.0, 1500.0, 1600.0, 1550.0][lv] * mul * dt, b)
 						break
-			for bl in b.bullets.list:
+			for bl: BulletLayer.Bullet in b.bullets.list:
 				if bl.dead:
 					continue
 				var off: Vector2 = bl.pos - pp

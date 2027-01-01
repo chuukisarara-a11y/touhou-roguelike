@@ -83,7 +83,7 @@ func bloom(p: Dictionary) -> void:
 	var r := BLOOM_R * (1.7 if G.has("fl_wind") else 1.0)
 	rings.append([c, 0.0, r])
 	var gone := 0
-	for bl in b.bullets.list:
+	for bl: BulletLayer.Bullet in b.bullets.list:
 		if not bl.dead and bl.pos.distance_squared_to(c) < r * r:
 			bl.dead = true
 			b.bullets._van(bl)
@@ -158,7 +158,7 @@ func _bell(p: Dictionary) -> void:
 			e.hurt(10.6 * p.mul * (1.0 + 0.2 * mini(k, 5) if p.br == 0 else 1.0), b)
 	if p.br == 1:   # 铃兰之野：毒雾慢慢化掉敌弹
 		var n := 2
-		for bl in b.bullets.list:
+		for bl: BulletLayer.Bullet in b.bullets.list:
 			if not bl.dead and bl.pos.distance_to(p.pos) < r:
 				bl.dead = true
 				b.bullets._van(bl)

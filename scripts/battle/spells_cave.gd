@@ -77,6 +77,8 @@ static func run(e, id: String, dt: float, b) -> void:
 						bl.w = 0.45 if k % 2 else -0.45
 			if Spells.every(e, "b", 1.4, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 3, 0.5, 70.0, 6, 7)
+			if Spells.every(e, "lf", 2.9, dt):   # 四瓣的叶子
+				Spells.flower(b, P, 4, 32, 46.0, t * 0.5, 8, 2, 0.6)
 		"tkn1":  # 森符「木隐的技术」：树冠一团一团地落下来，她的牌藏在叶子后面跟着出来
 			if Spells.every(e, "_a", 1.15, dt):
 				var k := _n(e, "k")

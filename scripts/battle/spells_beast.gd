@@ -178,6 +178,11 @@ static func run(e, id: String, dt: float, b) -> void:
 						bl.life = 2.3
 			if Spells.every(e, "b", 1.0, dt):
 				Spells.ring(b, P, 16, 48.0, _n(e, "k") * 0.21, 0, 4)
+			if Spells.every(e, "cl", 2.1, dt):   # 一爪子：三道并排的抓痕
+				var ca := Spells.aim(b, P) + randf_range(-0.35, 0.35)
+				for k in 3:
+					for i in 6:
+						b.bullets.add(P + Vector2(i * 7.0 - absf(k - 1.0) * 6.0, (k - 1) * 17.0).rotated(ca), Vector2.from_angle(ca) * 62.0, 2, 0 if i > 1 else 7)
 		"eno1":  # 三头「Cerberus Fire」：三个头轮流喷火，火舌左右摆；三把火一齐喷的时候，火和火之间留着路
 			var k := int(t / 1.3)
 			var u := fmod(t, 1.3)
@@ -202,6 +207,8 @@ static func run(e, id: String, dt: float, b) -> void:
 					SpellsKikei._arrow(e, b, P + Vector2((i - 1) * 22.0, 4.0), Spells.aim(b, P) + (i - 1) * 0.3, 84.0, [7, 0][k % 2], 4)
 			if Spells.every(e, "b", 1.5, dt):
 				Spells.ring(b, P, 18, 44.0, randf() * TAU, 0, 7)
+			if Spells.every(e, "sh", 2.8, dt):   # 六角的盾
+				Spells.poly(b, P, 6, 36, 52.0, t, 6, 0)
 		# ---------------------------------------------------------------- 吉吊八千慧
 		"yac1":  # 龟符「龟甲地狱」：龟甲一排一排地压下来。每一格都有两条边是空的，从那里钻过去
 			if Spells.every(e, "a", 1.5, dt):

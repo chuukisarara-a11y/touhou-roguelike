@@ -99,7 +99,7 @@ func _ward(dt: float) -> void:
 	for en in _alive():
 		if absf(en.pos.x - pos.x) < r + en.radius and en.pos.y < pos.y + r + en.radius:
 			en.hurt(dps * dt, b)
-	for bl in b.bullets.list:
+	for bl: BulletLayer.Bullet in b.bullets.list:
 		if not bl.dead and absf(bl.pos.x - pos.x) < r and bl.pos.y < pos.y + r:
 			_eat(bl)
 			if G.has("bb_rain") and eaten % 12 == 0 and eaten <= 240:   # 八方龙杀：敌弹化成大封印札
@@ -139,7 +139,7 @@ func _stars(dt: float) -> void:
 				s[3][en.id] = b.t_now + 0.3
 				en.hurt((23.0 if s[5] <= 0.0 else 20.0) * mul, b)
 				b.fx.burst(p, Color.from_hsv(s[4] / 5.0, 0.4, 1.0), 6, 16.0)
-		for bl in b.bullets.list:
+		for bl: BulletLayer.Bullet in b.bullets.list:
 			if not bl.dead and bl.pos.distance_squared_to(p) < 15.0 * 15.0:
 				_eat(bl)
 	stars = stars.filter(func(x): return x[8] < 2.4)
@@ -154,7 +154,7 @@ func _bats(dt: float) -> void:
 		_bat(pos + Vector2(randf_range(-12, 12), 0))
 	if t > 0.0:
 		var n := 0
-		for bl in b.bullets.list:
+		for bl: BulletLayer.Bullet in b.bullets.list:
 			if not bl.dead and bl.pos.distance_squared_to(pos) < 58.0 * 58.0:
 				_eat(bl)
 				n += 1
@@ -178,7 +178,7 @@ func _whirl(dt: float) -> void:
 			en.burn_dps = maxf(en.burn_dps, 14.0 * G.dmg_now())
 			en.hurt(dps * dt, b)
 	var pull := r * 1.9
-	for bl in b.bullets.list:
+	for bl: BulletLayer.Bullet in b.bullets.list:
 		if bl.dead:
 			continue
 		var d: float = bl.pos.distance_to(pos)
@@ -213,7 +213,7 @@ func _lines(dt: float) -> void:
 		for en in es:
 			if not en.dead and absf(en.pos.y - _line_y(l, en.pos.x)) < 8.0 + en.radius:
 				en.hurt(dps * dt, b)
-		for bl in b.bullets.list:
+		for bl: BulletLayer.Bullet in b.bullets.list:
 			if not bl.dead and absf(bl.pos.y - _line_y(l, bl.pos.x)) < 9.0:
 				_eat(bl)
 				if G.has("hb_back") and eaten % 4 == 0 and eaten <= 120 and b.shots.list.size() < 160:   # 敌弹变成星星

@@ -36,7 +36,7 @@ func tick(dt: float) -> void:
 	wind = 26.0 * sin(t * 0.7) if G.weather == "taifuu" else 0.0
 	if G.weather == "hizakari" and b.state == "play":
 		b.dmg_src = "weather"
-		for en in b.enemies.list:
+		for en: EnemyLayer.Enemy in b.enemies.list:
 			if not en.dead:
 				en.hurt(en.max_hp * 0.035 * dt, b)
 	var v: Vector2 = {"kirisame": Vector2(-18, 210), "fuuu": Vector2(-120, 330), "tenkiame": Vector2(0, 170), "hyou": Vector2(-10, 130),

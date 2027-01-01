@@ -98,7 +98,7 @@ func cast(id: String) -> void:
 			Au.sfx("shield")
 		"ac_mallet":
 			var pts := []
-			for bl in b.bullets.list:
+			for bl: BulletLayer.Bullet in b.bullets.list:
 				if not bl.dead and bl.pos.y < pp.y + 6.0 and absf(bl.pos.x - pp.x) < 34.0 + (pp.y - bl.pos.y) * 0.35:
 					pts.append(bl.pos)
 					_van(bl)
@@ -120,7 +120,7 @@ func cast(id: String) -> void:
 			Au.sfx("stop", -4.0)
 		"ac_halo":
 			var hit := []
-			for bl in b.bullets.list:
+			for bl: BulletLayer.Bullet in b.bullets.list:
 				if not bl.dead and randf() < 0.8:
 					hit.append(bl.pos)
 					_van(bl)
@@ -225,7 +225,7 @@ func _van(bl) -> void:
 
 func _eat(p: Vector2, r: float) -> int:
 	var n := 0
-	for bl in b.bullets.list:
+	for bl: BulletLayer.Bullet in b.bullets.list:
 		if not bl.dead and bl.pos.distance_squared_to(p) < r * r:
 			_van(bl)
 			n += 1
@@ -299,7 +299,7 @@ func tick(dt: float) -> void:
 	if geta_t > 0.0:
 		geta_t -= dt
 		var pp: Vector2 = b.player.position
-		for bl in b.bullets.list:
+		for bl: BulletLayer.Bullet in b.bullets.list:
 			var d: Vector2 = bl.pos - pp
 			if d.length_squared() < 1024.0:
 				bl.pos += (d.normalized() if d != Vector2.ZERO else Vector2.UP) * 46.0 * dt
@@ -315,7 +315,7 @@ func _tick_its(dt: float) -> void:
 	var pp: Vector2 = b.player.position
 	if psy_t > 0.0:
 		psy_t -= dt
-		for bl in b.bullets.list:
+		for bl: BulletLayer.Bullet in b.bullets.list:
 			if not bl.dead and bl.pos.distance_squared_to(pp) < 1600.0:
 				var p: Vector2 = bl.pos
 				_van(bl)
@@ -326,7 +326,7 @@ func _tick_its(dt: float) -> void:
 		x.t += dt
 		match x.k:
 			"stone":
-				for bl in b.bullets.list:
+				for bl: BulletLayer.Bullet in b.bullets.list:
 					if not bl.dead and absf(bl.pos.x - x.p.x) < 31.0 and absf(bl.pos.y - x.p.y) < 15.0:
 						_van(bl)
 						b.fx.spark(bl.pos, Color(1, 0.8, 0.6))

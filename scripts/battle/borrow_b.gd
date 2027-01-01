@@ -129,7 +129,7 @@ static func tick(h, dt: float) -> void:
 						e.slow_t = maxf(e.slow_t, 1.5)
 						e.hurt([0.0, 170.0, 185.0, 200.0][k] * m, b)
 						b.fx.burst(e.pos, Color(0.5, 0.8, 1.0), 10, 26.0)
-				for bl in b.bullets.list:
+				for bl: BulletLayer.Bullet in b.bullets.list:
 					if not bl.dead and absf(bl.pos.y - x.y) < 13.0:
 						h._eat(bl)
 			h.its = h.its.filter(func(x): return x.y > -20.0)
@@ -176,7 +176,7 @@ static func tick(h, dt: float) -> void:
 						x.w = -9.0
 			h.its = h.its.filter(func(x): return x.w > -5.0)
 		"regalia":   # 镜：身边的敌弹照回去
-			for bl in b.bullets.list:
+			for bl: BulletLayer.Bullet in b.bullets.list:
 				if not bl.dead and bl.pos.distance_squared_to(pp) < 36.0 * 36.0:
 					h._eat(bl)
 					if b.shots.list.size() < 160:
@@ -212,7 +212,7 @@ static func tick(h, dt: float) -> void:
 				x.on -= dt
 				for e in h._alive():   # 塔身带电，离得远也会被电到一点
 					e.hurt((240.0 if absf(e.pos.x - x.x) < 17.0 + e.radius else 40.0) * m * dt, b)
-				for bl in b.bullets.list:
+				for bl: BulletLayer.Bullet in b.bullets.list:
 					if not bl.dead and absf(bl.pos.x - x.x) < 17.0:
 						h._eat(bl)
 			h.its = h.its.filter(func(x): return x.w > 0.0 or x.on > 0.0)
@@ -222,7 +222,7 @@ static func tick(h, dt: float) -> void:
 				if e != null and el > 0.4:
 					x.v = x.v.lerp((e.pos - x.p).normalized() * 130.0, minf(1.0, dt * 2.4))
 				x.p += x.v * dt
-				for bl in b.bullets.list:
+				for bl: BulletLayer.Bullet in b.bullets.list:
 					if not bl.dead and bl.pos.distance_squared_to(x.p) < pow(x.r + 7.0, 2):
 						h._eat(bl)
 						x.r = minf(18.0, x.r + 0.6)   # 吃得越多越大
@@ -248,11 +248,11 @@ static func tick(h, dt: float) -> void:
 			for x in h.its:
 				if not x.e.dead:
 					x.p = x.e.pos
-			for bl in b.bullets.list:
+			for bl: BulletLayer.Bullet in b.bullets.list:
 				if not bl.dead:
 					bl.pos -= bl.vel * dt * 0.6   # 开庭的时候，敌弹也不敢动
 		"shell":
-			for bl in b.bullets.list:   # 碎在龟甲上的弹，变成獭灵
+			for bl: BulletLayer.Bullet in b.bullets.list:   # 碎在龟甲上的弹，变成獭灵
 				if not bl.dead and bl.pos.distance_squared_to(pp) < 56.0 * 56.0:
 					h._eat(bl)
 					if h.eaten % 2 == 0 and b.shots.list.size() < 170:
@@ -276,7 +276,7 @@ static func tick(h, dt: float) -> void:
 					x.p = Vector2(clampf(gx, 12.0, G.FIELD_W - 12.0), b.field_h + 34.0)
 					Au.sfx("shield_break", -12.0)
 				x.p.y -= 430.0 * dt
-				for bl in b.bullets.list:
+				for bl: BulletLayer.Bullet in b.bullets.list:
 					if not bl.dead and absf(bl.pos.x - x.p.x) < 15.0 and absf(bl.pos.y - x.p.y) < 34.0:
 						h._eat(bl)
 				for en in h._alive():
@@ -300,7 +300,7 @@ static func tick(h, dt: float) -> void:
 					var goal: Vector2 = x.e.pos if x.e != null else pp + Vector2(0, -90)
 					x.p = x.p.lerp(goal, 1.0 - exp(-9.0 * dt))
 				_sweep(h, x.p, 62.0 * (1.0 - 0.35 * clampf((x.t - 0.5) / 0.4, 0.0, 1.0)))
-				for bl in b.bullets.list:   # 指缝里漏过来的，也别碰到自己
+				for bl: BulletLayer.Bullet in b.bullets.list:   # 指缝里漏过来的，也别碰到自己
 					if not bl.dead and bl.pos.distance_squared_to(pp) < 34.0 * 34.0:
 						h._eat(bl)
 				if x.t >= 0.9:
@@ -321,7 +321,7 @@ static func tick(h, dt: float) -> void:
 				x.tr.push_front(x.p)
 				if x.tr.size() > 90:
 					x.tr.resize(90)
-				for bl in b.bullets.list:   # 头和身子碰到的弹都吃掉
+				for bl: BulletLayer.Bullet in b.bullets.list:   # 头和身子碰到的弹都吃掉
 					if bl.dead:
 						continue
 					if bl.pos.distance_squared_to(x.p) < 22.0 * 22.0:
@@ -345,7 +345,7 @@ static func tick(h, dt: float) -> void:
 				if x.r <= 4.0:
 					x.c = pp
 					continue
-				for bl in b.bullets.list:
+				for bl: BulletLayer.Bullet in b.bullets.list:
 					if not bl.dead and absf(bl.pos.distance_to(x.c) - x.r) < 5.0:
 						h._eat(bl)
 						if h.eaten % 3 == 0 and b.shots.list.size() < 170:
@@ -399,7 +399,7 @@ static func tick(h, dt: float) -> void:
 			if e != null:
 				c = c.lerp(e.pos, minf(1.0, dt * 4.0))
 				h.its[0].p = c
-			for bl in b.bullets.list:   # 壶壁：弹出不去
+			for bl: BulletLayer.Bullet in b.bullets.list:   # 壶壁：弹出不去
 				if not bl.dead and absf(bl.pos.distance_to(c) - 46.0) < 9.0:
 					h._eat(bl)
 			h.acc += dt
@@ -410,7 +410,7 @@ static func tick(h, dt: float) -> void:
 					b.shots.spawn("needle", p, (c - p).normalized() * 240.0, [0.0, 11.0, 14.0, 16.0][k] * m, {"rot": true, "life": 0.5, "src": "bomb"})
 		"reverse":
 			h.acc += dt
-			for bl in b.bullets.list:   # 掉头的弹
+			for bl: BulletLayer.Bullet in b.bullets.list:   # 掉头的弹
 				if not bl.dead and bl.pos.distance_squared_to(pp) < 62.0 * 62.0:
 					bl.dead = true
 					h.eaten += 1
@@ -431,14 +431,14 @@ static func tick(h, dt: float) -> void:
 					x.p = x.p.lerp(x.e.pos, minf(1.0, dt * 3.0))
 				var r := 62.0 * minf(1.0, x.t * 1.6)
 				_hit(h, x.p, r * 0.6, [0.0, 80.0, 100.0, 120.0][k] * m * dt)
-				for bl in b.bullets.list:
+				for bl: BulletLayer.Bullet in b.bullets.list:
 					if not bl.dead and bl.pos.distance_to(x.p) < r:
 						h._eat(bl)
 			h.its = h.its.filter(func(x): return x.t < 3.0)
 		"scroll":
 			var y := pp.y - 34.0
 			var w := _scroll_w(h)
-			for bl in b.bullets.list:
+			for bl: BulletLayer.Bullet in b.bullets.list:
 				if not bl.dead and absf(bl.pos.y - y) < 8.0 and absf(bl.pos.x - pp.x) < w:
 					h._eat(bl)
 			h.acc += dt

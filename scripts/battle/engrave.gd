@@ -88,13 +88,13 @@ func fire(k: int, m: float, pts: Array) -> void:
 			G.run.shield = 1
 			b.fx.text(pp + Vector2(0, -44), "护身", Color(0.6, 0.9, 1.0))
 	if has("halt"):
-		for e in b.enemies.list:
+		for e: EnemyLayer.Enemy in b.enemies.list:
 			if not e.dead:
 				e.stun_t = maxf(e.stun_t, 0.8 if e.is_boss else 2.5)
 	if has("brush"):
 		brush_t = 6.0
 	if has("burn"):
-		for e in b.enemies.list:
+		for e: EnemyLayer.Enemy in b.enemies.list:
 			if not e.dead:
 				e.burn_t = maxf(e.burn_t, 6.0)
 				e.burn_dps = maxf(e.burn_dps, (10.0 + 8.0 * k) * m)
@@ -105,7 +105,7 @@ func charge() -> float:
 	return 2.0 if brush_t > 0.0 else 1.0
 
 func _wipe(c: Vector2, r: float) -> void:
-	for bl in b.bullets.list:
+	for bl: BulletLayer.Bullet in b.bullets.list:
 		if not bl.dead and bl.pos.distance_squared_to(c) < r * r:
 			bl.dead = true
 			b.bullets._van(bl)
@@ -121,7 +121,7 @@ func tick(dt: float) -> void:
 			Au.sfx("bomb", -7.0, 0.0, 1.5)
 			var pp: Vector2 = b.player.position
 			b.dmg_src = "engr"
-			for e in b.enemies.list:
+			for e: EnemyLayer.Enemy in b.enemies.list:
 				if not e.dead and e.pos.distance_to(pp) < ECHO_R + e.radius:
 					e.hurt(echo_dmg, b)
 	if wave >= 0.0:

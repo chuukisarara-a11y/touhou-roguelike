@@ -156,7 +156,7 @@ func _orb(dt: float) -> void:
 	for en in es:
 		if en.pos.distance_to(orb) < orb_r + en.radius + 4.0:
 			en.hurt(dps * dt, b)
-	for bl in b.bullets.list:
+	for bl: BulletLayer.Bullet in b.bullets.list:
 		if not bl.dead and bl.pos.distance_squared_to(orb) < pow(orb_r + 6.0, 2):
 			_eat(bl)
 	b.player.invuln = maxf(b.player.invuln, 0.25)
@@ -182,7 +182,7 @@ func _comets(dt: float) -> void:
 				c[4][en.id] = 1
 				en.hurt([0.0, 120.0, 130.0, 145.0][lv] * mul, b)
 				b.fx.burst(en.pos, Color(1.0, 0.95, 0.6), 16, 34.0)
-		for bl in b.bullets.list:
+		for bl: BulletLayer.Bullet in b.bullets.list:
 			if not bl.dead and bl.pos.distance_squared_to(p) < 30.0 * 30.0:
 				_eat(bl)
 		c[5] -= dt
@@ -219,7 +219,7 @@ func _chains(dt: float) -> void:
 		if c[3] <= 0.0 and G.has("cr_snap"):   # 命运已定：松开的时候再疼一下
 			en.hurt(40.0 * mul, b)
 			b.fx.burst(en.pos, Color(1.0, 0.2, 0.35), 14, 30.0)
-	for bl in b.bullets.list:
+	for bl: BulletLayer.Bullet in b.bullets.list:
 		if bl.dead:
 			continue
 		for c in chains:
@@ -253,7 +253,7 @@ func _volcano(dt: float) -> void:
 					en.burn_t = 3.0
 					en.burn_dps = maxf(en.burn_dps, 14.0 * G.dmg_now())
 					en.hurt([0.0, 42.0, 42.0, 44.0][lv] * mul, b)
-			for bl in b.bullets.list:
+			for bl: BulletLayer.Bullet in b.bullets.list:
 				if not bl.dead and bl.pos.distance_squared_to(r[0]) < r[4] * r[4] * 1.4:
 					_eat(bl)
 			if G.has("ck_pool") and pools.size() < 8:
@@ -264,7 +264,7 @@ func _volcano(dt: float) -> void:
 		for en in _alive():
 			if en.pos.distance_to(p[0]) < p[1] + en.radius:
 				en.hurt(16.0 * mul * dt, b)
-		for bl in b.bullets.list:
+		for bl: BulletLayer.Bullet in b.bullets.list:
 			if not bl.dead and bl.pos.distance_squared_to(p[0]) < p[1] * p[1]:
 				_eat(bl)
 	pools = pools.filter(func(p): return p[2] > 0.0)
@@ -281,7 +281,7 @@ func _sky(dt: float) -> void:
 	for en in _alive():
 		if en.pos.distance_to(sky) < rr + en.radius:
 			en.hurt([0.0, 160.0, 215.0, 285.0][lv] * mul * dt * (1.25 if G.has("ch_wide") else 1.0), b)
-	for bl in b.bullets.list:
+	for bl: BulletLayer.Bullet in b.bullets.list:
 		if not bl.dead and bl.pos.distance_squared_to(sky) < rr * rr:
 			_eat(bl)
 			if G.has("ch_star") and eaten % 5 == 0 and eaten <= 120:   # 二等星：圈里消失的敌弹变成星星
@@ -322,7 +322,7 @@ func _sweeps(dt: float) -> void:
 				if G.has("cy_wave"):   # 反射卫星斩：斩中的地方飞出剑气
 					for i in 4:
 						b.shots.spawn("petalshot", en.pos, Vector2.from_angle(TAU * i / 4.0 + 0.6) * 150.0, 22.0 * mul, {"homing": 6.0, "life": 2.2, "rot": true, "src": "cy_wave"})
-		for bl in b.bullets.list:
+		for bl: BulletLayer.Bullet in b.bullets.list:
 			if not bl.dead:
 				var ba: float = (bl.pos - o).angle()
 				if ba > lo - 0.06 and ba < hi + 0.06:

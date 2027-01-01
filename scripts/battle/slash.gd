@@ -50,7 +50,7 @@ func swing(o: Vector2, ang: float, r: float, half: float, dmg: float, cut: int, 
 	side = -side
 	arcs.append({"o": o - b.player.position if follow else o, "ang": ang, "r": r, "half": half, "t": 0.0, "dir": side, "follow": follow})
 	b.dmg_src = src
-	for e in b.enemies.list:
+	for e: EnemyLayer.Enemy in b.enemies.list:
 		if e.dead or e.pos.distance_to(o) > r + e.radius:
 			continue
 		if half < PI and absf(wrapf((e.pos - o).angle() - ang, -PI, PI)) > half + 0.25:
@@ -58,7 +58,7 @@ func swing(o: Vector2, ang: float, r: float, half: float, dmg: float, cut: int, 
 		_strike(e, dmg)
 		_gain(1)
 	var can := []   # 刀下的敌弹里，先砍离自机最近的（最危险的）
-	for bl in b.bullets.list:
+	for bl: BulletLayer.Bullet in b.bullets.list:
 		if bl.dead or bl.pos.distance_squared_to(o) > r * r:
 			continue
 		if half < PI and absf(wrapf((bl.pos - o).angle() - ang, -PI, PI)) > half + 0.15:
@@ -82,7 +82,7 @@ func iai(o: Vector2, ang: float, width: float, dmg: float, src: String, mark := 
 	var dir := Vector2.from_angle(ang)
 	lines.append({"a": o - dir * 420.0, "b": o + dir * 420.0, "t": 0.28 + mark, "max": 0.28 + mark, "dps": 40.0 * _mult() if mark > 0.0 else 0.0, "w": width})
 	b.dmg_src = src
-	for e in b.enemies.list:
+	for e: EnemyLayer.Enemy in b.enemies.list:
 		if not e.dead and absf((e.pos - o).cross(dir)) < width / 2.0 + e.radius:
 			_strike(e, dmg)
 			if six <= 0 and not src in QUIET:
@@ -90,7 +90,7 @@ func iai(o: Vector2, ang: float, width: float, dmg: float, src: String, mark := 
 	if again:
 		b.youmu.echo(dmg)
 	var got := intent
-	for bl in b.bullets.list:
+	for bl: BulletLayer.Bullet in b.bullets.list:
 		if not bl.dead and absf((bl.pos - o).cross(dir)) < width / 2.0 + bl.r:
 			_cut(bl, not src in QUIET and intent - got < 4, not src in QUIET and intent - got < 4)   # 一刀砍到再多，剑意最多 +4
 	Au.sfx("eknife", 2.0, 0.08, 0.8)
@@ -155,10 +155,10 @@ func tick(dt: float, play: bool) -> void:
 		if l.dps > 0.0 and pulse:   # 留下的斩痕：持续伤害，碰到的敌弹被斩断
 			var dir: Vector2 = (l.b - l.a).normalized()
 			b.dmg_src = "sl_mark"
-			for e in b.enemies.list:
+			for e: EnemyLayer.Enemy in b.enemies.list:
 				if not e.dead and absf((e.pos - l.a).cross(dir)) < 5.0 + e.radius:
 					e.hurt(l.dps * 0.15, b)
-			for bl in b.bullets.list:
+			for bl: BulletLayer.Bullet in b.bullets.list:
 				if not bl.dead and absf((bl.pos - l.a).cross(dir)) < 3.0 + bl.r:
 					_cut(bl, false, false)
 	lines = lines.filter(func(l): return l.t > 0.0)

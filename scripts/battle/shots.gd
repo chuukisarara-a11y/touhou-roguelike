@@ -44,6 +44,12 @@ class Shot:
 	var look := {}        # 弹的样子（LOOK 表），空的就照 kind 直接画
 	var tex := ""
 	var sc := 1.0
+	var pic: Texture2D    # 下面六项：第一次画的时候算好
+	var pic2: Texture2D
+	var half := Vector2.ZERO
+	var fwd := false
+	var spin := 0.0
+	var tail := 0
 	var twin := 0         # 秘封双星：1 = 莲子，2 = 梅莉
 	var cut := 0          # 破魔矢：还能击碎几发敌弹
 	var hit_ids := {}
@@ -125,6 +131,7 @@ func spawn(kind: String, pos: Vector2, vel: Vector2, dmg: float, opts := {}) -> 
 func add_zone(x: float, half_w: float, delay: float, dmg: float, land_y := -1.0) -> void:
 	zones.append([x, half_w, delay, dmg, 0.25, land_y])
 
+const COL_R := 14.0   # 弹的半径不超过这个才走分栏
 func tick(dt: float, battle) -> void:
 	list.append_array(_new)
 	_new.clear()
@@ -137,6 +144,15 @@ func tick(dt: float, battle) -> void:
 		if not e.dead:
 			e_top = minf(e_top, e.pos.y - e.radius)
 			e_bot = maxf(e_bot, e.pos.y + e.radius)
+	var cols := []   # 敌人多的时候按左右分成十栏，每颗弹只跟自己那一栏的比
+	if enemies.size() > 6 and list.size() > 12:
+		for i in 10:
+			cols.append([])
+		for e: EnemyLayer.Enemy in enemies:
+			if not e.dead:
+				var ew: float = e.radius + COL_R
+				for i in range(clampi(int((e.pos.x - ew + 16.0) / 24.0), 0, 9), clampi(int((e.pos.x + ew + 16.0) / 24.0), 0, 9) + 1):
+					cols[i].append(e)
 	for s: Shot in list:
 		s.age += dt
 		if s.age > s.life:
@@ -177,7 +193,8 @@ func tick(dt: float, battle) -> void:
 			continue
 		if s.pos.y - s.radius > e_bot or s.pos.y + s.radius < e_top:
 			continue
-		for e: EnemyLayer.Enemy in enemies:
+		var near: Array = enemies if cols.is_empty() or s.radius > COL_R else cols[clampi(int((s.pos.x + 16.0) / 24.0), 0, 9)]
+		for e: EnemyLayer.Enemy in near:
 			var r: float = e.radius + s.radius
 			if s.pos.distance_squared_to(e.pos) < r * r and not e.dead and not s.hit_ids.has(e.id):   # 先比距离：绝大多数都碰不到
 				_on_hit(s, e, battle)
@@ -291,7 +308,7 @@ func _on_hit(s: Shot, e, battle) -> void:
 			d *= 2.0 if G.has("h_string") else 1.5
 			battle.fx.spark(s.pos, Color(0.8, 0.7, 1.0))
 			if G.has("h_string") and not s.child:
-				for o in battle.enemies.list:
+				for o: EnemyLayer.Enemy in battle.enemies.list:
 					if not o.dead and o != e and o.pos.distance_squared_to(e.pos) < 70.0 * 70.0:
 						var c2 := spawn("star", s.pos, (o.pos - s.pos).normalized() * 240.0, s.dmg * 0.8, {"child": true, "src": "h_string", "life": 0.8})
 						c2.hit_ids[e.id] = true
@@ -310,7 +327,7 @@ func _on_hit(s: Shot, e, battle) -> void:
 		if e.stick >= 30:   # 贴符爆破
 			e.stick = 0
 			battle.dmg_src = "am_stick"
-			for o in battle.enemies.list:
+			for o: EnemyLayer.Enemy in battle.enemies.list:
 				if not o.dead and o.pos.distance_to(e.pos) < 40.0 + o.radius:
 					o.hurt(110.0 * G.dmg_now(), battle)
 			battle.bullets.clear_near(e.pos, 44.0, battle.fx)
@@ -335,7 +352,7 @@ func _on_hit(s: Shot, e, battle) -> void:
 	if steam and e.steam_cd <= 0.0 and G.has_tags("火", "冰"):
 		e.steam_cd = 1.0
 		battle.fx.burst(e.pos, Color(1, 1, 1), 12, 30.0)
-		for o in battle.enemies.list:
+		for o: EnemyLayer.Enemy in battle.enemies.list:
 			if not o.dead and o.pos.distance_squared_to(e.pos) < 34.0 * 34.0:
 				o.hurt(18.0 * G.dmg_now(), battle)
 
@@ -468,18 +485,24 @@ func _draw() -> void:
 	for g in gaps:
 		draw_texture(gt, (g[0] - gt.get_size() / 2.0), Color(1, 1, 1, minf(1.0, g[1] * 4.0)))
 	var col := Color(1, 1, 1, vis)
-	for s in list:
-		var lk: Dictionary = s.look
-		var id: String = s.tex if s.tex != "" else s.kind
-		if FLAP.has(id) and int(s.age * 9.0 + s.pos.x * 0.05) % 2:   # 蝙蝠扇翅膀
-			id = FLAP[id]
-		var t: Texture2D = G.tex(id)
-		var sz := t.get_size()
-		var rot: float = s.vel.angle() + PI / 2.0 if s.rot or lk.get("rot", false) else s.age * lk.get("spin", 0.0)
-		if lk.get("tail", 0) > 0 and s.vel.length_squared() > 400.0:   # 拖两道残影
-			for k in lk.tail:
-				draw_set_transform(s.pos - s.vel.normalized() * (k + 1) * 5.0, rot, Vector2(s.sc, s.sc) * (0.9 - k * 0.15))
-				draw_texture(t, -sz / 2.0, Color(col, col.a * (0.36 - k * 0.14)))
-		draw_set_transform(s.pos, rot, Vector2(s.sc, s.sc))
-		draw_texture(t, -sz / 2.0, col)
+	var faint := [Color(col, col.a * 0.36), Color(col, col.a * 0.22)]
+	for s: Shot in list:
+		if s.pic == null:   # 长什么样只在第一次画的时候查
+			var id: String = s.tex if s.tex != "" else s.kind
+			s.pic = G.tex(id)
+			s.half = s.pic.get_size() / -2.0
+			s.pic2 = G.tex(FLAP[id]) if FLAP.has(id) else null
+			s.fwd = s.rot or s.look.get("rot", false)
+			s.spin = s.look.get("spin", 0.0)
+			s.tail = s.look.get("tail", 0)
+		var t: Texture2D = s.pic if s.pic2 == null or int(s.age * 9.0 + s.pos.x * 0.05) % 2 == 0 else s.pic2   # 蝙蝠扇翅膀
+		var rot: float = s.vel.angle() + PI / 2.0 if s.fwd else s.age * s.spin
+		var sv := Vector2(s.sc, s.sc)
+		if s.tail > 0 and s.vel.length_squared() > 400.0:   # 拖两道残影
+			var step: Vector2 = s.vel.normalized() * 5.0
+			for k in s.tail:
+				draw_set_transform(s.pos - step * (k + 1), rot, sv * (0.9 - k * 0.15))
+				draw_texture(t, s.half, faint[k])
+		draw_set_transform(s.pos, rot, sv)
+		draw_texture(t, s.half, col)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

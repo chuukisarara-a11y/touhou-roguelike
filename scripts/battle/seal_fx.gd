@@ -48,7 +48,7 @@ func tick(dt: float) -> void:
 	if G.has("ls_burn"):
 		_burn(dt)
 	if G.has("bt_mist") and b.fams.bat_frenzy > 0.0:   # 红雾：敌弹慢三成
-		for bl in b.bullets.list:
+		for bl: BulletLayer.Bullet in b.bullets.list:
 			if not bl.dead:
 				bl.pos -= bl.vel * dt * 0.3
 	for x in tri:
@@ -67,7 +67,7 @@ func _burn(dt: float) -> void:
 	for bm in b.player.beams:
 		var o: Vector2 = (b.player.position + bm[0]) if bm[5] else bm[0]
 		var dir := Vector2.from_angle(bm[1])
-		for bl in b.bullets.list:
+		for bl: BulletLayer.Bullet in b.bullets.list:
 			if bl.dead:
 				continue
 			var rel: Vector2 = bl.pos - o
@@ -95,10 +95,10 @@ func on_star(pos: Vector2) -> void:
 	tri.append([p, 0.6])
 	Au.sfx("estar", 0.0, 0.0, 1.2)
 	b.dmg_src = "st_const"
-	for e in b.enemies.list:
+	for e: EnemyLayer.Enemy in b.enemies.list:
 		if not e.dead and _near_tri(e.pos, p, e.radius + 6.0):
 			e.hurt(34.0 * b.fams.mult(), b)
-	for bl in b.bullets.list:
+	for bl: BulletLayer.Bullet in b.bullets.list:
 		if not bl.dead and _near_tri(bl.pos, p, 5.0):
 			bl.dead = true
 			b.bullets._van(bl)
@@ -121,12 +121,12 @@ func _tick_trains(dt: float) -> void:
 		tr.y -= 420.0 * dt
 		var box := Rect2(tr.x - 15.0, tr.y, 30.0, 110.0)
 		b.dmg_src = "rf_train"
-		for e in b.enemies.list:
+		for e: EnemyLayer.Enemy in b.enemies.list:
 			if not e.dead and not tr.hit.has(e.id) and box.grow(e.radius).has_point(e.pos):
 				tr.hit[e.id] = true
 				e.hurt(120.0 * b.fams.mult(), b)
 				b.shake = maxf(b.shake, 0.1)
-		for bl in b.bullets.list:
+		for bl: BulletLayer.Bullet in b.bullets.list:
 			if not bl.dead and box.has_point(bl.pos):
 				bl.dead = true
 				b.bullets._van(bl)
@@ -142,7 +142,7 @@ func _tick_ice(dt: float) -> void:
 	if ice <= 0:
 		return
 	var pp: Vector2 = b.player.position
-	for bl in b.bullets.list:
+	for bl: BulletLayer.Bullet in b.bullets.list:
 		if bl.dead or bl.delay > bl.age or bl.pos.distance_squared_to(pp) > 15.0 * 15.0:
 			continue
 		bl.dead = true
@@ -172,7 +172,7 @@ func _tick_embers(dt: float) -> void:
 	ember_cd = 0.25
 	b.dmg_src = "fr_ember"
 	for x in embers:
-		for e in b.enemies.list:
+		for e: EnemyLayer.Enemy in b.enemies.list:
 			if not e.dead and e.pos.distance_to(x[0]) < EMBER_R + e.radius:
 				e.burn_t = maxf(e.burn_t, 2.0)
 				e.burn_dps = maxf(e.burn_dps, 6.0 * b.fams.mult())

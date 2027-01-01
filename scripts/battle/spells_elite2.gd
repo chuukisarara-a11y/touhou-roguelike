@@ -75,7 +75,7 @@ static func run(e, id: String, dt: float, b) -> void:
 				if f != null:
 					f.tag = "moth"
 					f.go_spread = randf_range(0.0, 0.3)   # 下一次抖粉的时间
-			for f in b.bullets.list.duplicate():
+			for f: BulletLayer.Bullet in b.bullets.list.duplicate():
 				if f.tag == "moth" and not f.dead and f.age > f.go_spread:
 					f.go_spread += 0.36
 					var bl = b.bullets.add(f.pos, Vector2(randf_range(-7.0, 7.0), 13.0), 0, 3 if randf() < 0.5 else 4)
@@ -135,7 +135,7 @@ static func run(e, id: String, dt: float, b) -> void:
 						f.w = 0.35 if k % 2 else -0.35
 						f.drag = 0.5
 						f.tag = "loan"
-			for f in b.bullets.list:
+			for f: BulletLayer.Bullet in b.bullets.list:
 				if f.tag == "loan" and f.age > 2.3:
 					f.tag = ""
 					f.w = 0.0
@@ -239,7 +239,7 @@ static func run(e, id: String, dt: float, b) -> void:
 						if f != null:
 							f.tag = "fork"
 							f.go_spread = PI / 2.0 if (i + j) % 2 else -PI / 2.0
-			for f in b.bullets.list:
+			for f: BulletLayer.Bullet in b.bullets.list:
 				if f.tag == "fork" and f.age > 1.15:
 					f.tag = ""
 					f.vel = f.vel.normalized().rotated(f.go_spread * 0.72) * 56.0
@@ -263,7 +263,7 @@ static func run(e, id: String, dt: float, b) -> void:
 							f.tag = "cuke"
 							f.spd = half
 							f.hold = Vector2.from_angle(a) * (16.0 if i >= 4 else -16.0)
-			for f in b.bullets.list:
+			for f: BulletLayer.Bullet in b.bullets.list:
 				if f.tag == "cuke" and f.age > f.spd:
 					f.tag = ""
 					f.vel += f.hold
@@ -281,7 +281,7 @@ static func run(e, id: String, dt: float, b) -> void:
 				if f != null:
 					f.tag = "doll"
 					f.go_spread = 0.5
-			for f in b.bullets.list.duplicate():
+			for f: BulletLayer.Bullet in b.bullets.list.duplicate():
 				if f.tag == "doll" and not f.dead:
 					f.vel.x = cos(f.age * 1.5) * 44.0 * (1.0 if f.col == 0 else -1.0)
 					if f.age > f.go_spread and f.pos.y < H * 0.72:

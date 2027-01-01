@@ -75,7 +75,7 @@ func _tick_soul(dt: float, play: bool) -> void:
 	G.youmu_k = 0.0
 	if G.has("y_fear"):
 		var n := 0
-		for bl in b.bullets.list:
+		for bl: BulletLayer.Bullet in b.bullets.list:
 			if not bl.dead and bl.pos.distance_squared_to(pp) < FEAR_R * FEAR_R:
 				n += 1
 		G.youmu_k = 0.06 * mini(6, n / 3)
@@ -145,7 +145,7 @@ func _tick_crosses(dt: float) -> void:
 				c.at.x = move_toward(c.at.x, tg.pos.x, dt * 46.0)
 			c.at += c.vel * dt
 		b.dmg_src = "kekka"
-		for e in b.enemies.list:
+		for e: EnemyLayer.Enemy in b.enemies.list:
 			if e.dead or e.pos.distance_to(c.at) > c.r + e.radius:
 				continue
 			if not c.hit.has(e.id):
@@ -157,7 +157,7 @@ func _tick_crosses(dt: float) -> void:
 				continue
 			c.hit[e.id] = c.t
 			b.fams.slash._strike(e, c.dmg)
-		for bl in b.bullets.list:
+		for bl: BulletLayer.Bullet in b.bullets.list:
 			if c.cuts > 0 and not bl.dead and bl.pos.distance_squared_to(c.at) < c.r * c.r:
 				c.cuts -= 1
 				b.fams.slash._cut(bl, c.gain > 0)
@@ -208,7 +208,7 @@ func _tick_clone(dt: float) -> void:
 	clone_t -= dt
 	clone_cd -= dt
 	var tg = null   # 找体力最高的敌人
-	for e in b.enemies.list:
+	for e: EnemyLayer.Enemy in b.enemies.list:
 		if not e.dead and e.pos.y > 0.0 and (tg == null or e.hp > tg.hp):
 			tg = e
 	var home: Vector2 = b.player.position + Vector2(20, -4)

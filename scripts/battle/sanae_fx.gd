@@ -149,7 +149,7 @@ func _frog_spot(f: Dictionary) -> Vector2:
 			var to: Vector2 = e2.pos + Vector2.from_angle(f.i * 2.4) * 9.0
 			return to if f.hop == 1 else f.pos.lerp(to, 0.55)
 	var near := []
-	for bl in b.bullets.list:
+	for bl: BulletLayer.Bullet in b.bullets.list:
 		if not bl.dead and bl.delay <= 0.0 and bl.pos.distance_squared_to(f.pos) < 78.0 * 78.0 and bl.pos.y > 8.0:
 			near.append(bl)
 	if not near.is_empty():
@@ -180,7 +180,7 @@ func _tick_frogs(dt: float) -> void:
 		var last: bool = f.hop <= 0
 		_eat(f.pos, f.r * (1.35 if last else 0.9))
 		b.dmg_src = "miracle"
-		for e in b.enemies.list:
+		for e: EnemyLayer.Enemy in b.enemies.list:
 			if not e.dead and e.pos.distance_to(f.pos) < f.r + e.radius + (8.0 if last else 0.0):
 				e.hurt(f.dmg * (1.0 if last else 0.6), b)
 		b.fx.burst(f.pos, COL, 12 if last else 6, f.r * (1.6 if last else 1.0))
@@ -190,7 +190,7 @@ func _tick_frogs(dt: float) -> void:
 ## 请神时消掉的敌弹：妖力掠夺者会把它们变成星星打回去
 func _eat(p: Vector2, r: float) -> int:
 	var n := 0
-	for bl in b.bullets.list:
+	for bl: BulletLayer.Bullet in b.bullets.list:
 		if not bl.dead and bl.pos.distance_squared_to(p) < r * r:
 			bl.dead = true
 			b.bullets._van(bl)
@@ -223,7 +223,7 @@ func _kanako(k: float) -> void:
 func _tick_sea(dt: float) -> void:
 	ask_t -= dt
 	var w := 21.0 * minf(1.0, (2.6 - ask_t) * 5.0)
-	for bl in b.bullets.list:
+	for bl: BulletLayer.Bullet in b.bullets.list:
 		if not bl.dead and absf(bl.pos.x - ask_x) < w:
 			bl.dead = true
 			b.bullets._van(bl)
@@ -260,7 +260,7 @@ func _tick_kujis(dt: float) -> void:
 		while q.n < 9 and q.t >= q.n * 0.045:
 			var flat: bool = q.n % 2 == 0      # 五横四竖，轮着来
 			var off: float = ((q.n / 2) - (2.0 if flat else 1.5)) / 2.0 * q.r * 0.86
-			for e in b.enemies.list:
+			for e: EnemyLayer.Enemy in b.enemies.list:
 				if e.dead:
 					continue
 				var d: Vector2 = e.pos - q.pos
@@ -278,7 +278,7 @@ func _tick_kujis(dt: float) -> void:
 					_later.append([p2, q.dmg * 0.6, q.lv])
 				b.fx.burst(q.pos, COL, 8, q.r)
 		if q.n >= 9 and q.eat > 0:   # 划完以后，格子里的敌弹散掉几发
-			for bl in b.bullets.list:
+			for bl: BulletLayer.Bullet in b.bullets.list:
 				if q.eat <= 0:
 					break
 				if not bl.dead and absf(bl.pos.x - q.pos.x) < q.r and absf(bl.pos.y - q.pos.y) < q.r and bl.delay <= 0.0:
@@ -311,7 +311,7 @@ func _tick_rites(dt: float) -> void:
 			q.fly += dt
 			q.pos += q.vel * dt
 		if q.eat > 0:   # 星的边上碰到敌弹就擦掉
-			for bl in b.bullets.list:
+			for bl: BulletLayer.Bullet in b.bullets.list:
 				if bl.dead or bl.delay > 0.0:
 					continue
 				var d: float = bl.pos.distance_to(q.pos)
@@ -322,7 +322,7 @@ func _tick_rites(dt: float) -> void:
 					if q.eat <= 0:
 						break
 		b.dmg_src = "own_rite"
-		for e in b.enemies.list:
+		for e: EnemyLayer.Enemy in b.enemies.list:
 			if not e.dead and e.pos.distance_to(q.pos) < q.r + e.radius and b.t_now >= q.hit.get(e.id, 0.0):
 				q.hit[e.id] = b.t_now + 0.14
 				e.hurt(q.dmg * (1.0 if q.fly > 0.0 else 0.5), b)
@@ -348,7 +348,7 @@ func _tick_gale(dt: float) -> void:
 	b.shake = maxf(b.shake, 0.05)
 	var c: Vector2 = b.player.position
 	var reach: float = (gale_max - gale_t) * 420.0
-	for bl in b.bullets.list:   # 敌弹被卷起来，绕着往外甩出去
+	for bl: BulletLayer.Bullet in b.bullets.list:   # 敌弹被卷起来，绕着往外甩出去
 		if bl.dead:
 			continue
 		var d: Vector2 = bl.pos - c
@@ -365,7 +365,7 @@ func _tick_gale(dt: float) -> void:
 	if gale_cd <= 0.0:
 		gale_cd = 0.1
 		b.dmg_src = "bomb"
-		for e in b.enemies.list:
+		for e: EnemyLayer.Enemy in b.enemies.list:
 			if not e.dead and e.pos.y > -10.0:
 				e.hurt(gale_dps * 0.1, b)
 
@@ -392,13 +392,13 @@ func _tick_falls(dt: float) -> void:
 				f.x = move_toward(f.x, tg.pos.x, 95.0 * dt)
 		var p := Vector2(f.x, f.y)
 		b.dmg_src = "sn_fall"
-		for e in b.enemies.list:
+		for e: EnemyLayer.Enemy in b.enemies.list:
 			if not e.dead and e.pos.distance_to(p) < 7.0 + e.radius:
 				e.hurt(f.dmg, b)
 				b.fx.burst(p, GOLD, 6, 14.0)
 				f["dead"] = true
 				break
-		for bl in b.bullets.list:
+		for bl: BulletLayer.Bullet in b.bullets.list:
 			if not bl.dead and bl.pos.distance_squared_to(p) < 81.0:
 				bl.dead = true
 				b.bullets._van(bl)
@@ -415,7 +415,7 @@ func _tick_nova(f: Dictionary, dt: float) -> void:
 	if f.t >= f.wait + 0.2 and not f.has("hit"):
 		f["hit"] = true
 		b.dmg_src = "bomb"
-		for e in b.enemies.list:
+		for e: EnemyLayer.Enemy in b.enemies.list:
 			if not e.dead and absf(e.pos.x - f.x) < f.w + e.radius:
 				e.hurt(f.dmg, b)
 		for bl in b.bullets.list if not f.has("thin") else []:   # 细的只伤敌人，不消弹
@@ -468,7 +468,7 @@ func _tick_snakes(dt: float) -> void:
 			if d.length() > 5.0:
 				q.pts[i] = q.pts[i - 1] + d.normalized() * 5.0
 		b.dmg_src = "bomb"
-		for e in b.enemies.list:
+		for e: EnemyLayer.Enemy in b.enemies.list:
 			if e.dead or b.t_now < q.hit.get(e.id, 0.0):
 				continue
 			for i in range(0, q.pts.size(), 3):
@@ -479,7 +479,7 @@ func _tick_snakes(dt: float) -> void:
 						e.slow_t = maxf(e.slow_t, 1.5)
 						b.bullet_slow_t = maxf(b.bullet_slow_t, 0.5)
 					break
-		for bl in b.bullets.list:
+		for bl: BulletLayer.Bullet in b.bullets.list:
 			if bl.dead:
 				continue
 			for i in range(0, q.pts.size(), 3):

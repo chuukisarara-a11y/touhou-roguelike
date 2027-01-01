@@ -70,7 +70,7 @@ static func run(e, id: String, dt: float, b) -> void:
 				f.bounce = 4
 				f.tag = "swim"
 			if Spells.every(e, "_z", 1.5, dt):   # 放电：每个泡同时向周围撒一小圈
-				for f in b.bullets.list.duplicate():
+				for f: BulletLayer.Bullet in b.bullets.list.duplicate():
 					if f.tag == "swim" and not f.dead and f.pos.distance_to(pp) > 40.0:
 						b.fx.burst(f.pos, Color(0.8, 0.7, 1.0), 4, 12.0)
 						for i in 6:
@@ -122,7 +122,7 @@ static func run(e, id: String, dt: float, b) -> void:
 					f.drag = 0.55
 					f.tag = "gama"
 					f.spd = randf_range(1.3, 1.9)
-			for f in b.bullets.list.duplicate():
+			for f: BulletLayer.Bullet in b.bullets.list.duplicate():
 				if f.tag == "gama" and not f.dead and f.age > f.spd:
 					f.dead = true
 					var off := randf() * TAU
@@ -181,7 +181,7 @@ static func run(e, id: String, dt: float, b) -> void:
 						f.tag = "senko"
 						f.spd = 0.95 + i * 0.09   # 什么时候炸
 						f.go_spread = s
-			for f in b.bullets.list.duplicate():
+			for f: BulletLayer.Bullet in b.bullets.list.duplicate():
 				if f.tag == "senko" and not f.dead and f.age > f.spd:
 					f.dead = true
 					b.fx.burst(f.pos, Color(1.0, 0.85, 0.5), 4, 10.0)

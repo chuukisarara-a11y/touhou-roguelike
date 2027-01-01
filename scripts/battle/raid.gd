@@ -112,7 +112,7 @@ func tick(dt: float) -> void:
 			if t >= limit():
 				_end(false)
 		"lamp":
-			for bl in b.bullets.list:
+			for bl: BulletLayer.Bullet in b.bullets.list:
 				if not bl.dead and bl.pos.distance_squared_to(lamp) < (LAMP_R + bl.r) * (LAMP_R + bl.r):
 					bl.dead = true
 					hp -= 1

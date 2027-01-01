@@ -93,13 +93,13 @@ func charge(mul: float, br: int) -> void:
 func _tick_horses(dt: float) -> void:
 	for h in horses:
 		h.pos.y += h.dir * 240.0 * dt
-		for bl in b.bullets.list:
+		for bl: BulletLayer.Bullet in b.bullets.list:
 			if h.eat > 0 and not bl.dead and bl.delay <= 0.0 and absf(bl.pos.x - h.pos.x) < 11.0 and absf(bl.pos.y - h.pos.y) < 12.0:
 				bl.dead = true
 				b.bullets._van(bl)
 				h.eat -= 1
 		b.dmg_src = "clay_horse"
-		for e in b.enemies.list:
+		for e: EnemyLayer.Enemy in b.enemies.list:
 			if not e.dead and e.pos.y > 0.0 and not h.hit.has(e.id) and absf(e.pos.x - h.pos.x) < 10.0 + e.radius and absf(e.pos.y - h.pos.y) < 12.0 + e.radius:
 				h.hit[e.id] = true
 				e.hurt(60.0 * h.mul * loyal(), b)
@@ -170,7 +170,7 @@ func tick(dt: float, play: bool) -> void:
 	if play:   # 挡弹：只看人附近的弹
 		var up := alive()
 		if not up.is_empty():
-			for bl in b.bullets.list:
+			for bl: BulletLayer.Bullet in b.bullets.list:
 				if bl.dead or bl.delay > 0.0 or bl.pos.distance_squared_to(me) > 3600.0:
 					continue
 				for f in up:

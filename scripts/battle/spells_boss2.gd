@@ -270,7 +270,7 @@ static func run(e, id: String, dt: float, b) -> void:
 					f.go_spread = 0.75
 					f.acc = Vector2(0, 90.0)
 					f.maxs = 90.0
-			for f in b.bullets.list.duplicate():
+			for f: BulletLayer.Bullet in b.bullets.list.duplicate():
 				if f.tag == "frog" and not f.dead and f.age > f.go_spread:
 					f.go_spread += 0.95
 					f.vel.y = -34.0

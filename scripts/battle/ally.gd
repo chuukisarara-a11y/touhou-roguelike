@@ -50,7 +50,7 @@ func shot(kind: String, v: Vector2, dmg: float, opts := {}) -> void:
 
 func near():
 	var best = null
-	for e in battle.enemies.list:
+	for e: EnemyLayer.Enemy in battle.enemies.list:
 		if not e.dead and e.pos.y > -4.0 and (best == null or e.pos.distance_squared_to(pos) < best.pos.distance_squared_to(pos)):
 			best = e
 	return best
@@ -66,7 +66,7 @@ func tick(dt: float) -> void:
 	if dash > 0.0:
 		dash -= dt
 		pos = pos.lerp(dash_to, minf(1.0, dt * 22.0))
-		for bl in battle.bullets.list:
+		for bl: BulletLayer.Bullet in battle.bullets.list:
 			if not bl.dead and bl.pos.distance_squared_to(pos) < 484.0:
 				bl.dead = true
 				battle.fx.spark(bl.pos, d.col)
@@ -81,20 +81,20 @@ func tick(dt: float) -> void:
 		beam -= dt
 		if beam <= 0.45:
 			battle.dmg_src = "ally"
-			for en in battle.enemies.list:
+			for en: EnemyLayer.Enemy in battle.enemies.list:
 				if not en.dead and en.pos.y < pos.y and absf(en.pos.x - beam_x) < 11.0 + en.radius:
 					en.hurt(85.0 * k * dt, battle)
 	if battle.state != "play":
 		return
 	var e = near()
 	if id == "meiling" and guard > 0:
-		for bl in battle.bullets.list:
+		for bl: BulletLayer.Bullet in battle.bullets.list:
 			if guard > 0 and not bl.dead and bl.pos.distance_squared_to(pos) < 169.0:
 				bl.dead = true
 				guard -= 1
 				battle.fx.spark(bl.pos, d.col)
 	if id == "aunn" and guard > 0:   # 只看侧面和后面
-		for bl in battle.bullets.list:
+		for bl: BulletLayer.Bullet in battle.bullets.list:
 			var ob: Vector2 = bl.pos - pp
 			if guard > 0 and not bl.dead and bl.delay <= 0.0 and ob.y > -4.0 and ob.length_squared() < 324.0 and bl.vel.dot(ob) < 0.0:
 				bl.dead = true
@@ -102,7 +102,7 @@ func tick(dt: float) -> void:
 				battle.fx.spark(bl.pos, d.col)
 	if turf_t > 0.0:   # 山姥的地盘：进来的敌弹只有六成快
 		turf_t -= dt
-		for bl in battle.bullets.list:
+		for bl: BulletLayer.Bullet in battle.bullets.list:
 			if not bl.dead and bl.delay <= 0.0 and bl.pos.distance_squared_to(turf) < TURF_R * TURF_R:
 				bl.pos -= bl.vel * dt * 0.4
 	G.turf_on = turf_t > 0.0 and pp.distance_squared_to(turf) < TURF_R * TURF_R
@@ -246,7 +246,7 @@ func _skill(e) -> void:
 		"cirno":
 			sk = 7.0
 			var n := 0
-			for bl in battle.bullets.list:
+			for bl: BulletLayer.Bullet in battle.bullets.list:
 				if not bl.dead and bl.pos.distance_squared_to(battle.player.position) < 2704.0:
 					bl.dead = true
 					battle.fx.spark(bl.pos, d.col)
@@ -274,7 +274,7 @@ func _skill(e) -> void:
 				if it[4] < 0.0:
 					it[4] = 0.0
 			battle.dmg_src = "ally"
-			for en in battle.enemies.list:
+			for en: EnemyLayer.Enemy in battle.enemies.list:
 				if not en.dead:
 					en.hurt(14.0 * k, battle)
 			battle.fx.burst(pos, d.col, 14, 90.0)
@@ -310,14 +310,14 @@ func _skill(e) -> void:
 			sk = 0.45 if step < 3 else 11.0
 			var reach := 38.0 + step * 26.0
 			battle.dmg_src = "ally"
-			for en in battle.enemies.list:
+			for en: EnemyLayer.Enemy in battle.enemies.list:
 				if not en.dead and en.pos.distance_to(e.pos) < reach:
 					en.hurt((6.0 + step * 6.0) * k, battle)
 			battle.fx.burst(e.pos, d.col, 8 + step * 6, reach)
 			battle.shake = maxf(battle.shake, 0.05 * step)
 			if step >= 3:
 				step = 0
-				for bl in battle.bullets.list:
+				for bl: BulletLayer.Bullet in battle.bullets.list:
 					if not bl.dead and bl.pos.distance_squared_to(battle.player.position) < 3600.0:
 						bl.dead = true
 						battle.fx.spark(bl.pos, d.col)
@@ -334,7 +334,7 @@ func _skill(e) -> void:
 			battle.dmg_src = "ally"
 			var dir: Vector2 = (e.pos - pos).normalized()
 			var far: float = pos.distance_to(e.pos)
-			for bl in battle.bullets.list:   # 拳头飞过去的一路
+			for bl: BulletLayer.Bullet in battle.bullets.list:   # 拳头飞过去的一路
 				var off: Vector2 = bl.pos - pos
 				var along := off.dot(dir)
 				if not bl.dead and along > -8.0 and along < far and absf(off.cross(dir)) < 15.0:
@@ -348,7 +348,7 @@ func _skill(e) -> void:
 		"komachi":
 			sk = 6.0
 			var pn := 0
-			for bl in battle.bullets.list:
+			for bl: BulletLayer.Bullet in battle.bullets.list:
 				var off: Vector2 = bl.pos - battle.player.position
 				if not bl.dead and bl.delay <= 0.0 and off.length_squared() < 3364.0:
 					var dir := off.normalized() if off.length_squared() > 1.0 else Vector2.UP
@@ -394,7 +394,7 @@ func _skill(e) -> void:
 			sk = 9.0
 			var q: Vector2 = battle.player.position
 			var cn := 0
-			for bl in battle.bullets.list:
+			for bl: BulletLayer.Bullet in battle.bullets.list:
 				if bl.dead or bl.delay > 0.0 or bl.pos.distance_squared_to(q) > 12100.0:
 					continue
 				if bl.shape in [1, 4, 5]:   # 大弹、星弹、蝴蝶捏成小圆弹
@@ -433,7 +433,7 @@ func _skill(e) -> void:
 				Au.sfx("drum", -16.0, 0.0, 1.5)
 				return
 			sk = 1.5
-			for en in battle.enemies.list:
+			for en: EnemyLayer.Enemy in battle.enemies.list:
 				if not en.dead:
 					en.hurt(11.0 * k, battle)
 			battle.bullets.clear_near(battle.player.position, 38.0, battle.fx)
@@ -452,7 +452,7 @@ func _skill(e) -> void:
 					shot("needle", (e.pos - pos).normalized().rotated((i - 2.5) * 0.12) * 280.0, 6.0, {"rot": true, "pierce": 1})
 				Au.sfx("eknife", -9.0)
 			elif mask == 1:
-				for bl in battle.bullets.list:
+				for bl: BulletLayer.Bullet in battle.bullets.list:
 					if not bl.dead and bl.delay <= 0.0 and bl.pos.distance_squared_to(battle.player.position) < 6400.0:
 						bl.vel *= 0.6
 						battle.fx.spark(bl.pos, _mask_col())
@@ -464,7 +464,7 @@ func _skill(e) -> void:
 		"seija":
 			sk = 8.0
 			var turned := 0
-			for bl in battle.bullets.list:
+			for bl: BulletLayer.Bullet in battle.bullets.list:
 				var o: Vector2 = bl.pos - battle.player.position
 				if bl.dead or bl.delay > 0.0 or o.length_squared() > 3600.0 or bl.vel.dot(o) >= 0.0:   # 只管朝你飞来的
 					continue
@@ -490,7 +490,7 @@ func _skill(e) -> void:
 			path_x = battle.player.position.x
 			var py: float = battle.player.position.y
 			var mv := 0
-			for bl in battle.bullets.list:
+			for bl: BulletLayer.Bullet in battle.bullets.list:
 				var dx: float = bl.pos.x - path_x
 				if bl.dead or bl.delay > 0.0 or absf(dx) > 28.0 or bl.pos.y > py + 6.0:
 					continue
@@ -541,7 +541,7 @@ func _skill(e) -> void:
 func _tick_plates(dt: float, e) -> void:
 	for p in plates:
 		p[2] -= dt
-		for bl in battle.bullets.list:
+		for bl: BulletLayer.Bullet in battle.bullets.list:
 			if p[1] > 0 and not bl.dead and bl.delay <= 0.0 and absf(bl.pos.x - p[0].x) < 11.0 and absf(bl.pos.y - p[0].y) < 7.0:
 				bl.dead = true
 				p[1] -= 1
@@ -559,7 +559,7 @@ func _mask_col() -> Color:
 ## 天子的要石：先挡弹，时间到了砸向敌人
 func _tick_rock(dt: float, e) -> void:
 	rock[1] -= dt
-	for bl in battle.bullets.list:
+	for bl: BulletLayer.Bullet in battle.bullets.list:
 		if not bl.dead and absf(bl.pos.x - rock[0].x) < 20.0 and absf(bl.pos.y - rock[0].y) < 11.0:
 			bl.dead = true
 			rock[2] += 1
@@ -576,7 +576,7 @@ func _tick_ufo(dt: float) -> void:
 	if ufo.x < -14.0 or ufo.x > G.FIELD_W + 14.0:
 		ufo_v = 0.0
 		return
-	for bl in battle.bullets.list:
+	for bl: BulletLayer.Bullet in battle.bullets.list:
 		if not bl.dead and bl.delay <= 0.0 and bl.pos.distance_squared_to(ufo) < 484.0:
 			bl.dead = true
 			battle.fx.spark(bl.pos, d.col)
@@ -584,7 +584,7 @@ func _tick_ufo(dt: float) -> void:
 			if ufo_n % 6 == 0:
 				battle.items.drop_power(ufo, 1)
 	battle.dmg_src = "ally"
-	for en in battle.enemies.list:
+	for en: EnemyLayer.Enemy in battle.enemies.list:
 		if not en.dead and en.pos.distance_to(ufo) < 14.0 + en.radius:
 			en.hurt(40.0 * k * dt, battle)
 

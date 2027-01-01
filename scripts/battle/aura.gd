@@ -55,7 +55,7 @@ func tick(dt: float) -> void:
 	t += dt
 	if id == "wind":
 		var w := sin(t * 1.15) * 15.0 * dt
-		for bl in b.bullets.list:
+		for bl: BulletLayer.Bullet in b.bullets.list:
 			if not bl.dead and bl.delay <= bl.age:
 				bl.pos.x += w
 	for m in marks:

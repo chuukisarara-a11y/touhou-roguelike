@@ -173,7 +173,7 @@ func _t_zone(o: Dictionary, dt: float) -> void:
 	_old(o)
 	var r: float = d.r
 	if id == "moon":
-		for bl in b.bullets.list:
+		for bl: BulletLayer.Bullet in b.bullets.list:
 			if not bl.dead and bl.delay <= 0.0 and bl.pos.distance_squared_to(o.p) < r * r:
 				bl.pos -= bl.vel * dt * 0.5
 				if o.k == 0.0:
@@ -283,7 +283,7 @@ func _t_shot(o: Dictionary, dt: float) -> void:
 	match id:
 		"temple":
 			var r: float = 100.0 * minf(1.0, o.on / 0.6)
-			for bl in b.bullets.list:
+			for bl: BulletLayer.Bullet in b.bullets.list:
 				if not bl.dead and absf(bl.pos.distance_to(o.p) - r) < 9.0:
 					bl.dead = true
 					b.bullets._van(bl)
@@ -291,11 +291,11 @@ func _t_shot(o: Dictionary, dt: float) -> void:
 				o["gone"] = true
 		"bamboo":
 			var x: float = o.on * 320.0
-			for bl in b.bullets.list:
+			for bl: BulletLayer.Bullet in b.bullets.list:
 				if not bl.dead and absf(bl.pos.y - o.p.y) < 15.0 and absf(absf(bl.pos.x - o.p.x) - x) < 14.0:
 					bl.dead = true
 					b.bullets._van(bl)
-			for e in b.enemies.list:
+			for e: EnemyLayer.Enemy in b.enemies.list:
 				if not e.dead and absf(e.pos.y - o.p.y) < 12.0 + e.radius and absf(absf(e.pos.x - o.p.x) - x) < 10.0:
 					b.dmg_src = "ground"
 					e.hurt(160.0 * dt * G.dmg_now(), b)
@@ -313,7 +313,7 @@ func _t_shot(o: Dictionary, dt: float) -> void:
 
 func _t_floe(o: Dictionary, dt: float) -> void:
 	o.p += o.v * dt
-	for bl in b.bullets.list:
+	for bl: BulletLayer.Bullet in b.bullets.list:
 		if not bl.dead and absf(bl.pos.x - o.p.x) < 21.0 and absf(bl.pos.y - o.p.y) < 9.0:
 			bl.dead = true
 			b.bullets._van(bl)
@@ -329,7 +329,7 @@ func _t_floe(o: Dictionary, dt: float) -> void:
 
 func _t_draft(o: Dictionary, dt: float) -> void:
 	_old(o)
-	for bl in b.bullets.list:
+	for bl: BulletLayer.Bullet in b.bullets.list:
 		if not bl.dead and absf(bl.pos.x - o.p.x) < 19.0 and bl.vel.y > 0.0:
 			bl.pos.y -= bl.vel.y * dt * 0.4
 	if absf(b.player.position.x - o.p.x) < 19.0:
@@ -346,13 +346,13 @@ func _t_vent(o: Dictionary, dt: float) -> void:
 		o.on = 0.0
 		Au.sfx("laser", -8.0, 0.0, 0.6)
 	b.dmg_src = "ground"
-	for e in b.enemies.list:
+	for e: EnemyLayer.Enemy in b.enemies.list:
 		if not e.dead and absf(e.pos.x - o.p.x) < 13.0 + e.radius:
 			e.hurt(70.0 * dt * G.dmg_now(), b)
 			if o.k == 0.0:
 				o.k = 1.0
 				_use(o)
-	for bl in b.bullets.list:
+	for bl: BulletLayer.Bullet in b.bullets.list:
 		if not bl.dead and absf(bl.pos.x - o.p.x) < 14.0:
 			bl.dead = true
 			b.bullets._van(bl)
@@ -394,7 +394,7 @@ func _wisp_pos(i: int) -> Vector2:
 	return b.player.position + Vector2.from_angle(t * 2.6 + TAU * i / 3.0) * 15.0
 
 func _guard() -> void:
-	for bl in b.bullets.list:
+	for bl: BulletLayer.Bullet in b.bullets.list:
 		if wisps <= 0:
 			return
 		if not bl.dead and bl.pos.distance_squared_to(b.player.position) < 169.0:

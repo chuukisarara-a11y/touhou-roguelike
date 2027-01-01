@@ -139,7 +139,7 @@ static func run(e, id: String, dt: float, b) -> void:
 				for i in 5:
 					b.bullets.add(P + Vector2(s * 14.0, 0) + pts[i].rotated(dir.angle()), dir * 58.0, 1 if i == 0 else 0, 7 if s > 0.0 else 3)
 			if Spells.every(e, "b", 1.6, dt):
-				Spells.ring(b, P, 12, 44.0, t, 2, 6)
+				Spells.flower(b, P, 5, 40, 52.0, t, 12, 7)   # 小判一样金灿灿的一圈
 		"mkb1":  # 招符「弹灾招福」：右手把灾祸弹开，一圈红的往外滚；左手把福气招来，一圈金的转个弯，全往她招手的那边跑
 			if Spells.every(e, "_a", 1.5, dt):
 				var k := _n(e, "k")
@@ -265,6 +265,12 @@ static func run(e, id: String, dt: float, b) -> void:
 				_frame(b, Vector2(clampf(x, 16.0, W - 16.0), P.y + 6.0), 9.0, 7.0, 3, Vector2(0, 46.0), 0.25, 4 if k % 2 else 3)
 			if Spells.every(e, "b", 1.5, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 5, 1.1, 60.0, 2, 7)
+			if Spells.every(e, "fr", 2.4, dt):   # 取景框：一个越来越大的方框，四条边中间留着空
+				for i in 40:
+					if i % 10 in [4, 5, 6]:
+						continue
+					var fa := TAU * i / 40.0
+					Spells.shot(b, P, fa + PI / 4.0, 40.0 * cos(PI / 4.0) / cos(fmod(fa, PI / 2.0) - PI / 4.0), 0, 6)
 		"hat1":  # 连拍「Rapid Shot」：咔嚓咔嚓咔嚓，对着你连按三下快门，相框一张比一张大
 			if Spells.every(e, "_a", 2.7, dt):
 				var a := Spells.aim(b, P)

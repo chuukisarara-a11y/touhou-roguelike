@@ -201,7 +201,7 @@ static func run(e, id: String, dt: float, b) -> void:
 			for i in 24:
 				ring.append(c + Vector2.from_angle(t * 0.5 + TAU * i / 24.0) * R)
 			_mark(e, b, "asyl", ring, 0, RAINBOW)
-			for bl in b.bullets.list:   # 走到圈边的弹，当场消失
+			for bl: BulletLayer.Bullet in b.bullets.list:   # 走到圈边的弹，当场消失
 				if bl.delay <= 0.0 and bl.pos.distance_squared_to(c) < R * R:
 					bl.dead = true
 					b.bullets._van(bl)

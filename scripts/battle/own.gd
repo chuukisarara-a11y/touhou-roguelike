@@ -144,7 +144,7 @@ func _tick_wall(w: Dictionary, dt: float, play: bool) -> void:
 		for e in alive():
 			if absf(e.pos.x - w.pos.x) < w.hw + e.radius and absf(e.pos.y - w.pos.y) < 9.0 + e.radius:
 				e.hurt(w.dmg, b)
-	for bl in b.bullets.list:
+	for bl: BulletLayer.Bullet in b.bullets.list:
 		if w.n > 0 and not bl.dead and bl.delay <= 0.0 and absf(bl.pos.x - w.pos.x) < w.hw + 2.0 and absf(bl.pos.y - w.pos.y) < 6.0:
 			_eat(bl)
 			w.n -= 1
@@ -165,7 +165,7 @@ func _tick_ring(r: Dictionary, dt: float, play: bool) -> void:
 			e.burn_t = 3.0
 			e.burn_dps = maxf(e.burn_dps, r.dmg * 0.16)
 	if r.eat > 0:
-		for bl in b.bullets.list:
+		for bl: BulletLayer.Bullet in b.bullets.list:
 			if r.eat > 0 and not bl.dead and bl.delay <= 0.0 and absf(bl.pos.distance_to(r.o) - r.r) < 5.0:
 				_eat(bl)
 				b.fx.spark(bl.pos, Color(1, 0.6, 0.3))
@@ -201,7 +201,7 @@ func _tick_lens(dt: float, play: bool) -> void:
 		if br == 1:
 			eat_cd -= dt
 			if eat_cd <= 0.0:
-				for bl in b.bullets.list:
+				for bl: BulletLayer.Bullet in b.bullets.list:
 					if not bl.dead and bl.delay <= 0.0 and bl.pos.distance_to(l.pos) < 24.0:
 						_eat(bl)
 						eat_cd = 0.22
@@ -233,7 +233,7 @@ func _tick_skills(dt: float, play: bool) -> void:
 		rise_cd = 3.0
 		kick.append([me, 0.35])
 		b.dmg_src = "b_rise"
-		for bl in b.bullets.list:
+		for bl: BulletLayer.Bullet in b.bullets.list:
 			if not bl.dead and absf(bl.pos.x - me.x) < 22.0 and bl.pos.y < me.y + 6.0 and bl.pos.y > me.y - 96.0:
 				_eat(bl)
 				b.fx.spark(bl.pos, RED)
@@ -258,7 +258,7 @@ func _tick_skills(dt: float, play: bool) -> void:
 	if mist_t > 0.0:
 		mist_t -= dt
 		if play:
-			for bl in b.bullets.list:
+			for bl: BulletLayer.Bullet in b.bullets.list:
 				if not bl.dead and bl.delay <= 0.0:
 					bl.pos -= bl.vel * dt * 0.3
 	# 不死烟：被弹的地方升起火柱
@@ -270,7 +270,7 @@ func _tick_skills(dt: float, play: bool) -> void:
 		for e in alive():
 			if absf(e.pos.x - x[0]) < 15.0 + e.radius:
 				e.hurt(95.0 * _m("fire") * dt, b)
-		for bl in b.bullets.list:
+		for bl: BulletLayer.Bullet in b.bullets.list:
 			if not bl.dead and absf(bl.pos.x - x[0]) < 14.0:
 				_eat(bl)
 	smoke = smoke.filter(func(x): return x[1] > 0.0)

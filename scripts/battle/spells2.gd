@@ -272,6 +272,14 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "b", 1.5, dt):
 				for k in 3:
 					Spells.jitter(Spells.fan(b, P, Spells.aim(b, P), 5, 0.9, 52.0 + k * 13.0, 2, 1 if k % 2 else 5))
+			if Spells.every(e, "sn", 3.4, dt):   # 一朵六角的雪花
+				for m in 6:
+					var sa := t * 0.4 + TAU * m / 6.0
+					for i in 4:
+						Spells.shot(b, P, sa, 18.0 + i * 9.0, 10, 5)
+					for s in [-1.0, 1.0]:
+						Spells.shot(b, P, sa + s * 0.24, 38.0, 10, 1)
+						Spells.shot(b, P, sa + s * 0.15, 31.0, 10, 1)
 		"let1":  # 寒符「延长的冬日」：一团团寒气停在半空，过一会儿才慢慢散开，散得很慢
 			if Spells.every(e, "c", 1.15, dt):
 				var lc := Vector2(randf_range(20, W - 20), randf_range(44, b.field_h * 0.48))
@@ -835,7 +843,7 @@ static func run(e, id: String, dt: float, b) -> void:
 					Spells.ring(b, P, 15, 44.0 + lay * 13.0, t * 0.6 + lay * 0.2, 1 if lay else 2, 4 if lay else 1)
 		"eik4":  # 审判「净颇梨审判」：镜子里照出你自己。你往左它往右，它用你的打法来打你
 			var mir = null
-			for en in b.enemies.list:
+			for en: EnemyLayer.Enemy in b.enemies.list:
 				if en.owner == e and not en.dead and not en.gone:
 					mir = en
 			if mir == null:

@@ -64,7 +64,7 @@ func tick(dt: float) -> void:
 		1:
 			k += 0.35
 		3:   # 冬：敌弹慢一成半
-			for bl in b.bullets.list:
+			for bl: BulletLayer.Bullet in b.bullets.list:
 				if not bl.dead:
 					bl.pos -= bl.vel * dt * 0.15
 	if G.has("w_dice"):
@@ -93,7 +93,7 @@ func _tick_door(dt: float) -> void:
 		door_cd -= dt
 		if door_cd <= 0.0:
 			var best = null
-			for e in b.enemies.list:
+			for e: EnemyLayer.Enemy in b.enemies.list:
 				if not e.dead and e.pos.y > 4.0 and (best == null or e.hp > best.hp):
 					best = e
 			door_cd = 6.0 if best != null else 0.5
@@ -120,12 +120,12 @@ func _tick_anchor(dt: float) -> void:
 		a.y += 340.0 * dt
 		var box := Rect2(a.x - 15.0, a.y - 24.0, 30.0, 40.0)
 		b.dmg_src = "w_anchor"
-		for e in b.enemies.list:
+		for e: EnemyLayer.Enemy in b.enemies.list:
 			if not e.dead and not a.hit.has(e.id) and box.grow(e.radius).has_point(e.pos):
 				a.hit[e.id] = true
 				e.hurt(100.0 * b.fams.mult(), b)
 				b.shake = maxf(b.shake, 0.08)
-		for bl in b.bullets.list:
+		for bl: BulletLayer.Bullet in b.bullets.list:
 			if not bl.dead and box.has_point(bl.pos):
 				bl.dead = true
 				b.bullets._van(bl)
@@ -147,7 +147,7 @@ func on_dealt() -> void:
 	b.shake = maxf(b.shake, 0.1)
 	Au.sfx("drum", -4.0)
 	b.dmg_src = "w_gong"
-	for e in b.enemies.list.duplicate():
+	for e: EnemyLayer.Enemy in b.enemies.list.duplicate():
 		if not e.dead:
 			e.hurt(60.0 * b.fams.mult(), b)
 	hits = 0   # 钟声自己打中的不算
@@ -168,7 +168,7 @@ func _tick_ufo(dt: float) -> void:
 		return
 	ufo.x += ufo.dir * 46.0 * dt
 	var c := Vector2(ufo.x, ufo.y + sin(t * 2.4) * 10.0)
-	for bl in b.bullets.list:
+	for bl: BulletLayer.Bullet in b.bullets.list:
 		if bl.dead or bl.delay > bl.age:
 			continue
 		var d2: float = bl.pos.distance_squared_to(c)
@@ -195,7 +195,7 @@ func _echo() -> void:
 	Au.sfx("bell", -6.0, 0.0, 1.4)
 	b.bullets.clear_near(b.player.position, 90.0, b.fx)
 	b.dmg_src = "w_echo"
-	for e in b.enemies.list.duplicate():
+	for e: EnemyLayer.Enemy in b.enemies.list.duplicate():
 		if not e.dead:
 			e.hurt(150.0 * G.bomb_dmg() * b.fams.mult(), b)
 
@@ -204,7 +204,7 @@ func _tick_jizo(dt: float, pp: Vector2) -> void:
 	jizo_cd -= dt
 	if not jizo.is_empty():
 		jizo.t -= dt
-		for bl in b.bullets.list:
+		for bl: BulletLayer.Bullet in b.bullets.list:
 			if not bl.dead and bl.delay <= bl.age and jizo.n > 0 and bl.pos.distance_squared_to(jizo.at) < 144.0:
 				bl.dead = true
 				b.bullets._van(bl)

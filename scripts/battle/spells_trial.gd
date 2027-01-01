@@ -125,7 +125,7 @@ static func run(e, id: String, dt: float, b) -> void:
 			var go := beat < 0.85
 			if go != e.tm.get("go", true):
 				e.tm["go"] = go
-				for bl in b.bullets.list:
+				for bl: BulletLayer.Bullet in b.bullets.list:
 					if go and bl.hold != Vector2.ZERO:
 						bl.vel = bl.hold
 						bl.hold = Vector2.ZERO
@@ -214,7 +214,7 @@ static func run(e, id: String, dt: float, b) -> void:
 			var ph := 0 if c < 1.5 else 1 if c < 1.8 else 2 if c < 2.5 else 3
 			if ph != e.tm.get("ph", 0):
 				e.tm["ph"] = ph
-				for bl in b.bullets.list:
+				for bl: BulletLayer.Bullet in b.bullets.list:
 					if bl.dead:
 						continue
 					if ph % 2 == 1:   # 停：记下接下来要走的方向（反过来）

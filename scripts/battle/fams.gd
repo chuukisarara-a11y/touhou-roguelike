@@ -231,10 +231,17 @@ func _orb_specs() -> Array:
 			out.append({"kind": "met", "r": 6.0, "dmg": 55.0, "orbit": 22.0, "spd": 3.5, "every": 3.0 if wm.lv < 2 else 2.0})
 	return out
 
+const ORB_ID := {"yy": "yinyang", "big": "yinyang_big", "met": "yinyang_meteor"}
+var _specs := []
 var _orb_f := 0
 func _tick_orbs(dt: float, play: bool) -> void:
 	_orb_f += 1
-	var specs := _orb_specs()
+	if _orb_f % 15 == 1:   # 几颗、多大、多疼：一场里基本不变，四分之一秒看一次就够
+		_specs = _orb_specs()
+		for sp in _specs:
+			sp["pw"] = pw(ORB_ID[sp.kind])
+			sp["rate"] = rate(ORB_ID[sp.kind])
+	var specs := _specs
 	while orbs.size() < specs.size():
 		orbs.append({"pos": b.player.position, "cd": 0.0, "hit_cd": 0.0, "state": 0, "rt": 1.0 + orbs.size() * 0.7})
 	orbs.resize(specs.size())
@@ -242,13 +249,12 @@ func _tick_orbs(dt: float, play: bool) -> void:
 	orb_ang += dt * spin
 	var pp: Vector2 = b.player.position
 	var m: float = mult()
-	var ids := {"yy": "yinyang", "big": "yinyang_big", "met": "yinyang_meteor"}
 	for i in orbs.size():
 		var o: Dictionary = orbs[i]
 		var sp: Dictionary = specs[i]
 		o.merge(sp, true)
-		var om: float = m * pw(ids[sp.kind])
-		var ort: float = rate(ids[sp.kind])
+		var om: float = m * sp.pw
+		var ort: float = sp.rate
 		var home: Vector2 = pp + Vector2.from_angle(orb_ang * sp.spd + TAU * i / orbs.size()) * sp.orbit
 		# 流星玉：定时脱离轨道砸向敌人
 		if sp.kind == "met":
@@ -273,7 +279,7 @@ func _tick_orbs(dt: float, play: bool) -> void:
 							b.fx.burst(o.pos, Color(1, 0.5, 0.5), 12, 24.0)
 							b.shake = maxf(b.shake, 0.08)
 							if G.br("yinyang_meteor") == 1:   # 爆裂
-								for en in b.enemies.list:
+								for en: EnemyLayer.Enemy in b.enemies.list:
 									if not en.dead and en.pos.distance_to(o.pos) < 32.0:
 										en.hurt(18.0 * om, b)
 								b.bullets.clear_near(o.pos, 30.0, b.fx)
@@ -313,7 +319,7 @@ func _tick_orbs(dt: float, play: bool) -> void:
 		o.hit_cd -= dt
 		if o.hit_cd <= 0.0 and play:
 			b.dmg_src = "yinyang_" + sp.kind
-			for en in b.enemies.list:
+			for en: EnemyLayer.Enemy in b.enemies.list:
 				if not en.dead and en.pos.distance_squared_to(o.pos) < (en.radius + o.r) * (en.radius + o.r):
 					en.hurt((o.dmg if sp.kind != "met" else 10.0) * om, b)
 					b.fx.spark(o.pos)
@@ -322,8 +328,9 @@ func _tick_orbs(dt: float, play: bool) -> void:
 		o.cd -= dt
 		if o.cd <= 0.0 and (i + _orb_f) % 2 == 0:   # 几颗玉轮流查，隔一帧查一次（敌弹一帧只走一两格，漏不掉）
 			var reach: float = o.r - 1.0 + (6.0 if sp.kind == "big" and G.br("yinyang_big") == 1 else 0.0)
-			for bl in b.bullets.list:
-				if not bl.dead and bl.pos.distance_squared_to(o.pos) < (bl.r + reach) * (bl.r + reach):
+			var at: Vector2 = o.pos
+			for bl: BulletLayer.Bullet in b.bullets.list:
+				if absf(bl.pos.y - at.y) < 24.0 and not bl.dead and bl.pos.distance_squared_to(at) < (bl.r + reach) * (bl.r + reach):
 					bl.dead = true
 					b.bullets._van(bl)
 					o.cd = 0.0 if (G.has("yy_spin") and yy_after > 0.0) else (0.12 if sp.kind == "big" else 0.2)
@@ -357,7 +364,7 @@ func _tick_yy_skill(dt: float) -> void:
 		yy_stage = 1
 		b.player.invuln = maxf(b.player.invuln, 0.3)
 		b.bullets.clear_near(pp, 46.0, b.fx)
-		for en in b.enemies.list:
+		for en: EnemyLayer.Enemy in b.enemies.list:
 			if not en.dead and en.pos.distance_to(pp) < 64.0:
 				en.hurt(30.0 * m, b)
 		b.fx.burst(pp, Color(1, 0.6, 0.6), 24, 46.0)
@@ -366,7 +373,7 @@ func _tick_yy_skill(dt: float) -> void:
 		b.fx.text(pp + Vector2(0, -22), "阴阳玉！", Color(1, 0.8, 0.8))
 	elif yy_stage == 1 and yy_seq >= 0.2:
 		yy_stage = 2
-		for en in b.enemies.list:
+		for en: EnemyLayer.Enemy in b.enemies.list:
 			if not en.dead and en.pos.distance_to(pp) < 60.0:
 				en.hurt(50.0 * m, b)
 		b.bullets.clear_near(pp, 58.0, b.fx)
@@ -392,7 +399,7 @@ func beam(from: Vector2, ang: float, width: float, dmg: float, col := Color(0.9,
 	var prism: bool = fam_laser and G.has("ls_epic")
 	var alone: bool = prism and b.enemies.list.filter(func(o): return not o.dead).size() == 1
 	b.dmg_src = b.shots.src if b.shots.src != "" else "familiar"
-	for e in b.enemies.list:
+	for e: EnemyLayer.Enemy in b.enemies.list:
 		if e.dead:
 			continue
 		var rel: Vector2 = e.pos - from
@@ -412,7 +419,7 @@ func beam(from: Vector2, ang: float, width: float, dmg: float, col := Color(0.9,
 		heat_hit = true
 	if prism and hit and not alone:   # 三棱镜：折射向另一个敌人
 		var to = null
-		for o in b.enemies.list:
+		for o: EnemyLayer.Enemy in b.enemies.list:
 			if not o.dead and o != first and (to == null or o.pos.distance_squared_to(first.pos) < to.pos.distance_squared_to(first.pos)):
 				to = o
 		if to != null:
@@ -555,7 +562,7 @@ func _tick_wires(dt: float, n: int) -> void:
 		var fp: Vector2 = p.fams[i][0]
 		var v: Vector2 = fp - p.position
 		var ln := maxf(v.length(), 1.0)
-		for bl in b.bullets.list:
+		for bl: BulletLayer.Bullet in b.bullets.list:
 			if bl.dead:
 				continue
 			if guard and guard_cds[i] <= 0.0 and bl.pos.distance_squared_to(fp) < 8.0 * 8.0:
@@ -567,7 +574,7 @@ func _tick_wires(dt: float, n: int) -> void:
 				b.bullets._van(bl)
 		if wire:
 			b.dmg_src = "fm_wire"
-			for en in b.enemies.list:
+			for en: EnemyLayer.Enemy in b.enemies.list:
 				if not en.dead and _seg(en.pos, p.position, v, ln) < en.radius + 3.0:
 					en.hurt(55.0 * mult() * dt, b)
 
@@ -582,7 +589,7 @@ func _tick_ring() -> void:
 		return
 	for i in am_ring:
 		var q: Vector2 = b.player.position + Vector2.from_angle(t * 3.0 + TAU * i / 8.0) * 15.0
-		for bl in b.bullets.list:
+		for bl: BulletLayer.Bullet in b.bullets.list:
 			if not bl.dead and bl.pos.distance_squared_to(q) < (bl.r + 4.5) * (bl.r + 4.5):
 				bl.dead = true
 				b.bullets._van(bl)
@@ -612,7 +619,7 @@ func pillar_land(x: float, y: float, hw: float) -> void:
 	add_wall(Rect2(x - hw, y - 30.0, hw * 2.0, 90.0), "pillar")
 	if G.has("pl_quake"):
 		var c := Vector2(x, y + 15.0)
-		for en in b.enemies.list:
+		for en: EnemyLayer.Enemy in b.enemies.list:
 			if not en.dead and en.pos.distance_to(c) < 50.0:
 				en.hurt(20.0 * mult(), b)
 		b.bullets.clear_near(c, 36.0, b.fx)
@@ -634,7 +641,7 @@ func _tick_walls(dt: float, play: bool) -> void:
 				var e = alive[randi() % alive.size()]
 				var hl := 40.0 * (1.5 if G.br("pillar_side") == 1 else 1.0)
 				var r := Rect2(clampf(e.pos.x - hl, 0, G.FIELD_W - hl * 2), e.pos.y + 18.0, hl * 2.0, 10.0)
-				for en in b.enemies.list:
+				for en: EnemyLayer.Enemy in b.enemies.list:
 					if not en.dead and r.grow(26.0).has_point(en.pos):   # 柱子横在目标下方 18 处，判定要够到目标本身
 						en.hurt(48.0 * m * pw("pillar_side") * (1.6 if ws.lv >= 2 else 1.0) * (1.4 if G.br("pillar_side") == 1 else 1.0), b)
 				add_wall(r, "beam")
@@ -656,7 +663,7 @@ func _tick_walls(dt: float, play: bool) -> void:
 	for w in walls:
 		w.life -= dt
 		var r: Rect2 = w.rect
-		for bl in b.bullets.list:
+		for bl: BulletLayer.Bullet in b.bullets.list:
 			if not bl.dead and r.has_point(bl.pos):
 				bl.dead = true
 				b.bullets._van(bl)
@@ -665,7 +672,7 @@ func _tick_walls(dt: float, play: bool) -> void:
 					b.shots.spawn("orb", bl.pos, Vector2(0, -150.0), 4.0 * mult(), {"homing": 9.0, "radius": 3.0, "life": 2.0})
 		if w.dps > 0.0:
 			b.dmg_src = "shimenawa"
-			for en in b.enemies.list:
+			for en: EnemyLayer.Enemy in b.enemies.list:
 				if not en.dead and r.grow(16.0).has_point(en.pos):
 					en.hurt(w.dps * m * dt, b)
 	walls = walls.filter(func(w): return w.life > 0.0)
@@ -689,7 +696,7 @@ func _tick_hole(dt: float) -> void:
 	var c: Vector2 = hole.pos
 	if G.has("rf_epic"):
 		b.player.invuln = maxf(b.player.invuln, 0.1)
-	for bl in b.bullets.list:
+	for bl: BulletLayer.Bullet in b.bullets.list:
 		if bl.dead:
 			continue
 		var d: float = bl.pos.distance_to(c)
@@ -742,7 +749,7 @@ func _tick_knives(_dt: float, play: bool) -> void:
 	Au.sfx("eknife", 4.0)
 	b.fx.burst(b.player.position + Vector2(0, -20), Color(0.85, 0.9, 1.0), 10, 26.0)
 	if G.has("kn_epic"):   # 私人空间：附近敌弹停止
-		for bl in b.bullets.list:
+		for bl: BulletLayer.Bullet in b.bullets.list:
 			if not bl.dead and bl.delay <= 0.0 and bl.tag == "" and bl.pos.distance_to(b.player.position) < 80.0:
 				bl.hold = bl.vel
 				bl.vel = Vector2.ZERO
@@ -794,7 +801,7 @@ func add_frost(e, n: int) -> void:
 		Au.sfx("ice", -6.0)
 		if G.has("ic_epic"):   # 绝对零度：附近的敌弹变成追踪冰晶
 			var n2 := 0
-			for bl in b.bullets.list:
+			for bl: BulletLayer.Bullet in b.bullets.list:
 				if n2 < 10 and not bl.dead and bl.pos.distance_squared_to(e.pos) < 60.0 * 60.0:
 					n2 += 1
 					bl.dead = true
@@ -810,7 +817,7 @@ func _tick_ice(dt: float, play: bool) -> void:
 	var r := mist_radius()
 	if r <= 0.0 or not play:
 		return
-	for bl in b.bullets.list:   # 雾里的敌弹慢 30%
+	for bl: BulletLayer.Bullet in b.bullets.list:   # 雾里的敌弹慢 30%
 		if not bl.dead and bl.pos.distance_squared_to(b.player.position) < r * r:
 			bl.pos -= bl.vel * dt * 0.3
 	mist_cd -= dt
@@ -822,7 +829,7 @@ func _tick_ice(dt: float, play: bool) -> void:
 	if not b.enemies.list.is_empty():   # 寒雾里凝出的冰晶，自己飞向敌人
 		for i in (2 if G.br("ice_mist") == 1 else 1):
 			b.shots.spawn("ice", pp + Vector2.from_angle(randf() * TAU) * r * 0.7, Vector2(0, -150.0), (11.0 if G.weapon("ice_mist").lv < 2 else 16.5) * (1.5 if G.br("ice_mist") == 0 else 1.0) * mult() * pw("ice_mist"), {"homing": 6.0, "frost": 1, "slow": 1.0, "src": "ice_mist"})
-	for en in b.enemies.list:
+	for en: EnemyLayer.Enemy in b.enemies.list:
 		if not en.dead and en.pos.distance_to(pp) < r + en.radius:
 			en.hurt(6.0 * mult() * pw("ice_mist"), b)
 			add_frost(en, 2 if G.br("ice_mist") == 1 else 1)
@@ -835,7 +842,7 @@ func fire_burst(pos: Vector2) -> void:
 		k *= 1.25
 	var m: float = mult()
 	b.dmg_src = "burn"
-	for en in b.enemies.list:
+	for en: EnemyLayer.Enemy in b.enemies.list:
 		if not en.dead and en.pos.distance_to(pos) < 36.0 * k + en.radius:
 			en.burn_t = 3.0
 			en.burn_dps = maxf(en.burn_dps, 8.0 * m)
@@ -853,7 +860,7 @@ func add_patch(pos: Vector2) -> void:
 ## 藤原之火：被弹时身边爆发火焰
 func fujiwara() -> void:
 	var pp: Vector2 = b.player.position
-	for en in b.enemies.list:
+	for en: EnemyLayer.Enemy in b.enemies.list:
 		if not en.dead and en.pos.distance_to(pp) < 64.0:
 			en.burn_t = 3.0
 			en.burn_dps = maxf(en.burn_dps, 10.0 * mult())
@@ -871,7 +878,7 @@ func _tick_fire(dt: float) -> void:
 	for pt in patches:
 		pt[1] -= dt
 		if hit:
-			for en in b.enemies.list:
+			for en: EnemyLayer.Enemy in b.enemies.list:
 				if not en.dead and en.pos.distance_to(pt[0]) < 9.0 + en.radius:
 					en.burn_t = 3.0
 					en.burn_dps = maxf(en.burn_dps, 8.0 * m)
@@ -901,7 +908,7 @@ func moon_pillar(x: float) -> void:
 
 ## 狂气之瞳：暴击时附近敌弹被扰乱、偏向两侧
 func moon_eye(pos: Vector2) -> void:
-	for bl in b.bullets.list:
+	for bl: BulletLayer.Bullet in b.bullets.list:
 		if not bl.dead and bl.pos.distance_to(pos) < 40.0:
 			bl.vel = bl.vel.rotated(0.9 if bl.pos.x > pos.x else -0.9)
 	b.fx.burst(pos, Color(1, 0.4, 0.5), 8, 30.0)
