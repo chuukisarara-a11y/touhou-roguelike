@@ -39,6 +39,7 @@ var _cl: CanvasLayer
 var _toasts: Array[String] = []   # 顶上的小提示：一次一条，后面的排队
 var _toast: ColorRect
 
+var _card: Control
 ## 章节过场：屏幕中间渐显再渐隐「第二幕　红魔馆」
 func chapter_card(n: int) -> void:
 	var nm: String = G.chap(n).name
@@ -67,6 +68,7 @@ func chapter_card(n: int) -> void:
 	root.add_child(line)
 	UI.label(root, sub, cy + 15, 12, Color(0.92, 0.88, 1.0))
 	_cl.add_child(root)
+	_card = root
 	root.modulate.a = 0.0
 	var tw := root.create_tween()
 	tw.tween_property(root, "modulate:a", 1.0, 0.8)
@@ -176,6 +178,8 @@ func _toast_y(h: float) -> float:
 		return 62.0 if screen.state == "play" and screen.boss != null else 24.0
 	if screen_name == "map" and screen.has_method("top_y") and screen.top_y() < 24.0 + h + 14.0:
 		return G.field_h() - 62.0 - h
+	if screen_name in ["codex", "gallery", "photos", "rules", "forge"]:   # 这几页上面是分页和标题，提示放下面
+		return G.field_h() - 44.0 - h
 	return 24.0
 
 ## 战斗里的教学提示：屏幕上方的小字，一次只出一条，后面的排队
@@ -242,6 +246,9 @@ func _ready() -> void:
 func goto(name: String, arg := {}) -> void:
 	if screen != null:
 		screen.queue_free()
+	if name != "map" and is_instance_valid(_card):   # 过场还没淡完就进了房间：马上收掉，别盖在战斗上面
+		_card.queue_free()
+		_card = null
 	_hints.clear()
 	if _hint != null:   # 教学提示不带到下一个界面
 		_hint.queue_free()
