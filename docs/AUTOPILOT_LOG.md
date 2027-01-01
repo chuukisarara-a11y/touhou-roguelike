@@ -268,3 +268,7 @@
 - 画面测试突然全部「Illegal instruction」：是机器换了，旧的着色器缓存用不了，删掉 `~/.cache/mesa_shader_cache` 就好。
 - 从 `/tmp/runs/` 每局的 PATS 一行（符卡=秒数/中弹）汇总，比逐张量更接近真实；找太凶的符卡先看这个。
 - 验证：logictest uitest backtest talltest devtest savetest practest rushtest metatest forgetest 没有失败；monkeytest 2 个新种子没有卡死；八个角色 96 局赢 72，放缓后 48 局赢 35（73%），没有报错。打包 v0.124。
+
+## 2027-01-01 16:40（第二十二次开工）
+- 暂停后等手指、双指放符、太松的符卡加料、画板（详见 DECISIONS.md 的 v0.125 一节）。新测试：`--picshot`（工房现成的小画排成一张图）；backtest 多了暂停再继续、双指放符两段。
+- 验证：logictest backtest uitest talltest notchtest（要 `--resolution 500x1100`）practest devtest trialtest phototest checkup forgetest oldtest 没有失败；monkeytest 1 个新种子没有卡死；八个角色 96 局赢 73（76%），没有报错。打包 v0.125。
