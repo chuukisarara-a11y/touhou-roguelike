@@ -933,7 +933,7 @@ const BOSSES := {
 		{"name": "魔符「慈爱的地藏」", "hp": 750.0, "pat": "lwnar", "lw": 9}]},
 	"yuuka": {"name": "风见幽香", "tex": "c_yuuka", "r": 9.0, "coins": 90, "ease": 1.02, "phases": [
 		{"name": "花符「幻想乡的开花」", "hp": 1700.0, "pat": "yuu1", "ease": 1.25},
-		{"name": "幻想「花鸟风月、啸风弄月」", "hp": 1850.0, "pat": "yuu2"},
+		{"name": "幻想「花鸟风月、啸风弄月」", "hp": 1850.0, "pat": "yuu2", "ease": 0.9},
 		{"name": "起源「Master Spark」", "hp": 1950.0, "pat": "yuu3"},
 		{"name": "花符「朝着你开的花田」", "hp": 1700.0, "pat": "yuu4", "alt": 0},
 		{"name": "花符「数不完的葵花籽」", "hp": 1850.0, "pat": "yuu5", "alt": 1},
@@ -1260,9 +1260,9 @@ const BOSSES := {
 	"shou": {"ease": 0.64, "name": "寅丸星", "tex": "c_shou", "r": 9.0, "coins": 90, "phases": [
 		{"name": "宝塔「闪亮财宝」", "hp": 1400.0, "pat": "sho1", "ease": 1.55},
 		{"name": "法力「至宝之独钴杵」", "hp": 1500.0, "pat": "sho3", "ease": 1.5},
-		{"name": "光符「正义之威光」", "hp": 1600.0, "pat": "sho2", "ease": 2.1},
-		{"name": "天符「焦土曼荼罗」", "hp": 1400.0, "pat": "sho5", "ease": 0.68, "alt": 0},
-		{"name": "光符「净化之魔」", "hp": 1500.0, "pat": "sho4", "ease": 0.8, "alt": 1},
+		{"name": "光符「正义之威光」", "hp": 1600.0, "pat": "sho2", "ease": 1.8},
+		{"name": "天符「焦土曼荼罗」", "hp": 1400.0, "pat": "sho5", "ease": 0.62, "alt": 0},
+		{"name": "光符「净化之魔」", "hp": 1500.0, "pat": "sho4", "ease": 0.73, "alt": 1},
 		{"name": "「完全净化」", "hp": 750.0, "pat": "lwsho", "ease": 0.88, "lw": 9}]},
 	"byakuren": {"ease": 0.60, "name": "圣白莲", "tex": "c_byakuren", "r": 9.0, "coins": 90, "phases": [
 		{"name": "魔法「紫云之兆」", "hp": 1400.0, "pat": "bya1", "ease": 1.10},

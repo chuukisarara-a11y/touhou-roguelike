@@ -107,7 +107,7 @@ func run() -> void:
 	ok(es[1].elec == 1, "没带冰却超导了")
 	b = await start(["slash", "knife"], [], 2)
 	dummies(b)
-	b.fams.slash._gain(40)
+	b.fams.slash._gain(b.fams.slash.need())   # 要几点剑意以现在的数字为准
 	await wait(1.4)
 	ok(b._dmg.has("p_knife"), "没撒出飞刀")
 	b = await start(["familiar", "amulet"], [], 2)

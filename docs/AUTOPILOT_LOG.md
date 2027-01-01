@@ -276,3 +276,9 @@
 ## 2027-01-01 21:50（第二十三次开工）
 - 精英开场的花、三样补强、每日符卡画画（详见 DECISIONS.md 的 v0.126 一节）。十二个地方一次看完：`--playshots --char=reimu --ch=章 [--way=路]` 各跑一遍再拼图。
 - 验证：logictest（22353 条）uitest dbtest rushtest fuzztest forgetest（code）没有失败；monkeytest 1 个新种子没有卡死；八个角色 96 局赢 70（73%），没有报错。打包 v0.126。
+
+## 2027-01-02 03:00（第二十四次开工）
+- 每帧计算改省、七位精英开场的图形、咲夜补强、寅丸星和幽香放缓（详见 DECISIONS.md 的 v0.127 一节）。
+- 找时间花在哪：复制一份仓库，给 battle.gd 里每个 `xxx.tick()` 和各文件的 `_draw()` 前后加 `Time.get_ticks_usec()`，再跑 `--perftest --cards --from=编号 --to=编号+1`。几份一起跑时单张数字会偏高近一倍，要单独重跑确认。
+- bolttest 的「没撒出飞刀」是测试里写死了 40 点剑意，改成读现在的数字。
+- 验证：logictest（22419 条）uitest dbtest rushtest owntest youmutest sakutest sanaetest claytest flowertest bolttest sealtest borrowtest acardtest engrtest mechtest wayfxtest raidtest midtest 没有失败；fuzztest --long 三份、monkeytest 6 个种子没有脚本错误；八个角色放缓前 80 局赢 54，放缓后 48 局赢 35（73%），第一章倒下从 15/80 变成 3/48。打包 v0.127。
