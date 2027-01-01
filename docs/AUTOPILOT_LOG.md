@@ -262,3 +262,9 @@
 - 新加的弹要用 `b.bullets.add()` 的返回值，不要去取 `list[-1]`：新弹下一帧才进列表。
 - `tools/curve.py` 的第一个数字是「每个角色几局」，不是总数。logictest 要用 xvfb 跑，无画面时会报几百条假失败。
 - 验证：logictest（22356 条）uitest practest rushtest phototest devtest fuzztest 没有失败；六个 Extra 关 72 局赢 36，符卡连战 12 局赢 4；八个角色 120 局赢 81（67%），没有报错。打包 v0.123。
+
+## 2027-01-01 11:30（第二十一次开工）
+- 符卡工房「画一幅」、二十四张小画、提示条和列表的走查、按整局记录放缓十张（详见 DECISIONS.md 的 v0.124 一节）。新测试：`--toastshot`（地图上的提示条让不让位）。
+- 画面测试突然全部「Illegal instruction」：是机器换了，旧的着色器缓存用不了，删掉 `~/.cache/mesa_shader_cache` 就好。
+- 从 `/tmp/runs/` 每局的 PATS 一行（符卡=秒数/中弹）汇总，比逐张量更接近真实；找太凶的符卡先看这个。
+- 验证：logictest uitest backtest talltest devtest savetest practest rushtest metatest forgetest 没有失败；monkeytest 2 个新种子没有卡死；八个角色 96 局赢 72，放缓后 48 局赢 35（73%），没有报错。打包 v0.124。
