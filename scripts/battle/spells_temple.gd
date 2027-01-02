@@ -483,6 +483,9 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "z1", 1.5, dt):   # 经文开出来的莲瓣
 				Spells.ring(b, P, 20, 38.0, t * 0.4, 8, 4)
 		"lwbya":  # 「圣尼公之大空卷轴」：一卷经文从左右展开，一行一行地念下来；每一行都有一个字漏了
+			if Spells.every(e, "fl", 2.5, dt):   # 身后开一朵大莲花，里外两层
+				Spells.flower(b, P, 8, 48, 52.0, t * 0.3, 8, 3)
+				Spells.flower(b, P, 8, 32, 36.0, t * 0.3, 0, 4)
 			if Spells.every(e, "_a", 1.25, dt):
 				var k := _n(e, "k")
 				var gx := clampf(W * (0.5 + 0.36 * sin(k * 0.9)) + randf_range(-10.0, 10.0), 22.0, W - 22.0)

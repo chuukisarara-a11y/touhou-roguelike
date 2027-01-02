@@ -340,6 +340,9 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "b", 0.7, dt):
 				Spells.ring(b, P, 7, 44.0, t * 1.1, 2, 4)
 		"lwyug":  # 鬼符「怪力乱神」：她一拳打在地上，全场的弹先浮起来停住，再往四面八方乱飞
+			if Spells.every(e, "fl", 3.3, dt):   # 拳风：一圈带尖角的金光
+				Spells.flower(b, P, 12, 60, 64.0, t, 2, 7, 0.35)
+				Spells.ring(b, P, 18, 38.0, t, 1, 0)
 			if Spells.every(e, "_a", 3.3, dt):
 				var k := _n(e, "k")
 				b.shake = maxf(b.shake, 0.2)

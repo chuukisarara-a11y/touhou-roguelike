@@ -282,3 +282,8 @@
 - 找时间花在哪：复制一份仓库，给 battle.gd 里每个 `xxx.tick()` 和各文件的 `_draw()` 前后加 `Time.get_ticks_usec()`，再跑 `--perftest --cards --from=编号 --to=编号+1`。几份一起跑时单张数字会偏高近一倍，要单独重跑确认。
 - bolttest 的「没撒出飞刀」是测试里写死了 40 点剑意，改成读现在的数字。
 - 验证：logictest（22419 条）uitest dbtest rushtest owntest youmutest sakutest sanaetest claytest flowertest bolttest sealtest borrowtest acardtest engrtest mechtest wayfxtest raidtest midtest 没有失败；fuzztest --long 三份、monkeytest 6 个种子没有脚本错误；八个角色放缓前 80 局赢 54，放缓后 48 局赢 35（73%），第一章倒下从 15/80 变成 3/48。打包 v0.127。
+
+## 2027-01-02 08:10（第二十五次开工）
+- 五档难度、120 帧、显卡负担、Extra 和连战、旧存档、第一次打开复查（数字在 DECISIONS.md 的 v0.128 一节）；五张符卡加图形。
+- 120 帧的量法：把 curve.py 里的 `--fixed-fps 30` 换成 120，超时放到 1500 秒，32 局约 12 分钟。显卡的量法：带画面跑 `--perftest`，读 `Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME`。
+- 验证：logictest uitest savetest firsttest oldtest（144 份都读得出）没有失败；monkeytest 120 帧 1 个种子、Extra 六关和连战 84 局、五档难度 200 局没有脚本错误。打包 v0.128。

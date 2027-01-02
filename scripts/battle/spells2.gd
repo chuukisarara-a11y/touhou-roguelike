@@ -1560,6 +1560,8 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "c", 1.8, dt):
 				Spells.ring(b, P, 11, 36.0, randf() * TAU, 1, 6)
 		"lweik":  # 审判「有罪或无罪」：先看判哪一边有罪（红线那边），站到无罪的一边去
+			if Spells.every(e, "sc", 3.8, dt):   # 一架天平，慢慢落下来
+				Spells.stamp(b, P + Vector2(0, 30), ["....7....", ".7777777.", ".7..7..7.", "7.7.7.7.7", "666.7.111", "....7....", "..77777.."], Vector2.from_angle(Spells.aim(b, P)) * 40.0, 6.5, 0.4)
 			if Spells.every(e, "_a", 2.9, dt):
 				var side := 0 if randf() < 0.5 else 1
 				e.tm["side"] = side
@@ -1597,6 +1599,8 @@ static func run(e, id: String, dt: float, b) -> void:
 				for sb in Spells.ring(b, P, 16, 42.0, randf() * TAU, 4, 2):
 					sb.w = -dirw * 0.3
 		"lwsuw":  # 祟神「赤口大人」：白蛇一条条游过来，扭着身子横穿屏幕，再散成一片
+			if Spells.every(e, "fl", 2.6, dt):   # 荷叶一样的圈
+				Spells.flower(b, P, 6, 42, 50.0, t * 0.7, 0, 2)
 			if Spells.every(e, "_a", 1.75, dt):
 				var sk: int = e.tm.get("k", 0)
 				e.tm["k"] = sk + 1
