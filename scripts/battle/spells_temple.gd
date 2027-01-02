@@ -378,6 +378,8 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "b", 1.8, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 3, 0.36, 72.0, 2, 6)
 		"lwsho":  # 「完全净化」：八道光绕着她转，一圈圈莲花往外开；光只扫半圈，停下来的时候花落一地
+			if Spells.every(e, "pg", 3.6, dt):   # 宝塔：一层一层的屋檐
+				Spells.stamp(b, P + Vector2(0, 32), ["...7...", "..777..", "...6...", ".77777.", "..6.6..", "7777777", ".66.66."], Vector2.from_angle(Spells.aim(b, P)) * 40.0, 7.0, 0.4)
 			if Spells.every(e, "_l", 4.8, dt):
 				var s := 1.0 if _n(e, "k") % 2 else -1.0
 				var off := Spells.aim(b, P) + PI / 8.0

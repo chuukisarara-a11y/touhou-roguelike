@@ -1739,6 +1739,8 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "d", 1.7, dt):
 				Spells.fan(b, P, Spells.aim(b, P), 5, 0.6, 68.0, 1, 3)
 		"lwsek":  # 飞头「第七个头」：七颗头绕着大圈飞，一边飞一边往回看
+			if Spells.every(e, "fc", 3.4, dt):   # 她自己的脸：红发、蝴蝶结，朝你飘过来
+				Spells.stamp(b, P + Vector2(0, 30), ["11..0..11", ".1100011.", "..00000..", ".0000000.", ".0.666.0.", ".06.6.60.", ".0666660.", "..66066.."], Vector2.from_angle(Spells.aim(b, P)) * 42.0, 6.5, 0.4)
 			for k in 7:
 				var an := t * 0.55 + k * TAU / 7.0
 				var hp := Vector2(W / 2.0 + cos(an) * 78.0, 92.0 + sin(an) * 56.0)
@@ -1773,6 +1775,8 @@ static func run(e, id: String, dt: float, b) -> void:
 			if Spells.every(e, "c", 1.9, dt):
 				Spells.ring(b, P, 18, 46.0, randf() * TAU, 4, 3)
 		"lwyos":  # 欲符「赚钱欲灵招来」：坟头一座座冒出鬼火，鬼火窜上去，再散着落下来
+			if Spells.every(e, "cn", 4.2, dt):   # 一枚大铜钱，外圆内方
+				Spells.stamp(b, P + Vector2(0, 30), ["..777..", ".7...7.", "7.000.7", "7.0.0.7", "7.000.7", ".7...7.", "..777.."], Vector2.from_angle(Spells.aim(b, P)) * 44.0, 7.0, 0.4)
 			if Spells.every(e, "_a", 0.75, dt):
 				var g := Vector2(randf_range(16.0, W - 16.0), b.field_h * randf_range(0.3, 0.6))
 				if g.distance_to(b.player.position) > 46.0:

@@ -191,7 +191,7 @@ func tick(dt: float) -> void:
 		if p.speed_s > 50.0 and tail_cd <= 0.0:
 			tail_cd = 0.07 / rate("star_tail")
 			var big: bool = tw.lv >= 2
-			b.shots.spawn("star", p.position + Vector2(0, 6), Vector2(0, -95.0), (12.5 if big else 8.4) * mult() * pw("star_tail"),
+			b.shots.spawn("star", p.position + Vector2(0, 6), Vector2(0, -95.0), (14.5 if big else 9.7) * mult() * pw("star_tail"),
 				{"pierce": 99 if G.br("star_tail") == 0 else 2, "life": 5.0 if G.br("star_tail") == 0 else 2.6, "homing": 0.9 if G.br("star_tail") == 1 else 0.0, "radius": 5.0 if big else 4.0, "src": "star_tail"})
 	# 使魔
 	_tick_familiars(dt, play)
@@ -452,8 +452,8 @@ func meteor(n: int, pierce_all := false, k := 1.0) -> void:
 ## 银河之夜：流星雨降下时敌弹减速
 func _galaxy() -> void:
 	if G.has("st_epic"):
-		b.bullet_slow_t = maxf(b.bullet_slow_t, 1.5)
-		b.add_bomb(0.05)
+		b.bullet_slow_t = maxf(b.bullet_slow_t, 2.0)
+		b.add_bomb(0.08)
 
 func on_dealt(d: float) -> void:
 	var w = G.weapon("starmap")

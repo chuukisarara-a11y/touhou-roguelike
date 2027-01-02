@@ -485,7 +485,7 @@ func _process(real_dt: float) -> void:
 	if G.has("m_missile") and state == "play" and trial == null:
 		missile_cd -= dt
 		if missile_cd <= 0.0 and enemies.alive() > 0:
-			missile_cd = 3.0
+			missile_cd = 2.2
 			shots.spawn("orb", player.position, Vector2(0, -320.0), 39.0 * G.dmg_now(), {"homing": 16.0, "radius": 6.0, "life": 3.0})
 	if state == "play":
 		_tick_waves(dt * saku.world())
@@ -1815,9 +1815,9 @@ func use_bomb() -> void:
 	bombs += 1
 	top_sweep = maxi(top_sweep, n)
 	if G.has("camera"):
-		items.drop_coins(player.position + Vector2(0, -30), mini(n / 4, 20))
+		items.drop_coins(player.position + Vector2(0, -30), mini(n / 3, 25))
 	if G.has("watch"):
-		bullet_slow_t = maxf(bullet_slow_t, 3.0)
+		bullet_slow_t = maxf(bullet_slow_t, 4.0)
 	if G.has("afterglow"):
 		afterglow_t = maxf(afterglow_t, 4.0)
 	var kb: bool = G.run.get("kit", 0) >= 1
@@ -1868,7 +1868,7 @@ func use_bomb() -> void:
 		dmg_src = "bomb_shock"
 		for en: EnemyLayer.Enemy in enemies.list:
 			if not en.dead:
-				en.hurt(65.0 * k * G.dmg_now(), self)
+				en.hurt(82.0 * k * G.dmg_now(), self)
 	if G.has("bomb_heal") and k >= 3:
 		G.heal(1)
 		fx.text(player.position + Vector2(0, -26), "+1 心", Color(1, 0.5, 0.6))
