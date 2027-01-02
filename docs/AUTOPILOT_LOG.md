@@ -291,3 +291,8 @@
 ## 2027-01-02 13:20（第二十六次开工）
 - 七样补强、三张压轴符卡的小画（详见 DECISIONS.md 的 v0.129 一节）。带着其中五样（`--give=star_tail,clay_bow,watch,camera,bomb_shock`），同样的种子改前 24 局赢 19、精英和 Boss 平均 49.9 秒，改后赢 22、44.5 秒。
 - 验证：logictest devtest（34 样）checkup backtest claytest 没有失败；monkeytest 1 个新种子没有卡死；八个角色 80 局（win 65 / 80 err 0）。打包 v0.129。
+
+## 2027-01-02 18:30（第二十七次开工，这轮排程的最后一次）
+- 安装包拆开跑：`unzip` 出 `assets/`，把仓库的 `tools/` 拷进去，`godot --path assets -- --monkeytest` 就能用打包后的内容测。logictest 在这里会报 601 条「写了 0 处」，是因为包里没有源码可读，不是漏文件。
+- 第二、三章 Boss 血量、咲夜伤害（详见 DECISIONS.md 的 v0.130 一节）。交接文档和「回来先看」更新到这一版。
+- 验证：logictest（22382 条）uitest firsttest savetest metatest devtest oldtest（144 份）fuzztest 没有失败；monkeytest 2 份没有卡死；八个角色改前 96 局赢 74，改后 96 局赢 62，没有报错。打包 v0.130。

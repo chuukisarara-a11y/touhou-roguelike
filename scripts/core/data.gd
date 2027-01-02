@@ -2003,7 +2003,7 @@ const CHARS := {
 		"intro": "「妖梦，肚子饿了～」可是店都关着，早市也一直不开——月亮停住了。半人半灵的庭师提着灯笼出门买宵夜，走的是她最不敢走的夜路。",
 		"end": YoumuTxt.END,
 		"end_normal": YoumuTxt.END_NORMAL},
-	"sakuya": {"short": "咲夜", "name": "十六夜咲夜", "title": "完美潇洒的从者", "hearts": 4, "speed": 1.12, "dmg": 1.1, "start": "misdir",
+	"sakuya": {"short": "咲夜", "name": "十六夜咲夜", "title": "完美潇洒的从者", "hearts": 4, "speed": 1.12, "dmg": 1.06, "start": "misdir",
 		"traits": "4 心 · 移动较快\n怀表：擦弹、命中都会走\n走满后自动停住时间\n碰停住的弹，还给对方\n初始：误导（四面飞刀）\n符卡：The World", "unlock": "打赢咲夜 3 次（哪条路上的都算），或者用四个不同的角色通关",
 		"kit": {"start": "knife_phantom", "traits": "4 心 · 移动较快\n怀表：擦弹、命中都会走\n走满后自动停住时间\n碰停住的弹，还给对方\n初始：幻象飞刀 Lv2\n符卡：灵魂雕塑（乱斩）",
 			"bombs": ["", "伤符「铭刻于红魂」", "伤魂「灵魂雕塑」", "「咲夜的世界」"]},
