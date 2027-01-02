@@ -845,7 +845,9 @@ static func run(e, id: String, dt: float, b) -> void:
 			if every(e, "a", 0.9, dt):
 				fan(b, P, aim(b, P), 7, 0.8, 84.0, 2, 0)
 			if every(e, "b", 1.8, dt):
-				ring(b, P, 32, 48.0, randf() * TAU, 0, 4)
+				var wo := randf() * TAU
+				for i in 48:   # 一圈抖动的电波
+					shot(b, P, wo + TAU * i / 48.0, 46.0 + 9.0 * sin(TAU * i / 6.0), 0, 4 if i % 6 < 3 else 3)
 		"rei1":  # 幻波「赤眼催眠」：旋转的红色激光 + 停顿后重新瞄准的幻觉弹环
 			if not e.tm.has("_las"):
 				e.tm["_las"] = 1.0
