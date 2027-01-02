@@ -287,3 +287,7 @@
 - 五档难度、120 帧、显卡负担、Extra 和连战、旧存档、第一次打开复查（数字在 DECISIONS.md 的 v0.128 一节）；五张符卡加图形。
 - 120 帧的量法：把 curve.py 里的 `--fixed-fps 30` 换成 120，超时放到 1500 秒，32 局约 12 分钟。显卡的量法：带画面跑 `--perftest`，读 `Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME`。
 - 验证：logictest uitest savetest firsttest oldtest（144 份都读得出）没有失败；monkeytest 120 帧 1 个种子、Extra 六关和连战 84 局、五档难度 200 局没有脚本错误。打包 v0.128。
+
+## 2027-01-02 13:20（第二十六次开工）
+- 七样补强、三张压轴符卡的小画（详见 DECISIONS.md 的 v0.129 一节）。带着其中五样（`--give=star_tail,clay_bow,watch,camera,bomb_shock`），同样的种子改前 24 局赢 19、精英和 Boss 平均 49.9 秒，改后赢 22、44.5 秒。
+- 验证：logictest devtest（34 样）checkup backtest claytest 没有失败；monkeytest 1 个新种子没有卡死；八个角色 80 局（win 65 / 80 err 0）。打包 v0.129。
